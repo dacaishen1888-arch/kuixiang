@@ -1,0 +1,119 @@
+import { useMemo, useRef, useState } from 'react';
+import { BirthForm } from '../components/BirthForm.tsx';
+import { chartBazi, type Pillar } from '../lib/bazi.ts';
+import { exportNode } from '../lib/export-png.ts';
+import { profileToBirth } from '../lib/profile.ts';
+import { useProfiles } from '../state.tsx';
+
+const GAN: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };
+const ZHI: Record<string, string> = { 子: '水', 丑: '土', 寅: '木', 卯: '木', 辰: '土', 巳: '火', 午: '火', 未: '土', 申: '金', 酉: '金', 戌: '土', 亥: '水' };
+
+function PillarCard({ pillar }: { pillar: Pillar }) {
+  return (
+    <article className="pillar">
+      <div className="role">{pillar.label}</div>
+      <div className={`ganzhi serif el-${GAN[pillar.gan]}`}>{pillar.gan}</div>
+      <div className={`ganzhi serif el-${ZHI[pillar.zhi]}`}>{pillar.zhi}</div>
+      <div className="shishen">{pillar.shiShen}</div>
+      <div className="hide-line">
+        {pillar.hide.map((item) => (
+          <div key={item.gan}>{item.gan} {item.shiShen}</div>
+        ))}
+      </div>
+      <div className="hide-line">{pillar.naYin}</div>
+      <div className="hide-line">长生 {pillar.diShi}</div>
+      <div className="hide-line">空亡 {pillar.xunKong}</div>
+    </article>
+  );
+}
+
+export function BaziPage() {
+  const { draft, patchDraft } = useProfiles();
+  const ref = useRef<HTMLDivElement>(null);
+  const [picked, setPicked] = useState<number | null>(null);
+  const result = useMemo(() => {
+    try {
+      return { chart: chartBazi(profileToBirth(draft)), error: '' };
+    } catch (err) {
+      return { chart: null, error: err instanceof Error ? err.message : '排盘失败' };
+    }
+  }, [draft]);
+  const chart = result.chart;
+  const year = new Date().getFullYear();
+  const auto = chart?.daYun.find((row) => row.ganZhi && year >= row.startYear && year <= row.endYear)?.index ?? 1;
+  const current = chart?.daYun.find((row) => row.index === (picked ?? auto)) ?? chart?.daYun[1];
+  const maxScore = chart ? Math.max(...Object.values(chart.strength.scores), 1) : 1;
+
+  return (
+    <div className="page">
+      <aside className="panel">
+        <BirthForm value={draft} onChange={patchDraft} />
+        <p className="note">真太阳时 = 北京时间 +（经度 − 120°）× 4 分钟 + 均时差。靠近时辰交界时才会改柱。</p>
+      </aside>
+      <div className="stack">
+        {result.error && <div className="error">{result.error}</div>}
+        {chart && (
+          <>
+            <div className="section-title">
+              <h2 className="serif">{draft.name} · {chart.lunarText}</h2>
+              <button className="btn-line" onClick={() => ref.current && void exportNode(ref.current, `揆象-八字-${draft.name}.png`)}>导出图片</button>
+            </div>
+            <div ref={ref}>
+              <div className="caption"><b className="serif">揆象</b><span>八字</span><span>{chart.clockText}</span></div>
+              <div className="facts">
+                <span className="fact">排盘时刻 <b>{chart.solarText}</b></span>
+                {chart.deltaMinutes != null && <span className="fact">真太阳时修正 <b>{chart.deltaMinutes} 分钟</b></span>}
+                <span className="fact">{chart.ziHour === 'same-day' ? '夜子时日柱算当天' : '夜子时日柱算次日'}</span>
+                <span className="fact">日空 <b>{chart.dayXunKong}</b></span>
+              </div>
+              <div className="pillars">
+                {chart.pillars.map((pillar) => <PillarCard key={pillar.key} pillar={pillar} />)}
+              </div>
+              <div className="panel" style={{ marginTop: 12 }}>
+                <div className="section-title">
+                  <h2 className="serif">{chart.strength.dayMaster}{chart.strength.dayElement} · {chart.strength.label}</h2>
+                  <span className="note">{chart.strength.deLing ? '得令' : '失令'} · {chart.strength.deDi ? '得地' : '失地'}</span>
+                </div>
+                <div className="bars">
+                  {(Object.keys(chart.strength.scores) as Array<keyof typeof chart.strength.scores>).map((el) => (
+                    <div className="bar-row" key={el}>
+                      <span className={`el-${el}`}>{el}</span>
+                      <div className="track"><span className={`el-${el}`} style={{ width: `${(chart.strength.scores[el] / maxScore) * 100}%`, background: 'currentColor' }} /></div>
+                      <span>{chart.strength.scores[el]}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="note">喜用 {chart.strength.favored.join('、')}。忌 {chart.strength.avoid.join('、')}。{chart.strength.note}</p>
+              </div>
+              <div className="panel" style={{ marginTop: 12 }}>
+                <div className="section-title">
+                  <h2 className="serif">大运 · {chart.yunLabel}</h2>
+                  <span className="note">出生后 {chart.start.years}年{chart.start.months}个月{chart.start.days}天{chart.start.hours}小时起运，约 {chart.start.solarText}</span>
+                </div>
+                <div className="dayun">
+                  {chart.daYun.map((row) => (
+                    <button key={row.index} className={row.index === current?.index ? 'on' : ''} onClick={() => setPicked(row.index)}>
+                      <div className="serif">{row.ganZhi || '童限'}</div>
+                      <div className="note">{row.startAge}–{row.endAge}岁</div>
+                      <div className="note">{row.startYear}</div>
+                    </button>
+                  ))}
+                </div>
+                {current && (
+                  <table className="table">
+                    <thead><tr><th>流年</th><th>岁</th><th>干支</th></tr></thead>
+                    <tbody>
+                      {current.liuNian.map((row) => (
+                        <tr key={row.year}><td>{row.year}</td><td>{row.age}</td><td className="serif">{row.ganZhi}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

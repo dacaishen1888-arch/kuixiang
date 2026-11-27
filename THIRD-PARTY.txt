@@ -1,0 +1,24 @@
+lunar-javascript
+https://github.com/6tail/lunar-javascript
+MIT License. Copyright (c) 6tail.
+
+iztro
+https://github.com/SylarLong/iztro
+MIT License.
+
+kangxi-strokecount
+https://github.com/breezyreeds/kangxi-strokecount
+MIT License. Copyright (c) 2017-2018 Kawai Lo.
+简体字经 OpenCC（Apache-2.0）对应到繁体后，再取该表笔画。
+
+pinyin-pro
+https://github.com/zh-lx/pinyin-pro
+MIT License.
+
+html-to-image
+https://github.com/bubkoo/html-to-image
+MIT License.
+
+Noto Sans SC、Noto Serif SC
+https://github.com/notofonts/noto-cjk
+SIL Open Font License 1.1.

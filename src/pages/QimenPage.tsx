@@ -1,0 +1,119 @@
+import { useMemo, useRef, useState } from 'react';
+import { resolveMoment } from '../lib/birth.ts';
+import { exportNode } from '../lib/export-png.ts';
+import { profileToBirth } from '../lib/profile.ts';
+import { chartQimen, QIMEN_GRID, type CivilTime } from '../lib/qimen.ts';
+import { useProfiles } from '../state.tsx';
+
+function nowTime(): CivilTime {
+  const now = new Date();
+  return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate(), hour: now.getHours(), minute: now.getMinutes() };
+}
+
+export function QimenPage() {
+  const { draft } = useProfiles();
+  const ref = useRef<HTMLDivElement>(null);
+  const [time, setTime] = useState<CivilTime>(nowTime);
+  const chart = useMemo(() => {
+    try {
+      return { data: chartQimen(time), error: '' };
+    } catch (err) {
+      return { data: null, error: err instanceof Error ? err.message : '起局失败' };
+    }
+  }, [time]);
+  const data = chart.data;
+  const byPalace = new Map(data?.palaces.map((palace) => [palace.palace, palace]));
+
+  function set<K extends keyof CivilTime>(key: K, value: number) {
+    setTime((prev) => ({ ...prev, [key]: value }));
+  }
+
+  return (
+    <div className="page">
+      <aside className="panel stack">
+        <div className="form-grid">
+          <label className="field">年<input type="number" value={time.year} onChange={(e) => set('year', Number(e.target.value))} /></label>
+          <label className="field">月<input type="number" value={time.month} onChange={(e) => set('month', Number(e.target.value))} /></label>
+          <label className="field">日<input type="number" value={time.day} onChange={(e) => set('day', Number(e.target.value))} /></label>
+          <label className="field">时<input type="number" value={time.hour} onChange={(e) => set('hour', Number(e.target.value))} /></label>
+          <label className="field">分<input type="number" value={time.minute} onChange={(e) => set('minute', Number(e.target.value))} /></label>
+        </div>
+        <button className="btn" onClick={() => setTime(nowTime())}>用现在</button>
+        <button className="btn-ghost" onClick={() => {
+          const moment = resolveMoment(profileToBirth(draft));
+          setTime(moment.used);
+        }}>用命主时刻</button>
+        <p className="note">时刻按北京时间。命主若填了农历或真太阳时，这里会改成换算后的公历时刻。</p>
+      </aside>
+      <div>
+        {chart.error && <div className="error">{chart.error}</div>}
+        {data && (
+          <>
+            <div className="section-title">
+              <h2 className="serif">{data.label}</h2>
+              <button className="btn-line" onClick={() => ref.current && void exportNode(ref.current, `揆象-奇门-${time.year}${time.month}${time.day}.png`)}>导出图片</button>
+            </div>
+            <div ref={ref}>
+              <div className="caption"><b className="serif">揆象</b><span>奇门遁甲</span><span>{data.dayGanZhi}日 {data.hourGanZhi}时</span></div>
+              <div className="facts">
+                <span className="fact">节气 <b>{data.jieqi}</b></span>
+                <span className="fact">符头 <b>{data.futou}</b></span>
+                <span className="fact">旬首 <b>{data.xunShou}</b></span>
+                <span className="fact">旬空 <b>{data.xunKong}</b></span>
+                <span className="fact">值符 <b>{data.zhiFu}</b></span>
+                <span className="fact">值使 <b>{data.zhiShi}</b></span>
+                <span className="fact">时马 <b>{data.horseHour}</b></span>
+                <span className="fact">日马 <b>{data.horseDay}</b></span>
+              </div>
+              <div className="qimen">
+                {QIMEN_GRID.map((id) => {
+                  const cell = byPalace.get(id);
+                  if (!cell) return null;
+                  if (id === 5) {
+                    return (
+                      <article key={id} className="qcell">
+                        <div className="qtop"><span>中宫</span><span>寄坤</span></div>
+                        <div className="qstem serif">天禽</div>
+                        <div className="qmid note">地盘 {cell.earthStem} 寄坤二宫</div>
+                      </article>
+                    );
+                  }
+                  return (
+                    <article key={id} className={`qcell ${cell.leadStar ? 'lead' : ''} ${cell.leadDoor ? 'doorlead' : ''}`}>
+                      <div className="qtop">
+                        <span>{cell.god}</span>
+                        <span>{cell.kong.length ? `${cell.kong.join('')}空` : ''}{cell.horse ? ' 马' : ''}</span>
+                      </div>
+                      <div className="qstem serif">{cell.heavenStems.join('') || '—'}</div>
+                      <div className="qmid">
+                        <div>{cell.star}{cell.starExtra ? ` · ${cell.starExtra}` : ''}</div>
+                        <div>{cell.door}门</div>
+                      </div>
+                      <div className="qbot">
+                        <span>{cell.name}{cell.direction}</span>
+                        <span>地 {cell.earthStem}</span>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+              <div className="panel" style={{ marginTop: 12 }}>
+                <h2 className="serif" style={{ marginTop: 0 }}>格局</h2>
+                {data.patterns.length === 0 && <p className="note">这一时辰没有检出基础吉凶格。</p>}
+                <div className="patterns">
+                  {data.patterns.map((item, index) => (
+                    <div className="pat" key={`${item.name}${index}`}>
+                      <b className={`luck-${item.luck}`}>{item.luck}</b>
+                      <span><b>{item.name}</b> · {item.detail}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="note">{data.school}</p>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
