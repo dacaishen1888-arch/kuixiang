@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { ResultActions } from '../components/ResultActions.tsx';
 import { resolveMoment } from '../lib/birth.ts';
 import { exportNode } from '../lib/export-png.ts';
 import { profileToBirth } from '../lib/profile.ts';
@@ -30,7 +31,7 @@ export function QimenPage() {
 
   return (
     <div className="page">
-      <aside className="panel stack">
+      <aside className="panel stack no-print">
         <div className="form-grid">
           <label className="field">年<input type="number" value={time.year} onChange={(e) => set('year', Number(e.target.value))} /></label>
           <label className="field">月<input type="number" value={time.month} onChange={(e) => set('month', Number(e.target.value))} /></label>
@@ -51,7 +52,10 @@ export function QimenPage() {
           <>
             <div className="section-title">
               <h2 className="serif">{data.label}</h2>
-              <button className="btn-line" onClick={() => ref.current && void exportNode(ref.current, `揆象-奇门-${time.year}${time.month}${time.day}.png`)}>导出图片</button>
+              <ResultActions
+                text={data ? `揆象奇门 ${data.label}\n${data.dayGanZhi}日 ${data.hourGanZhi}时\n旬首${data.xunShou} 旬空${data.xunKong}\n值符${data.zhiFu} 值使${data.zhiShi}\n${data.patterns.map((item) => `${item.luck}${item.name}`).join(' ')}` : ''}
+                onExport={() => ref.current && void exportNode(ref.current, `揆象-奇门-${time.year}${time.month}${time.day}.png`)}
+              />
             </div>
             <div ref={ref}>
               <div className="caption"><b className="serif">揆象</b><span>奇门遁甲</span><span>{data.dayGanZhi}日 {data.hourGanZhi}时</span></div>
@@ -97,8 +101,8 @@ export function QimenPage() {
                   );
                 })}
               </div>
-              <div className="panel" style={{ marginTop: 12 }}>
-                <h2 className="serif" style={{ marginTop: 0 }}>格局</h2>
+              <div className="panel mt">
+                <h2 className="serif">格局</h2>
                 {data.patterns.length === 0 && <p className="note">这一时辰没有检出基础吉凶格。</p>}
                 <div className="patterns">
                   {data.patterns.map((item, index) => (

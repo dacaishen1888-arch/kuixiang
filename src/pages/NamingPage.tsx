@@ -1,5 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BirthForm } from '../components/BirthForm.tsx';
+import { ResultActions } from '../components/ResultActions.tsx';
 import { exportNode } from '../lib/export-png.ts';
 import { generateNames, nameAdvice, scoreName, type NameScore } from '../lib/naming.ts';
 import { profileToBirth } from '../lib/profile.ts';
@@ -33,6 +34,8 @@ function ScoreBlock({ score }: { score: NameScore }) {
   );
 }
 
+const FAV_KEY = 'kuixiang.fav-names.v1';
+
 export function NamingPage() {
   const { draft, patchDraft } = useProfiles();
   const ref = useRef<HTMLDivElement>(null);
@@ -40,6 +43,21 @@ export function NamingPage() {
   const [given, setGiven] = useState('清和');
   const [results, setResults] = useState<NameScore[]>([]);
   const [overrides, setOverrides] = useState<number[]>([]);
+  const [favs, setFavs] = useState<{ surname: string; given: string }[]>([]);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(FAV_KEY) ?? '[]') as { surname: string; given: string }[];
+      if (Array.isArray(saved)) setFavs(saved);
+    } catch { /* 空收藏 */ }
+  }, []);
+  function toggleFav(surname: string, name: string) {
+    setFavs((prev) => {
+      const exists = prev.some((item) => item.surname === surname && item.given === name);
+      const next = exists ? prev.filter((item) => !(item.surname === surname && item.given === name)) : [...prev, { surname, given: name }].slice(-12);
+      localStorage.setItem(FAV_KEY, JSON.stringify(next));
+      return next;
+    });
+  }
   const advice = useMemo(() => {
     try {
       return { data: nameAdvice(profileToBirth(draft)), error: '' };
@@ -56,7 +74,7 @@ export function NamingPage() {
 
   return (
     <div className="page">
-      <aside className="panel stack">
+      <aside className="panel stack no-print">
         <BirthForm value={draft} onChange={patchDraft} />
         <label className="field">
           名字字数
@@ -78,7 +96,7 @@ export function NamingPage() {
         {advice.error && <div className="error">{advice.error}</div>}
         {advice.data && (
           <section className="panel">
-            <h2 className="serif" style={{ marginTop: 0 }}>{advice.data.dayMaster} · {advice.data.label}</h2>
+            <h2 className="serif">{advice.data.dayMaster} · {advice.data.label}</h2>
             <p>喜用 {advice.data.favored.join('、')}。忌 {advice.data.avoid.join('、')}。</p>
             <p className="note">{advice.data.note}</p>
           </section>
@@ -86,23 +104,52 @@ export function NamingPage() {
         <section className="panel" ref={ref}>
           <div className="section-title">
             <h2 className="serif">候选</h2>
-            <button className="btn-line" onClick={() => ref.current && void exportNode(ref.current, `揆象-起名-${draft.surname}.png`)}>导出图片</button>
+            <ResultActions
+              text={results.slice(0, 8).map((item) => `${item.full} ${item.total} ${item.wuxingText} 笔画${item.strokes.join('/')}`).join('\n')}
+              onExport={() => ref.current && void exportNode(ref.current, `揆象-起名-${draft.surname}.png`)}
+            />
           </div>
           <div className="caption"><b className="serif">揆象</b><span>起名</span><span>{draft.surname || '未填姓'}</span></div>
           {results.length === 0 && <p className="note">按下生成后，这里列出分数较高的名字。</p>}
           <div className="names">
             {results.map((item) => (
-              <button key={item.full} className="name-card" onClick={() => { setGiven(item.given); setOverrides([]); }}>
-                <strong className="serif">{item.full}</strong>
-                <div className="score">{item.total} {item.label}</div>
-                <div className="note">{item.sancai}</div>
-                <div className="note">{item.rhythm} · {item.tones}</div>
-              </button>
+              <div key={item.full} className="name-card">
+                <button className="grow" onClick={() => { setGiven(item.given); setOverrides([]); }}>
+                  <strong className="serif">{item.full}</strong>
+                  <div className="score">{item.total} {item.label}</div>
+                  <div className="note">五行 {item.wuxingText} · 笔画 {item.strokes.join('/')}</div>
+                  <div className="note">{item.sancai}</div>
+                </button>
+                <button className="btn ghost" onClick={() => toggleFav(item.surname, item.given)}>
+                  {favs.some((fav) => fav.surname === item.surname && fav.given === item.given) ? '已藏' : '收藏'}
+                </button>
+              </div>
             ))}
           </div>
         </section>
+        {favs.length > 0 && advice.data && (
+          <section className="panel">
+            <h2 className="serif">收藏对比</h2>
+            <div className="compare">
+              {favs.slice(0, 3).map((fav) => {
+                const scored = scoreName(fav.surname, fav.given, advice.data?.favored ?? [], advice.data?.avoid ?? []);
+                return (
+                  <div key={fav.surname + fav.given}>
+                    <strong className="serif">{scored.full}</strong>
+                    <div className="score">{scored.total}</div>
+                    <p className="note">五行 {scored.wuxingText} · {scored.ge.map((item) => `${item.name}${item.reduced}${item.level}`).join(' ')}</p>
+                    <button className="btn ghost" onClick={() => toggleFav(fav.surname, fav.given)}>移出</button>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
         <section className="panel">
-          <h2 className="serif" style={{ marginTop: 0 }}>给一个名字打分</h2>
+          <div className="section-title">
+            <h2 className="serif">给一个名字打分</h2>
+            {manual && <button className="btn ghost" onClick={() => toggleFav(draft.surname, given)}>收藏此名</button>}
+          </div>
           <div className="form-grid">
             <label className="field">名（不含姓）
               <input value={given} maxLength={2} onChange={(e) => { setGiven(e.target.value.trim()); setOverrides([]); }} />
@@ -110,7 +157,7 @@ export function NamingPage() {
           </div>
           {manual && (
             <>
-              <div className="form-grid" style={{ marginTop: 8 }}>
+              <div className="form-grid mt-sm">
                 {[...manual.full].map((ch, index) => (
                   <label className="field" key={`${ch}${index}`}>
                     {ch} 笔画

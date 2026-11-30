@@ -1,5 +1,6 @@
 import type { BirthInput, Gender } from './birth.ts';
 import { resolveMoment, solarOf } from './birth.ts';
+import { commonShenSha, type ShenShaHit } from './shensha.ts';
 import { formatYmdHm } from './solar-time.ts';
 
 export type HiddenStem = { gan: string; shiShen: string };
@@ -56,6 +57,7 @@ export type BaziChart = {
   deltaMinutes: number | null;
   ziHour: BirthInput['ziHour'];
   dayXunKong: string;
+  shenSha: ShenShaHit[];
   strength: StrengthReading;
   yunForward: boolean;
   yunLabel: string;
@@ -218,6 +220,7 @@ export function chartBazi(input: BirthInput): BaziChart {
     deltaMinutes: moment.deltaMinutes,
     ziHour: input.ziHour,
     dayXunKong: pillars[2].xunKong,
+    shenSha: commonShenSha(pillars),
     strength: readStrength(pillars),
     yunForward: yun.isForward(),
     yunLabel,

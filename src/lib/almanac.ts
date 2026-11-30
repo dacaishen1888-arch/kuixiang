@@ -33,6 +33,10 @@ export type DayPage = {
   nextJie: string;
   tianShenLuck: string;
   zhiXing: string;
+  pengZuGan: string;
+  pengZuZhi: string;
+  jiShen: string[];
+  xiongSha: string[];
   times: TimeLuck[];
 };
 
@@ -89,6 +93,10 @@ export function dayPage(year: number, month: number, day: number): DayPage {
     nextJie: `${next.getName()} ${next.getSolar().toYmdHms().slice(0, 16)}`,
     tianShenLuck: lunar.getDayTianShenLuck(),
     zhiXing: lunar.getZhiXing(),
+    pengZuGan: lunar.getPengZuGan(),
+    pengZuZhi: lunar.getPengZuZhi(),
+    jiShen: lunar.getDayJiShen(),
+    xiongSha: lunar.getDayXiongSha(),
     times: lunar.getTimes().map((t) => ({
       ganZhi: t.getGanZhi(),
       zhi: t.getZhi(),

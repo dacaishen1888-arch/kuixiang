@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { ResultActions } from '../components/ResultActions.tsx';
 import { ACTIVITIES, chooseDays, dayPage, iso, monthGrid } from '../lib/almanac.ts';
 import { chartBazi } from '../lib/bazi.ts';
 import { exportNode } from '../lib/export-png.ts';
@@ -52,10 +53,13 @@ export function AlmanacPage() {
     <div className="stack">
       <div className="section-title">
         <h2 className="serif">{cursor.year}年{cursor.month}月</h2>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div className="actions">
           <button className="btn-ghost" onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, -1))}>上月</button>
           <button className="btn-ghost" onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, 1))}>下月</button>
-          <button className="btn-line" onClick={() => ref.current && void exportNode(ref.current, `揆象-黄历-${iso(selected.year, selected.month, selected.day)}.png`)}>导出图片</button>
+          <ResultActions
+            text={`揆象黄历 ${page.lunarText}\n宜 ${page.yi.join(' ')}\n忌 ${page.ji.join(' ')}\n彭祖 ${page.pengZuGan} ${page.pengZuZhi}\n吉神 ${page.jiShen.join(' ')}\n凶煞 ${page.xiongSha.join(' ')}`}
+            onExport={() => ref.current && void exportNode(ref.current, `揆象-黄历-${iso(selected.year, selected.month, selected.day)}.png`)}
+          />
         </div>
       </div>
       <div ref={ref}>
@@ -82,19 +86,22 @@ export function AlmanacPage() {
           </div>
         </div>
         <aside className="panel">
-          <h2 className="serif" style={{ marginTop: 0 }}>{page.lunarText}</h2>
+          <h2 className="serif">{page.lunarText}</h2>
           <p>{page.yearGz}年 {page.monthGz}月 {page.dayGz}日 · 星期{page.week} · {page.zodiac}</p>
           <p>建除 {page.zhiXing} · {page.tianShenLuck} · 冲 {page.chong} · 煞 {page.sha}</p>
+          <p>彭祖 {page.pengZuGan}；{page.pengZuZhi}</p>
+          <p className="note">吉神 {page.jiShen.join('、') || '无'}</p>
+          <p className="note">凶煞 {page.xiongSha.join('、') || '无'}</p>
           <p>财神 {page.cai}<br />喜神 {page.xi}<br />福神 {page.fu}</p>
           <p className="note">上一节气 {page.prevJie}<br />下一节气 {page.nextJie}{page.jieqi ? ` · 本日${page.jieqi}` : ''}</p>
-          <div className="cols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <div className="cols">
             <div><b>宜</b><div className="chips">{page.yi.map((item) => <span key={item} className="chip">{item}</span>)}</div></div>
             <div><b>忌</b><div className="chips">{page.ji.map((item) => <span key={item} className="chip bad">{item}</span>)}</div></div>
           </div>
         </aside>
       </div>
       <section className="panel">
-        <h2 className="serif" style={{ marginTop: 0 }}>十二时辰</h2>
+        <h2 className="serif">十二时辰</h2>
         <div className="times">
           {page.times.map((item) => (
             <article key={`${item.ganZhi}${item.range}`} className="time-card">

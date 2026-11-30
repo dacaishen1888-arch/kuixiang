@@ -2,7 +2,8 @@ import { useMemo, useRef, useState } from 'react';
 import { BirthForm } from '../components/BirthForm.tsx';
 import { exportNode } from '../lib/export-png.ts';
 import { profileToBirth } from '../lib/profile.ts';
-import { BRANCH_GRID, chartZiwei, formatMutagen, type PalaceView, type StarView } from '../lib/ziwei.ts';
+import { ResultActions } from '../components/ResultActions.tsx';
+import { BRANCH_GRID, chartZiwei, formatMutagen, listSihua, locateNamedStars, sanFangSiZheng, type PalaceView, type StarView, type ZiweiChart } from '../lib/ziwei.ts';
 import { useProfiles } from '../state.tsx';
 
 function Stars({ stars }: { stars: StarView[] }) {
@@ -18,12 +19,18 @@ function Stars({ stars }: { stars: StarView[] }) {
   );
 }
 
-function PalaceCard({ palace, flow, decadal }: { palace: PalaceView; flow: boolean; decadal: boolean }) {
+function ziweiText(chart: ZiweiChart): string {
+  const sihua = listSihua(chart.palaces).map((item) => `${item.star}化${item.mutagen}在${item.palace}`).join(' ');
+  return `揆象紫微 ${chart.fiveElements} 命宫${chart.soulPalace}\n生年四化 ${sihua}\n${chart.flow.year}流年 ${formatMutagen(chart.flow.mutagen)}`;
+}
+
+function PalaceCard({ palace, flow, decadal, triad, onPick }: { palace: PalaceView; flow: boolean; decadal: boolean; triad: boolean; onPick: () => void }) {
   const place = BRANCH_GRID[palace.branch] ?? { row: 1, col: 1 };
   return (
     <article
-      className={`palace ${palace.name === '命宫' ? 'soul' : ''} ${flow ? 'flow' : ''}`}
-      style={{ gridRow: place.row, gridColumn: place.col, outline: decadal ? '1px solid rgba(196,164,106,.45)' : undefined }}
+      className={`palace ${palace.name === '命宫' ? 'soul' : ''} ${flow ? 'flow' : ''} ${decadal ? 'decadal' : ''} ${triad ? 'triad' : ''}`}
+      style={{ gridRow: place.row, gridColumn: place.col }}
+      onClick={onPick}
     >
       <div className="head">
         <b className="pname">{palace.name}{palace.isBody ? ' · 身' : ''}</b>
@@ -31,10 +38,8 @@ function PalaceCard({ palace, flow, decadal }: { palace: PalaceView; flow: boole
       </div>
       <Stars stars={palace.major} />
       <Stars stars={palace.minor} />
-      <div className="sub">
-        <span>{palace.adjective.slice(0, 4).map((star) => star.name).join(' ')}</span>
-        <span>{palace.changsheng}</span>
-      </div>
+      <Stars stars={palace.adjective} />
+      <div className="sub"><span>{palace.changsheng}</span></div>
       <div className="sub">
         <span>大限 {palace.decadal[0]}–{palace.decadal[1]}</span>
         <span>{palace.decadalStem}{palace.decadalBranch}</span>
@@ -48,6 +53,7 @@ export function ZiweiPage() {
   const ref = useRef<HTMLDivElement>(null);
   const [flowYear, setFlowYear] = useState(() => new Date().getFullYear());
   const [fixLeap, setFixLeap] = useState(true);
+  const [focus, setFocus] = useState('子');
   const result = useMemo(() => {
     try {
       return { chart: chartZiwei(profileToBirth(draft), flowYear, fixLeap), error: '' };
@@ -59,7 +65,7 @@ export function ZiweiPage() {
 
   return (
     <div className="page">
-      <aside className="panel stack">
+      <aside className="panel stack no-print">
         <BirthForm value={draft} onChange={patchDraft} />
         <label className="field">
           流年
@@ -77,7 +83,7 @@ export function ZiweiPage() {
           <>
             <div className="section-title">
               <h2 className="serif">{chart.fiveElements} · 命宫{chart.soulPalace}</h2>
-              <button className="btn-line" onClick={() => ref.current && void exportNode(ref.current, `揆象-紫微-${draft.name}.png`)}>导出图片</button>
+              <ResultActions text={ziweiText(chart)} onExport={() => ref.current && void exportNode(ref.current, `揆象-紫微-${draft.name}.png`)} />
             </div>
             <div className="ziwei-scroll" ref={ref}>
               <div className="caption"><b className="serif">揆象</b><span>紫微斗数</span><span>{chart.solarDate} {chart.time}</span></div>
@@ -88,6 +94,8 @@ export function ZiweiPage() {
                     palace={palace}
                     flow={index === chart.flow.index}
                     decadal={index === chart.flow.decadalIndex}
+                    triad={sanFangSiZheng(focus).includes(palace.branch)}
+                    onPick={() => setFocus(palace.branch)}
                   />
                 ))}
                 <div className="center-card">
@@ -102,7 +110,9 @@ export function ZiweiPage() {
                     <span>命宫</span><b>{chart.soulPalace}</b>
                     <span>身宫</span><b>{chart.bodyBranch}</b>
                     <span>{chart.flow.year}流年</span><b>{chart.flow.stem}{chart.flow.branch}</b>
-                    <span>流年四化</span><b>{formatMutagen(chart.flow.mutagen)}</b>
+                    <span>生年四化</span><b>{listSihua(chart.palaces).map((item) => `${item.star}${item.mutagen}@${item.palace}`).join(' ')}</b>
+                    <span>流年四化</span><b>{locateNamedStars(chart.palaces, chart.flow.mutagen).map((item) => `${item.star}${item.mutagen}@${item.palace}`).join(' ')}</b>
+                    <span>三方四正</span><b>{sanFangSiZheng(focus).join('')}</b>
                     <span>大限</span><b>{chart.flow.decadalStem}{chart.flow.decadalBranch} {formatMutagen(chart.flow.decadalMutagen)}</b>
                   </div>
                 </div>

@@ -129,6 +129,10 @@ declare module 'lunar-javascript' {
     getSolar: () => SolarDate;
     getDayYi: (sect?: number) => string[];
     getDayJi: (sect?: number) => string[];
+    getPengZuGan: () => string;
+    getPengZuZhi: () => string;
+    getDayJiShen: () => string[];
+    getDayXiongSha: () => string[];
     getDayChongDesc: () => string;
     getDaySha: () => string;
     getPositionCai: () => string;

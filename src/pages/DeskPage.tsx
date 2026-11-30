@@ -39,7 +39,7 @@ export function DeskPage({ go }: { go: (id: PageId) => void }) {
               <span className="date-md">{today.month}月{today.day}日</span>
             </h2>
             <div className="lunar serif">{today.lunarText}</div>
-            <div className="note" style={{ color: '#6d6256' }}>星期{today.week} · {today.yearGz}年 {today.monthGz}月 {today.dayGz}日</div>
+            <div className="note">星期{today.week} · {today.yearGz}年 {today.monthGz}月 {today.dayGz}日</div>
           </div>
           <div className="seal serif">{today.dayGz}</div>
         </div>
@@ -61,12 +61,11 @@ export function DeskPage({ go }: { go: (id: PageId) => void }) {
           <span>福神 {today.fu}</span>
           {today.jieqi && <span>节气 {today.jieqi}</span>}
         </div>
-        <div style={{ marginTop: 16 }}>
+        <div className="mt">
           <button className="btn" onClick={() => go('almanac')}>打开黄历</button>
         </div>
       </section>
       <section>
-        <h2 className="hero-name serif">揆象</h2>
         <p className="lede">
           本地排盘工作台。历法、干支、星盘和笔画都在这台电脑上算完，不联网，不建账户，也不替你下断语。
           {pillars && <> 当前命主「{draft.name}」四柱 {pillars}。</>}

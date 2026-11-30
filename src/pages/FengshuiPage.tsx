@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Compass } from '../components/Compass.tsx';
+import { ResultActions } from '../components/ResultActions.tsx';
 import { exportNode } from '../lib/export-png.ts';
 import {
   chartHouse,
@@ -29,6 +30,7 @@ export function FengshuiPage() {
   const [starYear, setStarYear] = useState(() => new Date().getFullYear());
   const [image, setImage] = useState<string | null>(null);
   const [opacity, setOpacity] = useState(0.55);
+  const [overlay, setOverlay] = useState<'compass' | 'grid'>('compass');
   const house = useMemo(() => chartHouse(mountain), [mountain]);
   const top = follow ? house.mountain.bearing : manualTop;
   const person = useMemo(() => {
@@ -57,7 +59,10 @@ export function FengshuiPage() {
         <div>
           <div className="section-title">
             <h2 className="serif">坐{house.mountain.name}向{house.facing.name} · {house.trigram}宅 · {house.group}宅</h2>
-            <button className="btn-line" onClick={() => ref.current && void exportNode(ref.current, `揆象-户型-${house.mountain.name}.png`)}>导出图片</button>
+            <ResultActions
+              text={`揆象户型 坐${house.mountain.name}向${house.facing.name} ${house.trigram}宅 ${house.group}\n${house.directions.map((item) => `${item.direction}${item.star}${item.luck}`).join(' ')}`}
+              onExport={() => ref.current && void exportNode(ref.current, `揆象-户型-${house.mountain.name}.png`)}
+            />
           </div>
           <div ref={ref}>
             <div className="caption"><b className="serif">揆象</b><span>八宅</span><span>坐{house.mountain.name}向{house.facing.name}</span></div>
@@ -106,7 +111,7 @@ export function FengshuiPage() {
           </label>
         </div>
         <div className="form-grid">
-          <label className="btn-ghost" style={{ width: 'fit-content' }}>
+          <label className="btn ghost file-btn">
             选择户型图
             <input hidden type="file" accept="image/*" onChange={(e) => {
               const file = e.target.files?.[0];
@@ -116,6 +121,10 @@ export function FengshuiPage() {
               reader.readAsDataURL(file);
             }} />
           </label>
+          <div className="actions">
+            <button className={`btn ${overlay === 'compass' ? '' : 'ghost'}`} onClick={() => setOverlay('compass')}>方位罗盘</button>
+            <button className={`btn ${overlay === 'grid' ? '' : 'ghost'}`} onClick={() => setOverlay('grid')}>九宫格</button>
+          </div>
           <label className="check">
             <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} />
             图上方对齐坐山
@@ -129,22 +138,43 @@ export function FengshuiPage() {
             <input type="range" min={0.15} max={0.85} step={0.05} value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} />
           </label>
         </div>
-        <div className="plan-stage" style={{ marginTop: 12 }}>
+        <div className="plan-stage mt">
           {image ? <img src={image} alt="户型图" /> : <div className="empty-plan">放入平面图后，八方格会叠在图上，可转动使坐方对准房屋后方。</div>}
           <svg className="overlay" viewBox="0 0 100 100" style={{ opacity: image ? opacity : 0.9 }}>
-            {DIRECTION_ORDER.map((dir) => {
-              const star = house.directions.find((item) => item.trigram === dir.trigram);
-              const [x, y] = polar(50, 50, 34, dir.bearing, top);
-              return (
-                <g key={dir.trigram}>
-                  <line x1="50" y1="50" x2={polar(50, 50, 48, dir.bearing - 22.5, top)[0]} y2={polar(50, 50, 48, dir.bearing - 22.5, top)[1]} stroke="#e6d3a8" strokeWidth="0.4" />
-                  <text x={x} y={y} textAnchor="middle" fill={star?.luck === '吉' ? '#d7efe0' : '#f0c2ba'} fontSize="4.2">
-                    {dir.direction} {star?.star}
-                  </text>
-                </g>
-              );
-            })}
-            <circle cx="50" cy="50" r="48" fill="none" stroke="#c4a46a" strokeWidth="0.4" />
+            {overlay === 'grid' ? (
+              <g transform={`rotate(${-top} 50 50)`}>
+                <rect x="8" y="8" width="84" height="84" fill="none" stroke="#c6a36a" strokeWidth="0.4" />
+                <line x1="36" y1="8" x2="36" y2="92" stroke="#c6a36a" strokeWidth="0.35" />
+                <line x1="64" y1="8" x2="64" y2="92" stroke="#c6a36a" strokeWidth="0.35" />
+                <line x1="8" y1="36" x2="92" y2="36" stroke="#c6a36a" strokeWidth="0.35" />
+                <line x1="8" y1="64" x2="92" y2="64" stroke="#c6a36a" strokeWidth="0.35" />
+                {DIRECTION_ORDER.map((dir) => {
+                  const star = house.directions.find((item) => item.trigram === dir.trigram);
+                  const [x, y] = polar(50, 50, 28, dir.bearing, 0);
+                  return (
+                    <text key={dir.trigram} x={x} y={y} textAnchor="middle" fill={star?.luck === '吉' ? '#e6d3ab' : '#e7b2aa'} fontSize="3.6" transform={`rotate(${top} ${x} ${y})`}>
+                      {dir.direction}{star?.star}
+                    </text>
+                  );
+                })}
+              </g>
+            ) : (
+              <>
+                {DIRECTION_ORDER.map((dir) => {
+                  const star = house.directions.find((item) => item.trigram === dir.trigram);
+                  const [x, y] = polar(50, 50, 34, dir.bearing, top);
+                  return (
+                    <g key={dir.trigram}>
+                      <line x1="50" y1="50" x2={polar(50, 50, 48, dir.bearing - 22.5, top)[0]} y2={polar(50, 50, 48, dir.bearing - 22.5, top)[1]} stroke="#c6a36a" strokeWidth="0.4" />
+                      <text x={x} y={y} textAnchor="middle" fill={star?.luck === '吉' ? '#e6d3ab' : '#e7b2aa'} fontSize="4.2">
+                        {dir.direction} {star?.star}
+                      </text>
+                    </g>
+                  );
+                })}
+                <circle cx="50" cy="50" r="48" fill="none" stroke="#c6a36a" strokeWidth="0.4" />
+              </>
+            )}
           </svg>
         </div>
         <p className="note">命主属{person.gua ? `${person.gua.group}（${houseGroup(person.gua.trigram)}）` : '—'}。图片只留在本次页面，不写入命主存档。</p>
