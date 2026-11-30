@@ -2,19 +2,19 @@
 
 @font-face {
   font-family: "KX Serif";
-  src: url("/fonts/noto-serif-sc-600.woff2") format("woff2");
+  src: url("./fonts/noto-serif-sc-600.woff2") format("woff2");
   font-weight: 600;
   font-display: swap;
 }
 @font-face {
   font-family: "KX Sans";
-  src: url("/fonts/noto-sans-sc-400.woff2") format("woff2");
+  src: url("./fonts/noto-sans-sc-400.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: "KX Sans";
-  src: url("/fonts/noto-sans-sc-600.woff2") format("woff2");
+  src: url("./fonts/noto-sans-sc-600.woff2") format("woff2");
   font-weight: 600;
   font-display: swap;
 }
@@ -98,7 +98,7 @@ button:disabled:hover { filter: none; }
   position: fixed;
   inset: 0;
   opacity: 0.09;
-  background-image: url("/watermark.svg");
+  background-image: url("./watermark.svg");
   background-repeat: no-repeat;
   background-size: 100% auto;
   background-position: center bottom;

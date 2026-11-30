@@ -34,6 +34,31 @@ npm run dev
 bash scripts/pack-windows.sh
 ```
 
+## 发布到 Cloudflare Pages
+
+网页版是纯静态站点，不使用 `揆象.exe`、`启动.bat` 或 `launcher/serve.ps1`。计算仍在浏览器里完成。
+
+在 Cloudflare Pages 连接本仓库后，构建配置填：
+
+| 设置 | 值 |
+| --- | --- |
+| Framework preset | Vite |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| 环境变量 | `NODE_VERSION` = `22` |
+
+`NODE_VERSION` 写在 Pages 项目的环境变量里，不要写进仓库。本地验证用的是 Node.js 22。
+
+产物在 `dist/`。脚本、样式、字体和图标都是相对路径，站点放在域名根目录即可。十二个页签用地址栏哈希，例如 `/#bazi`、`/#ziwei`。刷新时浏览器只向站点根请求 `index.html`，哈希不发给服务器，所以不会 404。`public/_redirects` 会在 Pages 上把找不到的路径回退到 `index.html`。`public/_headers` 带上安全和缓存头：带指纹的 `/assets/*` 长期缓存，页面本身不缓存。
+
+本地先构建再看产物：
+
+```bash
+npm test
+npm run build
+npx --yes serve dist -l 4173
+```
+
 ## 计算来源
 
 历法、节气、四柱、黄历宜忌用 [lunar-javascript](https://github.com/6tail/lunar-javascript)（MIT）。紫微用 [iztro](https://github.com/SylarLong/iztro)（MIT）。康熙笔画表来自 [kangxi-strokecount](https://github.com/breezyreeds/kangxi-strokecount)（MIT），简体经 OpenCC 对到繁体再取笔画。音律用 pinyin-pro（MIT）。字体是 Noto Sans SC / Noto Serif SC（OFL）。
