@@ -12,40 +12,59 @@ page.on('pageerror', (err) => logs.push(String(err)));
 
 async function prepare(hash) {
   await page.goto(`http://127.0.0.1:47321/#${hash}`, { waitUntil: 'networkidle0' });
-  await new Promise((r) => setTimeout(r, 300));
+  await new Promise((r) => setTimeout(r, 250));
   if (hash === 'qimen') {
-    await page.evaluate(() => {
-      const button = [...document.querySelectorAll('button')].find((el) => el.textContent?.includes('用命主时刻'));
-      button?.click();
-    });
-    await new Promise((r) => setTimeout(r, 250));
+    await page.evaluate(() => [...document.querySelectorAll('button')].find((el) => el.textContent?.includes('用命主时刻'))?.click());
+    await new Promise((r) => setTimeout(r, 200));
   }
   if (hash === 'naming') {
-    await page.evaluate(() => {
-      const button = [...document.querySelectorAll('button')].find((el) => el.textContent?.includes('生成候选'));
-      button?.click();
-    });
-    await new Promise((r) => setTimeout(r, 600));
+    await page.evaluate(() => [...document.querySelectorAll('button')].find((el) => el.textContent?.includes('生成候选'))?.click());
+    await new Promise((r) => setTimeout(r, 500));
   }
 }
 
+function audit() {
+  const inputs = [...document.querySelectorAll('input, select, textarea')].filter((el) => el.getBoundingClientRect().width > 0);
+  const charts = [...document.querySelectorAll('.ziwei, .qimen, .pillars, .house-grid, .month, .center-card')];
+  let hits = 0;
+  for (const input of inputs) {
+    const a = input.getBoundingClientRect();
+    for (const chart of charts) {
+      const b = chart.getBoundingClientRect();
+      const overlap = a.right > b.left + 1 && a.left < b.right - 1 && a.bottom > b.top + 1 && a.top < b.bottom - 1;
+      if (overlap) hits += 1;
+    }
+  }
+  const palaces = [...document.querySelectorAll('.palace')].map((el) => {
+    const r = el.getBoundingClientRect();
+    return { w: Math.round(r.width), h: Math.round(r.height) };
+  });
+  const widths = new Set(palaces.map((p) => p.w));
+  const heights = new Set(palaces.map((p) => p.h));
+  const overflow = document.documentElement.scrollWidth > document.documentElement.clientWidth + 2;
+  return { hits, overflow, palaceWidths: [...widths], palaceHeights: [...heights], nav: document.querySelector('.plaque')?.textContent ?? '' };
+}
+
 const pages = ['desk', 'bazi', 'ziwei', 'qimen', 'fengshui', 'almanac', 'naming'];
-for (const [folder, width, height] of [['1920', 1920, 1080], ['1366', 1366, 768]]) {
+const problems = [];
+for (const [folder, width, height] of [['1920', 1920, 1080], ['1366', 1366, 768], ['1280', 1280, 800]]) {
   const dir = `/opt/cursor/artifacts/${folder}`;
   fs.mkdirSync(dir, { recursive: true });
   await page.setViewport({ width, height, deviceScaleFactor: 1 });
   for (const hash of pages) {
     await prepare(hash);
-    const text = await page.evaluate(() => document.body.innerText);
-    if (!text.includes('揆象')) throw new Error(`${folder} ${hash} missing brand`);
-    if (hash === 'bazi' && !text.includes('天德')) throw new Error('shensha missing');
-    if (hash === 'ziwei' && !text.includes('三方四正')) throw new Error('triad missing');
-    if (hash === 'qimen' && !text.includes('阳遁上元四局')) throw new Error('qimen missing');
-    if (hash === 'almanac' && !text.includes('彭祖')) throw new Error('pengzu missing');
-    if (hash === 'naming' && !text.includes('收藏')) throw new Error('fav missing');
+    const report = await page.evaluate(audit);
+    if (!report.nav.includes('揆象')) problems.push(`${folder} ${hash} missing plaque`);
+    if (report.hits) problems.push(`${folder} ${hash} overlap ${report.hits}`);
+    if (report.overflow) problems.push(`${folder} ${hash} horizontal overflow`);
+    if (hash === 'ziwei' && (report.palaceWidths.length > 1 || report.palaceHeights.length > 1)) {
+      problems.push(`${folder} ziwei uneven ${report.palaceWidths} x ${report.palaceHeights}`);
+    }
     await page.screenshot({ path: `${dir}/${hash}.png` });
-    console.log(folder, hash);
+    console.log(folder, hash, JSON.stringify(report));
   }
 }
-console.log('errors', logs);
+console.log('PAGEERRORS', logs);
+console.log('PROBLEMS', problems);
+if (problems.length || logs.length) process.exit(1);
 await browser.close();

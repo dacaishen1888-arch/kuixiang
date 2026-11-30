@@ -6,14 +6,15 @@ import { ResultActions } from '../components/ResultActions.tsx';
 import { BRANCH_GRID, chartZiwei, formatMutagen, listSihua, locateNamedStars, sanFangSiZheng, type PalaceView, type StarView, type ZiweiChart } from '../lib/ziwei.ts';
 import { useProfiles } from '../state.tsx';
 
-function Stars({ stars }: { stars: StarView[] }) {
+function StarBits({ stars, major = false }: { stars: StarView[]; major?: boolean }) {
   return (
     <>
-      {stars.map((star) => (
-        <div className="star-row" key={`${star.name}${star.mutagen}`}>
-          <span className="star serif">{star.name}<span className="bright">{star.brightness}</span></span>
-          {star.mutagen && <span className={`mu-${star.mutagen}`}>{star.mutagen}</span>}
-        </div>
+      {stars.map((star, index) => (
+        <span className={major ? 'star serif' : 'mini'} key={`${star.name}${index}`}>
+          {star.name}
+          {star.brightness && <i className="bright">{star.brightness}</i>}
+          {star.mutagen && <i className={`mu mu-${star.mutagen}`}>{star.mutagen}</i>}
+        </span>
       ))}
     </>
   );
@@ -32,17 +33,16 @@ function PalaceCard({ palace, flow, decadal, triad, onPick }: { palace: PalaceVi
       style={{ gridRow: place.row, gridColumn: place.col }}
       onClick={onPick}
     >
-      <div className="head">
-        <b className="pname">{palace.name}{palace.isBody ? ' · 身' : ''}</b>
-        <span className="serif">{palace.stem}{palace.branch}</span>
+      <div className="majors">
+        {palace.major.length > 0 ? <StarBits stars={palace.major} major /> : <span className="muted">无主星</span>}
       </div>
-      <Stars stars={palace.major} />
-      <Stars stars={palace.minor} />
-      <Stars stars={palace.adjective} />
-      <div className="sub"><span>{palace.changsheng}</span></div>
-      <div className="sub">
-        <span>大限 {palace.decadal[0]}–{palace.decadal[1]}</span>
-        <span>{palace.decadalStem}{palace.decadalBranch}</span>
+      <div className="minors">
+        <StarBits stars={[...palace.minor, ...palace.adjective]} />
+      </div>
+      <div className="foot">
+        <span>{palace.decadal[0]}–{palace.decadal[1]}</span>
+        <b className="pname">{palace.name}{palace.isBody ? '·身' : ''}</b>
+        <span className="serif">{palace.stem}{palace.branch}</span>
       </div>
     </article>
   );

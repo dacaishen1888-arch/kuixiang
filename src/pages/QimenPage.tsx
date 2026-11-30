@@ -32,18 +32,20 @@ export function QimenPage() {
   return (
     <div className="page">
       <aside className="panel stack no-print">
-        <div className="form-grid">
+        <div className="timebar">
           <label className="field">年<input type="number" value={time.year} onChange={(e) => set('year', Number(e.target.value))} /></label>
           <label className="field">月<input type="number" value={time.month} onChange={(e) => set('month', Number(e.target.value))} /></label>
           <label className="field">日<input type="number" value={time.day} onChange={(e) => set('day', Number(e.target.value))} /></label>
           <label className="field">时<input type="number" value={time.hour} onChange={(e) => set('hour', Number(e.target.value))} /></label>
           <label className="field">分<input type="number" value={time.minute} onChange={(e) => set('minute', Number(e.target.value))} /></label>
         </div>
+        <div className="actions">
         <button className="btn" onClick={() => setTime(nowTime())}>用现在</button>
-        <button className="btn-ghost" onClick={() => {
+        <button className="btn ghost" onClick={() => {
           const moment = resolveMoment(profileToBirth(draft));
           setTime(moment.used);
         }}>用命主时刻</button>
+        </div>
         <p className="note">时刻按北京时间。命主若填了农历或真太阳时，这里会改成换算后的公历时刻。</p>
       </aside>
       <div>

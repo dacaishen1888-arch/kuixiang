@@ -1,16 +1,17 @@
-import { useRef, type ReactNode } from 'react';
-import { Mark } from './Mark.tsx';
-import { useProfiles } from '../state.tsx';
+import { useMemo, useRef, type ReactNode } from 'react';
+import { dayPage } from '../lib/almanac.ts';
 import type { Profile } from '../lib/profile.ts';
+import { useProfiles } from '../state.tsx';
 
 export type PageId = 'desk' | 'bazi' | 'ziwei' | 'qimen' | 'fengshui' | 'almanac' | 'naming';
 
-const NAV: { id: PageId; label: string }[] = [
-  { id: 'desk', label: '案头' },
+const LEFT: { id: PageId; label: string }[] = [
   { id: 'bazi', label: '八字' },
   { id: 'ziwei', label: '紫微' },
   { id: 'qimen', label: '奇门' },
-  { id: 'fengshui', label: '风水' },
+];
+const RIGHT: { id: PageId; label: string }[] = [
+  { id: 'fengshui', label: '户型' },
   { id: 'almanac', label: '黄历' },
   { id: 'naming', label: '起名' },
 ];
@@ -29,6 +30,10 @@ export function Shell({ page, go, children }: { page: PageId; go: (id: PageId) =
   const { profiles, draft, dirty, selectProfile, saveDraft, saveAsNew, removeProfile, importProfiles, patchDraft } = useProfiles();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const today = useMemo(() => {
+    const now = new Date();
+    return dayPage(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  }, []);
 
   function downloadProfiles() {
     const blob = new Blob([JSON.stringify(profiles, null, 2)], { type: 'application/json' });
@@ -47,53 +52,62 @@ export function Shell({ page, go, children }: { page: PageId; go: (id: PageId) =
     importProfiles(list as Profile[]);
   }
 
+  function tabs(items: { id: PageId; label: string }[]) {
+    return items.map((item) => (
+      <button
+        key={item.id}
+        className={`tab ${page === item.id ? 'on' : ''}`}
+        aria-current={page === item.id ? 'page' : undefined}
+        onClick={() => go(item.id)}
+      >
+        {item.label}
+      </button>
+    ));
+  }
+
   return (
     <div className="shell">
       <header className="topnav">
-        <button className="brand" onClick={() => go('desk')} title="回到案头">
-          <Mark size={22} />
-          <b className="serif">揆象</b>
+        <button className="today-card" onClick={() => go('almanac')}>
+          <span>今日黄历</span>
+          <b className="serif">{today.lunarText.replace(/^.*年/, '')}</b>
+          <em>宜 {today.yi.slice(0, 2).join(' · ') || '—'}</em>
         </button>
-        <nav className="tabs" aria-label="功能">
-          {NAV.map((item) => (
-            <button
-              key={item.id}
-              className={`tab ${page === item.id ? 'on' : ''}`}
-              aria-current={page === item.id ? 'page' : undefined}
-              onClick={() => go(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
+        <nav className="tabrow left" aria-label="排盘">
+          {tabs(LEFT)}
+        </nav>
+        <button className="plaque" onClick={() => go('desk')}>
+          <strong className="serif">揆象</strong>
+          <em>KUI XIANG</em>
+        </button>
+        <nav className="tabrow right" aria-label="日用">
+          {tabs(RIGHT)}
         </nav>
         <div className="top-actions">
           {dirty && <span className="dirty">未保存</span>}
-          <label className="nav-field">
-            命主
-            <select value={draft.id} onChange={(e) => selectProfile(e.target.value)}>
-              {profiles.length === 0 && <option value={draft.id}>{draft.name || '未保存'}</option>}
-              {profiles.map((item) => (
-                <option key={item.id} value={item.id}>{item.name || '未命名'}</option>
-              ))}
-            </select>
-          </label>
+          <select className="nav-select" value={draft.id} aria-label="当前命例" onChange={(e) => selectProfile(e.target.value)}>
+            {profiles.length === 0 && <option value={draft.id}>{draft.name || '未保存'}</option>}
+            {profiles.map((item) => (
+              <option key={item.id} value={item.id}>{item.name || '未命名'}</option>
+            ))}
+          </select>
           <button className="btn" onClick={saveDraft}>保存</button>
-          <button className="btn ghost" onClick={() => dialogRef.current?.showModal()}>管理</button>
+          <button className="btn line" onClick={() => dialogRef.current?.showModal()}>命例</button>
         </div>
       </header>
       <main className="content">
         <div className="frame">
-          <h1 className="page-title serif">{TITLE[page]}</h1>
+          {page !== 'desk' && <h1 className="page-title serif">{TITLE[page]}</h1>}
           {children}
         </div>
       </main>
       <dialog className="sheet" ref={dialogRef}>
         <header>
-          <strong className="serif">命主</strong>
+          <strong className="serif">命例</strong>
           <button className="btn ghost" onClick={() => dialogRef.current?.close()}>关闭</button>
         </header>
         <div className="body">
-          <p className="note">命主存在这台浏览器的本地存储里，各页共用同一份出生资料。也可以导出成 JSON 文件带走。</p>
+          <p className="note">命例存在这台浏览器里，各页共用。可以导出 JSON 带走。</p>
           <div className="plist">
             {profiles.map((item) => (
               <div key={item.id} className="plist-row">
@@ -104,7 +118,7 @@ export function Shell({ page, go, children }: { page: PageId; go: (id: PageId) =
                 <button className="btn ghost" onClick={() => removeProfile(item.id)}>删除</button>
               </div>
             ))}
-            {profiles.length === 0 && <p className="note">还没有保存的命主。当前案头上的资料仍可继续排盘。</p>}
+            {profiles.length === 0 && <p className="note">还没有保存的命例。</p>}
           </div>
           <div className="form-grid mt">
             <label className="field wide">
@@ -114,14 +128,14 @@ export function Shell({ page, go, children }: { page: PageId; go: (id: PageId) =
           </div>
         </div>
         <footer>
-          <button className="btn line" onClick={saveAsNew}>另存为新命主</button>
+          <button className="btn line" onClick={saveAsNew}>另存为新命例</button>
           <button className="btn ghost" onClick={downloadProfiles}>导出 JSON</button>
           <button className="btn ghost" onClick={() => fileRef.current?.click()}>导入 JSON</button>
           <input
             ref={fileRef}
+            hidden
             type="file"
             accept="application/json"
-            hidden
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) void onImport(file).catch((err: unknown) => {
