@@ -99,7 +99,7 @@ export function LiuyaoPage() {
   const originalLines: Yao[] | { yang: boolean }[] = chart?.lines ?? blankLines();
 
   return (
-    <div className="page stack">
+    <div className="workbench">
       <section className="panel cast-panel">
         <div className="cast-bar">
           <div className={`coin-stage ${busy ? 'is-live' : ''}`} aria-hidden="true">
@@ -130,7 +130,7 @@ export function LiuyaoPage() {
           </div>
         )}
       </section>
-
+      <div className="stack">
       <div className="hex-board">
         <HexColumn
           role="本卦"
@@ -193,6 +193,7 @@ export function LiuyaoPage() {
           <ReadingPanel reading={readLiuyao(chart)} />
         </div>
       )}
+      </div>
     </div>
   );
 }

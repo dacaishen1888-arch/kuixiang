@@ -1,6 +1,7 @@
 import type { BaziChart, Pillar } from './bazi.ts';
 import { lifePalaceBranch, minorLimit } from './life-pace.ts';
 import { qiongtong } from './qiongtong.ts';
+import { isChong, isHalfSanhe } from './relations.ts';
 import { block, type Reading } from './reading.ts';
 
 const STEMS = '甲乙丙丁戊己庚辛壬癸';
@@ -207,8 +208,11 @@ function luckLines(chart: BaziChart, year: number): string[] {
   const day = chart.pillars[2]?.gan ?? '';
   const yunGod = tenGod(day, yun.ganZhi[0] ?? '');
   const flowGod = flow ? tenGod(day, flow.ganZhi[0] ?? '') : '';
+  const dayZhi = chart.pillars[2]?.zhi ?? '';
+  const yunZhi = yun.ganZhi[1] ?? '';
+  const link = isHalfSanhe(dayZhi, yunZhi) ? `日支${dayZhi}与大运${yunZhi}为半三合，中神在内，干支合看。` : isChong(dayZhi, yunZhi) ? `日支${dayZhi}冲大运${yunZhi}，这一柱不拆开论。` : '大运干支合看，不把天干、地支截成两截。';
   return [
-    `当前大运${yun.ganZhi}，${yun.startYear}至${yun.endYear}年，${yun.startAge}至${yun.endAge}岁。天干${yun.ganZhi[0]}对日主是${yunGod || '未定'}。${GOD_TEXT[yunGod] ?? '这步大运按天干的十神看主题。'}`,
+    `当前大运${yun.ganZhi}，${yun.startYear}至${yun.endYear}年，${yun.startAge}至${yun.endAge}岁。天干${yun.ganZhi[0]}对日主是${yunGod || '未定'}。${GOD_TEXT[yunGod] ?? '这步大运按天干的十神看主题。'}${link}`,
     flow
       ? `${year}流年${flow.ganZhi}，天干是${flowGod || '未定'}。流年只改这一年的主题，不改原局的旺衰。`
       : `${year}的流年未列入这步大运。`,

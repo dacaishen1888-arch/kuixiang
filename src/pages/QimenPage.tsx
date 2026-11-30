@@ -35,7 +35,7 @@ export function QimenPage() {
   }
 
   return (
-    <div className="page">
+    <div className="workbench">
       <aside className="panel stack no-print">
         <div className="timebar">
           <label className="field">年<input type="number" value={time.year} onChange={(e) => set('year', Number(e.target.value))} /></label>

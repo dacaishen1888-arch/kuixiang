@@ -68,7 +68,7 @@ export function ZiweiPage() {
   const chart = result.chart;
 
   return (
-    <div className="page">
+    <div className="workbench">
       <aside className="panel stack no-print">
         <BirthForm value={draft} onChange={patchDraft}>
           <label className="field">

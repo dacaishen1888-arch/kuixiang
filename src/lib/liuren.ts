@@ -8,6 +8,15 @@ const LODGE: Record<string, string> = { 甲: '寅', 乙: '辰', 丙: '巳', 丁:
 const HE: Record<string, string> = { 甲: '己', 己: '甲', 乙: '庚', 庚: '乙', 丙: '辛', 辛: '丙', 丁: '壬', 壬: '丁', 戊: '癸', 癸: '戊' };
 const XING: Record<string, string> = { 子: '卯', 卯: '子', 寅: '巳', 巳: '申', 申: '寅', 丑: '戌', 戌: '未', 未: '丑', 辰: '辰', 午: '午', 酉: '酉', 亥: '亥' };
 const EIGHT = new Set(['甲寅', '庚申', '丁未', '己未', '癸丑', '壬子', '丙午', '辛酉']);
+const GENERALS = ['贵人', '螣蛇', '朱雀', '六合', '勾陈', '青龙', '天空', '白虎', '太常', '玄武', '太阴', '天后'];
+const NOBLE: Record<string, [string, string]> = {
+  甲: ['丑', '未'], 戊: ['丑', '未'], 庚: ['丑', '未'],
+  乙: ['子', '申'], 己: ['子', '申'],
+  丙: ['亥', '酉'], 丁: ['亥', '酉'],
+  壬: ['巳', '卯'], 癸: ['巳', '卯'],
+  辛: ['午', '寅'],
+};
+const DAY_HOURS = new Set(['卯', '辰', '巳', '午', '未', '申']);
 
 export type Lesson = { lower: string; upper: string; ke: '贼' | '克' | '' };
 export type Transmit = { name: string; branches: [string, string, string]; note: string };
@@ -78,6 +87,11 @@ function chain(plate: Record<string, string>, first: string): [string, string, s
 
 export function transmit(dayStem: string, dayBranch: string, plate: Record<string, string>): Transmit {
   const lessons = lessonsOf(dayStem, dayBranch, plate);
+  const fan = Object.entries(plate).every(([earth, heaven]) => idx(heaven) === (idx(earth) + 6) % 12);
+  if (fan) {
+    const first = lessons.find((item) => item.ke)?.upper ?? at(idx(dayBranch) + 6);
+    return { name: '反吟', branches: chain(plate, first), note: '天地盘对冲。有克取克，无克取支冲。' };
+  }
   const zei = lessons.filter((item) => item.ke === '贼');
   const ke = lessons.filter((item) => item.ke === '克');
   const pool = zei.length ? zei : ke;
@@ -105,11 +119,6 @@ export function transmit(dayStem: string, dayBranch: string, plate: Record<strin
     const mid = XING[start] ?? start;
     const end = XING[mid] === mid ? at(idx(mid) + 6) : (XING[mid] ?? mid);
     return { name: '伏吟', branches: [start, mid, end], note: '天地盘同位。阳日自干上起，阴日自支刑起。' };
-  }
-  const fan = Object.entries(plate).every(([earth, heaven]) => idx(heaven) === (idx(earth) + 6) % 12);
-  if (fan) {
-    const first = lessons.find((item) => item.ke)?.upper ?? at(idx(dayBranch) + 6);
-    return { name: '反吟', branches: chain(plate, first), note: '天地盘对冲。有克取克，无克取支冲。' };
   }
   const uppers = [lessons[0], lessons[2]].filter(Boolean) as Lesson[];
   const hao = uppers.filter((item) => controls(item.upper, dayBranch) || controls(item.upper, LODGE[dayStem] ?? '寅'));
@@ -143,6 +152,16 @@ export function transmit(dayStem: string, dayBranch: string, plate: Record<strin
   return { name: '昂星', branches: [first, mid, end], note: yang ? '阳日取酉上神为初传。' : '阴日取酉下神为初传。' };
 }
 
+/** 十二天将。昼贵顺布，夜贵逆布。键是天盘地支。 */
+export function skyGenerals(dayStem: string, hourBranch: string): Record<string, string> {
+  const day = DAY_HOURS.has(hourBranch);
+  const start = NOBLE[dayStem]?.[day ? 0 : 1] ?? '丑';
+  const dir = day ? 1 : -1;
+  const map: Record<string, string> = {};
+  for (let i = 0; i < 12; i++) map[at(idx(start) + dir * i)] = GENERALS[i] ?? '贵人';
+  return map;
+}
+
 export function monthGeneral(monthBranch: string): string {
   const map: Record<string, string> = { 寅: '亥', 卯: '戌', 辰: '酉', 巳: '申', 午: '未', 未: '午', 申: '巳', 酉: '辰', 戌: '卯', 亥: '寅', 子: '丑', 丑: '子' };
   return map[monthBranch] ?? '亥';
@@ -151,7 +170,15 @@ export function monthGeneral(monthBranch: string): string {
 export function castLiuren(dayStem: string, dayBranch: string, monthBranch: string, hourBranch: string) {
   const general = monthGeneral(monthBranch);
   const plate = heavenPlate(general, hourBranch);
-  return { general, plate, lessons: lessonsOf(dayStem, dayBranch, plate), transmit: transmit(dayStem, dayBranch, plate) };
+  return {
+    dayStem,
+    hourBranch,
+    general,
+    plate,
+    lessons: lessonsOf(dayStem, dayBranch, plate),
+    transmit: transmit(dayStem, dayBranch, plate),
+    generals: skyGenerals(dayStem, hourBranch),
+  };
 }
 
 export function readLiuren(chart: ReturnType<typeof castLiuren>): Reading {

@@ -4,7 +4,7 @@ import { ResultActions } from '../components/ResultActions.tsx';
 import { natalChart, readNatal, cityLatitude, type HouseSystem } from '../lib/astrochart.ts';
 import { candlesOf } from '../lib/kline.ts';
 import { castLiuren, readLiuren } from '../lib/liuren.ts';
-import { drawLeno, readLeno } from '../lib/lenormand.ts';
+import { LENO, drawLeno, lenoArt, readLeno } from '../lib/lenormand.ts';
 import { castByNumbers, castByText, castByTime, readMei } from '../lib/meihua.ts';
 import { readingText } from '../lib/reading.ts';
 import { chartBazi } from '../lib/bazi.ts';
@@ -86,6 +86,7 @@ export function LiurenPage() {
           <h2 className="serif">{chart.transmit.name}</h2>
           <p>三传 {chart.transmit.branches.join(' · ')}</p>
           <p className="note">{chart.lessons.map((item) => `${item.lower}上${item.upper}${item.ke}`).join(' / ')}</p>
+          <p className="note">天将 {Object.entries(chart.generals).map(([branch, name]) => `${branch}${name}`).join(' ')}</p>
         </article>
         <ReadingPanel reading={reading} />
       </Pane>
@@ -129,7 +130,7 @@ export function LenoPage() {
         <div className={spread === '九宫' ? 'house-grid' : 'hero-cards'}>
           {cards.map((card, index) => (
             <article key={`${card.name}${index}`}>
-              <svg viewBox="0 0 80 48" className="card-art" aria-hidden="true"><rect x="2" y="2" width="76" height="44" fill="none" stroke="#c9a464" /><text x="40" y="28" textAnchor="middle" fill="#e3c98d" fontSize="12">{card.name}</text></svg>
+              <svg viewBox="0 0 80 48" className="card-art" aria-hidden="true"><rect x="2" y="2" width="76" height="44" fill="none" stroke="#c9a464" /><path d={lenoArt(LENO.findIndex((item) => item.name === card.name))} fill="none" stroke="#e3c98d" /></svg>
               <b className="serif">{card.name}</b>
               <p>{card.text}</p>
             </article>
@@ -190,11 +191,24 @@ function ChartWheel({ chart }: { chart: ReturnType<typeof natalChart> }) {
         const [x, y] = pt(cusp, 150);
         return <line key={index} x1="160" y1="160" x2={x} y2={y} stroke="rgba(201,164,100,.45)" />;
       })}
+      {chart.houses.map((cusp, index) => {
+        const [x, y] = pt(cusp + 8, 124);
+        return <text key={`h${index}`} x={x} y={y} textAnchor="middle" fill="#c9a464" fontSize="10">{index + 1}</text>;
+      })}
+      {chart.aspects.slice(0, 10).map((aspect) => {
+        const left = chart.planets.find((item) => item.name === aspect.a);
+        const right = chart.planets.find((item) => item.name === aspect.b);
+        if (!left || !right) return null;
+        const [x1, y1] = pt(left.lon, 78);
+        const [x2, y2] = pt(right.lon, 78);
+        return <line key={`${aspect.a}${aspect.b}${aspect.name}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={aspect.name === '冲' || aspect.name === '刑' ? '#c45c48' : '#8ea8a4'} strokeWidth="0.6" />;
+      })}
       {chart.planets.map((planet) => {
-        const [x, y] = pt(planet.lon, 128);
+        const [x, y] = pt(planet.lon, 96);
         return <text key={planet.name} x={x} y={y} textAnchor="middle" fill="#f4efe4" fontSize="11">{planet.name.slice(0, 1)}</text>;
       })}
-      <text x="160" y="164" textAnchor="middle" fill="#e3c98d" fontSize="12">上升 {Math.round(chart.asc)}°</text>
+      <text x="160" y="156" textAnchor="middle" fill="#e3c98d" fontSize="11">升 {Math.round(chart.asc)}°</text>
+      <text x="160" y="172" textAnchor="middle" fill="#e3c98d" fontSize="11">顶 {Math.round(chart.mc)}°</text>
     </svg>
   );
 }
@@ -252,6 +266,7 @@ export function KlinePage() {
   const text = rows.map((row) => `${row.year} ${row.ganZhi} 收${row.close} ${row.reason}`).join('\n');
   return (
     <Pane text={text} file="揆象-人生K线.png">
+      <p className="note">悬停某一根看当年理由与化解。导出图片含盘面和当前这一年。</p>
       <svg viewBox={`0 0 ${Math.max(rows.length * 14, 320)} 220`} className="kline" role="img" aria-label="人生K线">
         {rows.map((row, index) => {
           const x = 20 + index * 14;

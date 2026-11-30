@@ -57,6 +57,22 @@ export function drawLeno(seed: number, count: number) {
   return order.slice(0, count).map((id) => LENO[id] ?? LENO[0]);
 }
 
+export function lenoArt(index: number): string {
+  const n = ((index % 36) + 36) % 36;
+  const a = 12 + (n % 9) * 3;
+  const b = 10 + ((n * 5) % 13) * 2;
+  const c = 22 + ((n * 7) % 8) * 4;
+  const motifs = [
+    `M${a} 40 L40 6 L${80 - a} 40 Z M40 16 V34`,
+    `M14 ${b} H66 M14 ${b + 8} H${c} M14 ${Math.min(42, b + 16)} H${a + 24}`,
+    `M40 6 C${a} ${b} ${c} 36 40 42 M${a} 40 H${80 - a}`,
+    `M${a} 8 V40 M${Math.min(68, a + 14)} 8 V40 M${Math.min(72, a + 28)} 14 V36`,
+    `M20 ${b} A${10 + (n % 7)} ${8 + (n % 5)} 0 1 ${(n % 2)} ${58 - (n % 9)} ${b}`,
+    `M${a} ${b} L40 8 L${80 - (n % 15)} 24 L40 42 Z`,
+  ];
+  return `${motifs[n % motifs.length] ?? motifs[0]} M${6 + n} 44 h2`;
+}
+
 export function readLeno(cards: { name: string; text: string }[], spread: '三张' | '九宫'): Reading {
   const lines = cards.map((card, index) => `第 ${index + 1} 张${card.name}：${card.text}`);
   return {

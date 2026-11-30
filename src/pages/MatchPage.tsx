@@ -19,11 +19,13 @@ export function MatchPage() {
   const result = useMemo(() => matchCharts(profileToBirth(left), profileToBirth(right)), [left, right]);
   const reading = useMemo(() => readMatch(profileToBirth(left), profileToBirth(right)), [left, right]);
   return (
-    <div className="page stack">
+    <div className="workbench">
+      <div className="stack">
       <p className="note">两边都用同一套八字。分数只比较年支、日干、五行与纳音，供对照，不作婚断。</p>
       <div className="match-grid">
         <PersonForm title="甲方" value={left} onChange={setLeft} />
         <PersonForm title="乙方" value={right} onChange={setRight} />
+      </div>
       </div>
       <div ref={sheetRef} className="stack">
       <div className="section-title">

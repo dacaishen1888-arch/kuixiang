@@ -2,11 +2,14 @@ import { useMemo, useRef, useState } from 'react';
 import { BirthForm } from '../components/BirthForm.tsx';
 import { ResultActions } from '../components/ResultActions.tsx';
 import { chartBazi, type BaziChart, type Pillar } from '../lib/bazi.ts';
+import { crossRead } from '../lib/cross.ts';
+import { chartZiwei } from '../lib/ziwei.ts';
 import { readBazi } from '../lib/read-bazi.ts';
 import { readingText } from '../lib/reading.ts';
 import { BrandCaption } from '../components/Logo.tsx';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { exportNode } from '../lib/export-png.ts';
+import { lifePalaceBranch, minorLimit } from '../lib/life-pace.ts';
 import { profileToBirth } from '../lib/profile.ts';
 import { useProfiles } from '../state.tsx';
 
@@ -54,9 +57,17 @@ export function BaziPage() {
   const auto = chart?.daYun.find((row) => row.ganZhi && year >= row.startYear && year <= row.endYear)?.index ?? 1;
   const current = chart?.daYun.find((row) => row.index === (picked ?? auto)) ?? chart?.daYun[1];
   const maxScore = chart ? Math.max(...Object.values(chart.strength.scores), 1) : 1;
+  const cross = useMemo(() => {
+    if (!chart) return null;
+    try {
+      return crossRead(chart, chartZiwei(profileToBirth(draft), year));
+    } catch {
+      return null;
+    }
+  }, [chart, draft, year]);
 
   return (
-    <div className="page">
+    <div className="workbench">
       <aside className="panel no-print">
         <BirthForm value={draft} onChange={patchDraft} />
       </aside>
@@ -71,8 +82,9 @@ export function BaziPage() {
             <div ref={ref}>
               <BrandCaption kicker="八字" detail={chart.clockText} />
               <div className="facts">
-                <span className="fact">排盘时刻 <b>{chart.solarText}</b></span>
-                {chart.deltaMinutes != null && <span className="fact">真太阳时修正 <b>{chart.deltaMinutes} 分钟</b></span>}
+                <span className="fact">钟表时 <b>{chart.clockText}</b></span>
+                <span className="fact">排盘用时 <b>{chart.solarText}</b></span>
+                {chart.deltaMinutes != null && <span className="fact">真太阳时 {chart.deltaMinutes > 0 ? '加' : '减'} <b>{Math.abs(chart.deltaMinutes)} 分钟</b></span>}
                 <span className="fact">{chart.ziHour === 'same-day' ? '夜子时日柱算当天' : '夜子时日柱算次日'}</span>
                 <span className="fact">日空 <b>{chart.dayXunKong}</b></span>
               </div>
@@ -99,6 +111,7 @@ export function BaziPage() {
               <div className="panel mt">
                 <div className="section-title">
                   <h2 className="serif">大运 · {chart.yunLabel}</h2>
+                  <span className="note">命宫 {lifePalaceBranch(chart.pillars[1]?.zhi ?? '', chart.pillars[3]?.zhi ?? '')} · 小限 {minorLimit(lifePalaceBranch(chart.pillars[1]?.zhi ?? '', chart.pillars[3]?.zhi ?? ''), Math.max(1, year - draft.year), draft.gender)}</span>
                   <span className="note">出生后 {chart.start.years}年{chart.start.months}个月{chart.start.days}天{chart.start.hours}小时起运，约 {chart.start.solarText}</span>
                 </div>
                 <div className="dayun">
@@ -121,6 +134,15 @@ export function BaziPage() {
                   </table>
                 )}
               </div>
+              {cross && (
+                <section className="panel mt">
+                  <h2 className="serif">八字与紫微 · 置信度{cross.confidence}</h2>
+                  <p className="note">{cross.note}</p>
+                  {cross.dims.map((item) => (
+                    <p key={item.name}><b>{item.name}</b> {item.agree ? '可信度高' : '不确定'}。八字：{item.bazi}。紫微：{item.ziwei}。</p>
+                  ))}
+                </section>
+              )}
               <ReadingPanel reading={readBazi(chart)} />
             </div>
           </>

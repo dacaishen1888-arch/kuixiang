@@ -50,10 +50,40 @@ function midheaven(ramc: number, eps = 23.439291): number {
   return norm((Math.atan2(Math.sin(r), Math.cos(r) * Math.cos(e)) * 180) / Math.PI);
 }
 
-function placidusCusps(asc: number, mc: number): number[] {
-  const houses = Array.from({ length: 12 }, (_, i) => norm(asc + i * 30));
+function eclipticFrom(ra: number, dec: number, eps: number): number {
+  const y = Math.sin(ra) * Math.cos(eps) + Math.tan(dec) * Math.sin(eps);
+  return norm((Math.atan2(y, Math.cos(ra)) * 180) / Math.PI);
+}
+
+function placidusCusps(ramcDeg: number, latDeg: number, asc: number, mc: number, epsDeg = 23.439291): number[] {
+  const deg = Math.PI / 180;
+  const ramc = ramcDeg * deg;
+  const lat = Math.max(-66, Math.min(66, latDeg)) * deg;
+  const eps = epsDeg * deg;
+  function pole(offset: number): number {
+    let ra = ramc + offset;
+    for (let i = 0; i < 30; i++) {
+      const dec = Math.atan(Math.sin(ra) * Math.tan(eps));
+      const ad = Math.asin(Math.max(-1, Math.min(1, Math.tan(lat) * Math.tan(dec))));
+      ra = ramc + offset + ad;
+    }
+    const dec = Math.atan(Math.sin(ra) * Math.tan(eps));
+    return eclipticFrom(ra, dec, eps);
+  }
+  const q = Math.PI / 2;
+  const houses = Array.from({ length: 12 }, () => 0);
+  houses[0] = asc;
   houses[9] = mc;
   houses[3] = norm(mc + 180);
+  houses[6] = norm(asc + 180);
+  houses[10] = pole(q / 3);
+  houses[11] = pole((q * 2) / 3);
+  houses[1] = pole(Math.PI - (q * 2) / 3);
+  houses[2] = pole(Math.PI - q / 3);
+  houses[4] = norm((houses[10] ?? 0) + 180);
+  houses[5] = norm((houses[11] ?? 0) + 180);
+  houses[7] = norm((houses[1] ?? 0) + 180);
+  houses[8] = norm((houses[2] ?? 0) + 180);
   return houses;
 }
 
@@ -80,7 +110,7 @@ export function natalChart(date: Date, longitude: number, latitude: number, syst
   const mc = midheaven(ramc);
   const houses = system === 'whole'
     ? Array.from({ length: 12 }, (_, i) => norm(Math.floor(asc / 30) * 30 + i * 30))
-    : placidusCusps(asc, mc);
+    : placidusCusps(ramc, latitude, asc, mc);
   const planets = BODIES.map((body, index) => {
     const lon = norm(body === Body.Sun ? SunPosition(date).elon : EclipticLongitude(body, date));
     return { name: NAMES[index] ?? '星', lon, sign: signOf(lon), house: houseOf(lon, houses, system, asc) };

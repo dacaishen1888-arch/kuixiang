@@ -4,12 +4,12 @@ import { natalChart } from './astrochart.ts';
 import { candlesOf } from './kline.ts';
 import { chartBazi } from './bazi.ts';
 import { lifePalaceBranch, minorLimit } from './life-pace.ts';
-import { castLiuren, heavenPlate, transmit } from './liuren.ts';
+import { castLiuren, heavenPlate, skyGenerals, transmit } from './liuren.ts';
 import { castByNumbers, castByText, castByTime } from './meihua.ts';
 import { qiongtong } from './qiongtong.ts';
 import { isHalfSanhe } from './relations.ts';
 import { castXiao } from './xiaoliuren.ts';
-import { LENO, drawLeno } from './lenormand.ts';
+import { LENO, drawLeno, lenoArt } from './lenormand.ts';
 import { profileToBirth, SAMPLE_PROFILE } from './profile.ts';
 
 describe('半三合与调候', () => {
@@ -48,9 +48,22 @@ describe('新占', () => {
     expect(fu.name).toBe('伏吟');
     const fan = transmit('甲', '子', heavenPlate('午', '子'));
     expect(['反吟', '贼克', '元首', '比用', '涉害']).toContain(fan.name);
-    const sample = castLiuren('甲', '子', '寅', '午');
-    expect(sample.general).toBe('亥');
-    expect(sample.transmit.branches).toHaveLength(3);
+    const ancient = castLiuren('甲', '子', '寅', '申');
+    expect(ancient.general).toBe('亥');
+    expect(ancient.transmit.branches.join('')).toBe('申亥寅');
+    expect(['贼克', '元首']).toContain(ancient.transmit.name);
+    const opposed = transmit('甲', '子', heavenPlate('午', '子'));
+    expect(opposed.name).toBe('反吟');
+    expect(skyGenerals('甲', '巳')['丑']).toBe('贵人');
+    const seen = new Set<string>();
+    const stems = '甲乙丙丁戊己庚辛壬癸';
+    const branches = '子丑寅卯辰巳午未申酉戌亥';
+    for (const stem of stems) for (const day of branches) for (const month of branches) for (const hour of branches) {
+      seen.add(castLiuren(stem, day, month, hour).transmit.name);
+    }
+    for (const name of ['贼克', '比用', '涉害', '蒿矢', '昂星', '别责', '八专', '伏吟', '反吟']) {
+      expect(seen.has(name)).toBe(true);
+    }
   });
 
   it('小六壬正月初一子时落在大安', () => {
@@ -59,6 +72,7 @@ describe('新占', () => {
 
   it('雷诺曼三十六张且同一种子稳定', () => {
     expect(LENO).toHaveLength(36);
+    expect(new Set(LENO.map((_, index) => lenoArt(index))).size).toBe(36);
     expect(drawLeno(9, 9).map((card) => card.name)).toEqual(drawLeno(9, 9).map((card) => card.name));
   });
 
@@ -69,6 +83,9 @@ describe('新占', () => {
     const chart = natalChart(new Date(Date.UTC(1990, 4, 15, 2, 30)), 121.47, 31.23, 'whole');
     expect(chart.planets[0]?.sign).toBe('金牛');
     expect(chart.planets).toHaveLength(10);
+    const placed = natalChart(new Date(Date.UTC(1990, 4, 15, 2, 30)), 121.47, 31.23, 'placidus');
+    expect(Math.round(placed.houses[9])).toBe(Math.round(placed.mc));
+    expect(placed.aspects.length).toBeGreaterThan(0);
     const rows = candlesOf(chartBazi(profileToBirth(SAMPLE_PROFILE)));
     expect(rows.length).toBeGreaterThan(10);
     expect(rows[0]?.high).toBeGreaterThanOrEqual(rows[0]?.low ?? 0);
