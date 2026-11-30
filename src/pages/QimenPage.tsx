@@ -9,6 +9,8 @@ import { readingText } from '../lib/reading.ts';
 import { BrandCaption } from '../components/Logo.tsx';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { useProfiles } from '../state.tsx';
+import { scrollToResult } from '../lib/viewport.ts';
+import { SolarWhen } from '../components/SolarWhen.tsx';
 
 function nowTime(): CivilTime {
   const now = new Date();
@@ -37,23 +39,34 @@ export function QimenPage() {
   return (
     <div className="workbench">
       <aside className="panel stack no-print">
-        <div className="timebar">
-          <label className="field">年<input type="number" value={time.year} onChange={(e) => set('year', Number(e.target.value))} /></label>
-          <label className="field">月<input type="number" value={time.month} onChange={(e) => set('month', Number(e.target.value))} /></label>
-          <label className="field">日<input type="number" value={time.day} onChange={(e) => set('day', Number(e.target.value))} /></label>
-          <label className="field">时<input type="number" value={time.hour} onChange={(e) => set('hour', Number(e.target.value))} /></label>
-          <label className="field">分<input type="number" value={time.minute} onChange={(e) => set('minute', Number(e.target.value))} /></label>
-        </div>
+        <SolarWhen
+          year={time.year}
+          month={time.month}
+          day={time.day}
+          hour={time.hour}
+          minute={time.minute}
+          onChange={(patch) => setTime((prev) => ({ ...prev, ...patch }))}
+        >
+          <div className="timebar">
+            <label className="field">年<input type="number" value={time.year} onChange={(e) => set('year', Number(e.target.value))} /></label>
+            <label className="field">月<input type="number" value={time.month} onChange={(e) => set('month', Number(e.target.value))} /></label>
+            <label className="field">日<input type="number" value={time.day} onChange={(e) => set('day', Number(e.target.value))} /></label>
+            <label className="field">时<input type="number" value={time.hour} onChange={(e) => set('hour', Number(e.target.value))} /></label>
+            <label className="field">分<input type="number" value={time.minute} onChange={(e) => set('minute', Number(e.target.value))} /></label>
+          </div>
+        </SolarWhen>
+        <button type="button" className="btn mobile-only" onClick={scrollToResult}>查看盘面</button>
         <div className="actions">
-        <button className="btn" onClick={() => setTime(nowTime())}>用现在</button>
+        <button className="btn" onClick={() => { setTime(nowTime()); scrollToResult(); }}>用现在</button>
         <button className="btn ghost" onClick={() => {
           const moment = resolveMoment(profileToBirth(draft));
           setTime(moment.used);
+          scrollToResult();
         }}>用命主时刻</button>
         </div>
         <p className="note">时刻按北京时间。命主若填了农历或真太阳时，这里会改成换算后的公历时刻。</p>
       </aside>
-      <div>
+      <div id="result">
         {chart.error && <div className="error">{chart.error}</div>}
         {data && (
           <>
@@ -76,6 +89,7 @@ export function QimenPage() {
                 <span className="fact">时马 <b>{data.horseHour}</b></span>
                 <span className="fact">日马 <b>{data.horseDay}</b></span>
               </div>
+              <p className="phone-note">九宫按屏宽排列，字多时在格子里换行。</p>
               <div className="qimen">
                 {QIMEN_GRID.map((id) => {
                   const cell = byPalace.get(id);

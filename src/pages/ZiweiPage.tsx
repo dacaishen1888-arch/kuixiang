@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { useChartScroll } from '../lib/viewport.ts';
 import { BirthForm } from '../components/BirthForm.tsx';
 import { exportNode } from '../lib/export-png.ts';
 import { profileToBirth } from '../lib/profile.ts';
@@ -54,6 +55,7 @@ function PalaceCard({ palace, flow, decadal, triad, onPick }: { palace: PalaceVi
 
 export function ZiweiPage() {
   const { draft, patchDraft } = useProfiles();
+  useChartScroll();
   const ref = useRef<HTMLDivElement>(null);
   const [flowYear, setFlowYear] = useState(() => new Date().getFullYear());
   const [fixLeap, setFixLeap] = useState(true);
@@ -82,7 +84,7 @@ export function ZiweiPage() {
           <button type="button" className="hint" title="紫微按农历排，正月初一换年。夜子时若选算次日，23点之后按下一天排。">说明</button>
         </BirthForm>
       </aside>
-      <div>
+      <div id="result">
         {result.error && <div className="error">{result.error}</div>}
         {chart && (
           <>
@@ -90,6 +92,7 @@ export function ZiweiPage() {
               <h2 className="serif">{chart.fiveElements} · 命宫{chart.soulPalace}</h2>
               <ResultActions text={`${ziweiText(chart)}\n\n${readingText(readZiwei(chart))}`} onExport={() => ref.current && void exportNode(ref.current, `揆象-紫微-${draft.name}.png`)} />
             </div>
+            <p className="phone-note">左右滑动查看十二宫。</p>
             <div className="ziwei-scroll" ref={ref}>
               <BrandCaption kicker="紫微斗数" detail={`${chart.solarDate} ${chart.time}`} />
               <div className="ziwei">

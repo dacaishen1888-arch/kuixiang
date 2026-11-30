@@ -7,6 +7,7 @@ import { matchCharts } from '../lib/match.ts';
 import { SAMPLE_PROFILE, profileToBirth, type Profile } from '../lib/profile.ts';
 import { readMatch } from '../lib/read-match.ts';
 import { readingText } from '../lib/reading.ts';
+import { SolarWhen } from '../components/SolarWhen.tsx';
 
 function person(seed: Partial<Profile>): Profile {
   return { ...SAMPLE_PROFILE, id: 'match', ...seed };
@@ -27,7 +28,7 @@ export function MatchPage() {
         <PersonForm title="乙方" value={right} onChange={setRight} />
       </div>
       </div>
-      <div ref={sheetRef} className="stack">
+      <div ref={sheetRef} className="stack" id="result">
       <div className="section-title">
         <h2 className="serif">对照</h2>
         <ResultActions
@@ -72,12 +73,14 @@ function PersonForm({ title, value, onChange }: { title: string; value: Profile;
           </select>
         </label>
       </div>
-      <div className="row">
-        <label className="field">年<input type="number" value={value.year} onChange={(e) => patch({ year: Number(e.target.value) })} /></label>
-        <label className="field">月<input type="number" value={value.month} onChange={(e) => patch({ month: Number(e.target.value) })} /></label>
-        <label className="field">日<input type="number" value={value.day} onChange={(e) => patch({ day: Number(e.target.value) })} /></label>
-        <label className="field">时<input type="number" value={value.hour} onChange={(e) => patch({ hour: Number(e.target.value) })} /></label>
-      </div>
+      <SolarWhen year={value.year} month={value.month} day={value.day} hour={value.hour} minute={value.minute} onChange={patch}>
+        <div className="row">
+          <label className="field">年<input type="number" value={value.year} onChange={(e) => patch({ year: Number(e.target.value) })} /></label>
+          <label className="field">月<input type="number" value={value.month} onChange={(e) => patch({ month: Number(e.target.value) })} /></label>
+          <label className="field">日<input type="number" value={value.day} onChange={(e) => patch({ day: Number(e.target.value) })} /></label>
+          <label className="field">时<input type="number" value={value.hour} onChange={(e) => patch({ hour: Number(e.target.value) })} /></label>
+        </div>
+      </SolarWhen>
     </fieldset>
   );
 }

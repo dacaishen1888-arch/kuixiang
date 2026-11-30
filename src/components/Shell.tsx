@@ -17,6 +17,7 @@ export function Shell({ page, go, children }: { page: PageId; go: (id: PageId) =
   const [open, setOpen] = useState<string | null>(null);
   const [cases, setCases] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  const [drawerGroup, setDrawerGroup] = useState<string | null>(null);
   const hoverable = useMemo(() => typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches, []);
   const today = useMemo(() => {
     const now = new Date();
@@ -40,6 +41,25 @@ export function Shell({ page, go, children }: { page: PageId; go: (id: PageId) =
     setDrawer(false);
     setCases(false);
   }, [page]);
+
+  useEffect(() => {
+    if (!drawer) return;
+    const y = window.scrollY;
+    document.body.classList.add('nav-lock');
+    document.body.style.top = `-${y}px`;
+    const node = drawerGroup ? document.getElementById(`drawer-${drawerGroup}`) : null;
+    node?.scrollIntoView({ block: 'start' });
+    return () => {
+      document.body.classList.remove('nav-lock');
+      document.body.style.top = '';
+      window.scrollTo(0, y);
+    };
+  }, [drawer, drawerGroup]);
+
+  function openDrawer(group?: string) {
+    setDrawerGroup(group ?? null);
+    setDrawer(true);
+  }
 
   function downloadProfiles() {
     const blob = new Blob([JSON.stringify(profiles, null, 2)], { type: 'application/json' });
@@ -149,9 +169,22 @@ export function Shell({ page, go, children }: { page: PageId; go: (id: PageId) =
               </div>
             )}
           </div>
-          <button className="menu-toggle" aria-label="打开菜单" onClick={() => setDrawer(true)}>菜单</button>
+          <button className="menu-toggle" aria-label="打开菜单" onClick={() => openDrawer()}>
+            <span className="burger" aria-hidden="true" />
+          </button>
         </div>
       </header>
+      <nav className="tabbar" aria-label="分组">
+        {GROUPS.map((group) => (
+          <button
+            key={group.id}
+            className={currentGroup === group.id ? 'on' : ''}
+            onClick={() => openDrawer(group.id)}
+          >
+            {group.label}
+          </button>
+        ))}
+      </nav>
       {drawer && (
         <div className="drawer-back" onClick={() => setDrawer(false)}>
           <aside className="drawer" role="dialog" aria-label="菜单" onClick={(event) => event.stopPropagation()}>
@@ -159,8 +192,11 @@ export function Shell({ page, go, children }: { page: PageId; go: (id: PageId) =
               <strong className="serif">揆象</strong>
               <button className="btn ghost" onClick={() => setDrawer(false)}>关闭</button>
             </header>
+            <button className="drawer-case" onClick={() => { setDrawer(false); dialogRef.current?.showModal(); }}>
+              我的命例{dirty ? ' · 未保存' : ''}
+            </button>
             {GROUPS.map((group) => (
-              <section key={group.id}>
+              <section key={group.id} id={`drawer-${group.id}`}>
                 <h2>{group.label}</h2>
                 {group.items.map((item) => (
                   <button key={item.id} className={page === item.id ? 'on' : ''} onClick={() => choose(item.id)}>

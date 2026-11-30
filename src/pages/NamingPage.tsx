@@ -10,6 +10,7 @@ import { BrandCaption } from '../components/Logo.tsx';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { readNaming } from '../lib/read-extra.ts';
 import { readingText } from '../lib/reading.ts';
+import { scrollToResult } from '../lib/viewport.ts';
 
 function ScoreBlock({ score }: { score: NameScore }) {
   return (
@@ -90,13 +91,17 @@ export function NamingPage() {
         <button
           className="btn"
           disabled={!draft.surname}
-          onClick={() => advice.data && setResults(generateNames(draft.surname, draft.gender, length, advice.data.favored, advice.data.avoid))}
+          onClick={() => {
+            if (!advice.data) return;
+            setResults(generateNames(draft.surname, draft.gender, length, advice.data.favored, advice.data.avoid));
+            scrollToResult();
+          }}
         >
           生成候选
         </button>
         <p className="note">字库是常用字，不是全部汉字。生成时优先用喜用五行的康熙笔画，并避开人格为凶的组合。</p>
       </aside>
-      <div className="stack" ref={ref}>
+      <div className="stack" id="result" ref={ref}>
         {advice.error && <div className="error">{advice.error}</div>}
         {advice.data && (
           <section className="panel">

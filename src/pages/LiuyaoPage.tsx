@@ -5,6 +5,7 @@ import { exportNode } from '../lib/export-png.ts';
 import { castByTime, chartFromLines, coinsToValue, type Hexagram, type LiuYaoChart, type Yao } from '../lib/liuyao.ts';
 import { readLiuyao } from '../lib/read-liuyao.ts';
 import { readingText } from '../lib/reading.ts';
+import { scrollToResult } from '../lib/viewport.ts';
 
 type Face = 2 | 3;
 
@@ -86,6 +87,7 @@ export function LiuyaoPage() {
       const day = castByTime(now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours());
       setChart(chartFromLines(tossed.map((row) => coinsToValue(row)), day.dayStem));
       setBusy(false);
+      scrollToResult();
     }, 880);
   }
 
@@ -93,6 +95,7 @@ export function LiuyaoPage() {
     const now = new Date();
     setCoins([]);
     setChart(castByTime(now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours()));
+    scrollToResult();
   }
 
   const moving = chart?.lines.filter((line) => line.moving) ?? [];
@@ -130,7 +133,7 @@ export function LiuyaoPage() {
           </div>
         )}
       </section>
-      <div className="stack">
+      <div className="stack" id="result">
       <div className="hex-board">
         <HexColumn
           role="本卦"

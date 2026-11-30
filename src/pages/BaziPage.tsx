@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { useChartScroll } from '../lib/viewport.ts';
 import { BirthForm } from '../components/BirthForm.tsx';
 import { ResultActions } from '../components/ResultActions.tsx';
 import { chartBazi, type BaziChart, type Pillar } from '../lib/bazi.ts';
@@ -43,6 +44,7 @@ function PillarCard({ pillar }: { pillar: Pillar }) {
 
 export function BaziPage() {
   const { draft, patchDraft } = useProfiles();
+  useChartScroll();
   const ref = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<number | null>(null);
   const result = useMemo(() => {
@@ -71,7 +73,7 @@ export function BaziPage() {
       <aside className="panel no-print">
         <BirthForm value={draft} onChange={patchDraft} />
       </aside>
-      <div className="stack">
+      <div className="stack" id="result">
         {result.error && <div className="error">{result.error}</div>}
         {chart && (
           <>

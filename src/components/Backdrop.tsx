@@ -22,8 +22,8 @@ export function Backdrop({ prominent = false }: { prominent?: boolean }) {
     const canvas = ref.current;
     if (!canvas) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const narrow = window.matchMedia('(max-width: 760px)').matches;
-    const count = narrow ? 90 : 240;
+    const narrow = window.matchMedia('(max-width: 768px)').matches;
+    const count = narrow ? 28 : 240;
     const stars = Array.from({ length: count }, (_, i) => ({
       x: ((i * 97) % 1000) / 1000,
       y: ((i * 57) % 1000) / 1000,
@@ -37,7 +37,7 @@ export function Backdrop({ prominent = false }: { prominent?: boolean }) {
       px = event.clientX / window.innerWidth - 0.5;
       py = event.clientY / window.innerHeight - 0.5;
     }
-    if (!reduce) window.addEventListener('pointermove', onMove);
+    if (!reduce && !narrow) window.addEventListener('pointermove', onMove);
     function draw(time: number) {
       const node = ref.current;
       const pen = node?.getContext('2d');
@@ -49,7 +49,7 @@ export function Backdrop({ prominent = false }: { prominent?: boolean }) {
         node.height = height;
       }
       pen.clearRect(0, 0, width, height);
-      const shift = reduce ? 0 : 1;
+      const shift = reduce || narrow ? 0 : 1;
       const gx = pen.createLinearGradient(0, height * 0.2, width, height * 0.8);
       gx.addColorStop(0, 'rgba(180, 190, 210, 0)');
       gx.addColorStop(0.45, 'rgba(190, 198, 214, 0.05)');
@@ -57,7 +57,7 @@ export function Backdrop({ prominent = false }: { prominent?: boolean }) {
       pen.fillStyle = gx;
       pen.fillRect(0, 0, width, height);
       for (const star of stars) {
-        const tw = reduce ? 0.55 : 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(time / 900 + star.p * 8));
+        const tw = reduce || narrow ? 0.7 : 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(time / 900 + star.p * 8));
         const x = (star.x + px * 0.015 * shift) * width;
         const y = (star.y + py * 0.01 * shift) * height;
         pen.beginPath();
@@ -65,13 +65,13 @@ export function Backdrop({ prominent = false }: { prominent?: boolean }) {
         pen.arc(x, y, star.r, 0, Math.PI * 2);
         pen.fill();
       }
-      const scale = prominent ? 1 : 0.72;
-      const ox = prominent ? width * 0.08 : width * 0.18;
-      const oy = prominent ? height * 0.04 : height * 0.02;
+      const scale = narrow ? 0.42 : prominent ? 1 : 0.72;
+      const ox = narrow ? 12 : prominent ? width * 0.08 : width * 0.18;
+      const oy = narrow ? 8 : prominent ? height * 0.04 : height * 0.02;
       const pts = DIPPER.map((star) => ({
         name: star.name,
-        x: ox + star.x * width * scale + px * 8 * shift,
-        y: oy + star.y * height * 0.55 * (prominent ? 1.15 : 0.8) + py * 6 * shift,
+        x: narrow ? width * 0.22 + star.x * 140 : ox + star.x * width * scale + px * 8 * shift,
+        y: narrow ? 6 + star.y * 36 : oy + star.y * height * 0.55 * (prominent ? 1.15 : 0.8) + py * 6 * shift,
       }));
       pen.strokeStyle = 'rgba(227, 201, 141, 0.78)';
       pen.lineWidth = prominent ? 1.4 : 1;
@@ -89,23 +89,30 @@ export function Backdrop({ prominent = false }: { prominent?: boolean }) {
       for (const star of pts) {
         pen.beginPath();
         pen.fillStyle = '#f6e7c1';
-        pen.arc(star.x, star.y, prominent ? 2.4 : 1.8, 0, Math.PI * 2);
+        pen.arc(star.x, star.y, narrow ? 1.6 : prominent ? 2.4 : 1.8, 0, Math.PI * 2);
         pen.fill();
+        if (narrow) continue;
         pen.fillStyle = 'rgba(243, 231, 206, 0.9)';
         pen.fillText(star.name, star.x + 6, star.y - 6);
       }
-      pen.fillStyle = 'rgba(214, 206, 186, 0.35)';
-      for (const house of MANSIONS) {
-        pen.beginPath();
-        pen.arc(house.x * width, house.y * height * 0.9, 1.1, 0, Math.PI * 2);
-        pen.fill();
+      if (!narrow) {
+        pen.fillStyle = 'rgba(214, 206, 186, 0.35)';
+        for (const house of MANSIONS) {
+          pen.beginPath();
+          pen.arc(house.x * width, house.y * height * 0.9, 1.1, 0, Math.PI * 2);
+          pen.fill();
+        }
       }
-      if (!reduce) frame = requestAnimationFrame(draw);
+      if (!reduce && !narrow) frame = requestAnimationFrame(draw);
     }
-    frame = requestAnimationFrame(draw);
+    draw(0);
+    if (!reduce && !narrow) frame = requestAnimationFrame(draw);
+    const onResize = () => draw(0);
+    if (narrow || reduce) window.addEventListener('resize', onResize);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('resize', onResize);
     };
   }, [prominent]);
   return <canvas ref={ref} className="starfield" aria-hidden="true" />;

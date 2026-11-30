@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { CITIES } from '../lib/cities.ts';
 import type { Profile } from '../lib/profile.ts';
+import { scrollToResult } from '../lib/viewport.ts';
+import { SolarWhen } from './SolarWhen.tsx';
 
 export function BirthForm({ value, onChange, children }: { value: Profile; onChange: (patch: Partial<Profile>) => void; children?: ReactNode }) {
   const problems = problemsOf(value);
@@ -28,26 +30,20 @@ export function BirthForm({ value, onChange, children }: { value: Profile; onCha
           <option value="lunar">农历</option>
         </select>
       </label>
-      <label className="field">
-        年
-        <input type="number" value={value.year} onChange={(e) => onChange({ year: Number(e.target.value) })} />
-      </label>
-      <label className="field">
-        月
-        <input type="number" min={1} max={12} value={value.month} onChange={(e) => onChange({ month: Number(e.target.value) })} />
-      </label>
-      <label className="field">
-        日
-        <input type="number" min={1} max={30} value={value.day} onChange={(e) => onChange({ day: Number(e.target.value) })} />
-      </label>
-      <label className="field">
-        时
-        <input type="number" min={0} max={23} value={value.hour} onChange={(e) => onChange({ hour: Number(e.target.value) })} />
-      </label>
-      <label className="field">
-        分
-        <input type="number" min={0} max={59} value={value.minute} onChange={(e) => onChange({ minute: Number(e.target.value) })} />
-      </label>
+      {value.calendar === 'solar' ? (
+        <SolarWhen
+          year={value.year}
+          month={value.month}
+          day={value.day}
+          hour={value.hour}
+          minute={value.minute}
+          onChange={onChange}
+        >
+          <DateParts value={value} onChange={onChange} />
+        </SolarWhen>
+      ) : (
+        <DateParts value={value} onChange={onChange} />
+      )}
       <label className="field span-2">
         出生地
         <select
@@ -104,7 +100,35 @@ export function BirthForm({ value, onChange, children }: { value: Profile; onCha
         <span title="按出生地经度把北京时间改成真太阳时。只有靠近时辰交界，四柱才会变。">真太阳时</span>
       </label>
       {problems.length > 0 && <p className="field-error">{problems.join('；')}</p>}
+      <button type="button" className="btn mobile-only" onClick={scrollToResult}>查看盘面</button>
     </div>
+  );
+}
+
+function DateParts({ value, onChange }: { value: Profile; onChange: (patch: Partial<Profile>) => void }) {
+  return (
+    <>
+      <label className="field">
+        年
+        <input type="number" value={value.year} onChange={(e) => onChange({ year: Number(e.target.value) })} />
+      </label>
+      <label className="field">
+        月
+        <input type="number" min={1} max={12} value={value.month} onChange={(e) => onChange({ month: Number(e.target.value) })} />
+      </label>
+      <label className="field">
+        日
+        <input type="number" min={1} max={30} value={value.day} onChange={(e) => onChange({ day: Number(e.target.value) })} />
+      </label>
+      <label className="field">
+        时
+        <input type="number" min={0} max={23} value={value.hour} onChange={(e) => onChange({ hour: Number(e.target.value) })} />
+      </label>
+      <label className="field">
+        分
+        <input type="number" min={0} max={59} value={value.minute} onChange={(e) => onChange({ minute: Number(e.target.value) })} />
+      </label>
+    </>
   );
 }
 

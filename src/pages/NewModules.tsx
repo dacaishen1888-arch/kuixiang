@@ -15,11 +15,13 @@ import { pickDays } from '../lib/zheri.ts';
 import { ACTIVITIES } from '../lib/almanac.ts';
 import { useProfiles } from '../state.tsx';
 import { exportNode } from '../lib/export-png.ts';
+import { isoTime, parseIsoTime, scrollToResult } from '../lib/viewport.ts';
+import { SolarWhen } from '../components/SolarWhen.tsx';
 
 function Pane({ text, file, children }: { text: string; file: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   return (
-    <div ref={ref} className="stack">
+    <div ref={ref} className="stack" id="result">
       <ResultActions text={`${text}\n\n仅供文化参考`} onExport={() => ref.current && void exportNode(ref.current, file)} />
       {children}
     </div>
@@ -78,7 +80,14 @@ export function LiurenPage() {
   return (
     <div className="workbench">
       <aside className="panel">
-        <label className="field">时辰（点）<input type="number" min={0} max={23} value={hour} onChange={(e) => setHour(Number(e.target.value))} /></label>
+        <div className="solar-when">
+          <label className="field mobile-when">时辰
+            <input type="time" value={isoTime(hour, 0)} onChange={(e) => { const next = parseIsoTime(e.target.value); if (next) setHour(next.hour); }} onBlur={() => scrollToResult()} />
+          </label>
+          <div className="desktop-when">
+            <label className="field">时辰（点）<input type="number" min={0} max={23} value={hour} onChange={(e) => setHour(Number(e.target.value))} /></label>
+          </div>
+        </div>
         <p className="note">日课用当前命例的日柱，月将用月支。可先在八字页保存生辰。</p>
       </aside>
       <Pane text={readingText(reading)} file="揆象-大六壬.png">
@@ -104,9 +113,22 @@ export function XiaoPage() {
   return (
     <div className="workbench">
       <aside className="panel stack">
-        <label className="field">月<input type="number" value={month} onChange={(e) => setMonth(Number(e.target.value))} /></label>
-        <label className="field">日<input type="number" value={day} onChange={(e) => setDay(Number(e.target.value))} /></label>
-        <label className="field">时<input type="number" value={hour} onChange={(e) => setHour(Number(e.target.value))} /></label>
+        <SolarWhen
+          year={now.getFullYear()}
+          month={month}
+          day={day}
+          hour={hour}
+          minute={0}
+          onChange={(patch) => {
+            if (patch.month != null) setMonth(patch.month);
+            if (patch.day != null) setDay(patch.day);
+            if (patch.hour != null) setHour(patch.hour);
+          }}
+        >
+          <label className="field">月<input type="number" value={month} onChange={(e) => setMonth(Number(e.target.value))} /></label>
+          <label className="field">日<input type="number" value={day} onChange={(e) => setDay(Number(e.target.value))} /></label>
+          <label className="field">时<input type="number" value={hour} onChange={(e) => setHour(Number(e.target.value))} /></label>
+        </SolarWhen>
       </aside>
       <Pane text={readingText(reading)} file="揆象-小六壬.png">
         <article className="panel"><h2 className="serif">{cast.hour}</h2><p>月{cast.month} · 日{cast.day} · 时{cast.hour}</p></article>
@@ -266,20 +288,22 @@ export function KlinePage() {
   const text = rows.map((row) => `${row.year} ${row.ganZhi} 收${row.close} ${row.reason}`).join('\n');
   return (
     <Pane text={text} file="揆象-人生K线.png">
-      <p className="note">悬停某一根看当年理由与化解。导出图片含盘面和当前这一年。</p>
+      <p className="note">点或悬停某一根，看当年理由与化解。导出图片含盘面和当前这一年。</p>
+      <div className="chart-scroll">
       <svg viewBox={`0 0 ${Math.max(rows.length * 14, 320)} 220`} className="kline" role="img" aria-label="人生K线">
         {rows.map((row, index) => {
           const x = 20 + index * 14;
           const y = (n: number) => 200 - n * 1.8;
           const up = row.close >= row.open;
           return (
-            <g key={row.year} onMouseEnter={() => setHover(index)}>
+            <g key={row.year} onMouseEnter={() => setHover(index)} onClick={() => setHover(index)}>
               <line x1={x} x2={x} y1={y(row.high)} y2={y(row.low)} stroke="#c9a464" />
               <rect x={x - 4} y={y(Math.max(row.open, row.close))} width="8" height={Math.max(2, Math.abs(y(row.open) - y(row.close)))} fill={up ? '#c45c48' : '#8ea8a4'} />
             </g>
           );
         })}
       </svg>
+      </div>
       {current && (
         <article className="panel">
           <h2 className="serif">{current.year} · {current.ganZhi}</h2>

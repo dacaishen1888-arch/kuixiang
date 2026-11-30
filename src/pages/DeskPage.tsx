@@ -8,6 +8,8 @@ import { CITIES } from '../lib/cities.ts';
 import { candlesOf } from '../lib/kline.ts';
 import { profileToBirth } from '../lib/profile.ts';
 import { useProfiles } from '../state.tsx';
+import { markChartScroll } from '../lib/viewport.ts';
+import { SolarWhen } from '../components/SolarWhen.tsx';
 
 export function DeskPage({ go }: { go: (id: PageId) => void }) {
   const { draft, patchDraft } = useProfiles();
@@ -32,10 +34,12 @@ export function DeskPage({ go }: { go: (id: PageId) => void }) {
         <p className="hero-sub">历法、星盘与笔画，都在浏览器里完成。</p>
         <p className="hero-line">命理 · 占卜 · 签牌 · 堂务</p>
         <form className="quick panel" onSubmit={(event) => event.preventDefault()}>
-          <label className="field">年<input type="number" value={draft.year} onChange={(e) => patchDraft({ year: Number(e.target.value) })} /></label>
-          <label className="field">月<input type="number" min={1} max={12} value={draft.month} onChange={(e) => patchDraft({ month: Number(e.target.value) })} /></label>
-          <label className="field">日<input type="number" min={1} max={31} value={draft.day} onChange={(e) => patchDraft({ day: Number(e.target.value) })} /></label>
-          <label className="field">时<input type="number" min={0} max={23} value={draft.hour} onChange={(e) => patchDraft({ hour: Number(e.target.value) })} /></label>
+          <SolarWhen year={draft.year} month={draft.month} day={draft.day} hour={draft.hour} minute={draft.minute} onChange={patchDraft}>
+            <label className="field">年<input type="number" value={draft.year} onChange={(e) => patchDraft({ year: Number(e.target.value) })} /></label>
+            <label className="field">月<input type="number" min={1} max={12} value={draft.month} onChange={(e) => patchDraft({ month: Number(e.target.value) })} /></label>
+            <label className="field">日<input type="number" min={1} max={31} value={draft.day} onChange={(e) => patchDraft({ day: Number(e.target.value) })} /></label>
+            <label className="field">时<input type="number" min={0} max={23} value={draft.hour} onChange={(e) => patchDraft({ hour: Number(e.target.value) })} /></label>
+          </SolarWhen>
           <label className="field">性别
             <select value={draft.gender} onChange={(e) => patchDraft({ gender: e.target.value as 'male' | 'female' })}>
               <option value="male">男</option>
@@ -52,8 +56,8 @@ export function DeskPage({ go }: { go: (id: PageId) => void }) {
               {CITIES.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
           </label>
-          <button className="btn" onClick={() => go('bazi')}>排八字</button>
-          <button className="btn line" onClick={() => go('ziwei')}>排紫微</button>
+          <button className="btn" onClick={() => { markChartScroll(); go('bazi'); }}>排八字</button>
+          <button className="btn line" onClick={() => { markChartScroll(); go('ziwei'); }}>排紫微</button>
         </form>
       </section>
       <div className="frame home-extra">
@@ -76,6 +80,15 @@ export function DeskPage({ go }: { go: (id: PageId) => void }) {
           </svg>
           <button className="btn line" onClick={() => go('kline')}>看每年理由</button>
         </section>
+      </div>
+      <div className="frame mobile-tools">
+        {GROUPS.flatMap((group) => group.items).map((item) => (
+          <button key={item.id} onClick={() => go(item.id)}>
+            <NavGlyph id={item.id} />
+            <strong className="serif">{item.label}</strong>
+            <span>{item.blurb}</span>
+          </button>
+        ))}
       </div>
       <div className="frame home-groups">
         {GROUPS.map((group) => (
