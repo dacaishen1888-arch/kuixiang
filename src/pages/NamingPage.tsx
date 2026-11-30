@@ -6,6 +6,9 @@ import { generateNames, nameAdvice, scoreName, type NameScore } from '../lib/nam
 import { profileToBirth } from '../lib/profile.ts';
 import { kangxiStrokes } from '../lib/strokes.ts';
 import { useProfiles } from '../state.tsx';
+import { ReadingPanel } from '../components/ReadingPanel.tsx';
+import { readNaming } from '../lib/read-extra.ts';
+import { readingText } from '../lib/reading.ts';
 
 function ScoreBlock({ score }: { score: NameScore }) {
   return (
@@ -92,7 +95,7 @@ export function NamingPage() {
         </button>
         <p className="note">字库是常用字，不是全部汉字。生成时优先用喜用五行的康熙笔画，并避开人格为凶的组合。</p>
       </aside>
-      <div className="stack">
+      <div className="stack" ref={ref}>
         {advice.error && <div className="error">{advice.error}</div>}
         {advice.data && (
           <section className="panel">
@@ -101,11 +104,11 @@ export function NamingPage() {
             <p className="note">{advice.data.note}</p>
           </section>
         )}
-        <section className="panel" ref={ref}>
+        <section className="panel">
           <div className="section-title">
             <h2 className="serif">候选</h2>
             <ResultActions
-              text={results.slice(0, 8).map((item) => `${item.full} ${item.total} ${item.wuxingText} 笔画${item.strokes.join('/')}`).join('\n')}
+              text={`${results.slice(0, 8).map((item) => `${item.full} ${item.total} ${item.wuxingText} 笔画${item.strokes.join('/')}`).join('\n')}${advice.data ? `\n\n${readingText(readNaming(advice.data, manual))}` : ''}`}
               onExport={() => ref.current && void exportNode(ref.current, `揆象-起名-${draft.surname}.png`)}
             />
           </div>
@@ -179,6 +182,7 @@ export function NamingPage() {
             </>
           )}
           <p className="note">简体按对应繁体计入康熙笔画，例如张作張 11 画、华作華 14 画。表内没有的字可以手改笔画。五格外格用天格加地格减人格。</p>
+          {advice.data && <ReadingPanel reading={readNaming(advice.data, manual)} />}
         </section>
       </div>
     </div>

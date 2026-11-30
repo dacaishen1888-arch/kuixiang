@@ -1,5 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { ResultActions } from '../components/ResultActions.tsx';
+import { ReadingPanel } from '../components/ReadingPanel.tsx';
+import { exportNode } from '../lib/export-png.ts';
 import { castByTime, chartFromLines, coinsToValue, type Hexagram, type LiuYaoChart, type Yao } from '../lib/liuyao.ts';
+import { readLiuyao } from '../lib/read-liuyao.ts';
+import { readingText } from '../lib/reading.ts';
 
 type Face = 2 | 3;
 
@@ -62,6 +67,7 @@ function blankLines() {
 }
 
 export function LiuyaoPage() {
+  const sheetRef = useRef<HTMLDivElement>(null);
   const [chart, setChart] = useState<LiuYaoChart | null>(null);
   const [coins, setCoins] = useState<Face[][]>([]);
   const [busy, setBusy] = useState(false);
@@ -178,6 +184,15 @@ export function LiuyaoPage() {
           )}
         </article>
       </div>
+      {chart && (
+        <div ref={sheetRef}>
+          <ResultActions
+            text={`${chart.original.name}之${chart.changed.name}\n${readingText(readLiuyao(chart))}`}
+            onExport={() => sheetRef.current && void exportNode(sheetRef.current, `揆象-六爻-${chart.original.name}.png`)}
+          />
+          <ReadingPanel reading={readLiuyao(chart)} />
+        </div>
+      )}
     </div>
   );
 }

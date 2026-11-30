@@ -2,6 +2,9 @@ import { useMemo, useRef, useState } from 'react';
 import { BirthForm } from '../components/BirthForm.tsx';
 import { ResultActions } from '../components/ResultActions.tsx';
 import { chartBazi, type BaziChart, type Pillar } from '../lib/bazi.ts';
+import { readBazi } from '../lib/read-bazi.ts';
+import { readingText } from '../lib/reading.ts';
+import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { exportNode } from '../lib/export-png.ts';
 import { profileToBirth } from '../lib/profile.ts';
 import { useProfiles } from '../state.tsx';
@@ -62,7 +65,7 @@ export function BaziPage() {
           <>
             <div className="section-title">
               <h2 className="serif">{draft.name} · {chart.lunarText}</h2>
-              <ResultActions text={baziText(chart)} onExport={() => ref.current && void exportNode(ref.current, `揆象-八字-${draft.name}.png`)} />
+              <ResultActions text={`${baziText(chart)}\n\n${readingText(readBazi(chart))}`} onExport={() => ref.current && void exportNode(ref.current, `揆象-八字-${draft.name}.png`)} />
             </div>
             <div ref={ref}>
               <div className="caption"><b className="serif">揆象</b><span>八字</span><span>{chart.clockText}</span></div>
@@ -117,6 +120,7 @@ export function BaziPage() {
                   </table>
                 )}
               </div>
+              <ReadingPanel reading={readBazi(chart)} />
             </div>
           </>
         )}

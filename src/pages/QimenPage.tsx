@@ -4,6 +4,9 @@ import { resolveMoment } from '../lib/birth.ts';
 import { exportNode } from '../lib/export-png.ts';
 import { profileToBirth } from '../lib/profile.ts';
 import { chartQimen, QIMEN_GRID, type CivilTime } from '../lib/qimen.ts';
+import { QIMEN_TOPICS, readQimen, type QimenTopic } from '../lib/read-qimen.ts';
+import { readingText } from '../lib/reading.ts';
+import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { useProfiles } from '../state.tsx';
 
 function nowTime(): CivilTime {
@@ -15,6 +18,7 @@ export function QimenPage() {
   const { draft } = useProfiles();
   const ref = useRef<HTMLDivElement>(null);
   const [time, setTime] = useState<CivilTime>(nowTime);
+  const [topic, setTopic] = useState<QimenTopic>('ask');
   const chart = useMemo(() => {
     try {
       return { data: chartQimen(time), error: '' };
@@ -55,7 +59,7 @@ export function QimenPage() {
             <div className="section-title">
               <h2 className="serif">{data.label}</h2>
               <ResultActions
-                text={data ? `揆象奇门 ${data.label}\n${data.dayGanZhi}日 ${data.hourGanZhi}时\n旬首${data.xunShou} 旬空${data.xunKong}\n值符${data.zhiFu} 值使${data.zhiShi}\n${data.patterns.map((item) => `${item.luck}${item.name}`).join(' ')}` : ''}
+                text={data ? `揆象奇门 ${data.label}\n${data.dayGanZhi}日 ${data.hourGanZhi}时\n旬首${data.xunShou} 旬空${data.xunKong}\n值符${data.zhiFu} 值使${data.zhiShi}\n${data.patterns.map((item) => `${item.luck}${item.name}`).join(' ')}\n\n${readingText(readQimen(data, topic))}` : ''}
                 onExport={() => ref.current && void exportNode(ref.current, `揆象-奇门-${time.year}${time.month}${time.day}.png`)}
               />
             </div>
@@ -116,6 +120,13 @@ export function QimenPage() {
                 </div>
                 <p className="note">{data.school}</p>
               </div>
+              <label className="field">
+                用神
+                <select value={topic} onChange={(e) => setTopic(e.target.value as QimenTopic)}>
+                  {QIMEN_TOPICS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                </select>
+              </label>
+              <ReadingPanel reading={readQimen(data, topic)} />
             </div>
           </>
         )}

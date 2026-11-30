@@ -1,7 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { ResultActions } from '../components/ResultActions.tsx';
+import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { chartBazi, pillarLine } from '../lib/bazi.ts';
+import { exportNode } from '../lib/export-png.ts';
 import { matchCharts } from '../lib/match.ts';
 import { SAMPLE_PROFILE, profileToBirth, type Profile } from '../lib/profile.ts';
+import { readMatch } from '../lib/read-match.ts';
+import { readingText } from '../lib/reading.ts';
 
 function person(seed: Partial<Profile>): Profile {
   return { ...SAMPLE_PROFILE, id: 'match', ...seed };
@@ -10,13 +15,23 @@ function person(seed: Partial<Profile>): Profile {
 export function MatchPage() {
   const [left, setLeft] = useState<Profile>(() => person({ name: '甲', gender: 'male', year: 1990, month: 5, day: 15 }));
   const [right, setRight] = useState<Profile>(() => person({ name: '乙', gender: 'female', year: 1991, month: 6, day: 1 }));
+  const sheetRef = useRef<HTMLDivElement>(null);
   const result = useMemo(() => matchCharts(profileToBirth(left), profileToBirth(right)), [left, right]);
+  const reading = useMemo(() => readMatch(profileToBirth(left), profileToBirth(right)), [left, right]);
   return (
     <div className="page stack">
       <p className="note">两边都用同一套八字。分数只比较年支、日干、五行与纳音，供对照，不作婚断。</p>
       <div className="match-grid">
         <PersonForm title="甲方" value={left} onChange={setLeft} />
         <PersonForm title="乙方" value={right} onChange={setRight} />
+      </div>
+      <div ref={sheetRef} className="stack">
+      <div className="section-title">
+        <h2 className="serif">对照</h2>
+        <ResultActions
+          text={`${result.total} ${result.label}\n${readingText(reading)}`}
+          onExport={() => sheetRef.current && void exportNode(sheetRef.current, '揆象-合婚.png')}
+        />
       </div>
       <article className="panel stack">
         <div className="match-score">
@@ -33,6 +48,8 @@ export function MatchPage() {
           ))}
         </ul>
       </article>
+      <ReadingPanel reading={reading} />
+      </div>
     </div>
   );
 }

@@ -15,6 +15,9 @@ import {
 import { resolveMoment } from '../lib/birth.ts';
 import { profileToBirth } from '../lib/profile.ts';
 import { useProfiles } from '../state.tsx';
+import { ReadingPanel } from '../components/ReadingPanel.tsx';
+import { readHouse } from '../lib/read-extra.ts';
+import { readingText } from '../lib/reading.ts';
 
 function polar(cx: number, cy: number, radius: number, bearing: number, shift: number): [number, number] {
   const rad = ((bearing - shift) * Math.PI) / 180;
@@ -60,7 +63,7 @@ export function FengshuiPage() {
           <div className="section-title">
             <h2 className="serif">坐{house.mountain.name}向{house.facing.name} · {house.trigram}宅 · {house.group}宅</h2>
             <ResultActions
-              text={`揆象户型 坐${house.mountain.name}向${house.facing.name} ${house.trigram}宅 ${house.group}\n${house.directions.map((item) => `${item.direction}${item.star}${item.luck}`).join(' ')}`}
+              text={`揆象户型 坐${house.mountain.name}向${house.facing.name} ${house.trigram}宅 ${house.group}\n${house.directions.map((item) => `${item.direction}${item.star}${item.luck}`).join(' ')}\n\n${readingText(readHouse(house, person.gua))}`}
               onExport={() => ref.current && void exportNode(ref.current, `揆象-户型-${house.mountain.name}.png`)}
             />
           </div>
@@ -99,6 +102,7 @@ export function FengshuiPage() {
               })}
             </div>
             <p className="note">八宅由坐山卦的爻变推出：变上爻生气，变初爻祸害，变中爻绝命，初中为天医，中上为五鬼，初上为六煞，三爻全变为延年。吉方落在与宅同组的四宫。命卦按农历年，五数男寄坤、女寄艮。流年飞星以年份各位数字相加定中宫，再顺飞。</p>
+            <ReadingPanel reading={readHouse(house, person.gua)} />
           </div>
         </div>
       </div>

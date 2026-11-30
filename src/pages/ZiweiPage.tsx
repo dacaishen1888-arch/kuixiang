@@ -4,6 +4,9 @@ import { exportNode } from '../lib/export-png.ts';
 import { profileToBirth } from '../lib/profile.ts';
 import { ResultActions } from '../components/ResultActions.tsx';
 import { BRANCH_GRID, chartZiwei, formatMutagen, listSihua, locateNamedStars, sanFangSiZheng, type PalaceView, type StarView, type ZiweiChart } from '../lib/ziwei.ts';
+import { readZiwei } from '../lib/read-ziwei.ts';
+import { readingText } from '../lib/reading.ts';
+import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { useProfiles } from '../state.tsx';
 
 function StarBits({ stars, major = false }: { stars: StarView[]; major?: boolean }) {
@@ -84,7 +87,7 @@ export function ZiweiPage() {
           <>
             <div className="section-title">
               <h2 className="serif">{chart.fiveElements} · 命宫{chart.soulPalace}</h2>
-              <ResultActions text={ziweiText(chart)} onExport={() => ref.current && void exportNode(ref.current, `揆象-紫微-${draft.name}.png`)} />
+              <ResultActions text={`${ziweiText(chart)}\n\n${readingText(readZiwei(chart))}`} onExport={() => ref.current && void exportNode(ref.current, `揆象-紫微-${draft.name}.png`)} />
             </div>
             <div className="ziwei-scroll" ref={ref}>
               <div className="caption"><b className="serif">揆象</b><span>紫微斗数</span><span>{chart.solarDate} {chart.time}</span></div>
@@ -118,6 +121,7 @@ export function ZiweiPage() {
                   </div>
                 </div>
               </div>
+              <ReadingPanel reading={readZiwei(chart)} />
             </div>
           </>
         )}
