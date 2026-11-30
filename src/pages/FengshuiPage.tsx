@@ -182,7 +182,7 @@ export function FengshuiPage() {
             )}
           </svg>
         </div>
-        <p className="note">命主属{person.gua ? `${person.gua.group}（${houseGroup(person.gua.trigram)}）` : '—'}。图片只留在本次页面，不写入命主存档。</p>
+        <p className="note">命主属{person.gua ? `${person.gua.group}（${houseGroup(person.gua.trigram)}）` : '—'}。户型图只在这一页使用，不写入命例。</p>
       </section>
     </div>
   );

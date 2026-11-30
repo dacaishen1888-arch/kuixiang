@@ -24,7 +24,7 @@ export function LotsPage() {
     <div className="lot-layout">
       <section className="panel stack">
         <h2 className="serif">求签</h2>
-        <p className="note">共 {LOTS.length} 支签，诗与解都写在本机。摇一支，或按号查阅。结果只留在这一页。</p>
+        <p className="note">共 {LOTS.length} 支签，诗与解都在这一页。摇一支，或按号查阅。结果不上传。</p>
         <button className={`btn ${shaking ? 'shake' : ''}`} onClick={shake} disabled={shaking}>{shaking ? '摇动中' : '摇签'}</button>
         <label className="field">
           签号

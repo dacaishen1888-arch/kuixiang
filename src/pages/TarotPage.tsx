@@ -14,7 +14,7 @@ export function TarotPage() {
 
   return (
     <div className="page stack">
-      <p className="note">牌组 {DECK.length} 张，线稿为本机所绘。正位与逆位随抽取变化，过一会儿再抽会换一组。</p>
+      <p className="note">牌组 {DECK.length} 张，线稿为本页所绘。正位与逆位随抽取变化，过一会儿再抽会换一组。</p>
       <div className="row">
         {SPREADS.map((item) => (
           <button key={item.id} className={`btn ${spread === item.id ? '' : 'line'}`} onClick={() => { setSpread(item.id); setDrawn([]); }}>

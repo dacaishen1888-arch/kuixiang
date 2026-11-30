@@ -131,7 +131,7 @@ export function Shell({ page, go, children }: { page: PageId; go: (id: PageId) =
           <button className="btn ghost" onClick={() => dialogRef.current?.close()}>关闭</button>
         </header>
         <div className="body">
-          <p className="note">命例存在这台浏览器里，各页共用。可以导出档案带走。</p>
+          <p className="note">命例只存在你的浏览器里，各页共用。可以导出档案带走。</p>
           <div className="plist">
             {profiles.map((item) => (
               <div key={item.id} className="plist-row">

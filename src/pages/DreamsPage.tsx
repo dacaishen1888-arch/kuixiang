@@ -8,7 +8,7 @@ export function DreamsPage() {
   const rows = useMemo(() => searchDreams(query, category || undefined).slice(0, 40), [query, category]);
   return (
     <div className="page stack">
-      <p className="note">本地词条 {DREAMS.length} 条。多个词用空格分开，命中任一即列出。这是意象备忘，不是诊断。</p>
+      <p className="note">词条 {DREAMS.length} 条，检索只在这一页完成。多个词用空格分开，命中任一即列出。这是意象备忘，不是诊断。</p>
       <div className="row">
         <label className="field grow">
           关键词
