@@ -111,8 +111,8 @@ export function ZiweiPage() {
                     <span>命宫</span><b>{chart.soulPalace}</b>
                     <span>身宫</span><b>{chart.bodyBranch}</b>
                     <span>{chart.flow.year}流年</span><b>{chart.flow.stem}{chart.flow.branch}</b>
-                    <span>生年四化</span><b>{listSihua(chart.palaces).map((item) => `${item.star}${item.mutagen}@${item.palace}`).join(' ')}</b>
-                    <span>流年四化</span><b>{locateNamedStars(chart.palaces, chart.flow.mutagen).map((item) => `${item.star}${item.mutagen}@${item.palace}`).join(' ')}</b>
+                    <span>生年四化</span><b>{listSihua(chart.palaces).map((item) => `${item.star}化${item.mutagen}在${item.palace}`).join(' ')}</b>
+                    <span>流年四化</span><b>{locateNamedStars(chart.palaces, chart.flow.mutagen).map((item) => `${item.star}化${item.mutagen}在${item.palace}`).join(' ')}</b>
                     <span>三方四正</span><b>{sanFangSiZheng(focus).join('')}</b>
                     <span>大限</span><b>{chart.flow.decadalStem}{chart.flow.decadalBranch} {formatMutagen(chart.flow.decadalMutagen)}</b>
                   </div>

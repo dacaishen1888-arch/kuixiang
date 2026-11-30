@@ -73,9 +73,42 @@ for (const [folder, width, height] of [['1920', 1920, 1080], ['1366', 1366, 768]
       problems.push(`${folder} ziwei uneven ${report.palaceWidths} x ${report.palaceHeights}`);
     }
     await page.screenshot({ path: `${dir}/${hash}.png` });
-    if (folder === '1920' && hash === 'desk') fs.copyFileSync(`${dir}/${hash}.png`, '/opt/cursor/artifacts/hero.png');
+    if (folder === '1920' && hash === 'desk') {
+      fs.copyFileSync(`${dir}/${hash}.png`, '/opt/cursor/artifacts/hero.png');
+      const metrics = await page.evaluate(() => {
+        const box = (sel) => {
+          const el = document.querySelector(sel);
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          return { w: Math.round(r.width), h: Math.round(r.height), fs: cs.fontSize, top: Math.round(r.top), bottom: Math.round(r.bottom) };
+        };
+        return {
+          tab: box('.tab'),
+          tabOn: box('.tab.on'),
+          plaque: box('.plaque'),
+          today: box('.today-card'),
+          lot: box('.lot-btn'),
+          title: box('.hero-title'),
+          heroBtn: box('.hero-actions .btn'),
+          overflowY: document.documentElement.scrollHeight,
+          client: document.documentElement.clientWidth,
+        };
+      });
+      console.log('METRICS', JSON.stringify(metrics));
+      await page.evaluate(() => document.querySelector('.entry-grid')?.scrollIntoView({ block: 'start' }));
+      await new Promise((r) => setTimeout(r, 200));
+      await page.screenshot({ path: `${dir}/entries.png` });
+    }
     console.log(folder, hash, JSON.stringify(report));
   }
+}
+fs.mkdirSync('/cursor/stores/self/artifacts/1920', { recursive: true });
+for (const name of fs.readdirSync('/opt/cursor/artifacts/1920')) {
+  fs.copyFileSync(`/opt/cursor/artifacts/1920/${name}`, `/cursor/stores/self/artifacts/1920/${name}`);
+}
+if (fs.existsSync('/opt/cursor/artifacts/hero.png')) {
+  fs.copyFileSync('/opt/cursor/artifacts/hero.png', '/cursor/stores/self/artifacts/1920/hero.png');
 }
 console.log('PAGEERRORS', logs);
 console.log('PROBLEMS', problems);

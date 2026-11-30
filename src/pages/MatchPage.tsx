@@ -19,8 +19,14 @@ export function MatchPage() {
         <PersonForm title="乙方" value={right} onChange={setRight} />
       </div>
       <article className="panel stack">
-        <h2 className="serif">{result.total} · {result.label}</h2>
-        <p className="muted">{pillarLine(chartBazi(profileToBirth(left)))}　／　{pillarLine(chartBazi(profileToBirth(right)))}</p>
+        <div className="match-score">
+          <b className="serif">{result.total}</b>
+          <div>
+            <h2 className="serif">{result.label}</h2>
+            <p className="muted">{pillarLine(chartBazi(profileToBirth(left)))}　／　{pillarLine(chartBazi(profileToBirth(right)))}</p>
+          </div>
+        </div>
+        <div className="track"><span style={{ width: `${Math.max(0, Math.min(100, result.total))}%`, background: 'var(--gold)' }} /></div>
         <ul className="parts">
           {result.parts.map((item) => (
             <li key={item.name}><b>{item.name}</b><span>{item.score}</span><em>{item.detail}</em></li>

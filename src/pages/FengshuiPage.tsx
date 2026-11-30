@@ -52,7 +52,7 @@ export function FengshuiPage() {
 
   return (
     <div className="stack">
-      <div className="page">
+      <div className="split-layout">
         <div className="panel">
           <Compass mountain={mountain} onChange={(name) => { setMountain(name); if (follow) setManualTop(chartHouse(name).mountain.bearing); }} />
         </div>
@@ -98,7 +98,7 @@ export function FengshuiPage() {
                 );
               })}
             </div>
-            <p className="note">八宅由坐山卦的爻变推出：变上爻生气，变初爻祸害，变中爻绝命，初中为天医，中上为五鬼，初上为六煞，三爻全变为延年。吉方落在与宅同组的四宫。命卦按农历年，五数男寄坤、女寄艮。流年飞星以年份数字根定中宫，再顺飞。</p>
+            <p className="note">八宅由坐山卦的爻变推出：变上爻生气，变初爻祸害，变中爻绝命，初中为天医，中上为五鬼，初上为六煞，三爻全变为延年。吉方落在与宅同组的四宫。命卦按农历年，五数男寄坤、女寄艮。流年飞星以年份各位数字相加定中宫，再顺飞。</p>
           </div>
         </div>
       </div>

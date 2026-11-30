@@ -12,7 +12,7 @@ export function TarotPage() {
 
   return (
     <div className="page stack">
-      <p className="note">牌组 {DECK.length} 张，线稿为本站所绘。正逆位随种子而定，同一时刻重复抽取会换一组。</p>
+      <p className="note">牌组 {DECK.length} 张，线稿为本机所绘。正位与逆位随抽取变化，过一会儿再抽会换一组。</p>
       <div className="row">
         {SPREADS.map((item) => (
           <button key={item.id} className={`btn ${spread === item.id ? '' : 'line'}`} onClick={() => { setSpread(item.id); setDrawn([]); }}>
@@ -21,17 +21,27 @@ export function TarotPage() {
         ))}
         <button className="btn" onClick={draw}>抽牌</button>
       </div>
-      <div className={`tarot-grid ${current.id}`}>
-        {drawn.map((item, index) => (
-          <article key={`${item.card.id}-${index}`} className={item.reversed ? 'reversed' : ''}>
-            <CardArt id={item.card.id} />
-            <b className="serif">{item.card.name}</b>
-            <span className="muted">{current.slots[index]} · {item.reversed ? '逆位' : '正位'}</span>
-            <p>{item.reversed ? item.card.reversed : item.card.upright}</p>
-          </article>
-        ))}
+      <div className={`tarot-grid spread-${current.id}`}>
+        {current.slots.map((slot, index) => {
+          const item = drawn[index];
+          if (!item) {
+            return (
+              <article key={slot} className="tarot-empty">
+                <span className="muted">{slot}</span>
+                <b className="serif">待抽</b>
+              </article>
+            );
+          }
+          return (
+            <article key={`${item.card.id}-${index}`} className={item.reversed ? 'reversed' : ''}>
+              <CardArt id={item.card.id} />
+              <b className="serif">{item.card.name}</b>
+              <span className="muted">{slot} · {item.reversed ? '逆位' : '正位'}</span>
+              <p>{item.reversed ? item.card.reversed : item.card.upright}</p>
+            </article>
+          );
+        })}
       </div>
-      {drawn.length === 0 && <p className="note">选一种牌阵，再抽牌。</p>}
     </div>
   );
 }

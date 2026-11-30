@@ -112,11 +112,13 @@ export function Shell({ page, go, children }: { page: PageId; go: (id: PageId) =
           <button className="btn line" onClick={() => dialogRef.current?.showModal()}>命例</button>
         </div>
       </header>
-      <main className="content">
-        <div className="frame">
-          {page !== 'desk' && <h1 className="page-title serif">{TITLE[page]}</h1>}
-          {children}
-        </div>
+      <main className={page === 'desk' ? 'content content-home' : 'content'}>
+        {page === 'desk' ? children : (
+          <div className="frame">
+            <h1 className="page-title serif">{TITLE[page]}</h1>
+            {children}
+          </div>
+        )}
       </main>
       <dialog className="sheet" ref={dialogRef}>
         <header>
@@ -124,7 +126,7 @@ export function Shell({ page, go, children }: { page: PageId; go: (id: PageId) =
           <button className="btn ghost" onClick={() => dialogRef.current?.close()}>关闭</button>
         </header>
         <div className="body">
-          <p className="note">命例存在这台浏览器里，各页共用。可以导出 JSON 带走。</p>
+          <p className="note">命例存在这台浏览器里，各页共用。可以导出档案带走。</p>
           <div className="plist">
             {profiles.map((item) => (
               <div key={item.id} className="plist-row">
@@ -146,8 +148,8 @@ export function Shell({ page, go, children }: { page: PageId; go: (id: PageId) =
         </div>
         <footer>
           <button className="btn line" onClick={saveAsNew}>另存为新命例</button>
-          <button className="btn ghost" onClick={downloadProfiles}>导出 JSON</button>
-          <button className="btn ghost" onClick={() => fileRef.current?.click()}>导入 JSON</button>
+          <button className="btn ghost" onClick={downloadProfiles}>导出档案</button>
+          <button className="btn ghost" onClick={() => fileRef.current?.click()}>导入档案</button>
           <input
             ref={fileRef}
             hidden

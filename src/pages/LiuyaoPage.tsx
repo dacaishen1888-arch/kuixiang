@@ -1,7 +1,65 @@
 import { useState } from 'react';
-import { castByTime, chartFromLines, coinsToValue, type LiuYaoChart } from '../lib/liuyao.ts';
+import { castByTime, chartFromLines, coinsToValue, type Hexagram, type LiuYaoChart, type Yao } from '../lib/liuyao.ts';
 
 type Face = 2 | 3;
+
+const YAO_NAME = ['初爻', '二爻', '三爻', '四爻', '五爻', '上爻'];
+
+function YaoMark({ yang, moving, ghost }: { yang: boolean; moving: boolean; ghost?: boolean }) {
+  return (
+    <span className={`yao-mark ${yang ? 'is-yang' : 'is-yin'} ${ghost ? 'is-ghost' : ''}`}>
+      <i />
+      {!yang && <i />}
+      {moving && <b aria-hidden="true">{yang ? '○' : '×'}</b>}
+    </span>
+  );
+}
+
+function plainLines(hex: Hexagram): { yang: boolean }[] {
+  return hex.key.split('').map((bit) => ({ yang: bit === '1' }));
+}
+
+function HexColumn({
+  role,
+  name,
+  sub,
+  annotated,
+  ghost,
+  lines,
+}: {
+  role: string;
+  name: string;
+  sub: string;
+  annotated?: boolean;
+  ghost?: boolean;
+  lines: { yang: boolean; moving?: boolean; god?: string; relative?: string; najia?: string; marker?: string }[];
+}) {
+  const shown = [...lines].reverse();
+  return (
+    <section className="hex-col">
+      <header>
+        <span>{role}</span>
+        <b className="serif">{name || '—'}</b>
+        <em>{sub}</em>
+      </header>
+      <div className="yao-stack">
+        {shown.map((line, index) => (
+          <div className={annotated ? 'yao-row' : 'yao-row plain'} key={`${role}${index}`}>
+            {annotated && <span className="yao-god">{line.god}</span>}
+            <YaoMark yang={line.yang} moving={Boolean(line.moving)} ghost={ghost} />
+            {annotated && <span>{line.relative}</span>}
+            {annotated && <span className="serif">{line.najia}</span>}
+            {annotated && <span className="yao-mark-word">{line.marker || ''}</span>}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function blankLines() {
+  return Array.from({ length: 6 }, () => ({ yang: true }));
+}
 
 export function LiuyaoPage() {
   const [chart, setChart] = useState<LiuYaoChart | null>(null);
@@ -9,6 +67,7 @@ export function LiuyaoPage() {
   const [busy, setBusy] = useState(false);
 
   function shake() {
+    if (busy) return;
     setBusy(true);
     window.setTimeout(() => {
       const tossed: Face[][] = Array.from({ length: 6 }, () => [
@@ -21,7 +80,7 @@ export function LiuyaoPage() {
       const day = castByTime(now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours());
       setChart(chartFromLines(tossed.map((row) => coinsToValue(row)), day.dayStem));
       setBusy(false);
-    }, 600);
+    }, 880);
   }
 
   function byClock() {
@@ -30,42 +89,95 @@ export function LiuyaoPage() {
     setChart(castByTime(now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours()));
   }
 
+  const moving = chart?.lines.filter((line) => line.moving) ?? [];
+  const originalLines: Yao[] | { yang: boolean }[] = chart?.lines ?? blankLines();
+
   return (
     <div className="page stack">
-      <p className="note">三枚铜钱：字为 2，背为 3。六为老阴，九为老阳，皆动。也可按此刻的月日时辰起一卦。卦辞用通行《周易》原文。</p>
-      <div className="row">
-        <button className={`btn ${busy ? 'shake' : ''}`} onClick={shake}>摇卦</button>
-        <button className="btn line" onClick={byClock}>按此刻起卦</button>
-      </div>
-      {coins.length > 0 && (
-        <div className={`coin-rows ${busy ? 'shake' : ''}`}>
-          {coins.map((row, index) => (
-            <div key={index} className="coin-row">
-              {row.map((face, coin) => <span key={coin} className={face === 3 ? 'back' : ''}>{face === 3 ? '背' : '字'}</span>)}
-            </div>
-          ))}
-        </div>
-      )}
-      {chart && (
-        <article className="panel stack">
-          <h2 className="serif">{chart.original.name} 之 {chart.changed.name}</h2>
-          <p className="muted">{chart.palace}宫 · 互卦{chart.mutual.name} · 日干{chart.dayStem}</p>
-          <p>{chart.original.judgment}</p>
-          <ol className="yao-list">
-            {[...chart.lines].reverse().map((line) => (
-              <li key={line.index}>
-                <b>{line.god}</b>
-                <span className={line.yang ? 'yang' : 'yin'}>{line.yang ? '———' : '— —'}</span>
-                <span>{line.relative} {line.najia} {line.marker}</span>
-                {line.moving && <em>动</em>}
-              </li>
+      <section className="panel cast-panel">
+        <div className="cast-bar">
+          <div className={`coin-stage ${busy ? 'is-live' : ''}`} aria-hidden="true">
+            {[0, 1, 2].map((index) => (
+              <span className="coin3d" key={index} style={{ animationDelay: `${index * 0.12}s` }}>
+                <i className="face front serif">字</i>
+                <i className="face back serif">背</i>
+              </span>
             ))}
-          </ol>
-          {chart.lines.some((line) => line.moving) && (
-            <p className="note">动爻：{chart.lines.filter((line) => line.moving).map((line) => chart.original.lines[line.index - 1]).join(' ')}</p>
+          </div>
+          <div className="cast-copy">
+            <h2 className="serif">铜钱</h2>
+            <p className="note">三枚一起摇。字为二，背为三。三字为老阴，三背为老阳，皆动。也可以按此刻的月日时辰起一卦。</p>
+          </div>
+          <div className="actions">
+            <button className="btn" onClick={shake} disabled={busy}>{busy ? '摇动中' : '摇卦'}</button>
+            <button className="btn line" onClick={byClock} disabled={busy}>按此刻起卦</button>
+          </div>
+        </div>
+        {coins.length > 0 && (
+          <div className="toss-log">
+            {coins.map((row, index) => (
+              <div key={index}>
+                <b>{YAO_NAME[index]}</b>
+                <span>{row.map((face) => (face === 3 ? '背' : '字')).join(' ')}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <div className="hex-board">
+        <HexColumn
+          role="本卦"
+          name={chart?.original.name ?? '待起'}
+          sub={chart ? `${chart.palace}宫 · 日干${chart.dayStem}` : '六神 · 爻象 · 六亲 · 纳甲 · 世应'}
+          annotated={Boolean(chart)}
+          ghost={!chart}
+          lines={originalLines}
+        />
+        <HexColumn
+          role="变卦"
+          name={chart?.changed.name ?? '待起'}
+          sub={chart ? `上${chart.changed.upper} 下${chart.changed.lower}` : '动爻变化之后'}
+          ghost={!chart}
+          lines={chart ? plainLines(chart.changed) : blankLines()}
+        />
+        <HexColumn
+          role="互卦"
+          name={chart?.mutual.name ?? '待起'}
+          sub={chart ? `上${chart.mutual.upper} 下${chart.mutual.lower}` : '二三四与三四五爻'}
+          ghost={!chart}
+          lines={chart ? plainLines(chart.mutual) : blankLines()}
+        />
+      </div>
+
+      <div className="hex-notes">
+        <article className="panel">
+          <h2 className="serif">卦辞</h2>
+          <p>{chart ? `${chart.original.name}。${chart.original.judgment}` : '起卦之后，这里写本卦卦辞。'}</p>
+        </article>
+        <article className="panel">
+          <h2 className="serif">动爻</h2>
+          {chart && moving.length === 0 && <p className="note">这一卦没有动爻。</p>}
+          {!chart && <p className="note">老阳标 ○，老阴标 ×。爻辞写在这里。</p>}
+          {chart && moving.map((line) => (
+            <p className="yao-quote" key={line.index}>
+              <b>{YAO_NAME[line.index - 1]} {line.yang ? '○' : '×'}</b>
+              <span>{chart.original.lines[line.index - 1]}</span>
+            </p>
+          ))}
+        </article>
+        <article className="panel">
+          <h2 className="serif">变卦与互卦</h2>
+          {chart ? (
+            <>
+              <p><b className="serif">{chart.changed.name}</b>。{chart.changed.judgment}</p>
+              <p className="note"><b className="serif">{chart.mutual.name}</b>。{chart.mutual.judgment}</p>
+            </>
+          ) : (
+            <p className="note">变卦看动爻翻转之后，互卦取中间四爻。</p>
           )}
         </article>
-      )}
+      </div>
     </div>
   );
 }

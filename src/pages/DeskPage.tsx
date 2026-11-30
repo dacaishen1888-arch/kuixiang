@@ -33,7 +33,7 @@ export function DeskPage({ go }: { go: (id: PageId) => void }) {
     <div className="home">
       <section className="hero">
         <div className="motes" aria-hidden="true">
-          {Array.from({ length: 28 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${-(i % 8)}s` }} />)}
+          {Array.from({ length: 14 }, (_, i) => <i key={i} style={{ left: `${8 + (i * 67) % 84}%`, animationDelay: `${-(i % 9) * 0.7}s` }} />)}
         </div>
         <div className="hero-mark" aria-hidden="true"><span /></div>
         <p className="eyebrow">本地推算 · 不联网</p>
@@ -47,7 +47,7 @@ export function DeskPage({ go }: { go: (id: PageId) => void }) {
           </article>
           <article>
             <b className="serif">命例不出门</b>
-            <p>{pillars ? `当前「${draft.name}」四柱 ${pillars}。` : '出生资料只写在本机。'} 可导出 JSON，也可把盘面存成图片。</p>
+            <p>{pillars ? `当前「${draft.name}」四柱 ${pillars}。` : '出生资料只写在本机。'} 可导出命例档案，也可把盘面存成图片。</p>
           </article>
         </div>
         <div className="hero-actions">
@@ -56,15 +56,17 @@ export function DeskPage({ go }: { go: (id: PageId) => void }) {
         </div>
         <p className="scroll-hint">向下滚动</p>
       </section>
-      <section className="entry-grid">
-        {CARDS.map((item) => (
-          <button key={item.id} onClick={() => go(item.id)}>
-            <i className="entry-icon serif">{item.mark}</i>
-            <strong className="serif">{item.title}</strong>
-            <span>{item.text}</span>
-          </button>
-        ))}
-      </section>
+      <div className="frame">
+        <section className="entry-grid">
+          {CARDS.map((item) => (
+            <button key={item.id} onClick={() => go(item.id)}>
+              <i className="entry-icon serif">{item.mark}</i>
+              <strong className="serif">{item.title}</strong>
+              <span>{item.text}</span>
+            </button>
+          ))}
+        </section>
+      </div>
     </div>
   );
 }
