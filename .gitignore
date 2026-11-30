@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 release/staging
+venv/
+.venv/
+tmp/
+*.tmp
 
 # Editor directories and files
 .vscode/*

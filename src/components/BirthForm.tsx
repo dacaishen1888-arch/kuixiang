@@ -1,7 +1,8 @@
+import type { ReactNode } from 'react';
 import { CITIES } from '../lib/cities.ts';
 import type { Profile } from '../lib/profile.ts';
 
-export function BirthForm({ value, onChange }: { value: Profile; onChange: (patch: Partial<Profile>) => void }) {
+export function BirthForm({ value, onChange, children }: { value: Profile; onChange: (patch: Partial<Profile>) => void; children?: ReactNode }) {
   const problems = problemsOf(value);
   return (
     <div className="birthbar">
@@ -47,7 +48,7 @@ export function BirthForm({ value, onChange }: { value: Profile; onChange: (patc
         分
         <input type="number" min={0} max={59} value={value.minute} onChange={(e) => onChange({ minute: Number(e.target.value) })} />
       </label>
-      <label className="field span-3">
+      <label className="field span-2">
         出生地
         <select
           value={value.cityId ?? ''}
@@ -64,7 +65,7 @@ export function BirthForm({ value, onChange }: { value: Profile; onChange: (patc
           <option value="custom">自定义经度</option>
         </select>
       </label>
-      <label className="field span-2">
+      <label className="field">
         经度 °E
         <input
           type="number"
@@ -83,6 +84,7 @@ export function BirthForm({ value, onChange }: { value: Profile; onChange: (patc
           <option value="next-day">日柱算次日</option>
         </select>
       </label>
+      {children}
       <label className="check span-2">
         <input
           type="checkbox"
@@ -99,7 +101,7 @@ export function BirthForm({ value, onChange }: { value: Profile; onChange: (patc
           disabled={value.longitude == null}
           onChange={(e) => onChange({ useTrueSolar: e.target.checked })}
         />
-        <span>真太阳时</span>
+        <span title="按出生地经度把北京时间改成真太阳时。只有靠近时辰交界，四柱才会变。">真太阳时</span>
       </label>
       {problems.length > 0 && <p className="field-error">{problems.join('；')}</p>}
     </div>

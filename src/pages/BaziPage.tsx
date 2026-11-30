@@ -55,7 +55,6 @@ export function BaziPage() {
     <div className="page">
       <aside className="panel no-print">
         <BirthForm value={draft} onChange={patchDraft} />
-        <p className="note">真太阳时 = 北京时间 +（经度 − 120°）× 4 分钟 + 均时差。靠近时辰交界时才会改柱。</p>
       </aside>
       <div className="stack">
         {result.error && <div className="error">{result.error}</div>}

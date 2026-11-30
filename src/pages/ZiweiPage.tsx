@@ -66,16 +66,17 @@ export function ZiweiPage() {
   return (
     <div className="page">
       <aside className="panel stack no-print">
-        <BirthForm value={draft} onChange={patchDraft} />
-        <label className="field">
-          流年
-          <input type="number" value={flowYear} onChange={(e) => setFlowYear(Number(e.target.value))} />
-        </label>
-        <label className="check">
-          <input type="checkbox" checked={fixLeap} onChange={(e) => setFixLeap(e.target.checked)} />
-          闰月按月中前后分割
-        </label>
-        <p className="note">紫微按农历年与农历月安星，年界是正月初一，和八字的立春年柱可能差几天。晚子时跟随命主里的开关：算次日时与 iztro 的 forward 相同。</p>
+        <BirthForm value={draft} onChange={patchDraft}>
+          <label className="field">
+            流年
+            <input type="number" value={flowYear} onChange={(e) => setFlowYear(Number(e.target.value))} />
+          </label>
+          <label className="check span-2">
+            <input type="checkbox" checked={fixLeap} onChange={(e) => setFixLeap(e.target.checked)} />
+            <span title="闰月前半个月归上月，后半个月归下月。">闰月分上下月</span>
+          </label>
+          <button type="button" className="hint" title="紫微按农历排，正月初一换年。夜子时若选算次日，23点之后按下一天排。">说明</button>
+        </BirthForm>
       </aside>
       <div>
         {result.error && <div className="error">{result.error}</div>}

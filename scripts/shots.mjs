@@ -21,6 +21,18 @@ async function prepare(hash) {
     await page.evaluate(() => [...document.querySelectorAll('button')].find((el) => el.textContent?.includes('生成候选'))?.click());
     await new Promise((r) => setTimeout(r, 500));
   }
+  if (hash === 'lots') {
+    await page.evaluate(() => [...document.querySelectorAll('button')].find((el) => el.textContent === '摇签')?.click());
+    await new Promise((r) => setTimeout(r, 900));
+  }
+  if (hash === 'liuyao') {
+    await page.evaluate(() => [...document.querySelectorAll('button')].find((el) => el.textContent === '按此刻起卦')?.click());
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  if (hash === 'tarot') {
+    await page.evaluate(() => [...document.querySelectorAll('button')].find((el) => el.textContent === '抽牌')?.click());
+    await new Promise((r) => setTimeout(r, 200));
+  }
 }
 
 function audit() {
@@ -45,7 +57,7 @@ function audit() {
   return { hits, overflow, palaceWidths: [...widths], palaceHeights: [...heights], nav: document.querySelector('.plaque')?.textContent ?? '' };
 }
 
-const pages = ['desk', 'bazi', 'ziwei', 'qimen', 'fengshui', 'almanac', 'naming'];
+const pages = ['desk', 'bazi', 'ziwei', 'qimen', 'lots', 'dreams', 'naming', 'match', 'almanac', 'fengshui', 'liuyao', 'tarot', 'zodiac'];
 const problems = [];
 for (const [folder, width, height] of [['1920', 1920, 1080], ['1366', 1366, 768], ['1280', 1280, 800]]) {
   const dir = `/opt/cursor/artifacts/${folder}`;
@@ -61,6 +73,7 @@ for (const [folder, width, height] of [['1920', 1920, 1080], ['1366', 1366, 768]
       problems.push(`${folder} ziwei uneven ${report.palaceWidths} x ${report.palaceHeights}`);
     }
     await page.screenshot({ path: `${dir}/${hash}.png` });
+    if (folder === '1920' && hash === 'desk') fs.copyFileSync(`${dir}/${hash}.png`, '/opt/cursor/artifacts/hero.png');
     console.log(folder, hash, JSON.stringify(report));
   }
 }

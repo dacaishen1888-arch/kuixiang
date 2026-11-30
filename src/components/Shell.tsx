@@ -2,18 +2,25 @@ import { useMemo, useRef, type ReactNode } from 'react';
 import { dayPage } from '../lib/almanac.ts';
 import type { Profile } from '../lib/profile.ts';
 import { useProfiles } from '../state.tsx';
+import { Backdrop } from './Backdrop.tsx';
 
-export type PageId = 'desk' | 'bazi' | 'ziwei' | 'qimen' | 'fengshui' | 'almanac' | 'naming';
+export type PageId = 'desk' | 'bazi' | 'ziwei' | 'qimen' | 'lots' | 'dreams' | 'naming' | 'match' | 'almanac' | 'fengshui' | 'liuyao' | 'tarot' | 'zodiac';
 
 const LEFT: { id: PageId; label: string }[] = [
   { id: 'bazi', label: '八字' },
   { id: 'ziwei', label: '紫微' },
   { id: 'qimen', label: '奇门' },
+  { id: 'lots', label: '灵签' },
+  { id: 'dreams', label: '解梦' },
+  { id: 'naming', label: '起名' },
 ];
 const RIGHT: { id: PageId; label: string }[] = [
-  { id: 'fengshui', label: '户型' },
+  { id: 'match', label: '合婚' },
   { id: 'almanac', label: '黄历' },
-  { id: 'naming', label: '起名' },
+  { id: 'fengshui', label: '户型' },
+  { id: 'liuyao', label: '六爻' },
+  { id: 'tarot', label: '塔罗' },
+  { id: 'zodiac', label: '星座' },
 ];
 
 const TITLE: Record<PageId, string> = {
@@ -21,9 +28,15 @@ const TITLE: Record<PageId, string> = {
   bazi: '八字',
   ziwei: '紫微',
   qimen: '奇门',
-  fengshui: '户型',
-  almanac: '黄历',
+  lots: '灵签',
+  dreams: '解梦',
   naming: '起名',
+  match: '合婚',
+  almanac: '黄历',
+  fengshui: '户型',
+  liuyao: '六爻',
+  tarot: '塔罗',
+  zodiac: '星座',
 };
 
 export function Shell({ page, go, children }: { page: PageId; go: (id: PageId) => void; children: ReactNode }) {
@@ -67,12 +80,16 @@ export function Shell({ page, go, children }: { page: PageId; go: (id: PageId) =
 
   return (
     <div className="shell">
+      <Backdrop />
       <header className="topnav">
-        <button className="today-card" onClick={() => go('almanac')}>
-          <span>今日黄历</span>
-          <b className="serif">{today.lunarText.replace(/^.*年/, '')}</b>
-          <em>宜 {today.yi.slice(0, 2).join(' · ') || '—'}</em>
-        </button>
+        <div className="today-wrap">
+          <button className="today-card" onClick={() => go('almanac')}>
+            <span>今日黄历</span>
+            <b className="serif">{today.lunarText.replace(/^.*年/, '')}</b>
+            <em>宜 {today.yi.slice(0, 2).join(' · ') || '—'}</em>
+          </button>
+          <button className="lot-btn" onClick={() => go('lots')} aria-label="灵签">签</button>
+        </div>
         <nav className="tabrow left" aria-label="排盘">
           {tabs(LEFT)}
         </nav>
