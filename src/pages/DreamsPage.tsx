@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { DREAMS, DREAM_CATEGORIES, searchDreams, type DreamCategory } from '../lib/dreams.ts';
+import { dreamAction } from '../lib/read-advice.ts';
 
 export function DreamsPage() {
   const [query, setQuery] = useState('');
@@ -28,6 +29,7 @@ export function DreamsPage() {
             <b className="serif">{item.word}</b>
             <span className="muted">{item.category}</span>
             <p>{item.text}</p>
+            <p className="dream-act"><b>化解与趋避</b> {dreamAction(item.category)}</p>
           </li>
         ))}
       </ul>

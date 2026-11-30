@@ -45,6 +45,14 @@ export function readMatch(left: BirthInput, right: BirthInput): Reading {
         ...result.parts.map(explain),
         `四项合计 ${result.total}，记为「${result.label}」。分数只比较年支、日干、五行和纳音，不作成婚的判断。`,
       ]),
+      block('remedy', '化解与趋避', [
+        result.parts.some((part) => part.detail.includes('冲') || part.detail.includes('刑') || part.detail.includes('害'))
+          ? `冲、刑或害落在${result.parts.filter((part) => /冲|刑|害/.test(part.detail)).map((part) => part.name).join('、')}。相处时把分歧写成两个可选做法，不在同一晚决定钱和住处。各自保留一段不被打断的时间。`
+          : '没有明显的冲、刑、害。仍不要把两个人的日程完全叠在一起，各留一段自己的时间。',
+        complement
+          ? '喜用互补时，家务和决定按各自擅长的五行来分：谁的日主被对方喜用，谁就少揽对方已经在做的事。'
+          : '喜用并不互补。需要配合时用清单，不用脾气去补五行。',
+      ]),
     ],
   };
 }

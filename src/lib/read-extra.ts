@@ -29,6 +29,17 @@ const USE: Record<string, string> = {
   祸害: '祸害方可以做储藏，少做决策时坐的位置。',
 };
 
+const FIX: Record<string, string> = {
+  生气: '动线朝这边走，放浅绿色织物，不堆杂物堵门。',
+  延年: '会客桌放这里，桌面留空，墙面用浅色。',
+  天医: '床或休息椅靠这一侧，灯光暖，保持通风。',
+  伏位: '维持现状，只做清洁，不改动线。',
+  绝命: '床头和大门不要正对这一方，改成封闭柜子。',
+  五鬼: '这里只做通道，不久坐，不放大面积红色。',
+  六煞: '用水可以在这，少在这里谈钱和长期约定。',
+  祸害: '做储藏，决定不要坐在这一方做。',
+};
+
 export function readSign(sign: Sign, otherName: string): Reading {
   const pair = pairSigns(sign.name, otherName);
   return {
@@ -41,6 +52,11 @@ export function readSign(sign: Sign, otherName: string): Reading {
       block('pair', '对照', [
         `与${otherName}对照，记 ${pair.score}。${pair.text}`,
         '对照只看两种元素是相辅、相同还是不同，不排盘，也不看行运。',
+      ]),
+      block('remedy', '化解与趋避', [
+        pair.score >= 80
+          ? `与${otherName}较合。一起做一件两周内能完成的小事，不必把关系说成注定。`
+          : `与${otherName}需要把期待说具体。各自写下一件能做到的事，对不上的部分先不做。`,
       ]),
     ],
   };
@@ -66,6 +82,10 @@ export function readHouse(house: HouseChart, gua: MingGua | null): Reading {
         ...good.map((item) => `${item.direction}为${item.star}，${item.level}。${USE[item.star] ?? ''}`),
         `少停留的方位：${bad.map((item) => `${item.direction}${item.star}`).join('、')}。`,
       ]),
+      block('remedy', '化解与趋避', [
+        ...house.directions.map((item) => `${item.direction}${item.star}：${FIX[item.star] ?? '按吉凶决定停留时间。'}`),
+        '调整只用摆设、颜色和动线，不购买法器，也不改承重墙。',
+      ]),
     ],
   };
 }
@@ -87,6 +107,12 @@ export function readNaming(advice: NameAdvice, score: NameScore | null): Reading
         '笔画取康熙字典的繁体笔画，简体先对应到繁体再计数。五格外格用天格加地格减人格。这是结构分，不是命运结论。',
       ]),
       block('name', '这个名字', given),
+      block('remedy', '化解与趋避', [
+        `日常先用喜用${advice.favored.join('、')}的颜色和材质，名字只是其中一个提醒。`,
+        score && score.ge.some((item) => item.level === '凶')
+          ? '五格里有凶数。若仍想用这个名字，就不要按凶格那一项去放大承诺，换一个笔画五行不同的字再比一次。'
+          : '没有必须改掉的结构。不必反复改名。',
+      ]),
     ],
   };
 }

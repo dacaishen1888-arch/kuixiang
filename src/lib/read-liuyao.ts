@@ -42,6 +42,16 @@ export function readLiuyao(chart: LiuYaoChart): Reading {
           ? `综合：先看动爻爻辞，再用${useful}是否发动判断事情转不转。变卦${chart.changed.name}是转之后的样子，互卦${chart.mutual.name}看中间过程。`
           : `综合：无动爻，以${chart.original.name}的卦辞和世爻${useful}为主，互卦${chart.mutual.name}只看过程，不另起一断。`,
       ]),
+      block('remedy', '化解与趋避', [
+        dayHelps && (shi?.moving || same.some((line) => line.moving))
+          ? '用神得日辰帮扶并且发动，宜主动：把下一步写成一个当天能完成的动作。'
+          : '用神未见帮扶或并未发动，宜等待：这几天不追加投入，先把已有的事收干净。',
+        moving.length >= 3
+          ? '动爻较多，变化挤在一起。一次只处理一条动爻所写的事，其余先记下。'
+          : '动爻不多，按上面的一条做即可。',
+        shi ? `应期看用神纳甲${shi.najia}的地支「${shi.najia.slice(-1)}」，对应含该地支的月份或时辰。这只是提示，不是保证哪一天发生。` : '',
+        useful === '官鬼' ? '用神是官鬼时，少跟压力硬顶，把规则和期限问清楚再动。' : `凶象若来自变卦的不利爻辞，对应的事缩小范围，不把整件事停掉。`,
+      ]),
     ],
   };
 }

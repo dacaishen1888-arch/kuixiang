@@ -4,6 +4,7 @@ import { ResultActions } from '../components/ResultActions.tsx';
 import { chartBazi, type BaziChart, type Pillar } from '../lib/bazi.ts';
 import { readBazi } from '../lib/read-bazi.ts';
 import { readingText } from '../lib/reading.ts';
+import { BrandCaption } from '../components/Logo.tsx';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { exportNode } from '../lib/export-png.ts';
 import { profileToBirth } from '../lib/profile.ts';
@@ -68,7 +69,7 @@ export function BaziPage() {
               <ResultActions text={`${baziText(chart)}\n\n${readingText(readBazi(chart))}`} onExport={() => ref.current && void exportNode(ref.current, `揆象-八字-${draft.name}.png`)} />
             </div>
             <div ref={ref}>
-              <div className="caption"><b className="serif">揆象</b><span>八字</span><span>{chart.clockText}</span></div>
+              <BrandCaption kicker="八字" detail={chart.clockText} />
               <div className="facts">
                 <span className="fact">排盘时刻 <b>{chart.solarText}</b></span>
                 {chart.deltaMinutes != null && <span className="fact">真太阳时修正 <b>{chart.deltaMinutes} 分钟</b></span>}

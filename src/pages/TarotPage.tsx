@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { ReadingPanel } from '../components/ReadingPanel.tsx';
+import { readTarot } from '../lib/read-advice.ts';
 import { DECK, SPREADS, drawTarot, type Drawn } from '../lib/tarot.ts';
 
 export function TarotPage() {
@@ -42,6 +44,7 @@ export function TarotPage() {
           );
         })}
       </div>
+      {drawn.length > 0 && <ReadingPanel reading={readTarot(drawn)} />}
     </div>
   );
 }

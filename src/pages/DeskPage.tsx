@@ -1,3 +1,4 @@
+import { LogoMark } from '../components/Logo.tsx';
 import type { PageId } from '../components/Shell.tsx';
 import { useProfiles } from '../state.tsx';
 import { pillarLine, chartBazi } from '../lib/bazi.ts';
@@ -35,7 +36,7 @@ export function DeskPage({ go }: { go: (id: PageId) => void }) {
         <div className="motes" aria-hidden="true">
           {Array.from({ length: 14 }, (_, i) => <i key={i} style={{ left: `${8 + (i * 67) % 84}%`, animationDelay: `${-(i % 9) * 0.7}s` }} />)}
         </div>
-        <div className="hero-mark" aria-hidden="true"><span /></div>
+        <div className="hero-mark" aria-hidden="true"><LogoMark size={148} spin /></div>
         <p className="eyebrow">本地推算 · 不联网</p>
         <h2 className="hero-title serif">揆象</h2>
         <p className="hero-sub">把历法、星盘和笔画留在这台电脑上。</p>

@@ -6,6 +6,7 @@ import { profileToBirth } from '../lib/profile.ts';
 import { chartQimen, QIMEN_GRID, type CivilTime } from '../lib/qimen.ts';
 import { QIMEN_TOPICS, readQimen, type QimenTopic } from '../lib/read-qimen.ts';
 import { readingText } from '../lib/reading.ts';
+import { BrandCaption } from '../components/Logo.tsx';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { useProfiles } from '../state.tsx';
 
@@ -64,7 +65,7 @@ export function QimenPage() {
               />
             </div>
             <div ref={ref}>
-              <div className="caption"><b className="serif">揆象</b><span>奇门遁甲</span><span>{data.dayGanZhi}日 {data.hourGanZhi}时</span></div>
+              <BrandCaption kicker="奇门遁甲" detail={`${data.dayGanZhi}日 ${data.hourGanZhi}时`} />
               <div className="facts">
                 <span className="fact">节气 <b>{data.jieqi}</b></span>
                 <span className="fact">符头 <b>{data.futou}</b></span>

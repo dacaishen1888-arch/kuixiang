@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { LOTS, drawLot, lotById, type Lot } from '../lib/lots.ts';
+import { readLot } from '../lib/read-advice.ts';
 
 export function LotsPage() {
   const [lot, setLot] = useState<Lot | null>(null);
@@ -58,6 +60,7 @@ export function LotsPage() {
           </div>
         )}
       </article>
+      {lot && <ReadingPanel reading={readLot(lot)} />}
     </div>
   );
 }

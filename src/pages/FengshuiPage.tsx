@@ -15,6 +15,7 @@ import {
 import { resolveMoment } from '../lib/birth.ts';
 import { profileToBirth } from '../lib/profile.ts';
 import { useProfiles } from '../state.tsx';
+import { BrandCaption } from '../components/Logo.tsx';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { readHouse } from '../lib/read-extra.ts';
 import { readingText } from '../lib/reading.ts';
@@ -68,7 +69,7 @@ export function FengshuiPage() {
             />
           </div>
           <div ref={ref}>
-            <div className="caption"><b className="serif">揆象</b><span>八宅</span><span>坐{house.mountain.name}向{house.facing.name}</span></div>
+            <BrandCaption kicker="八宅" detail={`坐${house.mountain.name}向${house.facing.name}`} />
             <div className="facts">
               {person.gua && (
                 <span className="fact">

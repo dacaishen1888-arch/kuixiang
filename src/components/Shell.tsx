@@ -3,6 +3,7 @@ import { dayPage } from '../lib/almanac.ts';
 import type { Profile } from '../lib/profile.ts';
 import { useProfiles } from '../state.tsx';
 import { Backdrop } from './Backdrop.tsx';
+import { LogoMark } from './Logo.tsx';
 
 export type PageId = 'desk' | 'bazi' | 'ziwei' | 'qimen' | 'lots' | 'dreams' | 'naming' | 'match' | 'almanac' | 'fengshui' | 'liuyao' | 'tarot' | 'zodiac';
 
@@ -93,9 +94,13 @@ export function Shell({ page, go, children }: { page: PageId; go: (id: PageId) =
         <nav className="tabrow left" aria-label="排盘">
           {tabs(LEFT)}
         </nav>
-        <button className="plaque" onClick={() => go('desk')}>
-          <strong className="serif">揆象</strong>
-          <em>KUI XIANG</em>
+        <button className="plaque" onClick={() => go('desk')} aria-label="揆象，回到案头">
+          <LogoMark size={52} spin />
+          <span className="plaque-copy">
+            <strong className="serif">揆象</strong>
+            <em>KUI XIANG</em>
+          </span>
+          <i className="plaque-seal serif" aria-hidden="true">象</i>
         </button>
         <nav className="tabrow right" aria-label="日用">
           {tabs(RIGHT)}

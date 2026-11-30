@@ -51,6 +51,23 @@ const ROLE: Record<string, string> = {
   父母: '父母宫看长辈、上司和文书。',
 };
 
+const PALACE_FIX: Record<string, string> = {
+  命宫: '公开表态放慢，不要把名声押在一件事上。',
+  兄弟: '合作写成文字，钱和分工分开记。',
+  夫妻: '争执留到白天，约一个不被打断的时间把话说完。',
+  子女: '晚辈和作品都不要催着一次做完，拆成小段。',
+  财帛: '大额支出分两次，当天不追加。',
+  疾厄: '先把睡眠和三餐固定，这里不是诊断，也不代替就医。',
+  迁移: '可推迟的远行就推迟，近处的事先做完。',
+  交友: '不替朋友担保，谁代表你说话要你自己确认。',
+  仆役: '不替朋友担保，谁代表你说话要你自己确认。',
+  官禄: '不因一时委屈辞职，工作过程留下记录。',
+  事业: '不因一时委屈辞职，工作过程留下记录。',
+  田宅: '家里一次只改一处，不整屋同时开工。',
+  福德: '每周留一个晚上不安排，用来休息。',
+  父母: '文书和长辈交代的话核对两遍再回复。',
+};
+
 const HUA: Record<string, string> = {
   禄: '化禄是这颗星的事情更容易得到资源和人情。',
   权: '化权是这颗星要做主，也更操劳。',
@@ -122,6 +139,12 @@ export function readZiwei(chart: ZiweiChart): Reading {
           ? `这一限落在${limit.name}，干支${chart.flow.decadalStem}${chart.flow.decadalBranch}，年龄大约${limit.decadal[0]}至${limit.decadal[1]}岁。${limit.major.length ? `主星${limit.major.map((star) => star.name).join('、')}。${MAJOR[limit.major[0]?.name ?? ''] ?? ''}` : '大限宫无主星，借对宫来看这十年的主题。'}`
           : '当前年龄没有对上大限宫。',
         chart.flow.decadalMutagen.length ? `大限四化看${chart.flow.decadalMutagen.join('、')}，只影响这一个大限，不改命宫原星。` : '',
+      ]),
+      block('remedy', '化解与趋避', [
+        ...sihua.filter((item) => item.mutagen === '忌').map((item) => `${item.star}在${item.palace}化忌。${PALACE_FIX[item.palace] ?? '这件事宜早说清楚，不宜拖。'}`),
+        ...sihua.filter((item) => item.mutagen !== '忌').map((item) => `${item.star}在${item.palace}化${item.mutagen}，宜顺着做：${item.mutagen === '禄' ? '把能用的资源和人情用在这一宫的事上。' : item.mutagen === '权' ? '承担一个说得清边界的职责。' : '把经验写成文字或教给别人。'}`),
+        limit ? `大限重点在${limit.name}。这十年把精力放在这一宫，其余宫的事用余力，不平均摊。` : '当前大限未定，先处理命宫化忌，没有化忌就按命宫主星的本性做事。',
+        sihua.some((item) => item.mutagen === '忌') ? '' : '本盘生年四化没有化忌。没有需要硬化解的宫，把化禄、化权、化科所在的事做实即可。',
       ]),
     ],
   };

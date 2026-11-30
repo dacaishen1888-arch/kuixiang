@@ -6,6 +6,7 @@ import { generateNames, nameAdvice, scoreName, type NameScore } from '../lib/nam
 import { profileToBirth } from '../lib/profile.ts';
 import { kangxiStrokes } from '../lib/strokes.ts';
 import { useProfiles } from '../state.tsx';
+import { BrandCaption } from '../components/Logo.tsx';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { readNaming } from '../lib/read-extra.ts';
 import { readingText } from '../lib/reading.ts';
@@ -112,7 +113,7 @@ export function NamingPage() {
               onExport={() => ref.current && void exportNode(ref.current, `揆象-起名-${draft.surname}.png`)}
             />
           </div>
-          <div className="caption"><b className="serif">揆象</b><span>起名</span><span>{draft.surname || '未填姓'}</span></div>
+          <BrandCaption kicker="起名" detail={draft.surname || '未填姓'} />
           {results.length === 0 && <p className="note">按下生成后，这里列出分数较高的名字。</p>}
           <div className="names">
             {results.map((item) => (

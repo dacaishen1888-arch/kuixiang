@@ -9,6 +9,9 @@ import { readHouse, readNaming, readSign } from './read-extra.ts';
 import { readLiuyao } from './read-liuyao.ts';
 import { readMatch } from './read-match.ts';
 import { readQimen } from './read-qimen.ts';
+import { dreamAction, readLot, readTarot } from './read-advice.ts';
+import { drawLot } from './lots.ts';
+import { drawTarot } from './tarot.ts';
 import { readZiwei } from './read-ziwei.ts';
 import { readingText } from './reading.ts';
 import { chartHouse, mingGua } from './fengshui.ts';
@@ -44,7 +47,7 @@ describe('解读规则', () => {
     const reading = readBazi(chart, 2026);
     const text = readingText(reading);
     expect(reading.blocks.map((item) => item.title)).toEqual([
-      '日主强弱', '喜用与忌神', '格局', '十神与柱位', '五行旺衰', '神煞', '性格', '事业', '财运', '婚姻', '健康', '当前大运与流年',
+      '日主强弱', '喜用与忌神', '格局', '十神与柱位', '五行旺衰', '神煞', '性格', '事业', '财运', '婚姻', '健康', '当前大运与流年', '化解与趋避',
     ]);
     expect(text).toContain('日主偏旺');
     expect(text).toContain('得令');
@@ -53,6 +56,8 @@ describe('解读规则', () => {
     expect(patternName(chart)).toBe('七杀格');
     expect(text).toContain('喜用');
     expect(text).toContain('2026');
+    expect(text).toContain('颜色可用');
+    expect(text).toContain('不必另买法器');
     expect(text.endsWith('仅供文化参考')).toBe(true);
     expect(readingText(readBazi(chart, 2026))).toBe(text);
   });
@@ -70,6 +75,8 @@ describe('解读规则', () => {
     expect(text).toContain('化禄');
     expect(text).toContain('三方四正');
     expect(text).toContain('大限');
+    expect(text).toContain('化解与趋避');
+    expect(text).toContain('化忌');
   });
 
   it('奇门按用神所落宫写出门星神和方位', () => {
@@ -81,6 +88,8 @@ describe('解读规则', () => {
     expect(text).toContain('方位');
     const work = readingText(readQimen(chart, 'work'));
     expect(work).toContain('开门');
+    expect(text).toContain('化解与趋避');
+    expect(text).toContain('时辰');
   });
 
   it('六爻乾卦引用卦辞并指出世爻用神', () => {
@@ -91,6 +100,8 @@ describe('解读规则', () => {
     expect(text).toContain('用神');
     expect(chart.lines[5]?.marker).toBe('世');
     expect(text).toContain('无动爻');
+    expect(text).toContain('应期');
+    expect(text).toContain('宜等待');
   });
 
   it('合婚解读沿用评分并说明双方日主', () => {
@@ -102,6 +113,8 @@ describe('解读规则', () => {
     expect(text).toContain(chartBazi(male).pillars[2].gan);
     expect(text).toContain(chartBazi(female).pillars[2].gan);
     expect(text).toContain(chartBazi(male).zodiac);
+    expect(text).toContain('化解与趋避');
+    expect(text).toContain('冲');
   });
 
   it('星座、户型和起名都有成段说明', () => {
@@ -109,12 +122,23 @@ describe('解读规则', () => {
     expect(readingText(readSign(sign, '白羊'))).toContain('狮子');
     const house = chartHouse('子');
     const gua = mingGua(1990, 'male');
-    expect(readingText(readHouse(house, gua))).toContain('坐子');
+    expect(readingText(readHouse(house, gua))).toContain('动线');
     const advice = nameAdvice(male);
     const score = scoreName('李', '清和', advice.favored, advice.avoid);
     const named = readingText(readNaming(advice, score));
     expect(named).toContain('喜用');
     expect(named).toContain('李清和');
     expect(readingText(readNaming(advice, null))).toContain('还没有指定名字');
+  });
+
+  it('灵签、塔罗和解梦给出行动建议', () => {
+    const lot = drawLot(7);
+    const lotText = readingText(readLot(lot));
+    expect(lotText).toContain('化解与趋避');
+    expect(lotText).not.toContain('开光');
+    const cards = drawTarot(3, 3);
+    const tarotText = readingText(readTarot(cards));
+    expect(tarotText).toContain('宜');
+    expect(dreamAction('自然')).toContain('收拾');
   });
 });

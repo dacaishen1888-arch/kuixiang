@@ -154,6 +154,50 @@ function domain(chart: BaziChart, kind: '性格' | '事业' | '财运' | '婚姻
   return [body[dayElement], '这里只按五行对应来提醒生活习惯，不是诊断，也不代替就医。'];
 }
 
+const GUIDE: Record<El, { color: string; dir: string; num: string; work: string; thing: string; rest: string }> = {
+  木: { color: '青绿', dir: '东', num: '3 与 8', work: '教育、园林、纺织、策划', thing: '木质或麻棉', rest: '天亮后处理要推进的事' },
+  火: { color: '红与紫', dir: '南', num: '2 与 7', work: '传播、餐饮、照明、表演', thing: '暖色织物', rest: '上午见光，夜里按时停' },
+  土: { color: '黄与褐', dir: '中、西南或东北', num: '5 与 0', work: '仓储、房产、农食、行政', thing: '陶瓷或石质小物', rest: '三餐定时，少连续熬夜' },
+  金: { color: '白与金', dir: '西', num: '4 与 9', work: '财务、器械、法律、精密制作', thing: '金属小饰，不必成套', rest: '房间通风，决定放在白天' },
+  水: { color: '黑与蓝', dir: '北', num: '1 与 6', work: '流通、交通、研究、贸易', thing: '玻璃或深色布', rest: '久坐起来走一走，多喝水' },
+};
+
+const CHONG: Record<string, string> = { 子: '午', 午: '子', 丑: '未', 未: '丑', 寅: '申', 申: '寅', 卯: '酉', 酉: '卯', 辰: '戌', 戌: '辰', 巳: '亥', 亥: '巳' };
+const STEM_CHONG: Record<string, string> = { 甲: '庚', 庚: '甲', 乙: '辛', 辛: '乙', 丙: '壬', 壬: '丙', 丁: '癸', 癸: '丁' };
+
+function transitNotes(label: string, ganZhi: string, pillars: Pillar[], god: string): string[] {
+  const gan = ganZhi[0] ?? '';
+  const zhi = ganZhi[1] ?? '';
+  const lines: string[] = [];
+  for (const pillar of pillars) {
+    if (pillar.ganZhi === ganZhi) lines.push(`${label}${ganZhi}与${pillar.label}伏吟。旧题会再出现，先做完手头的，不要同时新开一件。`);
+    if (STEM_CHONG[gan] === pillar.gan && CHONG[zhi] === pillar.zhi) lines.push(`${label}与${pillar.label}反吟。事情容易掉头，先写一个备用做法。`);
+    else if (CHONG[zhi] === pillar.zhi) lines.push(`${label}地支${zhi}冲${pillar.label}${pillar.zhi}。这一步少做不能反悔的决定，搬迁和签约尽量留退路。`);
+  }
+  if (god === '比肩' || god === '劫财') lines.push(`${label}天干是${god}，有比劫夺财的可能。账分开，不替人作大额担保，不把周转现金借出去。`);
+  return lines;
+}
+
+function remedyLines(chart: BaziChart, year: number): string[] {
+  const use = chart.strength.favored.map((el) => {
+    const item = GUIDE[el];
+    return `喜用${el}：颜色可用${item.color}，方位多朝${item.dir}，数字留意 ${item.num}。行业可考虑${item.work}。日常用${item.thing}就够，不必另买法器。作息上，${item.rest}。`;
+  });
+  const skip = chart.strength.avoid.map((el) => `${el}（${GUIDE[el].color}、${GUIDE[el].dir}）`).join('，');
+  const yun = chart.daYun.find((row) => row.ganZhi && year >= row.startYear && year <= row.endYear);
+  const flow = yun?.liuNian.find((row) => row.year === year);
+  const day = chart.pillars[2]?.gan ?? '';
+  const notes = [
+    ...(yun ? transitNotes('大运', yun.ganZhi, chart.pillars, tenGod(day, yun.ganZhi[0] ?? '')) : []),
+    ...(flow ? transitNotes(`${year}流年`, flow.ganZhi, chart.pillars, tenGod(day, flow.ganZhi[0] ?? '')) : []),
+  ];
+  return [
+    ...use,
+    `忌神${chart.strength.avoid.join('、')}宜少加重：${skip}。少把这些颜色铺满卧室，少在对应方位久坐做重大决定。这是少加重，不是禁绝。`,
+    notes.length ? notes.join('') : '这步大运和流年没有与四柱形成冲、伏吟或反吟，按喜用的日常安排即可。',
+  ];
+}
+
 function luckLines(chart: BaziChart, year: number): string[] {
   const yun = chart.daYun.find((row) => row.ganZhi && year >= row.startYear && year <= row.endYear);
   if (!yun) return [`${year}年不在已排的大运范围内。`];
@@ -205,6 +249,7 @@ export function readBazi(chart: BaziChart, year = new Date().getFullYear()): Rea
       block('marriage', '婚姻', domain(chart, '婚姻')),
       block('health', '健康', domain(chart, '健康')),
       block('luck', '当前大运与流年', luckLines(chart, year)),
+      block('remedy', '化解与趋避', remedyLines(chart, year)),
     ],
   };
 }

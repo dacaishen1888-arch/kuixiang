@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { BrandCaption } from '../components/Logo.tsx';
 import { ResultActions } from '../components/ResultActions.tsx';
 import { ACTIVITIES, chooseDays, dayPage, iso, monthGrid } from '../lib/almanac.ts';
 import { chartBazi } from '../lib/bazi.ts';
@@ -65,7 +66,7 @@ export function AlmanacPage() {
       <div ref={ref}>
       <div className="cal-layout">
         <div>
-          <div className="caption"><b className="serif">揆象</b><span>黄历</span><span>宜忌按节气月柱</span></div>
+          <BrandCaption kicker="黄历" detail="宜忌按节气月柱" />
           <div className="month">
             {['日', '一', '二', '三', '四', '五', '六'].map((dow) => <div key={dow} className="dow">{dow}</div>)}
             {grid.map((cell) => {
