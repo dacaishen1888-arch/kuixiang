@@ -47,7 +47,7 @@ describe('解读规则', () => {
     const reading = readBazi(chart, 2026);
     const text = readingText(reading);
     expect(reading.blocks.map((item) => item.title)).toEqual([
-      '日主强弱', '喜用与忌神', '格局', '十神与柱位', '五行旺衰', '神煞', '性格', '事业', '财运', '婚姻', '健康', '当前大运与流年', '化解与趋避',
+      '日主强弱', '喜用与忌神', '格局', '十神与柱位', '五行旺衰', '神煞', '性格', '事业', '财运', '婚姻', '健康', '当前大运与流年', '调候', '命宫与小限', '化解与趋避',
     ]);
     expect(text).toContain('日主偏旺');
     expect(text).toContain('得令');

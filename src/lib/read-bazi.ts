@@ -1,4 +1,6 @@
 import type { BaziChart, Pillar } from './bazi.ts';
+import { lifePalaceBranch, minorLimit } from './life-pace.ts';
+import { qiongtong } from './qiongtong.ts';
 import { block, type Reading } from './reading.ts';
 
 const STEMS = '甲乙丙丁戊己庚辛壬癸';
@@ -249,6 +251,14 @@ export function readBazi(chart: BaziChart, year = new Date().getFullYear()): Rea
       block('marriage', '婚姻', domain(chart, '婚姻')),
       block('health', '健康', domain(chart, '健康')),
       block('luck', '当前大运与流年', luckLines(chart, year)),
+      block('climate', '调候', [
+        `日干${s.dayMaster}，月令${chart.pillars[1]?.zhi ?? ''}。穷通宝典取：${qiongtong(s.dayMaster, chart.pillars[1]?.zhi ?? '')}。`,
+        '调候看月令寒暖燥湿需要的字，和旺衰的喜用可以不同。两者一致时更有把握，不一致就写不确定，不硬合成一个神。',
+      ]),
+      block('palace', '命宫与小限', [
+        `命宫在${lifePalaceBranch(chart.pillars[1]?.zhi ?? '', chart.pillars[3]?.zhi ?? '')}。小限${minorLimit(lifePalaceBranch(chart.pillars[1]?.zhi ?? '', chart.pillars[3]?.zhi ?? ''), chart.daYun.flatMap((row) => row.liuNian).find((row) => row.year === year)?.age ?? 1, chart.gender)}。`,
+        '命宫与大运、流年合看：同支或半合则这一年的主题更集中，相冲则先处理命宫代表的住处与身份，再谈事业。',
+      ]),
       block('remedy', '化解与趋避', remedyLines(chart, year)),
     ],
   };

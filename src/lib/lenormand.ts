@@ -1,0 +1,73 @@
+import { block, type Reading } from './reading.ts';
+
+export const LENO: { name: string; text: string }[] = [
+  { name: '骑手', text: '消息、来人、很快会有动静。' },
+  { name: '三叶草', text: '小机会，也是小烦扰，不宜放大。' },
+  { name: '船', text: '远行、贸易、事情离开原地。' },
+  { name: '房子', text: '家宅、稳定、可以长期停留的地方。' },
+  { name: '树', text: '健康与时间，宜慢慢养，不宜催熟。' },
+  { name: '云', text: '不清楚，先别下结论。' },
+  { name: '蛇', text: '弯曲、复杂的人或手续。' },
+  { name: '棺材', text: '一段结束，宜收，不宜再追加。' },
+  { name: '花束', text: '礼物、礼貌、让人高兴的表面。' },
+  { name: '镰刀', text: '突然的切断，宜决断也宜防伤。' },
+  { name: '鞭子', text: '反复、争论、身体的劳累。' },
+  { name: '鸟', text: '谈话、一对、短讯。' },
+  { name: '孩子', text: '新的、小的、尚未定型。' },
+  { name: '狐狸', text: '职场、机巧、要看动机。' },
+  { name: '熊', text: '资源、管理者、力量足但慢。' },
+  { name: '星', text: '方向、希望、夜里想清楚的事。' },
+  { name: '鹳', text: '搬迁、变化、位置要换。' },
+  { name: '狗', text: '朋友、忠诚、可托付的人。' },
+  { name: '塔', text: '机构、界限、官方或高处。' },
+  { name: '园子', text: '公开场合、众人、社交。' },
+  { name: '山', text: '阻碍，需要绕或等。' },
+  { name: '路口', text: '选择，两条都写下来再走。' },
+  { name: '老鼠', text: '损耗、焦虑、慢慢减少的东西。' },
+  { name: '心', text: '感情、真心、这件事在意的程度。' },
+  { name: '戒指', text: '承诺、契约、循环。' },
+  { name: '书', text: '知识、秘密、尚未打开的信息。' },
+  { name: '信', text: '文书、信件、需要写下来。' },
+  { name: '男士', text: '问事的男性，或事情里的主动一方。' },
+  { name: '女士', text: '问事的女性，或事情里的承接一方。' },
+  { name: '百合', text: '长辈、平和、需要时间才显的好处。' },
+  { name: '太阳', text: '成功、白天、可以公开。' },
+  { name: '月亮', text: '名誉、情绪、夜里的感受。' },
+  { name: '钥匙', text: '解决办法已经在手里。' },
+  { name: '鱼', text: '金钱、流动、生意。' },
+  { name: '锚', text: '工作、固定、可以依靠的位置。' },
+  { name: '十字', text: '责任、负担、必须承担的一段。' },
+];
+
+function mix(seed: number): number {
+  let x = seed >>> 0;
+  x = Math.imul(x ^ (x >>> 16), 0x7feb352d);
+  x = Math.imul(x ^ (x >>> 15), 0x846ca68b);
+  return (x ^ (x >>> 16)) >>> 0;
+}
+
+export function drawLeno(seed: number, count: number) {
+  const order = LENO.map((_, index) => index);
+  let state = seed || 1;
+  for (let i = order.length - 1; i > 0; i -= 1) {
+    state = mix(state + i);
+    const j = state % (i + 1);
+    [order[i], order[j]] = [order[j] ?? 0, order[i] ?? 0];
+  }
+  return order.slice(0, count).map((id) => LENO[id] ?? LENO[0]);
+}
+
+export function readLeno(cards: { name: string; text: string }[], spread: '三张' | '九宫'): Reading {
+  const lines = cards.map((card, index) => `第 ${index + 1} 张${card.name}：${card.text}`);
+  return {
+    blocks: [
+      block('spread', spread, lines),
+      block('remedy', '化解与趋避', [
+        spread === '三张'
+          ? '左为过去，中为当下，右为走向。先处理中间这一张。'
+          : '九宫以中心为问事本身，四角为环境。先改中心能做的一件小事。',
+        '牌面是近事的图像，不代替合同和事实。',
+      ]),
+    ],
+  };
+}

@@ -19,6 +19,16 @@ html-to-image
 https://github.com/bubkoo/html-to-image
 MIT License.
 
+astronomy-engine
+https://github.com/cosinekitty/astronomy
+MIT License. Copyright (c) 2019-2023 Don Cross.
+本命盘的行星黄经与恒星时用此库，宫位与相位为本书计算。
+
+bazi-skill
+https://github.com/jinchenma94/bazi-skill
+MIT License.
+调候用神的日干与月令对照，依《穷通宝典》公有领域规则整理，并与该仓库 references 核对，文字为本书改写。
+
 Noto Sans SC、Noto Serif SC
 https://github.com/notofonts/noto-cjk
 SIL Open Font License 1.1.

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Shell, type PageId } from './components/Shell.tsx';
+import { Shell } from './components/Shell.tsx';
 import { AlmanacPage } from './pages/AlmanacPage.tsx';
 import { BaziPage } from './pages/BaziPage.tsx';
 import { DeskPage } from './pages/DeskPage.tsx';
@@ -12,14 +12,16 @@ import { NamingPage } from './pages/NamingPage.tsx';
 import { QimenPage } from './pages/QimenPage.tsx';
 import { TarotPage } from './pages/TarotPage.tsx';
 import { ZiweiPage } from './pages/ZiweiPage.tsx';
-import { ZodiacPage } from './pages/ZodiacPage.tsx';
+import { AstroPage, KlinePage, LenoPage, LiurenPage, MeihuaPage, XiaoPage, ZheriPage } from './pages/NewModules.tsx';
+import { ALL_PAGES, type PageId } from './components/nav-data.ts';
 import { ProfileProvider } from './state.tsx';
 
-const PAGES: PageId[] = ['desk', 'bazi', 'ziwei', 'qimen', 'lots', 'dreams', 'naming', 'match', 'almanac', 'fengshui', 'liuyao', 'tarot', 'zodiac'];
+const PAGES: PageId[] = ['desk', ...ALL_PAGES];
 
 function readHash(): PageId {
-  const id = window.location.hash.replace('#', '') as PageId;
-  return PAGES.includes(id) ? id : 'desk';
+  const id = window.location.hash.replace('#', '');
+  if (id === 'zodiac') return 'astro';
+  return (PAGES as string[]).includes(id) ? id as PageId : 'desk';
 }
 
 export default function App() {
@@ -47,8 +49,14 @@ export default function App() {
         {page === 'naming' && <NamingPage />}
         {page === 'match' && <MatchPage />}
         {page === 'liuyao' && <LiuyaoPage />}
+        {page === 'meihua' && <MeihuaPage />}
+        {page === 'liuren' && <LiurenPage />}
+        {page === 'xiaoliuren' && <XiaoPage />}
         {page === 'tarot' && <TarotPage />}
-        {page === 'zodiac' && <ZodiacPage />}
+        {page === 'lenormand' && <LenoPage />}
+        {page === 'astro' && <AstroPage />}
+        {page === 'zheri' && <ZheriPage />}
+        {page === 'kline' && <KlinePage />}
       </Shell>
     </ProfileProvider>
   );
