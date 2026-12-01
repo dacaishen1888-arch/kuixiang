@@ -360,8 +360,11 @@ button:disabled:hover { filter: none; }
 .workbench .birthbar .hint,
 .workbench .birthbar .field-error { grid-column: 1 / -1; }
 .workbench .match-grid { grid-template-columns: 1fr; }
-.home .hero { min-height: 70vh; justify-content: center; padding: 48px 0 24px; }
-.home .hero-title { font-size: 88px; letter-spacing: 0.22em; }
+.content-home { padding-top: 0; }
+.home .hero { min-height: 0; justify-content: flex-start; padding: 40px 0 0; gap: 0; }
+.home .hero-title { font-size: 72px; letter-spacing: 0.2em; }
+.home .hero-sub { margin: 12px 0 0; }
+.home .quick { margin-top: 24px; }
 .crumb { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; color: var(--muted); font-size: 13px; }
 .crumb button { border: 0; background: none; color: var(--gold-2); padding: 0; }
 .group-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); padding-bottom: 8px; }
@@ -1208,7 +1211,7 @@ fieldset.panel { border: 1px solid var(--line); }
 }
 .quick .field input, .quick .field select { height: 48px; }
 .quick .btn { grid-column: span 2; height: 48px; }
-.home-extra { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; padding: 8px 0 8px; align-items: stretch; }
+.home-extra { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; padding: 24px 0 8px; align-items: stretch; }
 .home-extra .panel { display: flex; flex-direction: column; min-height: 280px; }
 .home-extra .kline { width: 100%; height: 168px; margin: 8px 0 16px; }
 .home-extra .btn { margin-top: auto; align-self: flex-start; }
