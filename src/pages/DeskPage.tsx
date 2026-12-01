@@ -1,23 +1,17 @@
-import { useMemo, useState } from 'react';
-import { QuietBand } from '../components/QuietBand.tsx';
+import { useMemo } from 'react';
 import { NavGlyph } from '../components/NavGlyph.tsx';
 import { GROUPS, type PageId, type RouteId } from '../components/nav-data.ts';
 import { sayingFor } from '../lib/daily.ts';
 import { Dipper } from '../components/Dipper.tsx';
 import { LogoMark } from '../components/Logo.tsx';
-import { CityField } from '../components/CityField.tsx';
-import { useProfiles } from '../state.tsx';
 import { markChartScroll } from '../lib/viewport.ts';
-import { SolarWhen } from '../components/SolarWhen.tsx';
 
 const SERVICE_ORDER: PageId[] = [
   'almanac', 'bazi', 'ziwei', 'qimen', 'liuyao', 'lots', 'meihua', 'tarot', 'astro',
-  'dreams', 'match', 'naming', 'fengshui', 'liuren', 'xiaoliuren', 'lenormand', 'zheri', 'kline', 'lantern',
+  'dreams', 'match', 'naming', 'fengshui', 'liuren', 'xiaoliuren', 'lenormand', 'zheri', 'kline', 'lantern', 'quiet',
 ];
 
 export function DeskPage({ go }: { go: (id: RouteId) => void }) {
-  const { draft, patchDraft } = useProfiles();
-  const [city, setCity] = useState(draft.cityId ?? '310000');
   const saying = useMemo(() => sayingFor(new Date()), []);
   const services = useMemo(() => {
     const items = GROUPS.flatMap((group) => group.items);
@@ -47,7 +41,12 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
           </article>
         </div>
         <div className="gate-actions">
-          <button className="btn gold" onClick={() => go('almanac')}>今日黄历</button>
+          <button className="btn gold" onClick={() => go('lantern')}>
+            <svg className="cta-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 1.2v1.6M5.2 2.8h5.6M6.2 2.8c0 3.4-1.3 5.4-1.3 7.4a3.1 3.1 0 0 0 6.2 0c0-2-1.3-4-1.3-7.4M8 13.6v1.2" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+            </svg>
+            为家人祈福
+          </button>
           <button className="btn line" onClick={() => { markChartScroll(); go('bazi'); }}>八字排盘</button>
         </div>
         <button className="more-hint" onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}>
@@ -91,30 +90,19 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
           </article>
         </div>
       </section>
-      <QuietBand />
+      <section className="entry-row" aria-label="静心与祈福">
+        <article>
+          <h2 className="serif">给自己留一段安静时间</h2>
+          <p>坐下来，跟着圆圈呼吸。一到十分钟，钟声可以关掉。</p>
+          <button className="btn gold" type="button" onClick={() => go('quiet')}>进入静心</button>
+        </article>
+        <article>
+          <h2 className="serif">为家人祈福</h2>
+          <p>写一句心愿。灯只留在这台浏览器里，不上传。</p>
+          <button className="btn line" type="button" onClick={() => go('lantern')}>去点一盏灯</button>
+        </article>
+      </section>
       <p className="closing serif">看完可以先合上。不必立刻做决定。</p>
-      <form className="quick panel" onSubmit={(event) => event.preventDefault()}>
-          <SolarWhen year={draft.year} month={draft.month} day={draft.day} hour={draft.hour} minute={draft.minute} onChange={patchDraft}>
-            <label className="field">年<input type="number" value={draft.year} onChange={(e) => patchDraft({ year: Number(e.target.value) })} /></label>
-            <label className="field">月<input type="number" min={1} max={12} value={draft.month} onChange={(e) => patchDraft({ month: Number(e.target.value) })} /></label>
-            <label className="field">日<input type="number" min={1} max={31} value={draft.day} onChange={(e) => patchDraft({ day: Number(e.target.value) })} /></label>
-            <label className="field">时<input type="number" min={0} max={23} value={draft.hour} onChange={(e) => patchDraft({ hour: Number(e.target.value) })} /></label>
-          </SolarWhen>
-          <label className="field">性别
-            <select value={draft.gender} onChange={(e) => patchDraft({ gender: e.target.value as 'male' | 'female' })}>
-              <option value="male">男</option>
-              <option value="female">女</option>
-            </select>
-          </label>
-          <label className="field">城市
-            <CityField cityId={city} onPick={(place) => {
-              setCity(place?.id ?? '');
-              patchDraft(place ? { cityId: place.id, longitude: place.longitude } : { cityId: null });
-            }} />
-          </label>
-          <button className="btn" onClick={() => { markChartScroll(); go('bazi'); }}>排八字</button>
-          <button className="btn line" onClick={() => { markChartScroll(); go('ziwei'); }}>排紫微</button>
-        </form>
     </div>
   );
 }

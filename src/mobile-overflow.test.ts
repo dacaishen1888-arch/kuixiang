@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import puppeteer from 'puppeteer-core';
 
 const chrome = ['/usr/local/bin/google-chrome', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'].find((path) => existsSync(path));
-const pages = ['desk', 'bazi', 'ziwei', 'astro', 'match', 'kline', 'liuyao', 'meihua', 'qimen', 'liuren', 'xiaoliuren', 'lots', 'tarot', 'lenormand', 'dreams', 'almanac', 'zheri', 'fengshui', 'naming'];
+const pages = ['desk', 'bazi', 'ziwei', 'astro', 'match', 'kline', 'liuyao', 'meihua', 'qimen', 'liuren', 'xiaoliuren', 'lots', 'tarot', 'lenormand', 'dreams', 'almanac', 'zheri', 'fengshui', 'naming', 'lantern', 'quiet'];
 
 async function waitFor(url: string) {
   for (let i = 0; i < 40; i++) {
@@ -58,7 +58,12 @@ describe('390 像素没有横向溢出', () => {
           if (audit.small > 0) problems.push(`${hash} small inputs ${audit.small}`);
         }
         await page.goto('http://127.0.0.1:47329/#desk', { waitUntil: 'networkidle0' });
-        await page.click('.tabbar button');
+        const firstTab = await page.$eval('.tabbar button', (el) => el.textContent);
+        expect(firstTab).toBe('黄历');
+        await page.evaluate(() => {
+          const button = [...document.querySelectorAll('.tabbar button')].find((el) => el.textContent === '命理');
+          if (button instanceof HTMLElement) button.click();
+        });
         await page.waitForFunction(() => location.pathname === '/group/mingli');
         const grouped = await page.evaluate(() => ({
           cards: document.querySelectorAll('.group-grid button').length,
@@ -90,7 +95,7 @@ describe('390 像素没有横向溢出', () => {
         expect(desk.foot).toContain('本地推算 · 数据不上传');
         expect(desk.hero.includes('数据不上传')).toBe(false);
         await page.evaluate(() => {
-          const button = [...document.querySelectorAll('.groups-left .group-btn')].find((el) => el.textContent === '命理');
+          const button = [...document.querySelectorAll('.center-nav .group-btn')].find((el) => el.textContent === '命理');
           if (button instanceof HTMLElement) button.click();
         });
         await page.waitForFunction(() => location.pathname === '/group/mingli');

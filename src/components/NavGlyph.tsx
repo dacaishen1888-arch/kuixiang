@@ -17,6 +17,8 @@ const PATHS: Record<string, string> = {
   zheri: 'M8 8h16M8 14h10M8 20h16M20 18l3 3 5-6',
   fengshui: 'M16 5l8 6v12H8V11zM16 14v8',
   naming: 'M10 6h12v20H10zM13 12h6M13 17h6',
+  quiet: 'M16 6a10 10 0 1 0 .1 0M16 10a6 6 0 1 0 .1 0',
+  lantern: 'M12 6h8M10 8h12l-1 12H11zM16 4v2M16 20v3',
 };
 
 export function NavGlyph({ id }: { id: string }) {

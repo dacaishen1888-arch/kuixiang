@@ -48,16 +48,20 @@ describe('八字栏在各宽度不吸附、不横溢', () => {
             await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
             const after = aside.getBoundingClientRect().top;
             const columns = getComputedStyle(bench).gridTemplateColumns.split(' ').filter(Boolean);
-            const sticky = [...document.querySelectorAll('.workbench *')].some((el) => {
+            const sticky = [...document.querySelectorAll('.workbench aside, .workbench aside *')].some((el) => {
               const pos = getComputedStyle(el).position;
               return pos === 'sticky' || pos === 'fixed';
             });
+            const asidePos = getComputedStyle(aside).position;
+            const result = document.getElementById('result')?.getBoundingClientRect().width ?? 0;
             return {
               missing: false,
               columns: columns.length,
               delta: before - after,
               overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-              sticky,
+              sticky: sticky || asidePos === 'sticky' || asidePos === 'fixed',
+              form: aside.getBoundingClientRect().width,
+              result,
               order: aside.compareDocumentPosition(document.getElementById('result')!) & Node.DOCUMENT_POSITION_FOLLOWING,
             };
           });
@@ -70,6 +74,43 @@ describe('八字栏在各宽度不吸附、不横溢', () => {
             if (!audit.order) problems.push(`${width} result is not below the form in the document`);
             if (width <= 900 && audit.columns !== 1) problems.push(`${width} columns ${audit.columns}`);
             if (width >= 1024 && audit.columns < 2) problems.push(`${width} expected two columns, got ${audit.columns}`);
+            if (width >= 1024 && (audit.form < 250 || audit.form > 330)) problems.push(`${width} form width ${audit.form}`);
+            if (width >= 1024 && audit.result <= audit.form) problems.push(`${width} result ${audit.result} not wider than form`);
+          }
+        }
+        const wide = [1024, 1280, 1440];
+        const routes = ['bazi', 'ziwei', 'qimen', 'meihua', 'liuren', 'xiaoliuren', 'astro', 'zheri'];
+        for (const route of routes) {
+          for (const width of wide) {
+            await page.setViewport({ width, height: 800 });
+            await page.goto(`http://127.0.0.1:${port}/${route}`, { waitUntil: 'networkidle0' });
+            await page.waitForSelector('.workbench > aside', { timeout: 15000 });
+            const check = await page.evaluate(async () => {
+              const aside = document.querySelector('.workbench > aside');
+              const bench = document.querySelector('.workbench');
+              if (!aside || !bench) return { missing: true as const };
+              const before = aside.getBoundingClientRect().top;
+              window.scrollTo(0, 480);
+              await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+              const after = aside.getBoundingClientRect().top;
+              const stuck = [...aside.querySelectorAll('*'), aside].some((el) => {
+                const pos = getComputedStyle(el).position;
+                return pos === 'sticky' || pos === 'fixed';
+              });
+              const cols = getComputedStyle(bench).gridTemplateColumns.split(' ').filter(Boolean);
+              const form = aside.getBoundingClientRect().width;
+              const result = document.getElementById('result')?.getBoundingClientRect().width ?? 0;
+              const canScroll = document.documentElement.scrollHeight > window.innerHeight + 300;
+              return { missing: false as const, delta: before - after, stuck, form, result, cols: cols.length, canScroll };
+            });
+            if (check.missing) problems.push(`${route} ${width} missing`);
+            else {
+              if (check.stuck) problems.push(`${route} ${width} sticky`);
+              if (check.canScroll && check.delta < 200) problems.push(`${route} ${width} did not scroll (${check.delta})`);
+              if (check.form < 250 || check.form > 330) problems.push(`${route} ${width} form ${check.form}`);
+              if (check.result <= check.form) problems.push(`${route} ${width} result not wider`);
+              if (check.cols < 2) problems.push(`${route} ${width} cols ${check.cols}`);
+            }
           }
         }
         expect(problems).toEqual([]);

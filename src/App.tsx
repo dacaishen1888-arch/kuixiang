@@ -19,6 +19,7 @@ const MatchPage = lazy(() => import('./pages/MatchPage.tsx').then((m) => ({ defa
 const LiuyaoPage = lazy(() => import('./pages/LiuyaoPage.tsx').then((m) => ({ default: m.LiuyaoPage })));
 const TarotPage = lazy(() => import('./pages/TarotPage.tsx').then((m) => ({ default: m.TarotPage })));
 const LanternPage = lazy(() => import('./pages/LanternPage.tsx').then((m) => ({ default: m.LanternPage })));
+const QuietPage = lazy(() => import('./pages/QuietPage.tsx').then((m) => ({ default: m.QuietPage })));
 const MeihuaPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.MeihuaPage })));
 const LiurenPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.LiurenPage })));
 const XiaoPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.XiaoPage })));
@@ -80,6 +81,7 @@ export default function App() {
           {feature === 'liuyao' && <LiuyaoPage />}
           {feature === 'tarot' && <TarotPage />}
           {feature === 'lantern' && <LanternPage />}
+          {feature === 'quiet' && <QuietPage go={go} />}
           {feature === 'meihua' && <MeihuaPage />}
           {feature === 'liuren' && <LiurenPage />}
           {feature === 'xiaoliuren' && <XiaoPage />}

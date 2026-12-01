@@ -3,7 +3,7 @@ export type PageId =
   | 'liuyao' | 'meihua' | 'qimen' | 'liuren' | 'xiaoliuren'
   | 'lots' | 'tarot' | 'lenormand' | 'dreams'
   | 'almanac' | 'zheri' | 'fengshui' | 'naming'
-  | 'about' | 'contact' | 'faq' | 'guide' | 'sitemap' | 'terms' | 'privacy' | 'method' | 'lantern';
+  | 'about' | 'contact' | 'faq' | 'guide' | 'sitemap' | 'terms' | 'privacy' | 'method' | 'lantern' | 'quiet';
 
 export type NavItem = { id: PageId; label: string; blurb: string; answers: string };
 export type GroupSlug = 'mingli' | 'zhanbu' | 'qianpai' | 'tangwu';
@@ -57,6 +57,7 @@ export const GROUPS: NavGroup[] = [
       { id: 'fengshui', label: '户型', blurb: '坐向八宅，方位安排', answers: '看这个坐向哪一方更合适' },
       { id: 'naming', label: '起名', blurb: '喜用五格，笔画可核', answers: '看名字的笔画和五行' },
       { id: 'lantern', label: '点灯', blurb: '写一句心愿，只留在浏览器', answers: '把心愿写下来，灯只在这台浏览器里亮' },
+      { id: 'quiet', label: '静心', blurb: '坐下来，跟着呼吸', answers: '给自己一段安静时间' },
     ],
   },
 ];
@@ -90,6 +91,7 @@ export const PAGE_TITLE: Record<PageId, string> = {
   privacy: '隐私说明',
   method: '玄算说明',
   lantern: '点灯',
+  quiet: '静心',
 };
 
 export const ALL_PAGES: PageId[] = GROUPS.flatMap((group) => group.items.map((item) => item.id));
@@ -121,6 +123,7 @@ export function readRoute(raw: string): RouteId {
   if (id === '' || id === 'index.html') return 'desk';
   if (id === '404') return 'unknown';
   if (id === 'zodiac') return 'astro';
+  if (id === 'zen') return 'quiet';
   const slug = /^group\/(mingli|zhanbu|qianpai|tangwu)$/.exec(id)?.[1];
   if (slug) return `group-${slug}` as GroupRoute;
   return (['desk', ...ALL_PAGES, ...INFO_PAGES] as string[]).includes(id) ? id as PageId : 'unknown';

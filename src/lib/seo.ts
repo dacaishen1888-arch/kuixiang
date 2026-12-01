@@ -22,6 +22,7 @@ const TOOL: Partial<Record<RouteId, string>> = {
   fengshui: '按坐向看八宅方位。',
   naming: '按喜用和康熙笔画核对名字。',
   lantern: '把一句心愿留在这台浏览器里。',
+  quiet: '坐下来呼吸。可选一到十分钟，钟声和环境音可以关掉。',
   contact: '通过邮件反馈。站点不保存表单。',
   faq: '关于准确度、阳历农历、真太阳时、隐私和口径的问答。',
   guide: '填写时间、城市、真太阳时和命例的步骤。',

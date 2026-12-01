@@ -72,24 +72,28 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
       <a className="skip" href="#main">跳到正文</a>
       <Backdrop prominent={page === 'desk'} />
       <header className="glassbar" ref={menuRef}>
-        <nav className="groups groups-left" aria-label="黄历与命理">
-          <button className={`group-btn ${page === 'almanac' ? 'on' : ''}`} aria-current={page === 'almanac' ? 'page' : undefined} onClick={() => go('almanac')}>黄历</button>
-          {GROUPS.slice(0, 2).map((group) => (
-            <button
-              key={group.id}
-              className={`group-btn ${current?.id === group.id ? 'on' : ''}`}
-              aria-current={current?.id === group.id ? 'page' : undefined}
-              onClick={() => openGroup(group.id)}
-            >
-              {group.label}
-            </button>
-          ))}
-        </nav>
-        <button className="brand plaque" onClick={() => go('desk')} aria-label="揆象，回到首页">
-          <LogoLockup mark={40} />
+        <button className={`today-mini ${page === 'almanac' ? 'on' : ''}`} aria-current={page === 'almanac' ? 'page' : undefined} onClick={() => go('almanac')}>
+          <small>今日黄历</small>
+          <b className="serif">{today.lunarText.replace(/^.*年/, '')}</b>
+          <span>宜 {today.yi.slice(0, 2).join(' · ') || '—'}<i className="today-ji"> · 忌 {today.ji.slice(0, 1).join('') || '—'}</i></span>
         </button>
-        <div className="bar-right">
-          <nav className="groups groups-right" aria-label="签牌与堂务">
+        <nav className="center-nav" aria-label="分组">
+          <div className="groups">
+            {GROUPS.slice(0, 2).map((group) => (
+              <button
+                key={group.id}
+                className={`group-btn ${current?.id === group.id ? 'on' : ''}`}
+                aria-current={current?.id === group.id ? 'page' : undefined}
+                onClick={() => openGroup(group.id)}
+              >
+                {group.label}
+              </button>
+            ))}
+          </div>
+          <button className="brand plaque" onClick={() => go('desk')} aria-label="揆象，回到首页">
+            <LogoLockup mark={40} />
+          </button>
+          <div className="groups">
             {GROUPS.slice(2).map((group) => (
               <button
                 key={group.id}
@@ -100,12 +104,9 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
                 {group.label}
               </button>
             ))}
-          </nav>
-          <div className="glass-right">
-            <button className="today-mini" onClick={() => go('almanac')}>
-              <b className="serif">{today.lunarText.replace(/^.*年/, '')}</b>
-              <span>宜 {today.yi.slice(0, 2).join(' · ') || '—'} · 忌 {today.ji.slice(0, 1).join('') || '—'}</span>
-            </button>
+          </div>
+        </nav>
+        <div className="glass-right">
             <div className="cases">
               <button className="btn line" aria-expanded={cases} onClick={() => setCases((value) => !value)}>
                 我的命例{dirty ? ' · 未保存' : ''}
@@ -126,10 +127,10 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
               )}
             </div>
             <button className="btn line case-mobile" onClick={() => dialogRef.current?.showModal()}>命例</button>
-          </div>
         </div>
       </header>
       <nav className="tabbar" aria-label="分组">
+        <button className={page === 'almanac' ? 'on' : ''} aria-current={page === 'almanac' ? 'page' : undefined} onClick={() => go('almanac')}>黄历</button>
         {GROUPS.map((group) => (
           <button
             key={group.id}
