@@ -57,7 +57,7 @@ export function AccountPage({ go }: { go: (id: RouteId) => void }) {
   const { phase, user, message, refresh } = useAccount();
   const invite = useInviteParam();
   const [mode, setMode] = useState<'login' | 'register' | 'otp'>(invite ? 'register' : 'login');
-  const [otpSent, setOtpSent] = useState(false);
+  const [otpChannel, setOtpChannel] = useState<'email' | 'phone'>('email');
   const [code, setOtpCode] = useState('');
   const [login, setLogin] = useState('');
   const [email, setEmail] = useState('');
@@ -81,9 +81,11 @@ export function AccountPage({ go }: { go: (id: RouteId) => void }) {
         body: JSON.stringify({ login, password }),
       })
       : mode === 'otp'
-        ? await accountRequest<{ user: AccountUser }>('/api/auth/otp/verify', {
+        ? await accountRequest<{ user: AccountUser }>(otpChannel === 'phone' ? '/api/auth/sms/verify' : '/api/auth/otp/verify', {
           method: 'POST',
-          body: JSON.stringify({ email, code, displayName, invite: inviteCode }),
+          body: JSON.stringify(otpChannel === 'phone'
+            ? { phone, code, displayName, invite: inviteCode }
+            : { email, code, displayName, invite: inviteCode }),
         })
         : await accountRequest<{ user: AccountUser; invite: string }>('/api/auth/register', {
           method: 'POST',
@@ -165,15 +167,29 @@ export function AccountPage({ go }: { go: (id: RouteId) => void }) {
                 <input value={inviteCode} onChange={(event) => setCode(event.target.value.toUpperCase())} autoComplete="off" maxLength={8} placeholder="没有可以留空" />
               </label>
               {mode === 'otp' && (
-                <div className="actions">
-                  <label className="field grow">验证码
-                    <input value={code} onChange={(event) => setOtpCode(event.target.value)} inputMode="numeric" maxLength={6} />
-                  </label>
-                  <button className="btn line" type="button" disabled={blocked || !email.includes('@')} onClick={() => void accountRequest('/api/auth/otp/request', { method: 'POST', body: JSON.stringify({ email }) }).then((result) => {
-                    if (result.ok) { setOtpSent(true); setNote('若邮件已接通，验证码会发到邮箱。没有接通时不会登录。'); }
-                    else setError(result.message);
-                  })}>获取验证码</button>
-                </div>
+                <>
+                  <div className="segmented" role="tablist" aria-label="验证码渠道">
+                    <button type="button" className={otpChannel === 'email' ? 'on' : ''} onClick={() => setOtpChannel('email')}>邮箱</button>
+                    <button type="button" className={otpChannel === 'phone' ? 'on' : ''} onClick={() => setOtpChannel('phone')}>手机</button>
+                  </div>
+                  {otpChannel === 'phone' && (
+                    <label className="field">手机号
+                      <input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="numeric" />
+                    </label>
+                  )}
+                  <div className="actions">
+                    <label className="field grow">验证码
+                      <input value={code} onChange={(event) => setOtpCode(event.target.value)} inputMode="numeric" maxLength={6} />
+                    </label>
+                    <button className="btn line" type="button" disabled={blocked || (otpChannel === 'email' ? !email.includes('@') : phone.replace(/\D/g, '').length !== 11)} onClick={() => void accountRequest(otpChannel === 'phone' ? '/api/auth/sms/request' : '/api/auth/otp/request', {
+                      method: 'POST',
+                      body: JSON.stringify(otpChannel === 'phone' ? { phone } : { email }),
+                    }).then((result) => {
+                      if (result.ok) setNote(otpChannel === 'phone' ? '若短信已接通，验证码会发到手机。页面不会显示验证码。' : '若邮件已接通，验证码会发到邮箱。页面不会显示验证码。');
+                      else setError(result.message);
+                    })}>获取验证码</button>
+                  </div>
+                </>
               )}
             </>
           )}
@@ -187,7 +203,7 @@ export function AccountPage({ go }: { go: (id: RouteId) => void }) {
           <button className="btn" type="submit" disabled={blocked || busy || (mode !== 'otp' && password.length < 8) || (mode === 'otp' && code.length < 6)}>
             {phase === 'unconfigured' ? '服务未接通' : busy ? '正在提交' : mode === 'login' ? '登录' : mode === 'otp' ? '用验证码进入' : '注册'}
           </button>
-          <p className="note">密码注册至少 8 位，并送 20 象筹和一张新户券。验证码账户不必设密码。短信还没有接上。{otpSent ? '' : ''}</p>
+          <p className="note">密码注册至少 8 位，并送 20 象筹和一张新户券。验证码账户不必设密码。验证码不会显示在页面上。</p>
         </form>
       )}
     </div>

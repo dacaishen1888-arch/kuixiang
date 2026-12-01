@@ -24,7 +24,8 @@ import {
   titleForSpend,
 } from './account-model.ts';
 import type { AccountStore, OrderRow, UserRow } from './account-store.ts';
-import { CASHIER_UNAVAILABLE, unconfiguredCheckout, type PayProvider, type PaymentCheckout } from './payments.ts';
+import { CASHIER_UNAVAILABLE, readProviderNotice, restoreOrderId, unconfiguredCheckout, type PayProvider, type PaymentCheckout, type PaymentEnv } from './payments.ts';
+import { VISION_OFF, type VisionRequest, type VisionResult } from './channels.ts';
 
 const COOKIE = 'kx_session';
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
@@ -50,11 +51,15 @@ export type AccountDeps = {
   store: AccountStore;
   pepper: string;
   paymentSecret?: string;
+  paymentEnv?: PaymentEnv;
   now: () => number;
   iterations: number;
   checkout?: PaymentCheckout;
   /** 未提供时，验证码接口直接拒绝，不会假装已经发出邮件。 */
   sendMail?: (email: string, code: string) => Promise<boolean>;
+  /** 未提供时，短信接口返回 501，不登录，也不在页面上显示验证码。 */
+  sendSms?: (phone: string, code: string) => Promise<boolean>;
+  readVision?: (input: VisionRequest) => Promise<VisionResult>;
 };
 
 type JsonRecord = Record<string, unknown>;
@@ -258,13 +263,15 @@ export async function handleAccountRequest(request: Request, deps: AccountDeps):
     if (method === 'POST' && path === '/api/auth/login') return login(request, deps);
     if (method === 'POST' && path === '/api/auth/otp/request') return requestOtp(request, deps);
     if (method === 'POST' && path === '/api/auth/otp/verify') return verifyOtp(request, deps);
+    if (method === 'POST' && path === '/api/auth/sms/request') return requestSms(request, deps);
+    if (method === 'POST' && path === '/api/auth/sms/verify') return verifySms(request, deps);
     if (method === 'POST' && path === '/api/auth/logout') return logout(request, deps);
     if (method === 'GET' && path === '/api/account') return accountHome(request, deps);
     if (method === 'POST' && path === '/api/account/profile') return updateProfile(request, deps);
     if (method === 'POST' && path === '/api/account/password') return setPassword(request, deps);
     if (method === 'POST' && path === '/api/checkin') return checkin(request, deps);
     if (method === 'POST' && path === '/api/entitlements/use') return usePass(request, deps);
-    if (method === 'POST' && path === '/api/palm/report') return palmReport();
+    if (method === 'POST' && path === '/api/palm/report') return palmReport(request, deps);
     if (method === 'GET' && path === '/api/invites') return listInvites(request, deps);
     if (method === 'POST' && path === '/api/invites') return createInvite(request, deps);
     if (method === 'GET' && path === '/api/ledger') return ledger(request, deps);
@@ -529,6 +536,7 @@ async function createOrder(request: Request, deps: AccountDeps): Promise<Respons
     provider,
     returnUrl: `${origin}/recharge?order=${order.id}`,
     notifyUrl: `${origin}/api/recharge/webhook`,
+    clientIp: request.headers.get('cf-connecting-ip') ?? '127.0.0.1',
   });
   console.log(JSON.stringify({ message: 'recharge order created', orderId: order.id, checkout: checkout.mode, provider }));
   const message = checkout.mode === 'redirect'
@@ -559,6 +567,7 @@ async function openCashier(request: Request, deps: AccountDeps): Promise<Respons
     provider,
     returnUrl: `${origin}/recharge?order=${order.id}`,
     notifyUrl: `${origin}/api/recharge/webhook`,
+    clientIp: request.headers.get('cf-connecting-ip') ?? '127.0.0.1',
   });
   if (checkout.mode !== 'redirect') {
     return fail('cashier_unconfigured', checkout.message || CASHIER_UNAVAILABLE, 501);
@@ -573,19 +582,39 @@ async function listOrders(request: Request, deps: AccountDeps): Promise<Response
   return json({ orders: await deps.store.listOrders(auth.user.id) });
 }
 
-async function webhook(request: Request, deps: AccountDeps): Promise<Response> {
-  // 浏览器页面不能调用这里。没有密钥就整段拒绝，避免把待支付误标成已支付。
-  if (!deps.paymentSecret) {
-    logFailure('/api/recharge/webhook', 'payment_unconfigured');
-    return fail('payment_unconfigured', '支付通道尚未接通，订单保持待支付。', 501);
+async function locateOrder(deps: AccountDeps, orderId: string) {
+  const candidates = [orderId, restoreOrderId(orderId)];
+  for (const id of candidates) {
+    const order = await deps.store.findOrder(id);
+    if (order) return order;
   }
+  return null;
+}
+
+async function webhook(request: Request, deps: AccountDeps): Promise<Response> {
+  // 浏览器页面不能调用这里。没有可用的验签密钥就整段拒绝，避免把待支付误标成已支付。
   const raw = await request.text();
-  if (raw.length > 8000) return fail('invalid', '内容太长。', 400);
-  const proof = await verifyWebhook(deps.paymentSecret, request.headers.get('x-kuixiang-signature'), raw);
+  if (raw.length > 32000) return fail('invalid', '内容太长。', 400);
+  const ownSignature = request.headers.get('x-kuixiang-signature');
+  let proof: { orderId: string; providerRef: string } | null = null;
+  if (ownSignature) {
+    if (!deps.paymentSecret) {
+      logFailure('/api/recharge/webhook', 'payment_unconfigured');
+      return fail('payment_unconfigured', '支付通道尚未接通，订单保持待支付。', 501);
+    }
+    proof = await verifyWebhook(deps.paymentSecret, ownSignature, raw);
+  } else {
+    const notice = await readProviderNotice(request, raw, deps.paymentEnv ?? {});
+    if (!notice.configured) {
+      logFailure('/api/recharge/webhook', 'payment_unconfigured');
+      return fail('payment_unconfigured', '支付通知验签所需密钥尚未配置，订单保持待支付。', 501);
+    }
+    proof = notice.proof;
+  }
   if (!proof) return fail('unauthorized', '支付通知验签没有通过。', 401);
-  const order = await deps.store.findOrder(proof.orderId);
-  if (!order || order.id !== proof.orderId) return fail('not_found', '没有这张订单。', 404);
-  if (!canSettlePayment({ secretConfigured: true, proof, orderStatus: order.status })) {
+  const order = await locateOrder(deps, proof.orderId);
+  if (!order) return fail('not_found', '没有这张订单。', 404);
+  if (!canSettlePayment({ secretConfigured: true, proof: { orderId: order.id, providerRef: proof.providerRef }, orderStatus: order.status })) {
     return json({ status: order.status, settled: false, credited: false });
   }
   const settled = await deps.store.settleOrder({
@@ -746,9 +775,71 @@ async function usePass(request: Request, deps: AccountDeps): Promise<Response> {
   return json({ left: await deps.store.entitlement(auth.user.id, kind) });
 }
 
-function palmReport(): Response {
-  return json({
-    ready: false,
-    message: '解读模型尚未接通，没有生成报告。待支付的订单也不会被写成已经看过。',
-  });
+async function requestSms(request: Request, deps: AccountDeps): Promise<Response> {
+  const key = await clientKey(request, deps.pepper, 'sms');
+  if (!(await deps.store.rateLimit(key, 5, WINDOW_MS, deps.now()))) return fail('rate_limited', '短信要得太勤，请稍后再试。', 429);
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+  const phone = normalizePhone(body.value.phone);
+  if (!phone) return fail('invalid', '请填写 11 位大陆手机号。', 400);
+  if (!deps.sendSms) return fail('sms_unconfigured', '短信尚未接通。这次没有发出验证码，也没有登录。', 501);
+  const code = String((crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) % 1000000).padStart(6, '0');
+  await deps.store.saveOtp(`sms:${phone}`, await sha256Hex(`${deps.pepper}|sms|${phone}|${code}`), deps.now() + 10 * 60 * 1000);
+  const sent = await deps.sendSms(phone, code).catch(() => false);
+  if (!sent) return fail('sms_unconfigured', '短信没有发出。', 502);
+  return json({ sent: true });
+}
+
+async function verifySms(request: Request, deps: AccountDeps): Promise<Response> {
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+  const phone = normalizePhone(body.value.phone);
+  const code = typeof body.value.code === 'string' ? body.value.code.trim() : '';
+  if (!phone || !/^\d{6}$/.test(code)) return fail('invalid', '请填写手机号和 6 位验证码。', 400);
+  const saved = await deps.store.takeOtp(`sms:${phone}`, deps.now());
+  const expected = bytesFromHex(saved?.codeHash ?? '');
+  const actual = bytesFromHex(await sha256Hex(`${deps.pepper}|sms|${phone}|${code}`));
+  if (!saved || !expected || !actual || !timingSafeEqual(expected, actual)) return fail('unauthorized', '验证码不对或已经过期。', 401);
+  let user = await deps.store.findUserByPhone(phone);
+  if (!user) {
+    user = {
+      id: crypto.randomUUID(),
+      email: null,
+      phone,
+      passwordHash: '',
+      displayName: cleanText(body.value.displayName, 16) ?? '新读者',
+      createdAt: deps.now(),
+      invitedBy: null,
+    };
+    const inserted = await deps.store.insertUser(user);
+    if (inserted === 'conflict') return fail('conflict', '这个手机号已经注册。', 409);
+    await grantStarter(deps, user.id);
+  }
+  const headers = await openSession(user.id, request, deps);
+  return json({ user: await publicUser(deps.store, user) }, 200, headers);
+}
+
+async function palmReport(request: Request, deps: AccountDeps): Promise<Response> {
+  const raw = await request.text();
+  if (raw.length > 1_500_000) return fail('invalid', '照片太大，没有生成报告。', 400);
+  if (!deps.readVision) return json({ ready: false, message: VISION_OFF });
+  let mode: 'palm' | 'face' = 'palm';
+  let hand = '';
+  let image = '';
+  if (raw) {
+    try {
+      const body = JSON.parse(raw) as { mode?: string; hand?: string; image?: string };
+      if (body.mode === 'face') mode = 'face';
+      hand = typeof body.hand === 'string' ? body.hand.slice(0, 4) : '';
+      image = typeof body.image === 'string' ? body.image : '';
+    } catch {
+      return fail('invalid', '照片没有读成，没有生成报告。', 400);
+    }
+  }
+  if (!image) return json({ ready: false, message: '还没有照片，没有生成报告。' });
+  const result = await deps.readVision({ mode, hand, image }).catch(() => ({ ready: false as const, message: '解读没有完成，没有编造内容。' }));
+  if (!result.ready || !result.text.trim()) {
+    return json({ ready: false, message: result.ready ? '解读没有返回文字，没有编造内容。' : result.message });
+  }
+  return json({ ready: true, text: result.text });
 }

@@ -1,11 +1,12 @@
 import { handleAccountRequest } from '../../src/lib/account-api.ts';
+import { aliyunSmsSender, resendMailer, visionReader, type MailEnv, type SmsEnv, type VisionEnv } from '../../src/lib/channels.ts';
 import { checkoutFor, type PaymentEnv } from '../../src/lib/payments.ts';
 import { createD1Store, type D1Database } from '../d1-store.ts';
 
-type Env = PaymentEnv & {
+type Env = PaymentEnv & MailEnv & SmsEnv & VisionEnv & {
   DB?: D1Database;
   SESSION_SECRET?: string;
-  /** 只放在 Worker 密钥里，不要写进仓库。未设置时 webhook 一律拒绝，不会入账。 */
+  /** 只放在 Worker 密钥里，不要写进仓库。未设置时本站 HMAC 通知拒绝入账。 */
   PAYMENT_WEBHOOK_SECRET?: string;
 };
 
@@ -28,6 +29,10 @@ export const onRequest = async (context: { request: Request; env: Env }): Promis
     store: createD1Store(context.env.DB),
     pepper: context.env.SESSION_SECRET,
     paymentSecret: context.env.PAYMENT_WEBHOOK_SECRET,
+    paymentEnv: context.env,
+    sendMail: resendMailer(context.env),
+    sendSms: aliyunSmsSender(context.env),
+    readVision: visionReader(context.env),
     now: () => Date.now(),
     // WebCrypto PBKDF2。2 万次是为了留在 Worker 的 CPU 时间里；限流一起挡住在线猜测。
     iterations: 20_000,

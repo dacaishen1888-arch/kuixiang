@@ -13,11 +13,10 @@ head_sampling_rate = 1
 enabled = true
 head_sampling_rate = 0.01
 
-# database_id 是占位。绑定真实 D1 之前不要部署。
-# 密钥用 wrangler pages secret put，不要写进这个文件：
-# SESSION_SECRET、PAYMENT_WEBHOOK_SECRET
+# 这是 Cloudflare 账户里已经建好的 D1「kuixiang」（APAC）。
+# 不要从这个仓库部署。SESSION_SECRET 和其他密钥仍须用 wrangler pages secret put 设置，不要写进文件。
 [[d1_databases]]
 binding = "DB"
 database_name = "kuixiang"
-database_id = "00000000-0000-4000-8000-000000000001"
+database_id = "e101f63f-1e1c-4aaa-bdb7-e5fb4e7377d1"
 migrations_dir = "migrations"

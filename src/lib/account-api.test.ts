@@ -268,6 +268,11 @@ describe('账户接口', () => {
     expect(missing.status).toBe(404);
     const down = await handleAccountRequest(new Request('https://kuixiang.test/api/auth/session'), deps({ pepper: '' }));
     expect(down.status).toBe(503);
+    const sms = await handleAccountRequest(post('/api/auth/sms/request', { phone: '13800138000' }, { ip: '203.0.113.70' }), env);
+    expect(sms.status).toBe(501);
+    const smsBody = await read<{ message: string }>(sms);
+    expect(smsBody.message).toContain('没有登录');
+    expect(smsBody.message).not.toMatch(/\d{6}/);
   });
 
   it('验证码账户没有密码，签到一天一次，报告接口不编造结果', async () => {
