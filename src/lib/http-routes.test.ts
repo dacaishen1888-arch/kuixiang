@@ -7,17 +7,13 @@ describe('未知地址不是 200 外壳', () => {
 
   it('只改写已知路径，没有整站回退', () => {
     expect(redirects).not.toMatch(/^\s*\*/m);
+    expect(redirects).not.toMatch(/^\s*\//m);
     const lines = redirects.split('\n').map((line) => line.trim()).filter((line) => line && !line.startsWith('#'));
-    const mapped = new Map(lines.map((line) => {
-      const [path, target, status] = line.split(/\s+/);
-      return [path, { target, status }];
-    }));
+    expect(lines).toEqual([]);
     for (const path of knownPaths()) {
-      expect(mapped.get(path)).toEqual({ target: '/spa.html', status: '200' });
       expect(readRoute(path)).not.toBe('unknown');
+      expect(readRoute(`${path}/`)).toBe(readRoute(path));
     }
-    expect(mapped.has('/404')).toBe(false);
-    expect(mapped.has('/*')).toBe(false);
     expect(readRoute('/no-such-page')).toBe('unknown');
   });
 
