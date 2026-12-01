@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import type { PageId } from '../components/nav-data.ts';
+import { NavGlyph } from '../components/NavGlyph.tsx';
+import { GROUPS, type RouteId } from '../components/nav-data.ts';
 import { dayPage } from '../lib/almanac.ts';
 import { chartBazi } from '../lib/bazi.ts';
 import { CITIES } from '../lib/cities.ts';
@@ -9,7 +10,7 @@ import { useProfiles } from '../state.tsx';
 import { markChartScroll } from '../lib/viewport.ts';
 import { SolarWhen } from '../components/SolarWhen.tsx';
 
-export function DeskPage({ go }: { go: (id: PageId) => void }) {
+export function DeskPage({ go }: { go: (id: RouteId) => void }) {
   const { draft, patchDraft } = useProfiles();
   const [city, setCity] = useState(draft.cityId ?? 'shanghai');
   const today = useMemo(() => {
@@ -24,7 +25,7 @@ export function DeskPage({ go }: { go: (id: PageId) => void }) {
     <div className="home">
       <section className="hero">
         <h2 className="hero-title serif">揆象</h2>
-        <p className="hero-sub">历法、星盘与笔画。</p>
+        <p className="hero-sub">历法、星盘与笔画，一页看完。</p>
         <form className="quick panel" onSubmit={(event) => event.preventDefault()}>
           <SolarWhen year={draft.year} month={draft.month} day={draft.day} hour={draft.hour} minute={draft.minute} onChange={patchDraft}>
             <label className="field">年<input type="number" value={draft.year} onChange={(e) => patchDraft({ year: Number(e.target.value) })} /></label>
@@ -54,25 +55,43 @@ export function DeskPage({ go }: { go: (id: PageId) => void }) {
       </section>
       <div className="frame home-extra">
         <section className="panel">
-          <h2 className="serif">今日</h2>
-          <p>{today.lunarText}</p>
+          <h2 className="serif">今日黄历</h2>
+          <p className="serif lunar-line">{today.lunarText}</p>
+          <p>{today.zhiXing} · {today.tianShenLuck}</p>
           <p>宜 {today.yi.slice(0, 4).join('、') || '—'}</p>
           <p>忌 {today.ji.slice(0, 4).join('、') || '—'}</p>
+          <p className="note">冲 {today.chong}</p>
           <button className="btn line" onClick={() => go('almanac')}>打开黄历</button>
         </section>
         <section className="panel">
           <h2 className="serif">运势示例</h2>
-          <svg viewBox="0 0 360 120" className="kline" aria-hidden="true">
+          <p className="note">按当前命例的大运流年画出开收。红为收高，蓝为收低。</p>
+          <svg viewBox="0 0 360 140" className="kline" aria-hidden="true">
+            <line x1="12" y1="118" x2="348" y2="118" stroke="rgba(201,164,100,.45)" />
             {sample.map((row, index) => {
-              const x = 16 + index * 14;
-              const y = (n: number) => 100 - n;
+              const x = 18 + index * 14;
+              const y = (n: number) => 112 - n;
               const up = row.close >= row.open;
-              return <rect key={row.year} x={x} y={y(Math.max(row.open, row.close))} width="8" height={Math.max(2, Math.abs(row.close - row.open))} fill={up ? 'var(--accent)' : 'var(--water)'} />;
+              return (
+                <g key={row.year}>
+                  <line x1={x + 4} x2={x + 4} y1={y(row.high)} y2={y(row.low)} stroke="#c9a464" />
+                  <rect x={x} y={y(Math.max(row.open, row.close))} width="8" height={Math.max(2, Math.abs(row.close - row.open))} fill={up ? 'var(--accent)' : 'var(--water)'} />
+                </g>
+              );
             })}
           </svg>
           <button className="btn line" onClick={() => go('kline')}>看每年理由</button>
         </section>
       </div>
+      <nav className="group-tease" aria-label="四组">
+        {GROUPS.map((group) => (
+          <button key={group.id} onClick={() => go(`group-${group.slug}`)}>
+            <NavGlyph id={group.items[0]?.id ?? 'bazi'} />
+            <strong className="serif">{group.label}</strong>
+            <span>{group.items.map((item) => item.label).join(' · ')}</span>
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }

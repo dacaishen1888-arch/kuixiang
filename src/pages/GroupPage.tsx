@@ -6,7 +6,7 @@ export function GroupPage({ slug, go }: { slug: GroupSlug; go: (id: PageId) => v
   if (!group) return null;
   return (
     <div className="group-page">
-      <p className="note">{group.label}里的项目都从这里进入。</p>
+      <p className="lede">从{group.label}进入下面这些盘。每张卡片写明它回答的问题。</p>
       <div className="entry-grid group-grid">
         {group.items.map((item) => (
           <button key={item.id} onClick={() => go(item.id)}>
