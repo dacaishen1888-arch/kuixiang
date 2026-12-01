@@ -13,7 +13,7 @@ describe('未知地址不是 200 外壳', () => {
       return [path, { target, status }];
     }));
     for (const path of knownPaths()) {
-      expect(mapped.get(path)).toEqual({ target: '/index.html', status: '200' });
+      expect(mapped.get(path)).toEqual({ target: '/spa.html', status: '200' });
       expect(readRoute(path)).not.toBe('unknown');
     }
     expect(mapped.has('/404')).toBe(false);

@@ -45,4 +45,5 @@ let notFound = index
   .replace(/<meta name="description" content="[^"]*"/, '<meta name="description" content="这个地址没有对应的页面。"')
   .replace('<div id="root">', '<noscript><article><h1>未找到这一页</h1><p>这个地址没有对应的页面。</p></article></noscript><div id="root">');
 fs.writeFileSync(path.join(dist, '404.html'), notFound);
+fs.copyFileSync(path.join(dist, 'index.html'), path.join(dist, 'spa.html'));
 console.log(`prerendered ${Object.keys(extras).length} pages`);
