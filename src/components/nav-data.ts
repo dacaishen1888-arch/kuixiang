@@ -2,12 +2,13 @@ export type PageId =
   | 'desk' | 'bazi' | 'ziwei' | 'astro' | 'match' | 'kline'
   | 'liuyao' | 'meihua' | 'qimen' | 'liuren' | 'xiaoliuren'
   | 'lots' | 'tarot' | 'lenormand' | 'dreams'
-  | 'almanac' | 'zheri' | 'fengshui' | 'naming';
+  | 'almanac' | 'zheri' | 'fengshui' | 'naming'
+  | 'about' | 'contact' | 'faq' | 'guide' | 'sitemap' | 'terms' | 'privacy' | 'method' | 'lantern';
 
 export type NavItem = { id: PageId; label: string; blurb: string; answers: string };
 export type GroupSlug = 'mingli' | 'zhanbu' | 'qianpai' | 'tangwu';
 export type GroupRoute = `group-${GroupSlug}`;
-export type RouteId = PageId | GroupRoute;
+export type RouteId = PageId | GroupRoute | 'unknown';
 export type NavGroup = { id: string; slug: GroupSlug; label: string; items: NavItem[] };
 
 export const GROUPS: NavGroup[] = [
@@ -55,6 +56,7 @@ export const GROUPS: NavGroup[] = [
       { id: 'zheri', label: '择日', blurb: '按事选吉日', answers: '看哪一天适合办这件事' },
       { id: 'fengshui', label: '户型', blurb: '坐向八宅，方位安排', answers: '看这个坐向哪一方更合适' },
       { id: 'naming', label: '起名', blurb: '喜用五格，笔画可核', answers: '看名字的笔画和五行' },
+      { id: 'lantern', label: '点灯', blurb: '写一句心愿，只留在浏览器', answers: '把心愿写下来，灯只在这台浏览器里亮' },
     ],
   },
 ];
@@ -79,6 +81,15 @@ export const PAGE_TITLE: Record<PageId, string> = {
   zheri: '择日',
   fengshui: '户型',
   naming: '起名',
+  about: '关于揭象',
+  contact: '联系我们',
+  faq: '常见问题',
+  guide: '使用指南',
+  sitemap: '站点地图',
+  terms: '用户协议',
+  privacy: '隐私说明',
+  method: '玄算说明',
+  lantern: '点灯',
 };
 
 export const ALL_PAGES: PageId[] = GROUPS.flatMap((group) => group.items.map((item) => item.id));
@@ -91,20 +102,36 @@ export function groupBySlug(slug: string): NavGroup | null {
   return GROUPS.find((group) => group.slug === slug) ?? null;
 }
 
+const INFO_PAGES = ['about', 'contact', 'faq', 'guide', 'sitemap', 'terms', 'privacy', 'method'] as const;
+
 export function routeHash(id: RouteId): string {
+  if (id === 'unknown') return '404';
   return id.startsWith('group-') ? `group/${id.slice('group-'.length)}` : id;
 }
 
-export function readRoute(hash: string): RouteId {
-  const id = hash.replace(/^#/, '');
+export function routePath(id: RouteId): string {
+  if (id === 'desk') return '/';
+  if (id === 'unknown') return '/404';
+  if (id.startsWith('group-')) return `/group/${id.slice('group-'.length)}`;
+  return `/${id}`;
+}
+
+export function readRoute(raw: string): RouteId {
+  const id = raw.replace(/^#/, '').replace(/^\//, '');
+  if (id === '' || id === 'index.html') return 'desk';
+  if (id === '404') return 'unknown';
   if (id === 'zodiac') return 'astro';
   const slug = /^group\/(mingli|zhanbu|qianpai|tangwu)$/.exec(id)?.[1];
   if (slug) return `group-${slug}` as GroupRoute;
-  return (['desk', ...ALL_PAGES] as string[]).includes(id) ? id as PageId : 'desk';
+  return (['desk', ...ALL_PAGES, ...INFO_PAGES] as string[]).includes(id) ? id as PageId : 'unknown';
+}
+
+export function isGroupRoute(route: RouteId): route is GroupRoute {
+  return route === 'group-mingli' || route === 'group-zhanbu' || route === 'group-qianpai' || route === 'group-tangwu';
 }
 
 export function activeGroup(route: RouteId): NavGroup | null {
-  if (route.startsWith('group-')) return groupBySlug(route.slice('group-'.length));
-  if (route === 'desk') return null;
-  return groupOf(route as PageId);
+  if (isGroupRoute(route)) return groupBySlug(route.slice('group-'.length));
+  if (route === 'desk' || route === 'unknown') return null;
+  return groupOf(route);
 }

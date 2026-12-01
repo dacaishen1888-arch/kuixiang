@@ -64,7 +64,7 @@ export function QimenPage() {
           scrollToResult();
         }}>用命主时刻</button>
         </div>
-        <p className="note">时刻按北京时间。命主若填了农历或真太阳时，这里会改成换算后的公历时刻。</p>
+        <p className="note">本盘用时家转盘、拆补定局，中宫寄坤，不是阴盘或茅山。时刻按北京时间。命主若填了农历或真太阳时，这里会改成换算后的公历时刻。</p>
       </aside>
       <div id="result">
         {chart.error && <div className="error">{chart.error}</div>}
@@ -73,8 +73,8 @@ export function QimenPage() {
             <div className="section-title">
               <h2 className="serif">{data.label}</h2>
               <ResultActions
-                text={data ? `揆象奇门 ${data.label}\n${data.dayGanZhi}日 ${data.hourGanZhi}时\n旬首${data.xunShou} 旬空${data.xunKong}\n值符${data.zhiFu} 值使${data.zhiShi}\n${data.patterns.map((item) => `${item.luck}${item.name}`).join(' ')}\n\n${readingText(readQimen(data, topic))}` : ''}
-                onExport={() => ref.current && void exportNode(ref.current, `揆象-奇门-${time.year}${time.month}${time.day}.png`)}
+                text={data ? `揭象奇门 ${data.label}\n${data.dayGanZhi}日 ${data.hourGanZhi}时\n旬首${data.xunShou} 旬空${data.xunKong}\n值符${data.zhiFu} 值使${data.zhiShi}\n${data.patterns.map((item) => `${item.luck}${item.name}`).join(' ')}\n\n${readingText(readQimen(data, topic))}` : ''}
+                onExport={() => ref.current && void exportNode(ref.current, `揭象-奇门-${time.year}${time.month}${time.day}.png`)}
               />
             </div>
             <div ref={ref}>

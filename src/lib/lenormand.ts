@@ -73,7 +73,7 @@ export function lenoArt(index: number): string {
   return `${motifs[n % motifs.length] ?? motifs[0]} M${6 + n} 44 h2`;
 }
 
-export function readLeno(cards: { name: string; text: string }[], spread: '三张' | '九宫'): Reading {
+export function readLeno(cards: { name: string; text: string }[], spread: '三张' | '九宫' | '全牌'): Reading {
   const lines = cards.map((card, index) => `第 ${index + 1} 张${card.name}：${card.text}`);
   return {
     blocks: [
@@ -81,7 +81,9 @@ export function readLeno(cards: { name: string; text: string }[], spread: '三�
       block('remedy', '化解与趋避', [
         spread === '三张'
           ? `为什么：三张从左到右是过去、当下、走向，中间是${cards[1]?.name ?? '这一张'}。怎么做：先处理中间这一张对应的一件具体事，不先改左右。`
-          : `为什么：九宫中心是${cards[4]?.name ?? '问事'}，四角是环境。怎么做：先改中心能做的一件小事。`,
+          : spread === '九宫'
+            ? `为什么：九宫中心是${cards[4]?.name ?? '问事'}，四角是环境。怎么做：先改中心能做的一件小事。`
+            : `为什么：全牌把三十六张都摊开，问事人的位置在第 ${Math.max(1, cards.findIndex((card) => card.name === '男士' || card.name === '女士') + 1)} 张附近。怎么做：先看紧挨着的上下左右，不一次读完全桌。`,
         '牌面是近事的图像，不代替合同和事实。',
       ]),
     ],

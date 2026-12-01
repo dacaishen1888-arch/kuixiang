@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>揭象</title>
+  <g stroke="#E3C98D" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="32" cy="32" r="26.2" stroke-width="2.7"/>
+    <path d="M22.5 4.2V59.8" stroke-width="2.7"/>
+    <path d="M15.2 24H22.5M13.6 32H22.5M15.2 40H22.5" stroke-width="1.8"/>
+    <path d="M29.2 24H49.2" stroke-width="2.7"/>
+    <path d="M29.2 32H35.2M43.2 32H49.2" stroke-width="2.7"/>
+    <path d="M29.2 40H49.2" stroke-width="2.7"/>
+    <path d="M33 16.4L37.1 18.7L41.4 15.6L45.3 13.2L48.5 15.5L50.3 18.7L47.6 21.3" stroke-width="0.95"/>
+  </g>
+  <g fill="#E3C98D">
+    <circle cx="33" cy="16.4" r="1.15"/>
+    <circle cx="37.1" cy="18.7" r="1.15"/>
+    <circle cx="41.4" cy="15.6" r="1.15"/>
+    <circle cx="45.3" cy="13.2" r="1.25"/>
+    <circle cx="48.5" cy="15.5" r="1.15"/>
+    <circle cx="50.3" cy="18.7" r="1.15"/>
+    <circle cx="47.6" cy="21.3" r="1.15"/>
+  </g>
+</svg>

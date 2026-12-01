@@ -9,8 +9,9 @@ import { castByNumbers, castByText, castByTime, readMei } from '../lib/meihua.ts
 import { readingText } from '../lib/reading.ts';
 import { chartBazi } from '../lib/bazi.ts';
 import { profileToBirth } from '../lib/profile.ts';
-import { CITIES } from '../lib/cities.ts';
-import { castXiao, readXiao } from '../lib/xiaoliuren.ts';
+import { CityField } from '../components/CityField.tsx';
+import { placeLongitude } from '../lib/cities.ts';
+import { castXiao, castXiaoByNumbers, readXiao } from '../lib/xiaoliuren.ts';
 import { pickDays } from '../lib/zheri.ts';
 import { ACTIVITIES } from '../lib/almanac.ts';
 import { useProfiles } from '../state.tsx';
@@ -55,7 +56,7 @@ export function MeihuaPage() {
         {mode === 'text' && <label className="field">字<input value={text} onChange={(e) => setText(e.target.value)} /></label>}
       </aside>
       {chart && reading && (
-        <Pane text={readingText(reading)} file="揆象-梅花.png">
+        <Pane text={readingText(reading)} file="揭象-梅花.png">
           <article className="panel">
             <h2 className="serif">{chart.original.name}</h2>
             <p>体{chart.body} · 用{chart.use} · {chart.relation}</p>
@@ -90,7 +91,7 @@ export function LiurenPage() {
         </div>
         <p className="note">日课用当前命例的日柱，月将用月支。可先在八字页保存生辰。</p>
       </aside>
-      <Pane text={readingText(reading)} file="揆象-大六壬.png">
+      <Pane text={readingText(reading)} file="揭象-大六壬.png">
         <article className="panel">
           <h2 className="serif">{chart.transmit.name}</h2>
           <p>三传 {chart.transmit.branches.join(' · ')}</p>
@@ -105,14 +106,22 @@ export function LiurenPage() {
 
 export function XiaoPage() {
   const now = new Date();
+  const [mode, setMode] = useState<'clock' | 'num'>('clock');
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [day, setDay] = useState(now.getDate());
   const [hour, setHour] = useState(now.getHours());
-  const cast = useMemo(() => castXiao(month, day, hour), [month, day, hour]);
+  const cast = useMemo(
+    () => (mode === 'num' ? castXiaoByNumbers(month, day, hour) : castXiao(month, day, hour)),
+    [mode, month, day, hour],
+  );
   const reading = readXiao(cast);
   return (
     <div className="workbench">
       <aside className="panel stack">
+        <div className="row">
+          <button className={`btn ${mode === 'clock' ? '' : 'line'}`} type="button" onClick={() => setMode('clock')}>月日时</button>
+          <button className={`btn ${mode === 'num' ? '' : 'line'}`} type="button" onClick={() => setMode('num')}>数字</button>
+        </div>
         <SolarWhen
           year={now.getFullYear()}
           month={month}
@@ -130,7 +139,7 @@ export function XiaoPage() {
           <label className="field">时<input type="number" value={hour} onChange={(e) => setHour(Number(e.target.value))} /></label>
         </SolarWhen>
       </aside>
-      <Pane text={readingText(reading)} file="揆象-小六壬.png">
+      <Pane text={readingText(reading)} file="揭象-小六壬.png">
         <article className="panel"><h2 className="serif">{cast.hour}</h2><p>月{cast.month} · 日{cast.day} · 时{cast.hour}</p></article>
         <ReadingPanel reading={reading} />
       </Pane>
@@ -139,7 +148,7 @@ export function XiaoPage() {
 }
 
 export function LenoPage() {
-  const [spread, setSpread] = useState<'三张' | '九宫'>('三张');
+  const [spread, setSpread] = useState<'三张' | '九宫' | '全牌'>('三张');
   const [cards, setCards] = useState(() => drawLeno(1, 3));
   const reading = readLeno(cards, spread);
   return (
@@ -147,8 +156,9 @@ export function LenoPage() {
       <div className="row">
         <button className={`btn ${spread === '三张' ? '' : 'line'}`} onClick={() => { setSpread('三张'); setCards(drawLeno(Date.now(), 3)); }}>三张</button>
         <button className={`btn ${spread === '九宫' ? '' : 'line'}`} onClick={() => { setSpread('九宫'); setCards(drawLeno(Date.now(), 9)); }}>九宫</button>
+        <button className={`btn ${spread === '全牌' ? '' : 'line'}`} onClick={() => { setSpread('全牌'); setCards(drawLeno(Date.now(), 36)); }}>全牌</button>
       </div>
-      <Pane text={readingText(reading)} file="揆象-雷诺曼.png">
+      <Pane text={readingText(reading)} file="揭象-雷诺曼.png">
         <div className={spread === '九宫' ? 'house-grid' : 'hero-cards'}>
           {cards.map((card, index) => (
             <article key={`${card.name}${index}`}>
@@ -178,10 +188,11 @@ export function AstroPage() {
     <div className="workbench">
       <aside className="panel stack">
         <label className="field">城市
-          <select value={draft.cityId ?? ''} onChange={(e) => { const id = e.target.value; patchDraft({ cityId: id || null }); setLat(cityLatitude(id)); const city = CITIES.find((item) => item.id === id); if (city) setLon(city.longitude); }}>
-            <option value="">手填经纬</option>
-            {CITIES.map((city) => <option key={city.id} value={city.id}>{city.name}</option>)}
-          </select>
+          <CityField cityId={draft.cityId} onPick={(place) => {
+            patchDraft(place ? { cityId: place.id, longitude: place.longitude } : { cityId: null });
+            if (place) { setLat(place.latitude); setLon(place.longitude); }
+            else { const lon = placeLongitude(draft.cityId); if (lon != null) setLon(lon); }
+          }} />
         </label>
         <label className="field">纬度<input type="number" value={lat} onChange={(e) => setLat(Number(e.target.value))} /></label>
         <label className="field">经度<input type="number" value={lon} onChange={(e) => setLon(Number(e.target.value))} /></label>
@@ -192,7 +203,7 @@ export function AstroPage() {
           </select>
         </label>
       </aside>
-      <Pane text={readingText(reading)} file="揆象-星盘.png">
+      <Pane text={readingText(reading)} file="揭象-星盘.png">
         <ChartWheel chart={chart} />
         <ReadingPanel reading={reading} />
       </Pane>
@@ -262,7 +273,7 @@ export function ZheriPage() {
         <label className="field">范围（天）<input type="number" min={7} max={120} value={days} onChange={(e) => setDays(Number(e.target.value))} /></label>
         <label className="check"><input type="checkbox" checked={avoid} onChange={(e) => setAvoid(e.target.checked)} />避开冲年支{branch}</label>
       </aside>
-      <Pane text={text} file="揆象-择日.png">
+      <Pane text={text} file="揭象-择日.png">
         <table className="table">
           <thead><tr><th>日期</th><th>分</th><th>理由</th></tr></thead>
           <tbody>
@@ -287,7 +298,7 @@ export function KlinePage() {
   const current = rows[hover];
   const text = rows.map((row) => `${row.year} ${row.ganZhi} 收${row.close} ${row.reason}`).join('\n');
   return (
-    <Pane text={text} file="揆象-人生K线.png">
+    <Pane text={text} file="揭象-人生K线.png">
       <p className="note">点或悬停某一根，看当年理由与化解。导出图片含盘面和当前这一年。</p>
       <div className="chart-scroll">
       <svg viewBox={`0 0 ${Math.max(rows.length * 14, 320)} 220`} className="kline" role="img" aria-label="人生K线">

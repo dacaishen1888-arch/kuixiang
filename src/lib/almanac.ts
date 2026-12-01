@@ -49,6 +49,7 @@ export const ACTIVITIES: Activity[] = [
   { id: 'open', label: '开业', term: '开市' },
   { id: 'contract', label: '签约', term: '立券' },
   { id: 'travel', label: '出行', term: '出行' },
+  { id: 'house', label: '置业', term: '纳财' },
   { id: 'ground', label: '动土', term: '动土' },
   { id: 'build', label: '修造', term: '修造' },
   { id: 'pray', label: '祈福', term: '祈福' },

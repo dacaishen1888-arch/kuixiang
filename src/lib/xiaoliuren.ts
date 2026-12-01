@@ -17,6 +17,14 @@ function step(start: number, count: number): number {
 }
 
 /** 大安起正月，顺数月、日、时。子时为一。 */
+/** 三个数字从大安顺数，不再把钟点换成时辰。 */
+export function castXiaoByNumbers(month: number, day: number, hour: number): { month: XiaoGod; day: XiaoGod; hour: XiaoGod } {
+  const m = step(0, Math.max(1, month));
+  const d = step(m, Math.max(1, day));
+  const h = step(d, Math.max(1, hour));
+  return { month: GODS[m] ?? '大安', day: GODS[d] ?? '大安', hour: GODS[h] ?? '大安' };
+}
+
 export function castXiao(month: number, day: number, hour: number): { month: XiaoGod; day: XiaoGod; hour: XiaoGod } {
   const shi = hour === 23 ? 1 : Math.floor((hour + 1) / 2) + 1;
   const m = step(0, month);

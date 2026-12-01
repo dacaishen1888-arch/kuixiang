@@ -3,8 +3,9 @@ import { dayPage } from '../lib/almanac.ts';
 import type { Profile } from '../lib/profile.ts';
 import { useProfiles } from '../state.tsx';
 import { Backdrop } from './Backdrop.tsx';
-import { LogoMark } from './Logo.tsx';
-import { GROUPS, PAGE_TITLE, activeGroup, type PageId, type RouteId } from './nav-data.ts';
+import { LogoLockup } from './Logo.tsx';
+import { ICP_NUMBER } from '../lib/site.ts';
+import { GROUPS, PAGE_TITLE, activeGroup, isGroupRoute, type RouteId } from './nav-data.ts';
 
 export type { PageId } from './nav-data.ts';
 
@@ -19,7 +20,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
     return dayPage(now.getFullYear(), now.getMonth() + 1, now.getDate());
   }, []);
   const current = activeGroup(page);
-  const featureTitle = page.startsWith('group-') || page === 'desk' ? '' : PAGE_TITLE[page as PageId];
+  const featureTitle = page === 'unknown' ? '未找到这一页' : page === 'desk' || isGroupRoute(page) ? '' : PAGE_TITLE[page];
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -48,7 +49,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
     const blob = new Blob([JSON.stringify(profiles, null, 2)], { type: 'application/json' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = '揆象命主.json';
+    link.download = '揭象命主.json';
     link.click();
     URL.revokeObjectURL(link.href);
   }
@@ -68,9 +69,11 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
 
   return (
     <div className="shell">
+      <a className="skip" href="#main">跳到正文</a>
       <Backdrop prominent={page === 'desk'} />
       <header className="glassbar" ref={menuRef}>
-        <nav className="groups groups-left" aria-label="命理与占卜">
+        <nav className="groups groups-left" aria-label="黄历与命理">
+          <button className={`group-btn ${page === 'almanac' ? 'on' : ''}`} aria-current={page === 'almanac' ? 'page' : undefined} onClick={() => go('almanac')}>黄历</button>
           {GROUPS.slice(0, 2).map((group) => (
             <button
               key={group.id}
@@ -82,12 +85,8 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
             </button>
           ))}
         </nav>
-        <button className="brand plaque" onClick={() => go('desk')} aria-label="揆象，回到首页">
-          <LogoMark size={40} spin />
-          <span className="plaque-copy">
-            <strong className="serif">揆象</strong>
-            <em>KUI XIANG</em>
-          </span>
+        <button className="brand plaque" onClick={() => go('desk')} aria-label="揭象，回到首页">
+          <LogoLockup mark={40} />
         </button>
         <div className="bar-right">
           <nav className="groups groups-right" aria-label="签牌与堂务">
@@ -142,7 +141,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           </button>
         ))}
       </nav>
-      <main className={page === 'desk' ? 'content content-home' : 'content'}>
+      <main id="main" className={page === 'desk' ? 'content content-home' : 'content'}>
         {page === 'desk' ? children : (
           <div className="frame">
             {current && featureTitle && (
@@ -155,7 +154,29 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
             {children}
           </div>
         )}
-        <footer className="site-foot">本地推算 · 数据不上传</footer>
+        <footer className="site-foot">
+          <button type="button" className="foot-brand" onClick={() => go('desk')} aria-label="揭象，回到首页">
+            <LogoLockup mark={28} />
+          </button>
+          <p className="foot-bless">愿看盘的人，心安即可。</p>
+          <nav className="foot-links" aria-label="站点信息">
+            {([
+              ['about', '关于'],
+              ['guide', '指南'],
+              ['faq', '问答'],
+              ['method', '口径'],
+              ['sitemap', '地图'],
+              ['contact', '联系'],
+              ['terms', '协议'],
+              ['privacy', '隐私'],
+            ] as const).map(([id, label]) => (
+              <button key={id} type="button" onClick={() => go(id)}>{label}</button>
+            ))}
+          </nav>
+          <p>本地推算 · 数据不上传</p>
+          <p>内容仅供文化参考，不构成医疗、法律或投资建议。</p>
+          <p>© {new Date().getFullYear()} 揭象{ICP_NUMBER ? ` · ${ICP_NUMBER}` : ''}</p>
+        </footer>
       </main>
       <dialog className="sheet" ref={dialogRef}>
         <header>

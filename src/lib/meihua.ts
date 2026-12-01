@@ -59,6 +59,14 @@ export function castByText(text: string): MeiHua | null {
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 
+function seasonNote(): string {
+  const month = new Date().getMonth() + 1;
+  if (month >= 2 && month <= 4) return '节令近春，木气较旺。体用里属木的一方更显，这只是当令的加减，不是定论。';
+  if (month >= 5 && month <= 7) return '节令近夏，火气较旺。体用里属火的一方更显，这只是当令的加减，不是定论。';
+  if (month >= 8 && month <= 10) return '节令近秋，金气较旺。体用里属金的一方更显，这只是当令的加减，不是定论。';
+  return '节令近冬，水气较旺，四季之土仍在辰戌丑未。这只是当令的加减，不是定论。';
+}
+
 export function readMei(chart: MeiHua): Reading {
   const due = ZHI[(chart.moving + 2) % 12];
   const good = chart.relation.includes('得生') || chart.relation.includes('我克') || chart.relation.includes('比和');
@@ -70,6 +78,7 @@ export function readMei(chart: MeiHua): Reading {
       ]),
       block('verdict', '五行生克', [
         good ? '体方得生、比和或克用，事情可以推进，仍要看变卦是否回头克体。' : '用克体或体去生用，先保存力量，不把全部押在这一步。',
+        seasonNote(),
         `卦辞：${chart.original.judgment}`,
       ]),
       block('remedy', '化解与趋避', [

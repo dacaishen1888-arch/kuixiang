@@ -66,7 +66,7 @@ for (const [folder, width, height] of [['1920', 1920, 1080], ['1366', 1366, 768]
   for (const hash of pages) {
     await prepare(hash);
     const report = await page.evaluate(audit);
-    if (!report.nav.includes('揆象')) problems.push(`${folder} ${hash} missing plaque`);
+    if (!report.nav.includes('揭象')) problems.push(`${folder} ${hash} missing plaque`);
     if (report.hits) problems.push(`${folder} ${hash} overlap ${report.hits}`);
     if (report.overflow) problems.push(`${folder} ${hash} horizontal overflow`);
     if (hash === 'ziwei' && (report.palaceWidths.length > 1 || report.palaceHeights.length > 1)) {

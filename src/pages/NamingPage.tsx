@@ -115,7 +115,7 @@ export function NamingPage() {
             <h2 className="serif">候选</h2>
             <ResultActions
               text={`${results.slice(0, 8).map((item) => `${item.full} ${item.total} ${item.wuxingText} 笔画${item.strokes.join('/')}`).join('\n')}${advice.data ? `\n\n${readingText(readNaming(advice.data, manual))}` : ''}`}
-              onExport={() => ref.current && void exportNode(ref.current, `揆象-起名-${draft.surname}.png`)}
+              onExport={() => ref.current && void exportNode(ref.current, `揭象-起名-${draft.surname}.png`)}
             />
           </div>
           <BrandCaption kicker="起名" detail={draft.surname || '未填姓'} />

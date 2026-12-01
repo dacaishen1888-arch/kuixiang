@@ -1,16 +1,5 @@
 import { useEffect, useRef } from 'react';
 
-const DIPPER: { name: string; x: number; y: number }[] = [
-  { name: '天枢', x: 0.36, y: 0.22 },
-  { name: '天璇', x: 0.43, y: 0.30 },
-  { name: '天玑', x: 0.51, y: 0.26 },
-  { name: '天权', x: 0.56, y: 0.18 },
-  { name: '玉衡', x: 0.64, y: 0.15 },
-  { name: '开阳', x: 0.72, y: 0.11 },
-  { name: '摇光', x: 0.80, y: 0.06 },
-];
-const DIPPER_LINKS = [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4], [4, 5], [5, 6]];
-
 const MANSIONS = Array.from({ length: 28 }, (_, i) => ({
   x: 0.08 + (i / 27) * 0.84,
   y: 0.62 + Math.sin(i * 0.7) * 0.06,
@@ -30,9 +19,12 @@ export function Backdrop({ prominent = false }: { prominent?: boolean }) {
       r: 0.4 + (i % 5) * 0.28,
       p: (i % 9) / 9,
     }));
+    type Meteor = { x: number; y: number; vx: number; vy: number; life: number; max: number; width: number };
     let frame = 0;
     let px = 0;
     let py = 0;
+    let nextSpawn = 600;
+    let meteors: Meteor[] = [];
     function onMove(event: PointerEvent) {
       px = event.clientX / window.innerWidth - 0.5;
       py = event.clientY / window.innerHeight - 0.5;
@@ -65,31 +57,37 @@ export function Backdrop({ prominent = false }: { prominent?: boolean }) {
         pen.arc(x, y, star.r, 0, Math.PI * 2);
         pen.fill();
       }
-      const pts = DIPPER.map((star) => ({
-        name: star.name,
-        x: width * (narrow ? 0.62 : 0.74) + (star.x - 0.36) * width * (narrow ? 0.22 : prominent ? 0.24 : 0.18) + px * 4 * shift,
-        y: (narrow ? 8 : 86) + star.y * (narrow ? 28 : prominent ? 110 : 80) + py * 3 * shift,
-      }));
-      pen.save();
-      pen.globalAlpha = prominent ? 0.34 : 0.22;
-      pen.strokeStyle = 'rgba(227, 201, 141, 0.9)';
-      pen.lineWidth = 1;
-      pen.beginPath();
-      for (const [a, b] of DIPPER_LINKS) {
-        const from = pts[a];
-        const to = pts[b];
-        if (!from || !to) continue;
-        pen.moveTo(from.x, from.y);
-        pen.lineTo(to.x, to.y);
+      if (!reduce && time > nextSpawn && meteors.length < (narrow ? 2 : 4)) {
+        const burst = narrow ? 1 : 1 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < burst; i++) {
+          const speed = (narrow ? 3.2 : 4.5) + Math.random() * (narrow ? 3 : 6);
+          meteors.push({
+            x: width * (0.45 + Math.random() * 0.6),
+            y: height * Math.random() * 0.4,
+            vx: -speed * (0.8 + Math.random() * 0.35),
+            vy: speed * (0.4 + Math.random() * 0.4),
+            life: 0,
+            max: 36 + Math.random() * 48,
+            width: 0.8 + Math.random() * 1.3,
+          });
+        }
+        nextSpawn = time + (narrow ? 3200 : 1000) + Math.random() * (narrow ? 4200 : 3000);
       }
-      pen.stroke();
-      for (const star of pts) {
+      meteors = meteors.filter((item) => item.life < item.max && item.x > -80 && item.y < height + 80);
+      for (const item of meteors) {
+        item.life += 1;
+        item.x += item.vx;
+        item.y += item.vy;
+        const t = item.life / item.max;
+        const alpha = (t < 0.12 ? t / 0.12 : 1 - (t - 0.12) / 0.88) * (0.35 + (item.width - 0.8) * 0.25);
+        const tail = 16 + (1 - t) * (narrow ? 28 : 52);
+        pen.strokeStyle = `rgba(246, 231, 193, ${Math.max(0, alpha)})`;
+        pen.lineWidth = item.width;
         pen.beginPath();
-        pen.fillStyle = '#f6e7c1';
-        pen.arc(star.x, star.y, narrow ? 1.4 : 1.8, 0, Math.PI * 2);
-        pen.fill();
+        pen.moveTo(item.x, item.y);
+        pen.lineTo(item.x - item.vx * (tail / 10), item.y - item.vy * (tail / 10));
+        pen.stroke();
       }
-      pen.restore();
       if (!narrow) {
         pen.fillStyle = 'rgba(214, 206, 186, 0.35)';
         for (const house of MANSIONS) {
@@ -98,10 +96,10 @@ export function Backdrop({ prominent = false }: { prominent?: boolean }) {
           pen.fill();
         }
       }
-      if (!reduce && !narrow) frame = requestAnimationFrame(draw);
+      if (!reduce) frame = requestAnimationFrame(draw);
     }
     draw(0);
-    if (!reduce && !narrow) frame = requestAnimationFrame(draw);
+    if (!reduce) frame = requestAnimationFrame(draw);
     const onResize = () => draw(0);
     if (narrow || reduce) window.addEventListener('resize', onResize);
     return () => {

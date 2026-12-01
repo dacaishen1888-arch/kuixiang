@@ -37,6 +37,7 @@ describe('390 像素没有横向溢出', () => {
         const problems: string[] = [];
         for (const hash of pages) {
           await page.goto(`http://127.0.0.1:${port}/#${hash}`, { waitUntil: 'networkidle0' });
+          await page.waitForFunction(() => !document.body.innerText.includes('正在打开这一页') && document.querySelector('.shell'), { timeout: 15000 });
           const audit = await page.evaluate(() => {
             const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
             const fields = [...document.querySelectorAll('input, select, textarea')].filter((el) => {
@@ -58,7 +59,7 @@ describe('390 像素没有横向溢出', () => {
         }
         await page.goto('http://127.0.0.1:47329/#desk', { waitUntil: 'networkidle0' });
         await page.click('.tabbar button');
-        await page.waitForFunction(() => location.hash === '#group/mingli');
+        await page.waitForFunction(() => location.pathname === '/group/mingli');
         const grouped = await page.evaluate(() => ({
           cards: document.querySelectorAll('.group-grid button').length,
           mega: Boolean(document.querySelector('.mega')),
@@ -86,10 +87,13 @@ describe('390 像素没有横向溢出', () => {
         expect(desk.center).toBeLessThan(48);
         expect(desk.mega).toBe(false);
         expect(desk.wall).toBe(false);
-        expect(desk.foot).toBe('本地推算 · 数据不上传');
+        expect(desk.foot).toContain('本地推算 · 数据不上传');
         expect(desk.hero.includes('数据不上传')).toBe(false);
-        await page.click('.groups-left .group-btn');
-        await page.waitForFunction(() => location.hash === '#group/mingli');
+        await page.evaluate(() => {
+          const button = [...document.querySelectorAll('.groups-left .group-btn')].find((el) => el.textContent === '命理');
+          if (button instanceof HTMLElement) button.click();
+        });
+        await page.waitForFunction(() => location.pathname === '/group/mingli');
         const crumb = await page.evaluate(() => document.body.innerText.includes('八字') && document.body.innerText.includes('看旺衰'));
         expect(crumb).toBe(true);
         expect(problems).toEqual([]);

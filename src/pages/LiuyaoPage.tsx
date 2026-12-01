@@ -191,7 +191,7 @@ export function LiuyaoPage() {
         <div ref={sheetRef}>
           <ResultActions
             text={`${chart.original.name}之${chart.changed.name}\n${readingText(readLiuyao(chart))}`}
-            onExport={() => sheetRef.current && void exportNode(sheetRef.current, `揆象-六爻-${chart.original.name}.png`)}
+            onExport={() => sheetRef.current && void exportNode(sheetRef.current, `揭象-六爻-${chart.original.name}.png`)}
           />
           <ReadingPanel reading={readLiuyao(chart)} />
         </div>

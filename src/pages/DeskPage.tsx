@@ -3,7 +3,9 @@ import { NavGlyph } from '../components/NavGlyph.tsx';
 import { GROUPS, type RouteId } from '../components/nav-data.ts';
 import { dayPage } from '../lib/almanac.ts';
 import { chartBazi } from '../lib/bazi.ts';
-import { CITIES } from '../lib/cities.ts';
+import { Dipper } from '../components/Dipper.tsx';
+import { LogoMark } from '../components/Logo.tsx';
+import { CityField } from '../components/CityField.tsx';
 import { candlesOf } from '../lib/kline.ts';
 import { profileToBirth } from '../lib/profile.ts';
 import { useProfiles } from '../state.tsx';
@@ -12,7 +14,7 @@ import { SolarWhen } from '../components/SolarWhen.tsx';
 
 export function DeskPage({ go }: { go: (id: RouteId) => void }) {
   const { draft, patchDraft } = useProfiles();
-  const [city, setCity] = useState(draft.cityId ?? 'shanghai');
+  const [city, setCity] = useState(draft.cityId ?? '310000');
   const today = useMemo(() => {
     const now = new Date();
     return dayPage(now.getFullYear(), now.getMonth() + 1, now.getDate());
@@ -23,9 +25,32 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
 
   return (
     <div className="home">
-      <section className="hero">
-        <h2 className="hero-title serif">揆象</h2>
-        <p className="hero-sub">历法、星盘与笔画，一页看完。</p>
+      <section className="hero gate">
+        <Dipper />
+        <div className="hero-seal" aria-hidden="true"><LogoMark size={34} /></div>
+        <p className="eyebrow">历法 · 星盘 · 笔画</p>
+        <h2 className="hero-title serif">揭象</h2>
+        <p className="hero-sub">把出生时间排成可以核对的盘。</p>
+        <p className="hero-dots">命理 · 占卜 · 签牌 · 堂务</p>
+        <div className="gate-cards">
+          <article>
+            <b className="serif">推算留在这一页</b>
+            <p>出生时间只用来起盘，结果写在你正在看的页面上。</p>
+          </article>
+          <article>
+            <b className="serif">每一步都写得出处</b>
+            <p>干支、宫位和卦象按成法推演，结论逐项说明依据。</p>
+          </article>
+        </div>
+        <div className="gate-actions">
+          <button className="btn gold" onClick={() => go('almanac')}>今日黄历</button>
+          <button className="btn line" onClick={() => { markChartScroll(); go('bazi'); }}>八字排盘</button>
+        </div>
+        <button className="more-hint" onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}>
+          向下滚动 · 看更多服务
+        </button>
+      </section>
+      <div id="services">
         <form className="quick panel" onSubmit={(event) => event.preventDefault()}>
           <SolarWhen year={draft.year} month={draft.month} day={draft.day} hour={draft.hour} minute={draft.minute} onChange={patchDraft}>
             <label className="field">年<input type="number" value={draft.year} onChange={(e) => patchDraft({ year: Number(e.target.value) })} /></label>
@@ -40,19 +65,14 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
             </select>
           </label>
           <label className="field">城市
-            <select value={city} onChange={(e) => {
-              const id = e.target.value;
-              setCity(id);
-              const found = CITIES.find((item) => item.id === id);
-              patchDraft({ cityId: id, longitude: found?.longitude ?? draft.longitude });
-            }}>
-              {CITIES.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
+            <CityField cityId={city} onPick={(place) => {
+              setCity(place?.id ?? '');
+              patchDraft(place ? { cityId: place.id, longitude: place.longitude } : { cityId: null });
+            }} />
           </label>
           <button className="btn" onClick={() => { markChartScroll(); go('bazi'); }}>排八字</button>
           <button className="btn line" onClick={() => { markChartScroll(); go('ziwei'); }}>排紫微</button>
         </form>
-      </section>
       <div className="frame home-extra">
         <section className="panel">
           <h2 className="serif">今日黄历</h2>
@@ -92,6 +112,7 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
           </button>
         ))}
       </nav>
+      </div>
     </div>
   );
 }

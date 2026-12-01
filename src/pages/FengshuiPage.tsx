@@ -64,8 +64,8 @@ export function FengshuiPage() {
           <div className="section-title">
             <h2 className="serif">坐{house.mountain.name}向{house.facing.name} · {house.trigram}宅 · {house.group}宅</h2>
             <ResultActions
-              text={`揆象户型 坐${house.mountain.name}向${house.facing.name} ${house.trigram}宅 ${house.group}\n${house.directions.map((item) => `${item.direction}${item.star}${item.luck}`).join(' ')}\n\n${readingText(readHouse(house, person.gua))}`}
-              onExport={() => ref.current && void exportNode(ref.current, `揆象-户型-${house.mountain.name}.png`)}
+              text={`揭象户型 坐${house.mountain.name}向${house.facing.name} ${house.trigram}宅 ${house.group}\n${house.directions.map((item) => `${item.direction}${item.star}${item.luck}`).join(' ')}\n\n${readingText(readHouse(house, person.gua))}`}
+              onExport={() => ref.current && void exportNode(ref.current, `揭象-户型-${house.mountain.name}.png`)}
             />
           </div>
           <div ref={ref}>

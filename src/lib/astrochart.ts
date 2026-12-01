@@ -1,4 +1,5 @@
 import { Body, EclipticLongitude, SiderealTime, SunPosition } from 'astronomy-engine';
+import { placeLatitude } from './cities.ts';
 import { block, type Reading } from './reading.ts';
 
 const SIGNS = ['白羊', '金牛', '双子', '巨蟹', '狮子', '处女', '天秤', '天蝎', '射手', '摩羯', '水瓶', '双鱼'];
@@ -10,22 +11,8 @@ export type PlanetPlace = { name: string; lon: number; sign: string; house: numb
 export type AspectHit = { a: string; b: string; name: string; orb: number };
 export type NatalChart = { planets: PlanetPlace[]; asc: number; mc: number; houses: number[]; aspects: AspectHit[]; system: HouseSystem };
 
-const LAT: Record<string, number> = {
-  beijing: 39.9, tianjin: 39.13, shanghai: 31.23, chongqing: 29.56, shijiazhuang: 38.04, tangshan: 39.63,
-  taiyuan: 37.87, hohhot: 40.84, shenyang: 41.8, dalian: 38.91, changchun: 43.88, harbin: 45.75,
-  nanjing: 32.06, suzhou: 31.3, wuxi: 31.57, hangzhou: 30.27, ningbo: 29.87, wenzhou: 28.0,
-  hefei: 31.82, fuzhou: 26.07, xiamen: 24.48, nanchang: 28.68, jinan: 36.65, qingdao: 36.07,
-  yantai: 37.46, zhengzhou: 34.75, luoyang: 34.62, wuhan: 30.59, yichang: 30.69, changsha: 28.23,
-  guangzhou: 23.13, shenzhen: 22.54, zhuhai: 22.27, foshan: 23.02, dongguan: 23.02, shantou: 23.35,
-  nanning: 22.82, guilin: 25.27, haikou: 20.04, sanya: 18.25, chengdu: 30.67, mianyang: 31.47,
-  guiyang: 26.65, kunming: 25.04, dali: 25.6, lhasa: 29.65, xian: 34.26, lanzhou: 36.06,
-  xining: 36.62, yinchuan: 38.47, urumqi: 43.83, kashgar: 39.47, hongkong: 22.32, macau: 22.2,
-  taipei: 25.03, kaohsiung: 22.63,
-};
-
 export function cityLatitude(id: string | null): number {
-  if (!id) return 35;
-  return LAT[id] ?? 35;
+  return placeLatitude(id);
 }
 
 function norm(deg: number): number {

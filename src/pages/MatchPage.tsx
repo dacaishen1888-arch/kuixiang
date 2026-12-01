@@ -33,7 +33,7 @@ export function MatchPage() {
         <h2 className="serif">对照</h2>
         <ResultActions
           text={`${result.total} ${result.label}\n${readingText(reading)}`}
-          onExport={() => sheetRef.current && void exportNode(sheetRef.current, '揆象-合婚.png')}
+          onExport={() => sheetRef.current && void exportNode(sheetRef.current, '揭象-合婚.png')}
         />
       </div>
       <article className="panel stack">
