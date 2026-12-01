@@ -1686,6 +1686,19 @@ fieldset.panel { border: 1px solid var(--line); }
 .sku b { font-size: 32px; line-height: 1; color: var(--gold-2); }
 .sku p { margin: 0; }
 .sku-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sku { text-align: left; color: inherit; }
+.sku.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.recharge-page { width: min(1040px, 100%); }
+.recharge-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.8fr); gap: 16px; align-items: start; }
+.balance-strip { display: grid; gap: 4px; }
+.balance-strip b { font-size: 40px; line-height: 1; color: var(--gold-2); }
+.balance-strip em, .order-summary .note { font-style: normal; }
+.order-summary p { margin: 0; }
+.order-list time { color: var(--muted); font-size: 13px; }
+.status { font-style: normal; justify-self: start; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; }
+.status.is-paid { color: var(--gold-2); border-color: var(--gold); }
+.status.is-pending { color: #ffd6e4; border-color: var(--accent); }
+.status.is-cancelled, .status.is-expired { color: var(--muted); }
 .invite-list, .order-list, .board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .invite-list li, .order-list li {
   display: grid;
@@ -1694,6 +1707,7 @@ fieldset.panel { border: 1px solid var(--line); }
   align-items: center;
   min-height: 52px;
 }
+.order-list li { grid-template-columns: minmax(0, 1.2fr) auto auto auto; }
 .order-list em { font-style: normal; color: var(--muted); }
 .order-list em.is-paid { color: var(--gold-2); }
 .empty-state, .not-found {
@@ -1754,7 +1768,7 @@ fieldset.panel { border: 1px solid var(--line); }
 .board-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .board-meta span { color: var(--gold-2); letter-spacing: 0.08em; }
 @media (max-width: 800px) {
-  .sku-grid, .account-home, .offering-layout, .invite-list li, .order-list li, .gate-cards { grid-template-columns: 1fr; }
+  .sku-grid, .account-home, .offering-layout, .recharge-layout, .invite-list li, .order-list li, .gate-cards { grid-template-columns: 1fr; }
   .board-meta { flex-direction: row; align-items: center; }
 }
 @media (max-width: 560px) {

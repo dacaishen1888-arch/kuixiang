@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useAccount } from '../account.tsx';
 import { copyText } from '../lib/clipboard.ts';
 import { accountRequest, type AccountUser } from '../lib/account-client.ts';
-import { formatYuan, OFFERING_SPENDS, PRODUCTS, type OfferingSpend } from '../lib/account-model.ts';
+import { CREDIT_PACKS, formatChineseDateTime, formatYuan, OFFERING_SPENDS, PRODUCTS, type OfferingSpend } from '../lib/account-model.ts';
 import type { RouteId } from '../components/nav-data.ts';
 
 function Callout({ children }: { children: string }) {
@@ -262,17 +262,32 @@ export function InvitePage() {
 type OrderItem = {
   id: string;
   sku: string;
+  productId?: string;
   amountCents: number;
+  cashCents?: number;
   points: number;
-  status: 'pending' | 'paid' | 'cancelled';
+  status: 'pending' | 'paid' | 'cancelled' | 'expired';
   createdAt: number;
+  expiresAt?: number;
 };
 
-const STATUS_LABEL = { pending: '待支付', paid: '已入账', cancelled: '已取消' };
+const STATUS_LABEL = { pending: '待支付', paid: '已支付', cancelled: '已取消', expired: '已过期' };
+
+function orderName(id: string): string {
+  return CREDIT_PACKS.find((item) => item.id === id)?.name ?? PRODUCTS.find((item) => item.id === id)?.name ?? id;
+}
+
+function orderCredits(id: string): number {
+  return CREDIT_PACKS.find((item) => item.id === id)?.credits ?? 0;
+}
 
 export function RechargePage() {
-  const { phase, user, message } = useAccount();
+  const { phase, user, message, refresh } = useAccount();
+  const [packId, setPackId] = useState<(typeof CREDIT_PACKS)[number]['id']>(CREDIT_PACKS[0].id);
   const [orders, setOrders] = useState<OrderItem[]>([]);
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState('');
+  const pack = CREDIT_PACKS.find((item) => item.id === packId) ?? CREDIT_PACKS[0];
 
   async function load() {
     const result = await accountRequest<{ orders: OrderItem[] }>('/api/recharge/orders');
@@ -283,35 +298,99 @@ export function RechargePage() {
     if (user) void load();
   }, [user]);
 
+  async function confirm(provider: 'alipay' | 'wechat') {
+    if (!user) {
+      setNotice('请先登录。未登录不会生成订单。');
+      return;
+    }
+    setBusy(provider);
+    setNotice('');
+    const result = await accountRequest<{
+      order: OrderItem;
+      message: string;
+      checkout: { mode: string; url?: string; message?: string };
+    }>('/api/recharge/orders', {
+      method: 'POST',
+      body: JSON.stringify({ productId: pack.id, provider }),
+    });
+    setBusy('');
+    if (!result.ok) {
+      setNotice(result.message);
+      return;
+    }
+    if (result.data.checkout.mode === 'redirect' && result.data.checkout.url) {
+      window.location.assign(result.data.checkout.url);
+      return;
+    }
+    setNotice(result.data.checkout.message || result.data.message);
+    await refresh();
+    await load();
+  }
+
   return (
-    <div className="member">
-      <p className="lede">象筹不能单独购买，也不能提现。100 象筹抵 1 元，一单最多抵六成，且不能和券一起用。下面是各事项的价格，真正下单在对应的页面。</p>
-      <Callout>{phase === 'unconfigured' ? (message || '账户服务还没有接通，现在不能下单。') : '支付通道尚未接通。事项订单会停在待支付，不会被写成已付款。'}</Callout>
-      <div className="sku-grid">
-        {PRODUCTS.map((sku) => (
-          <article key={sku.id} className="panel sku">
-            <h2 className="serif">{sku.name}</h2>
-            <b>{formatYuan(sku.amountCents)}</b>
-            <p className="note">在对应页面下单。这里只列价格，避免重复扣款。</p>
-          </article>
-        ))}
+    <div className="member recharge-page">
+      <p className="lede">充值按档购买象筹。付清的通知到达之后才会入账，而且同一张订单只入一次。象筹仍只能抵扣事项，不能提现，也不能转让。</p>
+      <p className="note">一百象筹抵一元，一单最多抵六成，不能和券一起用。</p>
+      {phase === 'unconfigured' && <Callout>{message || '账户服务还没有接通，现在不能下单。'}</Callout>}
+      <div className="recharge-layout">
+        <section className="stack">
+          <div className="panel balance-strip">
+            <span>当前象筹</span>
+            <b className="serif">{user ? user.balance : '—'}</b>
+            <em>{user ? '未支付的订单不会改这个数字' : '登录后显示余额'}</em>
+          </div>
+          <div className="sku-grid">
+            {CREDIT_PACKS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={item.id === pack.id ? 'panel sku on' : 'panel sku'}
+                onClick={() => setPackId(item.id)}
+              >
+                <h2 className="serif">{item.name}</h2>
+                <b>{formatYuan(item.amountCents)}</b>
+                <p>{item.credits} 象筹</p>
+                <p className="note">{item.note}</p>
+              </button>
+            ))}
+          </div>
+        </section>
+        <aside className="panel stack order-summary">
+          <h2 className="serif">本次订单</h2>
+          <p><b>{pack.name}</b></p>
+          <p>应付 {formatYuan(pack.amountCents)}</p>
+          <p>付清后到账 {pack.credits} 象筹</p>
+          <p className="note">现在 {user ? user.balance : 0}。若这单付清，会变成 {(user ? user.balance : 0) + pack.credits}。在那之前保持不变。</p>
+          <button className="btn" type="button" disabled={!user || phase === 'unconfigured' || busy !== ''} onClick={() => void confirm('alipay')}>
+            {busy === 'alipay' ? '正在记下' : '用支付宝支付'}
+          </button>
+          <button className="btn line" type="button" disabled={!user || phase === 'unconfigured' || busy !== ''} onClick={() => void confirm('wechat')}>
+            {busy === 'wechat' ? '正在记下' : '用微信支付'}
+          </button>
+          {notice && <p className="callout">{notice}</p>}
+        </aside>
       </div>
       <section className="panel">
         <h2 className="serif">订单</h2>
         {orders.length === 0 ? (
           <div className="empty-state">
             <span className="desk-mark" aria-hidden="true" />
-            <p>{user ? '还没有订单。' : '登录后才能看到自己的订单。'}</p>
+            <p>{user ? '还没有订单。确认上面的档位后，会先出现待支付。' : '登录后才能看到自己的订单。'}</p>
           </div>
         ) : (
           <ul className="order-list">
-            {orders.map((item) => (
-              <li key={item.id}>
-                <b>{PRODUCTS.find((sku) => sku.id === item.sku)?.name ?? item.sku}</b>
-                <span>{formatYuan(item.amountCents)} · {item.points} 象筹</span>
-                <em className={item.status === 'paid' ? 'is-paid' : ''}>{STATUS_LABEL[item.status]}</em>
-              </li>
-            ))}
+            {orders.map((item) => {
+              const id = item.productId || item.sku;
+              const credits = orderCredits(id);
+              return (
+                <li key={item.id}>
+                  <b>{orderName(id)}</b>
+                  <span>{formatYuan(item.cashCents ?? item.amountCents)}{credits ? ` · 到账 ${credits} 象筹` : ''}</span>
+                  <time>{formatChineseDateTime(item.createdAt)}</time>
+                  <em className={`status is-${item.status}`}>{STATUS_LABEL[item.status]}</em>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

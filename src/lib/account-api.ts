@@ -1,5 +1,6 @@
 import {
   CHECKIN_CREDITS,
+  CREDIT_PACKS,
   INVITE_INVITEE,
   INVITE_INVITER,
   INVITE_USES,
@@ -16,12 +17,14 @@ import {
   maskName,
   normalizeEmail,
   normalizePhone,
+  isCreditPack,
   productById,
   quoteOrder,
   shanghaiDate,
   titleForSpend,
 } from './account-model.ts';
 import type { AccountStore, OrderRow, UserRow } from './account-store.ts';
+import { CASHIER_UNAVAILABLE, unconfiguredCheckout, type PayProvider, type PaymentCheckout } from './payments.ts';
 
 const COOKIE = 'kx_session';
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
@@ -41,21 +44,7 @@ export type PublicUser = {
 
 export type PaymentProof = { orderId: string; providerRef: string };
 
-/**
- * 结账适配器。
- * 本仓库只提供「未接通」实现：它不返回付款成功，也不改订单状态。
- * 接上服务商时，在 Worker 入口换成会返回服务商托管收银台地址的实现。
- * 入账只走验签后的 webhook，不走这个函数。
- */
-export type PaymentCheckout = {
-  start(order: OrderRow): Promise<{ mode: 'unconfigured' } | { mode: 'redirect'; url: string }>;
-};
-
-export const unconfiguredCheckout: PaymentCheckout = {
-  async start() {
-    return { mode: 'unconfigured' };
-  },
-};
+export type { PaymentCheckout } from './payments.ts';
 
 export type AccountDeps = {
   store: AccountStore;
@@ -281,8 +270,9 @@ export async function handleAccountRequest(request: Request, deps: AccountDeps):
     if (method === 'GET' && path === '/api/ledger') return ledger(request, deps);
     if (method === 'GET' && path === '/api/leaderboard') return leaderboard(deps);
     if (method === 'POST' && path === '/api/offerings') return createOffering(request, deps);
-    if (method === 'GET' && path === '/api/recharge/catalog') return catalog();
+    if (method === 'GET' && path === '/api/recharge/catalog') return catalog(deps);
     if (method === 'POST' && path === '/api/recharge/orders') return createOrder(request, deps);
+    if (method === 'POST' && path === '/api/recharge/cashier') return openCashier(request, deps);
     if (method === 'GET' && path === '/api/recharge/orders') return listOrders(request, deps);
     if (method === 'POST' && path === '/api/recharge/webhook') return webhook(request, deps);
 
@@ -469,11 +459,12 @@ async function toggleLike(request: Request, deps: AccountDeps, offeringId: strin
   return json(result);
 }
 
-function catalog(): Response {
+function catalog(deps: AccountDeps): Response {
   return json({
-    checkout: 'unconfigured' as const,
-    note: '象筹只抵扣订单，100 象筹抵 1 元，最多抵六成，不能和券一起用，也不能提现。支付通道尚未接通，订单会停在待支付。',
+    checkout: deps.checkout?.provider ?? 'none',
+    note: '象筹可抵扣事项：100 象筹抵 1 元，最多抵六成，不能和券一起用，也不能提现。充值档要等支付通知到账才加象筹。',
     products: PRODUCTS,
+    packs: CREDIT_PACKS,
   });
 }
 
@@ -484,17 +475,19 @@ async function createOrder(request: Request, deps: AccountDeps): Promise<Respons
   if (!body.ok) return body.response;
   const product = typeof body.value.productId === 'string' ? productById(body.value.productId) : null;
   if (!product) return fail('invalid', '没有这一项。', 400);
+  const provider: PayProvider = body.value.provider === 'wechat' ? 'wechat' : 'alipay';
   const now = deps.now();
   await deps.store.expireOrders(now);
+  const pack = isCreditPack(product.id);
   const coupons = await deps.store.listCoupons(auth.user.id);
-  const couponId = typeof body.value.couponId === 'string' ? body.value.couponId : '';
+  const couponId = !pack && typeof body.value.couponId === 'string' ? body.value.couponId : '';
   const coupon = couponId ? coupons.find((item) => item.id === couponId && item.status === 'open') : undefined;
   if (couponId && !coupon) return fail('invalid', '这张券不能用。', 400);
   const balance = await deps.store.balanceOf(auth.user.id);
   const quote = quoteOrder({
     amountCents: product.amountCents,
     credits: balance,
-    useCredits: body.value.useCredits === true && !coupon,
+    useCredits: !pack && body.value.useCredits === true && !coupon,
     couponOffCents: coupon?.offCents ?? 0,
   });
   const orderId = crypto.randomUUID();
@@ -530,22 +523,53 @@ async function createOrder(request: Request, deps: AccountDeps): Promise<Respons
     createdAt: now,
   };
   await deps.store.insertOrder(order);
-  const checkout = await (deps.checkout ?? unconfiguredCheckout).start(order);
-  console.log(JSON.stringify({ message: 'recharge order created', orderId: order.id, checkout: checkout.mode }));
+  const origin = new URL(request.url).origin;
+  const checkout = await (deps.checkout ?? unconfiguredCheckout).start({
+    order,
+    provider,
+    returnUrl: `${origin}/recharge?order=${order.id}`,
+    notifyUrl: `${origin}/api/recharge/webhook`,
+  });
+  console.log(JSON.stringify({ message: 'recharge order created', orderId: order.id, checkout: checkout.mode, provider }));
+  const message = checkout.mode === 'redirect'
+    ? '正在前往收银台。付清之前，订单保持待支付，象筹不会增加。'
+    : checkout.message || CASHIER_UNAVAILABLE;
   return json({
     order,
     quote,
     checkout,
     user: await publicUser(deps.store, auth.user),
-    message: checkout.mode === 'redirect'
-      ? '正在前往收银台。付清之前，订单保持待支付。'
-      : '订单已记下，待支付。支付通道还没有接通，不会变成已支付。用掉的象筹若超时未付会退回。',
+    message,
   }, 201);
+}
+
+async function openCashier(request: Request, deps: AccountDeps): Promise<Response> {
+  const auth = await requireUser(request, deps);
+  if (!auth.ok) return auth.response;
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+  const orderId = typeof body.value.orderId === 'string' ? body.value.orderId : '';
+  const order = orderId ? await deps.store.findOrder(orderId) : null;
+  if (!order || order.userId !== auth.user.id) return fail('not_found', '没有这张订单。', 404);
+  if (order.status !== 'pending') return fail('conflict', '这张订单已经不能再付。', 409);
+  const provider: PayProvider = body.value.provider === 'wechat' ? 'wechat' : 'alipay';
+  const origin = new URL(request.url).origin;
+  const checkout = await (deps.checkout ?? unconfiguredCheckout).start({
+    order,
+    provider,
+    returnUrl: `${origin}/recharge?order=${order.id}`,
+    notifyUrl: `${origin}/api/recharge/webhook`,
+  });
+  if (checkout.mode !== 'redirect') {
+    return fail('cashier_unconfigured', checkout.message || CASHIER_UNAVAILABLE, 501);
+  }
+  return json({ url: checkout.url, orderId: order.id });
 }
 
 async function listOrders(request: Request, deps: AccountDeps): Promise<Response> {
   const auth = await requireUser(request, deps);
   if (!auth.ok) return auth.response;
+  await deps.store.expireOrders(deps.now());
   return json({ orders: await deps.store.listOrders(auth.user.id) });
 }
 
@@ -562,7 +586,7 @@ async function webhook(request: Request, deps: AccountDeps): Promise<Response> {
   const order = await deps.store.findOrder(proof.orderId);
   if (!order || order.id !== proof.orderId) return fail('not_found', '没有这张订单。', 404);
   if (!canSettlePayment({ secretConfigured: true, proof, orderStatus: order.status })) {
-    return json({ status: order.status, credited: false });
+    return json({ status: order.status, settled: false, credited: false });
   }
   const settled = await deps.store.settleOrder({
     orderId: order.id,
@@ -570,8 +594,13 @@ async function webhook(request: Request, deps: AccountDeps): Promise<Response> {
     ledgerId: crypto.randomUUID(),
     now: deps.now(),
   });
+  const product = productById(order.productId || order.sku);
   console.log(JSON.stringify({ message: 'payment webhook', orderId: order.id, settled }));
-  return json({ status: settled === 'settled' ? 'paid' : order.status, settled: settled === 'settled', credited: false });
+  return json({
+    status: settled === 'settled' ? 'paid' : order.status,
+    settled: settled === 'settled',
+    credited: settled === 'settled' && (product?.credits ?? 0) > 0,
+  });
 }
 
 async function grantStarter(deps: AccountDeps, userId: string) {

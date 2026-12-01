@@ -24,7 +24,7 @@ export type InviteRow = {
   createdAt: number;
 };
 
-export type LedgerReason = 'invite_in' | 'invite_out' | 'invite_spend' | 'offering' | 'signup' | 'checkin' | 'hold' | 'hold_release';
+export type LedgerReason = 'invite_in' | 'invite_out' | 'invite_spend' | 'offering' | 'signup' | 'checkin' | 'hold' | 'hold_release' | 'topup';
 
 export type LedgerRow = {
   id: string;
@@ -47,7 +47,7 @@ export type OfferingRow = {
   createdAt: number;
 };
 
-export type OrderStatus = 'pending' | 'paid' | 'cancelled';
+export type OrderStatus = 'pending' | 'paid' | 'cancelled' | 'expired';
 
 export type OrderRow = {
   id: string;
@@ -309,6 +309,16 @@ export function createMemoryStore(): AccountStore {
         const key = `${order.userId}:${product.grant}`;
         entitlements.set(key, (entitlements.get(key) ?? 0) + 1);
       }
+      if (product && product.credits > 0 && !ledger.some((row) => row.reason === 'topup' && row.ref === order.id)) {
+        ledger.push({
+          id: `topup:${order.id}`,
+          userId: order.userId,
+          delta: product.credits,
+          reason: 'topup',
+          ref: order.id,
+          createdAt: input.now,
+        });
+      }
       const buyer = users.get(order.userId);
       const share = spendShareCredits(order.cashCents ?? 0);
       if (buyer?.invitedBy && share > 0 && !ledger.some((row) => row.reason === 'invite_spend' && row.ref === order.id)) {
@@ -412,7 +422,7 @@ export function createMemoryStore(): AccountStore {
     async expireOrders(now) {
       for (const order of orders.values()) {
         if (order.status !== 'pending' || !order.expiresAt || order.expiresAt > now) continue;
-        order.status = 'cancelled';
+        order.status = 'expired';
         if (order.creditUsed > 0 && !ledger.some((row) => row.reason === 'hold_release' && row.ref === order.id)) {
           ledger.push({
             id: crypto.randomUUID(),

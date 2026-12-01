@@ -278,6 +278,13 @@ export function createD1Store(db: D1Database): AccountStore {
           ON CONFLICT(user_id, kind) DO UPDATE SET balance = balance + 1
         `).bind(existing.userId, product.grant).run();
       }
+      if (product && product.credits > 0) {
+        await db.prepare(`
+          INSERT INTO ledger (id, user_id, delta, reason, ref, created_at)
+          SELECT ?, ?, ?, 'topup', ?, ?
+          WHERE NOT EXISTS (SELECT 1 FROM ledger WHERE reason = 'topup' AND ref = ?)
+        `).bind(`topup:${existing.id}`, existing.userId, product.credits, existing.id, input.now, existing.id).run();
+      }
       const buyer = await this.findUserById(existing.userId);
       const share = spendShareCredits(existing.cashCents);
       if (buyer?.invitedBy && share > 0) {
@@ -387,7 +394,7 @@ export function createD1Store(db: D1Database): AccountStore {
         `SELECT id, user_id, credit_used FROM orders WHERE status = 'pending' AND expires_at > 0 AND expires_at <= ?`,
       ).bind(now).all<{ id: string; user_id: string; credit_used: number }>();
       for (const order of due.results ?? []) {
-        await db.prepare(`UPDATE orders SET status = 'cancelled' WHERE id = ? AND status = 'pending'`).bind(order.id).run();
+        await db.prepare(`UPDATE orders SET status = 'expired' WHERE id = ? AND status = 'pending'`).bind(order.id).run();
         if (order.credit_used > 0) {
           await db.prepare(
             `INSERT INTO ledger (id, user_id, delta, reason, ref, created_at) VALUES (?, ?, ?, 'hold_release', ?, ?)`,

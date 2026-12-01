@@ -1,7 +1,8 @@
-import { handleAccountRequest, unconfiguredCheckout } from '../../src/lib/account-api.ts';
+import { handleAccountRequest } from '../../src/lib/account-api.ts';
+import { checkoutFor, type PaymentEnv } from '../../src/lib/payments.ts';
 import { createD1Store, type D1Database } from '../d1-store.ts';
 
-type Env = {
+type Env = PaymentEnv & {
   DB?: D1Database;
   SESSION_SECRET?: string;
   /** 只放在 Worker 密钥里，不要写进仓库。未设置时 webhook 一律拒绝，不会入账。 */
@@ -18,7 +19,7 @@ function unconfigured(): Response {
 
 /**
  * Pages Function：/api/*
- * 结账仍是 unconfiguredCheckout。接支付时只替换这个适配器，并让服务商把验签通知打到 /api/recharge/webhook。
+ * 收银台用 checkoutFor(env)。密钥齐了之后，只改 payments.ts 里的两个地址函数。
  * 不要在这里根据浏览器请求把订单改成已支付。
  */
 export const onRequest = async (context: { request: Request; env: Env }): Promise<Response> => {
@@ -30,6 +31,6 @@ export const onRequest = async (context: { request: Request; env: Env }): Promis
     now: () => Date.now(),
     // WebCrypto PBKDF2。2 万次是为了留在 Worker 的 CPU 时间里；限流一起挡住在线猜测。
     iterations: 20_000,
-    checkout: unconfiguredCheckout,
+    checkout: checkoutFor(context.env),
   });
 };

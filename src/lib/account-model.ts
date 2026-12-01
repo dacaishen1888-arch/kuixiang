@@ -18,22 +18,43 @@ export const OFFERING_SPENDS = [8, 18, 36, 88] as const;
 export type OfferingSpend = (typeof OFFERING_SPENDS)[number];
 
 export const PRODUCTS = [
-  { id: 'dream-extra', name: '解梦续看', amountCents: 600, grant: 'dream' },
-  { id: 'lot-extra', name: '灵签再求', amountCents: 600, grant: 'lot' },
-  { id: 'tarot-key', name: '牌钥', amountCents: 1200, grant: 'tarot' },
-  { id: 'liuyao-note', name: '六爻专问', amountCents: 1800, grant: '' },
-  { id: 'lamp-night', name: '祈福灯·一夜', amountCents: 600, grant: 'lamp' },
-  { id: 'lamp-week', name: '祈福灯·七日', amountCents: 1800, grant: 'lamp' },
-  { id: 'lamp-month', name: '祈福灯·一月', amountCents: 4800, grant: 'lamp' },
-  { id: 'palm-report', name: '手相报告', amountCents: 2800, grant: '' },
-  { id: 'face-report', name: '面相报告', amountCents: 2800, grant: '' },
-  { id: 'honor-plaque', name: '案上题名', amountCents: 3600, grant: '' },
+  { id: 'dream-extra', name: '解梦续看', amountCents: 600, grant: 'dream', credits: 0 },
+  { id: 'lot-extra', name: '灵签再求', amountCents: 600, grant: 'lot', credits: 0 },
+  { id: 'tarot-key', name: '牌钥', amountCents: 1200, grant: 'tarot', credits: 0 },
+  { id: 'liuyao-note', name: '六爻专问', amountCents: 1800, grant: '', credits: 0 },
+  { id: 'lamp-night', name: '祈福灯·一夜', amountCents: 600, grant: 'lamp', credits: 0 },
+  { id: 'lamp-week', name: '祈福灯·七日', amountCents: 1800, grant: 'lamp', credits: 0 },
+  { id: 'lamp-month', name: '祈福灯·一月', amountCents: 4800, grant: 'lamp', credits: 0 },
+  { id: 'palm-report', name: '手相报告', amountCents: 2800, grant: '', credits: 0 },
+  { id: 'face-report', name: '面相报告', amountCents: 2800, grant: '', credits: 0 },
+  { id: 'honor-plaque', name: '案上题名', amountCents: 3600, grant: '', credits: 0 },
 ] as const;
 
-export type ProductId = (typeof PRODUCTS)[number]['id'];
+/** 充值档。一百象筹抵一元，档位本身不加赠，付清后才入账。 */
+export const CREDIT_PACKS = [
+  { id: 'pack-note', name: '一札', amountCents: 600, grant: '', credits: 600, note: '六百象筹，按标价一对一' },
+  { id: 'pack-letter', name: '一函', amountCents: 3000, grant: '', credits: 3000, note: '三千象筹，没有加赠' },
+  { id: 'pack-desk', name: '一案', amountCents: 6800, grant: '', credits: 6800, note: '六千八象筹，同样一对一' },
+] as const;
 
-export function productById(id: string) {
-  return PRODUCTS.find((item) => item.id === id) ?? null;
+export type ProductId = (typeof PRODUCTS)[number]['id'] | (typeof CREDIT_PACKS)[number]['id'];
+export type Sellable = {
+  id: string;
+  name: string;
+  amountCents: number;
+  grant: string;
+  credits: number;
+  note?: string;
+};
+
+export function productById(id: string): Sellable | null {
+  const product = PRODUCTS.find((item) => item.id === id);
+  if (product) return product;
+  return CREDIT_PACKS.find((item) => item.id === id) ?? null;
+}
+
+export function isCreditPack(id: string): boolean {
+  return CREDIT_PACKS.some((item) => item.id === id);
 }
 
 export type Quote = {
@@ -71,6 +92,20 @@ export function formatChineseDate(iso: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
   if (!match) return iso;
   return `${Number(match[1])}年${Number(match[2])}月${Number(match[3])}日`;
+}
+
+export function formatChineseDateTime(ms: number): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(ms));
+  const pick = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+  return `${Number(pick('year'))}年${Number(pick('month'))}月${Number(pick('day'))}日 ${pick('hour')}:${pick('minute')}`;
 }
 
 export function formatYuan(cents: number): string {

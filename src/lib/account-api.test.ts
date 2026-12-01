@@ -210,6 +210,46 @@ describe('账户接口', () => {
     expect((await read<{ credited: boolean }>(again)).credited).toBe(false);
     expect(await env.store.balanceOf(user.id)).toBe(20);
     expect(await env.store.entitlement(user.id, 'tarot')).toBe(1);
+    const pack = await handleAccountRequest(post('/api/recharge/orders', { productId: 'pack-note', provider: 'alipay' }, { cookie, ip: '203.0.113.31' }), secretEnv);
+    expect(pack.status).toBe(201);
+    const packBody = await read<{ order: { id: string; status: string }; checkout: { mode: string }; user: { balance: number } }>(pack);
+    expect(packBody.order.status).toBe('pending');
+    expect(packBody.checkout.mode).toBe('unconfigured');
+    expect(packBody.user.balance).toBe(20);
+    const cashier = await handleAccountRequest(post('/api/recharge/cashier', {
+      orderId: packBody.order.id, provider: 'wechat',
+    }, { cookie, ip: '203.0.113.31' }), secretEnv);
+    expect(cashier.status).toBe(501);
+    expect(await env.store.balanceOf(user.id)).toBe(20);
+    const packRaw = JSON.stringify({ orderId: packBody.order.id, providerRef: 'pay_pack', points: 1 });
+    const packSig = await signWebhook('webhook-secret', packRaw);
+    const packPaid = await handleAccountRequest(new Request('https://kuixiang.test/api/recharge/webhook', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-kuixiang-signature': packSig },
+      body: packRaw,
+    }), secretEnv);
+    expect((await read<{ credited: boolean }>(packPaid)).credited).toBe(true);
+    expect(await env.store.balanceOf(user.id)).toBe(620);
+    const packAgain = await handleAccountRequest(new Request('https://kuixiang.test/api/recharge/webhook', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-kuixiang-signature': packSig },
+      body: packRaw,
+    }), secretEnv);
+    expect((await read<{ credited: boolean }>(packAgain)).credited).toBe(false);
+    expect(await env.store.balanceOf(user.id)).toBe(620);
+    const lateOrder = await handleAccountRequest(post('/api/recharge/orders', { productId: 'pack-letter' }, { cookie, ip: '203.0.113.32' }), secretEnv);
+    const lateBody = await read<{ order: { id: string } }>(lateOrder);
+    await env.store.expireOrders(env.now() + 31 * 60 * 1000);
+    expect((await env.store.findOrder(lateBody.order.id))?.status).toBe('expired');
+    const lateRaw = JSON.stringify({ orderId: lateBody.order.id, providerRef: 'late' });
+    const lateSig = await signWebhook('webhook-secret', lateRaw);
+    const latePaid = await handleAccountRequest(new Request('https://kuixiang.test/api/recharge/webhook', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-kuixiang-signature': lateSig },
+      body: lateRaw,
+    }), secretEnv);
+    expect((await read<{ settled: boolean }>(latePaid)).settled).toBe(false);
+    expect(await env.store.balanceOf(user.id)).toBe(620);
   });
 
   it('跨站、错误格式和未知路径都被拒绝', async () => {
