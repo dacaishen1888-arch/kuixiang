@@ -73,8 +73,8 @@ export function QimenPage() {
             <div className="section-title">
               <h2 className="serif">{data.label}</h2>
               <ResultActions
-                text={data ? `揭象奇门 ${data.label}\n${data.dayGanZhi}日 ${data.hourGanZhi}时\n旬首${data.xunShou} 旬空${data.xunKong}\n值符${data.zhiFu} 值使${data.zhiShi}\n${data.patterns.map((item) => `${item.luck}${item.name}`).join(' ')}\n\n${readingText(readQimen(data, topic))}` : ''}
-                onExport={() => ref.current && void exportNode(ref.current, `揭象-奇门-${time.year}${time.month}${time.day}.png`)}
+                text={data ? `揆象奇门 ${data.label}\n${data.dayGanZhi}日 ${data.hourGanZhi}时\n旬首${data.xunShou} 旬空${data.xunKong}\n值符${data.zhiFu} 值使${data.zhiShi}\n${data.patterns.map((item) => `${item.luck}${item.name}`).join(' ')}\n\n${readingText(readQimen(data, topic))}` : ''}
+                onExport={() => ref.current && void exportNode(ref.current, `揆象-奇门-${time.year}${time.month}${time.day}.png`)}
               />
             </div>
             <div ref={ref}>

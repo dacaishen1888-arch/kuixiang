@@ -20,7 +20,7 @@ const ZHI: Record<string, string> = { 子: '水', 丑: '土', 寅: '木', 卯: '
 function baziText(chart: BaziChart): string {
   const pillars = chart.pillars.map((pillar) => `${pillar.label}${pillar.ganZhi} ${pillar.shiShen} ${pillar.naYin} 藏干${pillar.hide.map((item) => item.gan + item.shiShen).join('')}`).join('\n');
   const yun = chart.daYun.filter((row) => row.ganZhi).map((row) => `${row.ganZhi} ${row.startAge}-${row.endAge}岁`).join(' ');
-  return [`揭象八字 ${chart.lunarText}`, pillars, `神煞 ${chart.shenSha.map((item) => item.name).join(' ')}`, `喜用 ${chart.strength.favored.join('')}`, `大运 ${yun}`].join('\n');
+  return [`揆象八字 ${chart.lunarText}`, pillars, `神煞 ${chart.shenSha.map((item) => item.name).join(' ')}`, `喜用 ${chart.strength.favored.join('')}`, `大运 ${yun}`].join('\n');
 }
 
 function PillarCard({ pillar }: { pillar: Pillar }) {
@@ -79,7 +79,7 @@ export function BaziPage() {
           <>
             <div className="section-title">
               <h2 className="serif">{draft.name} · {chart.lunarText}</h2>
-              <ResultActions text={`${baziText(chart)}\n\n${readingText(readBazi(chart))}`} onExport={() => ref.current && void exportNode(ref.current, `揭象-八字-${draft.name}.png`)} />
+              <ResultActions text={`${baziText(chart)}\n\n${readingText(readBazi(chart))}`} onExport={() => ref.current && void exportNode(ref.current, `揆象-八字-${draft.name}.png`)} />
             </div>
             <div ref={ref}>
               <BrandCaption kicker="八字" detail={chart.clockText} />

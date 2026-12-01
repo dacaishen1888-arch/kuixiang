@@ -1,6 +1,6 @@
 import pages from '../content/site.json';
 
-export const SITE_NAME = '揭象';
+export const SITE_NAME = '揆象';
 export const SITE_ORIGIN = pages.origin;
 
 /** 公布后，反馈页用它打开邮件。留空则只提示尚未公布。 */

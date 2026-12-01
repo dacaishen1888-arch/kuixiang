@@ -45,7 +45,7 @@ export function ContactPage() {
   const [message, setMessage] = useState('');
   const ready = CONTACT_EMAIL.includes('@');
   function send() {
-    const subject = encodeURIComponent(`揭象反馈${name ? ` · ${name}` : ''}`);
+    const subject = encodeURIComponent(`揆象反馈${name ? ` · ${name}` : ''}`);
     const body = encodeURIComponent(`${message}\n\n—— ${name || '未留名'}`);
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
   }
@@ -75,7 +75,7 @@ export function ContactPage() {
 export function SitemapPage({ go }: { go: (id: RouteId) => void }) {
   const info: Array<[RouteId, string]> = [
     ['desk', '首页'],
-    ['about', '关于揭象'],
+    ['about', '关于揆象'],
     ['guide', '使用指南'],
     ['faq', '常见问题'],
     ['method', '玄算说明'],

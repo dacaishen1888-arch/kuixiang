@@ -41,7 +41,7 @@ html,body{margin:0;background:#0c0610;color:#e3c98d}
   <div>${mark.replace('<svg ', '<svg width="32" height="32" ')}<div class="cap">32</div></div>
   <div>${mark.replace('<svg ', '<svg width="40" height="40" ')}<div class="cap">40</div></div>
   <div>${mark.replace('<svg ', '<svg width="96" height="96" ')}<div class="cap">96</div></div>
-  <div class="lock">${mark.replace('<svg ', '<svg width="64" height="64" ')}<span><strong>揭象</strong><em>KUIXIANG</em></span></div>
+  <div class="lock">${mark.replace('<svg ', '<svg width="64" height="64" ')}<span><strong>揆象</strong><em>KUIXIANG</em></span></div>
 </div>`, { waitUntil: 'load' });
 await page.screenshot({ path: '/tmp/logo-sizes.png', type: 'png' });
 
@@ -61,7 +61,7 @@ small{display:block;margin-top:36px;font-family:sans-serif;letter-spacing:.2em;c
 <div class="og">
   ${mark.replace('<svg ', '<svg width="300" height="300" ')}
   <div>
-    <h1>揭象</h1>
+    <h1>揆象</h1>
     <em>KUIXIANG</em>
     <p>把出生时间排成可以核对的盘。</p>
     <small>本地推算 · 数据不上传</small>

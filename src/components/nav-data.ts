@@ -81,7 +81,7 @@ export const PAGE_TITLE: Record<PageId, string> = {
   zheri: '择日',
   fengshui: '户型',
   naming: '起名',
-  about: '关于揭象',
+  about: '关于揆象',
   contact: '联系我们',
   faq: '常见问题',
   guide: '使用指南',

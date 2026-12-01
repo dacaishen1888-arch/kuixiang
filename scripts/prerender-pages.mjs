@@ -29,7 +29,7 @@ const extras = {
 for (const [id, html] of Object.entries(extras)) {
   const page = site.pages[id];
   const title = `${page?.title ?? (id === 'faq' ? '常见问题' : id === 'contact' ? '联系我们' : '站点地图')} · ${site.name}`;
-  const description = page?.description ?? (id === 'faq' ? '揭象常见问题。' : '揭象。');
+  const description = page?.description ?? (id === 'faq' ? '揆象常见问题。' : '揆象。');
   const url = `${site.origin}/${id}`;
   let file = index
     .replace(/<title>.*?<\/title>/, `<title>${title}</title>`)

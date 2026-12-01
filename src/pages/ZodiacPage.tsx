@@ -66,7 +66,7 @@ export function ZodiacPage() {
         <p className="note">与{other}：{pair.score}。{pair.text}</p>
         <ResultActions
           text={`${sign.name}\n${readingText(reading)}`}
-          onExport={() => sheetRef.current && void exportNode(sheetRef.current, `揭象-星座-${sign.name}.png`)}
+          onExport={() => sheetRef.current && void exportNode(sheetRef.current, `揆象-星座-${sign.name}.png`)}
         />
         <ReadingPanel reading={reading} />
       </article>

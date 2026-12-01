@@ -31,7 +31,7 @@ export function LogoLockup({ mark = 40 }: { mark?: number }) {
     <span className="lockup">
       <LogoMark size={mark} />
       <span className="lockup-words">
-        <strong className="serif">揭象</strong>
+        <strong className="serif">揆象</strong>
         <em>KUIXIANG</em>
       </span>
     </span>
@@ -42,7 +42,7 @@ export function BrandCaption({ kicker, detail }: { kicker: string; detail: strin
   return (
     <div className="caption">
       <LogoMark size={22} />
-      <b className="serif">揭象</b>
+      <b className="serif">揆象</b>
       <span>{kicker}</span>
       <span>{detail}</span>
     </div>

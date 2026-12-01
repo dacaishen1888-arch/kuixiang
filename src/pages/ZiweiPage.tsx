@@ -27,7 +27,7 @@ function StarBits({ stars, major = false }: { stars: StarView[]; major?: boolean
 
 function ziweiText(chart: ZiweiChart): string {
   const sihua = listSihua(chart.palaces).map((item) => `${item.star}化${item.mutagen}在${item.palace}`).join(' ');
-  return `揭象紫微 ${chart.fiveElements} 命宫${chart.soulPalace}\n生年四化 ${sihua}\n${chart.flow.year}流年 ${formatMutagen(chart.flow.mutagen)}`;
+  return `揆象紫微 ${chart.fiveElements} 命宫${chart.soulPalace}\n生年四化 ${sihua}\n${chart.flow.year}流年 ${formatMutagen(chart.flow.mutagen)}`;
 }
 
 function PalaceCard({ palace, flow, decadal, triad, onPick }: { palace: PalaceView; flow: boolean; decadal: boolean; triad: boolean; onPick: () => void }) {
@@ -90,7 +90,7 @@ export function ZiweiPage() {
           <>
             <div className="section-title">
               <h2 className="serif">{chart.fiveElements} · 命宫{chart.soulPalace}</h2>
-              <ResultActions text={`${ziweiText(chart)}\n\n${readingText(readZiwei(chart))}`} onExport={() => ref.current && void exportNode(ref.current, `揭象-紫微-${draft.name}.png`)} />
+              <ResultActions text={`${ziweiText(chart)}\n\n${readingText(readZiwei(chart))}`} onExport={() => ref.current && void exportNode(ref.current, `揆象-紫微-${draft.name}.png`)} />
             </div>
             <p className="note">紫微按农历安星，正月初一换年。八字以立春换年。夜子时若选算次日，23点后按下一天。两盘对照时先看这个口径。</p>
             <p className="phone-note">左右滑动查看十二宫。</p>

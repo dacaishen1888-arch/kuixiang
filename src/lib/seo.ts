@@ -2,7 +2,7 @@ import { PAGE_TITLE, isGroupRoute, routePath, type RouteId } from '../components
 import { SITE_NAME, SITE_ORIGIN, sitePage, type SitePageId } from './site.ts';
 
 const TOOL: Partial<Record<RouteId, string>> = {
-  desk: '揭象在浏览器里排盘。八字、紫微、奇门、黄历与起名都在本地计算，数据不上传。',
+  desk: '揆象在浏览器里排盘。八字、紫微、奇门、黄历与起名都在本地计算，数据不上传。',
   bazi: '按出生时间排四柱，查看强弱、格局和流年。真太阳时可选，解释写明依据。',
   ziwei: '按农历安紫微十二宫和生年四化。夜子时可选算次日。',
   astro: '用天文库取行星黄经，宫位为简化普拉西德。时区按东八区理解。',
@@ -25,7 +25,7 @@ const TOOL: Partial<Record<RouteId, string>> = {
   contact: '通过邮件反馈。站点不保存表单。',
   faq: '关于准确度、阳历农历、真太阳时、隐私和口径的问答。',
   guide: '填写时间、城市、真太阳时和命例的步骤。',
-  sitemap: '揭象全部页面。',
+  sitemap: '揆象全部页面。',
   unknown: '这个地址没有对应的页面。',
 };
 

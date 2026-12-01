@@ -49,7 +49,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
     const blob = new Blob([JSON.stringify(profiles, null, 2)], { type: 'application/json' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = '揭象命主.json';
+    link.download = '揆象命主.json';
     link.click();
     URL.revokeObjectURL(link.href);
   }
@@ -85,7 +85,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
             </button>
           ))}
         </nav>
-        <button className="brand plaque" onClick={() => go('desk')} aria-label="揭象，回到首页">
+        <button className="brand plaque" onClick={() => go('desk')} aria-label="揆象，回到首页">
           <LogoLockup mark={40} />
         </button>
         <div className="bar-right">
@@ -155,7 +155,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           </div>
         )}
         <footer className="site-foot">
-          <button type="button" className="foot-brand" onClick={() => go('desk')} aria-label="揭象，回到首页">
+          <button type="button" className="foot-brand" onClick={() => go('desk')} aria-label="揆象，回到首页">
             <LogoLockup mark={28} />
           </button>
           <p className="foot-bless">愿看盘的人，心安即可。</p>
@@ -175,7 +175,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           </nav>
           <p>本地推算 · 数据不上传</p>
           <p>内容仅供文化参考，不构成医疗、法律或投资建议。</p>
-          <p>© {new Date().getFullYear()} 揭象{ICP_NUMBER ? ` · ${ICP_NUMBER}` : ''}</p>
+          <p>© {new Date().getFullYear()} 揆象{ICP_NUMBER ? ` · ${ICP_NUMBER}` : ''}</p>
         </footer>
       </main>
       <dialog className="sheet" ref={dialogRef}>
