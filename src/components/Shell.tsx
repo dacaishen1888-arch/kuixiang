@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { dayPage } from '../lib/almanac.ts';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Profile } from '../lib/profile.ts';
 import { useProfiles } from '../state.tsx';
 import { Backdrop } from './Backdrop.tsx';
@@ -17,10 +16,6 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
   const fileRef = useRef<HTMLInputElement>(null);
   const menuRef = useRef<HTMLElement>(null);
   const [cases, setCases] = useState(false);
-  const today = useMemo(() => {
-    const now = new Date();
-    return dayPage(now.getFullYear(), now.getMonth() + 1, now.getDate());
-  }, []);
   const current = activeGroup(page);
   const featureTitle = page === 'unknown' ? '未找到这一页' : page === 'desk' || isGroupRoute(page) ? '' : PAGE_TITLE[page];
 
@@ -74,10 +69,14 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
       <a className="skip" href="#main">跳到正文</a>
       <Backdrop prominent={page === 'desk'} />
       <header className="glassbar" ref={menuRef}>
-        <button className={`today-mini ${page === 'almanac' ? 'on' : ''}`} aria-current={page === 'almanac' ? 'page' : undefined} onClick={() => go('almanac')}>
-          <small>今日黄历</small>
-          <b className="serif">{today.lunarText.replace(/^.*年/, '')}</b>
-          <span>宜 {today.yi.slice(0, 2).join(' · ') || '—'}<i className="today-ji"> · 忌 {today.ji.slice(0, 1).join('') || '—'}</i></span>
+        <button type="button" className={`today-entry ${page === 'almanac' ? 'on' : ''}`} aria-current={page === 'almanac' ? 'page' : undefined} aria-label="今日黄历，每日宜忌，十二时辰" onClick={() => go('almanac')}>
+          <svg className="today-icon" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M8 6h16v20H8zM8 12h16M12 4v4M20 4v4" />
+          </svg>
+          <span className="today-copy">
+            <b>今日黄历</b>
+            <small>每日宜忌 · 十二时辰</small>
+          </span>
         </button>
         <nav className="center-nav" aria-label="分组">
           <div className="groups">
