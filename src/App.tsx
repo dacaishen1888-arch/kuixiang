@@ -73,6 +73,7 @@ export default function App() {
     <ProfileProvider>
       <AccountProvider>
       <Shell page={page} go={go}>
+        <div key={page} className="route-in">
         <Suspense fallback={<p className="note">正在打开这一页…</p>}>
           {page === 'desk' && <DeskPage go={go} />}
           {page.startsWith('group-') && <GroupPage slug={page.slice('group-'.length) as 'mingli' | 'zhanbu' | 'qianpai' | 'tangwu'} go={go} />}
@@ -111,6 +112,7 @@ export default function App() {
           {feature === 'palm' && <PalmPage />}
           {feature === 'unknown' && <NotFoundPage go={go} />}
         </Suspense>
+        </div>
       </Shell>
       </AccountProvider>
     </ProfileProvider>

@@ -1,28 +1,40 @@
-import { useMemo } from 'react';
+import { useEffect, useRef } from 'react';
 import { NavGlyph } from '../components/NavGlyph.tsx';
-import { GROUPS, type PageId, type RouteId } from '../components/nav-data.ts';
+import { GROUPS, type RouteId } from '../components/nav-data.ts';
 import { sayingFor } from '../lib/daily.ts';
 import { Dipper } from '../components/Dipper.tsx';
 import { LogoMark } from '../components/Logo.tsx';
 import { markChartScroll } from '../lib/viewport.ts';
 
-const SERVICE_ORDER: PageId[] = [
-  'almanac', 'bazi', 'ziwei', 'qimen', 'liuyao', 'lots', 'meihua', 'tarot', 'astro',
-  'dreams', 'match', 'naming', 'fengshui', 'liuren', 'xiaoliuren', 'lenormand', 'zheri', 'kline', 'lantern', 'quiet',
-];
+function openCases() {
+  window.dispatchEvent(new Event('kuixiang-open-cases'));
+}
 
 export function DeskPage({ go }: { go: (id: RouteId) => void }) {
-  const saying = useMemo(() => sayingFor(new Date()), []);
-  const services = useMemo(() => {
-    const items = GROUPS.flatMap((group) => group.items);
-    return SERVICE_ORDER.flatMap((id) => {
-      const item = items.find((entry) => entry.id === id);
-      return item ? [item] : [];
-    });
+  const saying = sayingFor(new Date());
+  const homeRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = homeRef.current;
+    if (!root) return;
+    const items = [...root.querySelectorAll('.reveal')];
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      items.forEach((item) => item.classList.add('is-in'));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('is-in');
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    items.forEach((item) => observer.observe(item));
+    return () => observer.disconnect();
   }, []);
 
   return (
-    <div className="home">
+    <div className="home" ref={homeRef}>
       <section className="hero gate">
         <Dipper />
         <div className="hero-seal" aria-hidden="true"><LogoMark size={34} /></div>
@@ -53,39 +65,77 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
           向下滚动 · 看更多服务
         </button>
       </section>
-      <section className="daily" aria-label="每日一悟">
+
+      <div id="services" className="clusters">
+        <header className="section-head reveal">
+          <h2 className="serif">四组盘</h2>
+          <p>命理、占卜、签牌、堂务分开排。黄历在堂务里，奇门、紫微、梅花和大六壬都还在各自那一组。</p>
+        </header>
+        {GROUPS.map((group) => (
+          <section key={group.id} className="reveal cluster">
+            <header className="cluster-head">
+              <h2 className="serif">{group.label}</h2>
+              <button type="button" className="cluster-more" onClick={() => go(`group-${group.slug}`)}>看这一组</button>
+            </header>
+            <nav className="service-grid" aria-label={group.label}>
+              {group.items.map((item) => (
+                <button key={item.id} type="button" onClick={() => { markChartScroll(); go(item.id); }}>
+                  <NavGlyph id={item.id} />
+                  <strong className="serif">{item.label}</strong>
+                  <span>{item.blurb}</span>
+                </button>
+              ))}
+            </nav>
+          </section>
+        ))}
+      </div>
+
+      <section className="daily reveal" aria-label="每日一悟">
         <p className="eyebrow">每日一悟 · {saying.source}</p>
         <p className="serif daily-line">{saying.line}</p>
         <p>{saying.gloss}</p>
       </section>
-      <div id="services">
-        <header className="section-head">
-          <h2 className="serif">可以做的事</h2>
-          <p>黄历放在第一格。其余按命理、占卜、签牌和堂务排开，点进去就是那一盘。</p>
-        </header>
-        <nav className="service-grid" aria-label="服务">
-          {services.map((item) => (
-            <button key={item.id} type="button" onClick={() => { markChartScroll(); go(item.id); }}>
-              <NavGlyph id={item.id} />
-              <strong className="serif">{item.label}</strong>
-              <span>{item.blurb}</span>
-            </button>
-          ))}
-        </nav>
-      </div>
-      <section className="entry-row home-side" aria-label="献案与象筹">
+
+      <section className="entry-row reveal" aria-label="献案与引介">
         <article>
           <h2 className="serif">献案</h2>
           <p>把一句祝愿写在案上，按花掉的象筹排列。名字会打码，不寄出物品。</p>
           <button className="btn" type="button" onClick={() => go('offering')}>看献案</button>
         </article>
         <article>
-          <h2 className="serif">象筹</h2>
-          <p>排盘不需要账户。象筹可以抵扣事项，充值要等支付通知到账，不能提现。</p>
-          <button className="btn line" type="button" onClick={() => go('account')}>登录或注册</button>
+          <h2 className="serif">引介</h2>
+          <p>引介码在账户里。朋友完成注册后，双方象筹按规则入账，不能提现，也不能转让。</p>
+          <button className="btn line" type="button" onClick={() => go('invite')}>查看引介</button>
         </article>
       </section>
-      <section className="why" aria-label="为何选择揆象">
+
+      <section className="entry-row reveal" aria-label="账户与静心">
+        <article>
+          <h2 className="serif">象筹</h2>
+          <p>排盘不需要账户。象筹可以抵扣事项。充值要等支付通知到账，页面不会先写成已支付。</p>
+          <button className="btn" type="button" onClick={() => go('account')}>登录或注册</button>
+        </article>
+        <article>
+          <h2 className="serif">静心</h2>
+          <p>坐下来，跟着圆圈呼吸。一到十分钟，钟声可以关掉。</p>
+          <button className="btn gold" type="button" onClick={() => go('quiet')}>进入静心</button>
+        </article>
+      </section>
+
+      <section className="entry-row reveal" aria-label="命例与祈福">
+        <article>
+          <h2 className="serif">命例</h2>
+          <p>同一份出生时间给各页共用，只留在这台浏览器里，可以导出带走。</p>
+          <button className="btn line" type="button" onClick={openCases}>打开命例</button>
+        </article>
+        <article>
+          <h2 className="serif">为家人祈福</h2>
+          <p>写一句心愿。灯只留在这台浏览器里，不上传。未支付不会点亮。</p>
+          <button className="btn line" type="button" onClick={() => go('lantern')}>去点一盏灯</button>
+        </article>
+      </section>
+
+      <section className="why reveal" aria-label="为何选择揆象">
         <h2 className="serif">为何选择揆象</h2>
         <div className="why-grid">
           <article>
@@ -102,19 +152,7 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
           </article>
         </div>
       </section>
-      <section className="entry-row" aria-label="静心与祈福">
-        <article>
-          <h2 className="serif">给自己留一段安静时间</h2>
-          <p>坐下来，跟着圆圈呼吸。一到十分钟，钟声可以关掉。</p>
-          <button className="btn gold" type="button" onClick={() => go('quiet')}>进入静心</button>
-        </article>
-        <article>
-          <h2 className="serif">为家人祈福</h2>
-          <p>写一句心愿。灯只留在这台浏览器里，不上传。</p>
-          <button className="btn line" type="button" onClick={() => go('lantern')}>去点一盏灯</button>
-        </article>
-      </section>
-      <p className="closing serif">看完可以先合上。不必立刻做决定。</p>
+      <p className="closing serif reveal">看完可以先合上。不必立刻做决定。</p>
     </div>
   );
 }

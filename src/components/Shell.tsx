@@ -83,6 +83,15 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
   }, [page]);
 
   useEffect(() => {
+    function onOpenCases() {
+      const dialog = dialogRef.current;
+      if (dialog && !dialog.open) dialog.showModal();
+    }
+    window.addEventListener('kuixiang-open-cases', onOpenCases);
+    return () => window.removeEventListener('kuixiang-open-cases', onOpenCases);
+  }, []);
+
+  useEffect(() => {
     if (!cases) return;
     function onPointer(event: PointerEvent) {
       const target = event.target;

@@ -421,7 +421,15 @@ button:disabled:active { transform: none; }
   background: rgba(22, 8, 20, 0.45);
   color: inherit;
 }
-.service-grid button:hover { transform: translateY(-2px); border-color: var(--gold); }
+.service-grid button:hover, .group-grid button:hover, .entry-grid button:hover { transform: translateY(-2px); border-color: var(--gold); }
+.clusters { width: min(1180px, 100%); margin: 28px auto 0; display: flex; flex-direction: column; gap: 28px; scroll-margin-top: 88px; }
+.cluster-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.cluster-head h2 { margin: 0; font-size: 28px; color: var(--gold-2); letter-spacing: 0.12em; }
+.cluster-more { border: 0; background: none; color: var(--gold); letter-spacing: 0.08em; padding: 0; min-height: 44px; }
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity 520ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 520ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.reveal.is-in { opacity: 1; transform: none; }
+@keyframes route-in { from { opacity: 0; } to { opacity: 1; } }
+.route-in { animation: route-in 320ms cubic-bezier(0.2, 0.7, 0.2, 1); }
 .service-grid strong { font-size: 20px; letter-spacing: 0.08em; }
 .service-grid span { color: var(--muted); font-size: 14px; line-height: 1.5; }
 .why h2, .quiet h2 { text-align: center; font-size: 32px; margin: 0 0 16px; }
@@ -478,7 +486,9 @@ button:disabled:active { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .zen-stage i { animation: none; }
-  .service-grid button:hover { transform: none; }
+  .service-grid button:hover, .group-grid button:hover, .entry-grid button:hover { transform: none; }
+  .reveal, .reveal.is-in { opacity: 1; transform: none; transition: none; }
+  .route-in { animation: none; }
 }
 .home .quick { margin-top: 8px; }
 .dipper {
