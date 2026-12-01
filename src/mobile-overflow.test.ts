@@ -20,7 +20,7 @@ async function waitFor(url: string) {
 describe('390 像素没有横向溢出', () => {
   it.skipIf(!chrome)('每一页都收在屏幕里，输入至少 16px / 44px', async () => {
     const port = 47329;
-    const server: ChildProcess = spawn('npx', ['vite', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], {
+    const server: ChildProcess = spawn('npx', ['vite', '--host', '127.0.0.1', '--port', String(port), '--strictPort', '--bypass-lock'], {
       cwd: '/workspace',
       stdio: 'ignore',
     });
@@ -86,7 +86,7 @@ describe('390 像素没有横向溢出', () => {
         expect(desk.center).toBeLessThan(48);
         expect(desk.mega).toBe(false);
         expect(desk.wall).toBe(false);
-        expect(desk.foot).toBe('浏览器内推算 · 数据不上传');
+        expect(desk.foot).toBe('本地推算 · 数据不上传');
         expect(desk.hero.includes('数据不上传')).toBe(false);
         await page.click('.groups-left .group-btn');
         await page.waitForFunction(() => location.hash === '#group/mingli');

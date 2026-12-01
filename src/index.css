@@ -450,7 +450,7 @@ button:disabled:hover { filter: none; }
 .bar-row { display: grid; grid-template-columns: 28px 1fr 40px; gap: 8px; align-items: center; font-size: var(--fs-sm); }
 .track { height: 8px; background: var(--inset); border-radius: var(--r-sm); overflow: hidden; }
 .track span { display: block; height: 100%; }
-.dayun { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.dayun { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; max-width: 100%; }
 .dayun button { background: var(--inset); min-width: 88px; padding: 8px; }
 .dayun button.on { border-color: var(--aux); background: var(--aux-soft); }
 .table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
@@ -1103,7 +1103,7 @@ fieldset.panel { border: 1px solid var(--line); }
 .drawer header { display: flex; justify-content: space-between; align-items: center; }
 .drawer h2 { margin: 14px 0 6px; font-size: 13px; letter-spacing: 0.16em; color: var(--gold); font-weight: 500; }
 .drawer section button { width: 100%; margin-bottom: 6px; }
-.workbench { display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.workbench { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 16px; align-items: start; min-width: 0; }
 .workbench > aside,
 .workbench > .panel,
 .workbench > .stack,
@@ -1111,8 +1111,36 @@ fieldset.panel { border: 1px solid var(--line); }
 .lot-layout > *,
 .cal-layout > *,
 .sign-layout > * {
-  position: static;
-  top: auto;
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 900px) {
+  .workbench,
+  .split-layout,
+  .lot-layout,
+  .sign-layout,
+  .cal-layout,
+  .match-grid,
+  .hex-board,
+  .hex-notes,
+  .compare,
+  .home-extra {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .workbench > *,
+  .split-layout > *,
+  .lot-layout > *,
+  .cal-layout > *,
+  .sign-layout > * {
+    width: 100%;
+  }
+  .dayun, .section-title, .actions, .pillars, .facts, .chips { max-width: 100%; }
+  .section-title, .actions { flex-wrap: wrap; }
 }
 .quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: min(760px, 100%); margin-top: 18px; text-align: left; }
 .quick .btn { grid-column: span 2; }

@@ -155,7 +155,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
             {children}
           </div>
         )}
-        <footer className="site-foot">浏览器内推算 · 数据不上传</footer>
+        <footer className="site-foot">本地推算 · 数据不上传</footer>
       </main>
       <dialog className="sheet" ref={dialogRef}>
         <header>
