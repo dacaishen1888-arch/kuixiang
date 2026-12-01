@@ -92,6 +92,7 @@ export function ZiweiPage() {
               <h2 className="serif">{chart.fiveElements} · 命宫{chart.soulPalace}</h2>
               <ResultActions text={`${ziweiText(chart)}\n\n${readingText(readZiwei(chart))}`} onExport={() => ref.current && void exportNode(ref.current, `揆象-紫微-${draft.name}.png`)} />
             </div>
+            <p className="note">紫微按农历安星，正月初一换年。八字以立春换年。夜子时若选算次日，23点后按下一天。两盘对照时先看这个口径。</p>
             <p className="phone-note">左右滑动查看十二宫。</p>
             <div className="ziwei-scroll" ref={ref}>
               <BrandCaption kicker="紫微斗数" detail={`${chart.solarDate} ${chart.time}`} />

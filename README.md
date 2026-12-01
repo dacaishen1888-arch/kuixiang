@@ -49,7 +49,7 @@ bash scripts/pack-windows.sh
 
 `NODE_VERSION` 写在 Pages 项目的环境变量里，不要写进仓库。本地验证用的是 Node.js 22。
 
-产物在 `dist/`。脚本、样式、字体和图标都是相对路径，站点放在域名根目录即可。十二个页签用地址栏哈希，例如 `/#bazi`、`/#ziwei`。刷新时浏览器只向站点根请求 `index.html`，哈希不发给服务器，所以不会 404。`public/_redirects` 会在 Pages 上把找不到的路径回退到 `index.html`。`public/_headers` 带上安全和缓存头：带指纹的 `/assets/*` 长期缓存，页面本身不缓存。
+产物在 `dist/`。站点放在域名根目录。页面地址是 `/bazi`、`/ziwei` 这样的路径；旧的 `/#bazi`、`/#zodiac` 打开后会换成对应路径。刷新由 `public/_redirects` 把找不到的路径回退到 `index.html`。`public/_headers` 带上安全和缓存头：带指纹的 `/assets/*` 长期缓存，页面本身不缓存。Windows 安装包里的程序名仍是 `揆象.exe`。
 
 本地先构建再看产物：
 

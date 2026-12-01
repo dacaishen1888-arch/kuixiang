@@ -37,6 +37,7 @@ describe('八字栏在各宽度不吸附、不横溢', () => {
         for (const width of widths) {
           await page.setViewport({ width, height: 800 });
           await page.goto(`http://127.0.0.1:${port}/#bazi`, { waitUntil: 'networkidle0' });
+          await page.waitForSelector('.workbench', { timeout: 15000 });
           await page.evaluate(() => window.scrollTo(0, 0));
           const audit = await page.evaluate(async () => {
             const aside = document.querySelector('.workbench > aside');

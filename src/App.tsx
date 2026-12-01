@@ -1,57 +1,102 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Shell } from './components/Shell.tsx';
-import { AlmanacPage } from './pages/AlmanacPage.tsx';
-import { BaziPage } from './pages/BaziPage.tsx';
 import { DeskPage } from './pages/DeskPage.tsx';
-import { FengshuiPage } from './pages/FengshuiPage.tsx';
-import { DreamsPage } from './pages/DreamsPage.tsx';
-import { LiuyaoPage } from './pages/LiuyaoPage.tsx';
-import { LotsPage } from './pages/LotsPage.tsx';
-import { MatchPage } from './pages/MatchPage.tsx';
-import { NamingPage } from './pages/NamingPage.tsx';
-import { QimenPage } from './pages/QimenPage.tsx';
-import { TarotPage } from './pages/TarotPage.tsx';
-import { ZiweiPage } from './pages/ZiweiPage.tsx';
-import { AstroPage, KlinePage, LenoPage, LiurenPage, MeihuaPage, XiaoPage, ZheriPage } from './pages/NewModules.tsx';
 import { GroupPage } from './pages/GroupPage.tsx';
-import { readRoute, routeHash, type RouteId } from './components/nav-data.ts';
+import { ContactPage, FaqPage, NotFoundPage, ProsePage, SitemapPage } from './pages/InfoPages.tsx';
+import { readRoute, routePath, type RouteId } from './components/nav-data.ts';
+import { applySeo } from './lib/seo.ts';
 import { ProfileProvider } from './state.tsx';
 
+const BaziPage = lazy(() => import('./pages/BaziPage.tsx').then((m) => ({ default: m.BaziPage })));
+const ZiweiPage = lazy(() => import('./pages/ZiweiPage.tsx').then((m) => ({ default: m.ZiweiPage })));
+const QimenPage = lazy(() => import('./pages/QimenPage.tsx').then((m) => ({ default: m.QimenPage })));
+const FengshuiPage = lazy(() => import('./pages/FengshuiPage.tsx').then((m) => ({ default: m.FengshuiPage })));
+const AlmanacPage = lazy(() => import('./pages/AlmanacPage.tsx').then((m) => ({ default: m.AlmanacPage })));
+const LotsPage = lazy(() => import('./pages/LotsPage.tsx').then((m) => ({ default: m.LotsPage })));
+const DreamsPage = lazy(() => import('./pages/DreamsPage.tsx').then((m) => ({ default: m.DreamsPage })));
+const NamingPage = lazy(() => import('./pages/NamingPage.tsx').then((m) => ({ default: m.NamingPage })));
+const MatchPage = lazy(() => import('./pages/MatchPage.tsx').then((m) => ({ default: m.MatchPage })));
+const LiuyaoPage = lazy(() => import('./pages/LiuyaoPage.tsx').then((m) => ({ default: m.LiuyaoPage })));
+const TarotPage = lazy(() => import('./pages/TarotPage.tsx').then((m) => ({ default: m.TarotPage })));
+const LanternPage = lazy(() => import('./pages/LanternPage.tsx').then((m) => ({ default: m.LanternPage })));
+const MeihuaPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.MeihuaPage })));
+const LiurenPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.LiurenPage })));
+const XiaoPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.XiaoPage })));
+const LenoPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.LenoPage })));
+const AstroPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.AstroPage })));
+const ZheriPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.ZheriPage })));
+const KlinePage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.KlinePage })));
+
+function bootRoute(): RouteId {
+  const hash = window.location.hash;
+  if (hash.length > 1) {
+    const route = readRoute(hash);
+    window.history.replaceState(null, '', routePath(route));
+    return route;
+  }
+  return readRoute(window.location.pathname);
+}
+
 export default function App() {
-  const [page, setPage] = useState<RouteId>(readRoute(window.location.hash));
+  const [page, setPage] = useState<RouteId>(bootRoute);
   useEffect(() => {
-    const onHash = () => setPage(readRoute(window.location.hash));
+    const onPop = () => setPage(readRoute(window.location.pathname));
+    const onHash = () => {
+      if (window.location.hash.length <= 1) return;
+      const route = readRoute(window.location.hash);
+      window.history.replaceState(null, '', routePath(route));
+      setPage(route);
+    };
+    window.addEventListener('popstate', onPop);
     window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('hashchange', onHash);
+    };
   }, []);
+  useEffect(() => { applySeo(page); }, [page]);
   function go(id: RouteId) {
-    window.location.hash = routeHash(id);
+    const path = routePath(id);
+    if (window.location.pathname !== path) window.history.pushState(null, '', path);
     setPage(id);
+    window.scrollTo(0, 0);
   }
   const feature = page.startsWith('group-') ? null : page;
   return (
     <ProfileProvider>
       <Shell page={page} go={go}>
-        {page === 'desk' && <DeskPage go={go} />}
-        {page.startsWith('group-') && <GroupPage slug={page.slice('group-'.length) as 'mingli' | 'zhanbu' | 'qianpai' | 'tangwu'} go={go} />}
-        {feature === 'bazi' && <BaziPage />}
-        {feature === 'ziwei' && <ZiweiPage />}
-        {feature === 'qimen' && <QimenPage />}
-        {feature === 'fengshui' && <FengshuiPage />}
-        {feature === 'almanac' && <AlmanacPage />}
-        {feature === 'lots' && <LotsPage />}
-        {feature === 'dreams' && <DreamsPage />}
-        {feature === 'naming' && <NamingPage />}
-        {feature === 'match' && <MatchPage />}
-        {feature === 'liuyao' && <LiuyaoPage />}
-        {feature === 'meihua' && <MeihuaPage />}
-        {feature === 'liuren' && <LiurenPage />}
-        {feature === 'xiaoliuren' && <XiaoPage />}
-        {feature === 'tarot' && <TarotPage />}
-        {feature === 'lenormand' && <LenoPage />}
-        {feature === 'astro' && <AstroPage />}
-        {feature === 'zheri' && <ZheriPage />}
-        {feature === 'kline' && <KlinePage />}
+        <Suspense fallback={<p className="note">正在打开这一页…</p>}>
+          {page === 'desk' && <DeskPage go={go} />}
+          {page.startsWith('group-') && <GroupPage slug={page.slice('group-'.length) as 'mingli' | 'zhanbu' | 'qianpai' | 'tangwu'} go={go} />}
+          {feature === 'bazi' && <BaziPage />}
+          {feature === 'ziwei' && <ZiweiPage />}
+          {feature === 'qimen' && <QimenPage />}
+          {feature === 'fengshui' && <FengshuiPage />}
+          {feature === 'almanac' && <AlmanacPage />}
+          {feature === 'lots' && <LotsPage />}
+          {feature === 'dreams' && <DreamsPage />}
+          {feature === 'naming' && <NamingPage />}
+          {feature === 'match' && <MatchPage />}
+          {feature === 'liuyao' && <LiuyaoPage />}
+          {feature === 'tarot' && <TarotPage />}
+          {feature === 'lantern' && <LanternPage />}
+          {feature === 'meihua' && <MeihuaPage />}
+          {feature === 'liuren' && <LiurenPage />}
+          {feature === 'xiaoliuren' && <XiaoPage />}
+          {feature === 'lenormand' && <LenoPage />}
+          {feature === 'astro' && <AstroPage />}
+          {feature === 'zheri' && <ZheriPage />}
+          {feature === 'kline' && <KlinePage />}
+          {feature === 'about' && <ProsePage id="about" />}
+          {feature === 'guide' && <ProsePage id="guide" />}
+          {feature === 'terms' && <ProsePage id="terms" />}
+          {feature === 'privacy' && <ProsePage id="privacy" />}
+          {feature === 'method' && <ProsePage id="method" />}
+          {feature === 'faq' && <FaqPage />}
+          {feature === 'contact' && <ContactPage />}
+          {feature === 'sitemap' && <SitemapPage go={go} />}
+          {feature === 'unknown' && <NotFoundPage go={go} />}
+        </Suspense>
       </Shell>
     </ProfileProvider>
   );

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { CITIES } from '../lib/cities.ts';
 import type { Profile } from '../lib/profile.ts';
+import { CityField } from './CityField.tsx';
 import { scrollToResult } from '../lib/viewport.ts';
 import { SolarWhen } from './SolarWhen.tsx';
 
@@ -46,20 +46,12 @@ export function BirthForm({ value, onChange, children }: { value: Profile; onCha
       )}
       <label className="field span-2">
         出生地
-        <select
-          value={value.cityId ?? ''}
-          onChange={(e) => {
-            const cityId = e.target.value || null;
-            const city = CITIES.find((item) => item.id === cityId);
-            onChange({ cityId, longitude: city ? city.longitude : value.longitude });
-          }}
-        >
-          <option value="">不使用城市</option>
-          {CITIES.map((city) => (
-            <option key={city.id} value={city.id}>{city.region} · {city.name}</option>
-          ))}
-          <option value="custom">自定义经度</option>
-        </select>
+        <CityField
+          cityId={value.cityId}
+          onPick={(place) => onChange(place
+            ? { cityId: place.id, longitude: place.longitude }
+            : { cityId: null })}
+        />
       </label>
       <label className="field">
         经度 °E

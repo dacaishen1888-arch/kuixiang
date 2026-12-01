@@ -64,7 +64,7 @@ export function QimenPage() {
           scrollToResult();
         }}>用命主时刻</button>
         </div>
-        <p className="note">时刻按北京时间。命主若填了农历或真太阳时，这里会改成换算后的公历时刻。</p>
+        <p className="note">本盘用时家转盘、拆补定局，中宫寄坤，不是阴盘或茅山。时刻按北京时间。命主若填了农历或真太阳时，这里会改成换算后的公历时刻。</p>
       </aside>
       <div id="result">
         {chart.error && <div className="error">{chart.error}</div>}
