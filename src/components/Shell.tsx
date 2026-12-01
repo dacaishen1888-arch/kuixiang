@@ -4,62 +4,45 @@ import type { Profile } from '../lib/profile.ts';
 import { useProfiles } from '../state.tsx';
 import { Backdrop } from './Backdrop.tsx';
 import { LogoMark } from './Logo.tsx';
-import { NavGlyph } from './NavGlyph.tsx';
-import { GROUPS, PAGE_TITLE, groupOf, type PageId } from './nav-data.ts';
+import { GROUPS, PAGE_TITLE, activeGroup, type PageId, type RouteId } from './nav-data.ts';
 
 export type { PageId } from './nav-data.ts';
 
-export function Shell({ page, go, children }: { page: PageId; go: (id: PageId) => void; children: ReactNode }) {
+export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId) => void; children: ReactNode }) {
   const { profiles, draft, dirty, selectProfile, saveDraft, saveAsNew, removeProfile, importProfiles, patchDraft } = useProfiles();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState<string | null>(null);
+  const menuRef = useRef<HTMLElement>(null);
   const [cases, setCases] = useState(false);
-  const [drawer, setDrawer] = useState(false);
-  const [drawerGroup, setDrawerGroup] = useState<string | null>(null);
-  const hoverable = useMemo(() => typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches, []);
   const today = useMemo(() => {
     const now = new Date();
     return dayPage(now.getFullYear(), now.getMonth() + 1, now.getDate());
   }, []);
-  const currentGroup = groupOf(page);
+  const current = activeGroup(page);
+  const featureTitle = page.startsWith('group-') || page === 'desk' ? '' : PAGE_TITLE[page as PageId];
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.key !== 'Escape') return;
-      setOpen(null);
-      setCases(false);
-      setDrawer(false);
+      if (event.key === 'Escape') setCases(false);
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   useEffect(() => {
-    setOpen(null);
-    setDrawer(false);
     setCases(false);
   }, [page]);
 
   useEffect(() => {
-    if (!drawer) return;
-    const y = window.scrollY;
-    document.body.classList.add('nav-lock');
-    document.body.style.top = `-${y}px`;
-    const node = drawerGroup ? document.getElementById(`drawer-${drawerGroup}`) : null;
-    node?.scrollIntoView({ block: 'start' });
-    return () => {
-      document.body.classList.remove('nav-lock');
-      document.body.style.top = '';
-      window.scrollTo(0, y);
-    };
-  }, [drawer, drawerGroup]);
-
-  function openDrawer(group?: string) {
-    setDrawerGroup(group ?? null);
-    setDrawer(true);
-  }
+    if (!cases) return;
+    function onPointer(event: PointerEvent) {
+      const target = event.target;
+      if (!(target instanceof Node) || menuRef.current?.contains(target)) return;
+      setCases(false);
+    }
+    document.addEventListener('pointerdown', onPointer);
+    return () => document.removeEventListener('pointerdown', onPointer);
+  }, [cases]);
 
   function downloadProfiles() {
     const blob = new Blob([JSON.stringify(profiles, null, 2)], { type: 'application/json' });
@@ -78,144 +61,101 @@ export function Shell({ page, go, children }: { page: PageId; go: (id: PageId) =
     importProfiles(list as Profile[]);
   }
 
-  function choose(id: PageId) {
-    go(id);
-    setOpen(null);
-    setDrawer(false);
+  function openGroup(id: string) {
+    const slug = GROUPS.find((group) => group.id === id)?.slug;
+    if (slug) go(`group-${slug}`);
   }
 
   return (
     <div className="shell">
       <Backdrop prominent={page === 'desk'} />
-      <header className="glassbar">
-        <button className="brand plaque" onClick={() => choose('desk')} aria-label="揆象，回到首页">
+      <header className="glassbar" ref={menuRef}>
+        <nav className="groups groups-left" aria-label="命理与占卜">
+          {GROUPS.slice(0, 2).map((group) => (
+            <button
+              key={group.id}
+              className={`group-btn ${current?.id === group.id ? 'on' : ''}`}
+              aria-current={current?.id === group.id ? 'page' : undefined}
+              onClick={() => openGroup(group.id)}
+            >
+              {group.label}
+            </button>
+          ))}
+        </nav>
+        <button className="brand plaque" onClick={() => go('desk')} aria-label="揆象，回到首页">
           <LogoMark size={40} spin />
           <span className="plaque-copy">
             <strong className="serif">揆象</strong>
             <em>KUI XIANG</em>
           </span>
         </button>
-        <nav className="groups" aria-label="分组" ref={menuRef}>
-          {GROUPS.map((group) => (
-            <div
-              className="group"
-              key={group.id}
-              onMouseEnter={() => { if (hoverable) setOpen(group.id); }}
-              onMouseLeave={() => { if (hoverable) setOpen((cur) => (cur === group.id ? null : cur)); }}
-            >
+        <div className="bar-right">
+          <nav className="groups groups-right" aria-label="签牌与堂务">
+            {GROUPS.slice(2).map((group) => (
               <button
-                className={`group-btn ${currentGroup === group.id ? 'on' : ''}`}
-                aria-expanded={open === group.id}
-                aria-controls={`mega-${group.id}`}
-                onClick={() => setOpen((cur) => (cur === group.id ? null : group.id))}
-                onKeyDown={(event) => {
-                  if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    setOpen(group.id);
-                    window.setTimeout(() => document.getElementById(`mega-${group.id}`)?.querySelector('button')?.focus(), 0);
-                  }
-                }}
+                key={group.id}
+                className={`group-btn ${current?.id === group.id ? 'on' : ''}`}
+                aria-current={current?.id === group.id ? 'page' : undefined}
+                onClick={() => openGroup(group.id)}
               >
                 {group.label}
               </button>
-              {open === group.id && (
-                <div className="mega" id={`mega-${group.id}`} role="menu">
-                  {group.items.map((item) => (
-                    <button
-                      key={item.id}
-                      role="menuitem"
-                      className={`mega-card ${page === item.id ? 'on' : ''}`}
-                      onClick={() => choose(item.id)}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Escape') {
-                          setOpen(null);
-                          (event.currentTarget.parentElement?.previousElementSibling as HTMLButtonElement | null)?.focus();
-                        }
-                      }}
-                    >
-                      <NavGlyph id={item.id} />
-                      <span>
-                        <b className="serif">{item.label}</b>
-                        <small>{item.blurb}</small>
-                      </span>
+            ))}
+          </nav>
+          <div className="glass-right">
+            <button className="today-mini" onClick={() => go('almanac')}>
+              <b className="serif">{today.lunarText.replace(/^.*年/, '')}</b>
+              <span>宜 {today.yi.slice(0, 2).join(' · ') || '—'} · 忌 {today.ji.slice(0, 1).join('') || '—'}</span>
+            </button>
+            <div className="cases">
+              <button className="btn line" aria-expanded={cases} onClick={() => setCases((value) => !value)}>
+                我的命例{dirty ? ' · 未保存' : ''}
+              </button>
+              {cases && (
+                <div className="case-menu" role="menu">
+                  <button className="btn" onClick={() => { saveDraft(); setCases(false); }}>保存</button>
+                  {profiles.map((item) => (
+                    <button key={item.id} className="case-row" onClick={() => { selectProfile(item.id); setCases(false); }}>
+                      <b>{item.name || '未命名'}</b>
+                      <span className="muted">{item.year}-{item.month}-{item.day}</span>
                     </button>
                   ))}
+                  <button className="case-row" onClick={() => { downloadProfiles(); setCases(false); }}>导出档案</button>
+                  <button className="case-row" onClick={() => fileRef.current?.click()}>导入档案</button>
+                  <button className="case-row" onClick={() => { setCases(false); dialogRef.current?.showModal(); }}>整理命例</button>
                 </div>
               )}
             </div>
-          ))}
-        </nav>
-        <div className="glass-right">
-          <button className="today-mini" onClick={() => choose('almanac')}>
-            <b className="serif">{today.lunarText.replace(/^.*年/, '')}</b>
-            <span>宜 {today.yi.slice(0, 2).join(' · ') || '—'} · 忌 {today.ji.slice(0, 1).join('') || '—'}</span>
-          </button>
-          <div className="cases">
-            <button className="btn line" aria-expanded={cases} onClick={() => setCases((value) => !value)}>
-              我的命例{dirty ? ' · 未保存' : ''}
-            </button>
-            {cases && (
-              <div className="case-menu" role="menu">
-                <button className="btn" onClick={() => { saveDraft(); setCases(false); }}>保存</button>
-                {profiles.map((item) => (
-                  <button key={item.id} className="case-row" onClick={() => { selectProfile(item.id); setCases(false); }}>
-                    <b>{item.name || '未命名'}</b>
-                    <span className="muted">{item.year}-{item.month}-{item.day}</span>
-                  </button>
-                ))}
-                <button className="case-row" onClick={() => { downloadProfiles(); setCases(false); }}>导出档案</button>
-                <button className="case-row" onClick={() => fileRef.current?.click()}>导入档案</button>
-                <button className="case-row" onClick={() => { setCases(false); dialogRef.current?.showModal(); }}>整理命例</button>
-              </div>
-            )}
+            <button className="btn line case-mobile" onClick={() => dialogRef.current?.showModal()}>命例</button>
           </div>
-          <button className="menu-toggle" aria-label="打开菜单" onClick={() => openDrawer()}>
-            <span className="burger" aria-hidden="true" />
-          </button>
         </div>
       </header>
       <nav className="tabbar" aria-label="分组">
         {GROUPS.map((group) => (
           <button
             key={group.id}
-            className={currentGroup === group.id ? 'on' : ''}
-            onClick={() => openDrawer(group.id)}
+            className={current?.id === group.id ? 'on' : ''}
+            aria-current={current?.id === group.id ? 'page' : undefined}
+            onClick={() => openGroup(group.id)}
           >
             {group.label}
           </button>
         ))}
       </nav>
-      {drawer && (
-        <div className="drawer-back" onClick={() => setDrawer(false)}>
-          <aside className="drawer" role="dialog" aria-label="菜单" onClick={(event) => event.stopPropagation()}>
-            <header>
-              <strong className="serif">揆象</strong>
-              <button className="btn ghost" onClick={() => setDrawer(false)}>关闭</button>
-            </header>
-            <button className="drawer-case" onClick={() => { setDrawer(false); dialogRef.current?.showModal(); }}>
-              我的命例{dirty ? ' · 未保存' : ''}
-            </button>
-            {GROUPS.map((group) => (
-              <section key={group.id} id={`drawer-${group.id}`}>
-                <h2>{group.label}</h2>
-                {group.items.map((item) => (
-                  <button key={item.id} className={page === item.id ? 'on' : ''} onClick={() => choose(item.id)}>
-                    <NavGlyph id={item.id} />
-                    <span><b>{item.label}</b><small>{item.blurb}</small></span>
-                  </button>
-                ))}
-              </section>
-            ))}
-          </aside>
-        </div>
-      )}
       <main className={page === 'desk' ? 'content content-home' : 'content'}>
         {page === 'desk' ? children : (
           <div className="frame">
-            <h1 className="page-title serif">{PAGE_TITLE[page]}</h1>
+            {current && featureTitle && (
+              <p className="crumb">
+                <button type="button" onClick={() => go(`group-${current.slug}`)}>{current.label}</button>
+                <span>{featureTitle}</span>
+              </p>
+            )}
+            <h1 className="page-title serif">{page.startsWith('group-') ? current?.label : featureTitle}</h1>
             {children}
           </div>
         )}
+        <footer className="site-foot">浏览器内推算 · 数据不上传</footer>
       </main>
       <dialog className="sheet" ref={dialogRef}>
         <header>
@@ -223,7 +163,7 @@ export function Shell({ page, go, children }: { page: PageId; go: (id: PageId) =
           <button className="btn ghost" onClick={() => dialogRef.current?.close()}>关闭</button>
         </header>
         <div className="body">
-          <p className="note">命例只存在你的浏览器里，各页共用。可以导出档案带走。</p>
+          <p className="note">各页共用同一份命例，可以导出档案带走。</p>
           <div className="plist">
             {profiles.map((item) => (
               <div key={item.id} className="plist-row">

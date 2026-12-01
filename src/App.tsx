@@ -13,50 +13,45 @@ import { QimenPage } from './pages/QimenPage.tsx';
 import { TarotPage } from './pages/TarotPage.tsx';
 import { ZiweiPage } from './pages/ZiweiPage.tsx';
 import { AstroPage, KlinePage, LenoPage, LiurenPage, MeihuaPage, XiaoPage, ZheriPage } from './pages/NewModules.tsx';
-import { ALL_PAGES, type PageId } from './components/nav-data.ts';
+import { GroupPage } from './pages/GroupPage.tsx';
+import { readRoute, routeHash, type RouteId } from './components/nav-data.ts';
 import { ProfileProvider } from './state.tsx';
 
-const PAGES: PageId[] = ['desk', ...ALL_PAGES];
-
-function readHash(): PageId {
-  const id = window.location.hash.replace('#', '');
-  if (id === 'zodiac') return 'astro';
-  return (PAGES as string[]).includes(id) ? id as PageId : 'desk';
-}
-
 export default function App() {
-  const [page, setPage] = useState<PageId>(readHash);
+  const [page, setPage] = useState<RouteId>(readRoute(window.location.hash));
   useEffect(() => {
-    const onHash = () => setPage(readHash());
+    const onHash = () => setPage(readRoute(window.location.hash));
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
-  function go(id: PageId) {
-    window.location.hash = id;
+  function go(id: RouteId) {
+    window.location.hash = routeHash(id);
     setPage(id);
   }
+  const feature = page.startsWith('group-') ? null : page;
   return (
     <ProfileProvider>
       <Shell page={page} go={go}>
         {page === 'desk' && <DeskPage go={go} />}
-        {page === 'bazi' && <BaziPage />}
-        {page === 'ziwei' && <ZiweiPage />}
-        {page === 'qimen' && <QimenPage />}
-        {page === 'fengshui' && <FengshuiPage />}
-        {page === 'almanac' && <AlmanacPage />}
-        {page === 'lots' && <LotsPage />}
-        {page === 'dreams' && <DreamsPage />}
-        {page === 'naming' && <NamingPage />}
-        {page === 'match' && <MatchPage />}
-        {page === 'liuyao' && <LiuyaoPage />}
-        {page === 'meihua' && <MeihuaPage />}
-        {page === 'liuren' && <LiurenPage />}
-        {page === 'xiaoliuren' && <XiaoPage />}
-        {page === 'tarot' && <TarotPage />}
-        {page === 'lenormand' && <LenoPage />}
-        {page === 'astro' && <AstroPage />}
-        {page === 'zheri' && <ZheriPage />}
-        {page === 'kline' && <KlinePage />}
+        {page.startsWith('group-') && <GroupPage slug={page.slice('group-'.length) as 'mingli' | 'zhanbu' | 'qianpai' | 'tangwu'} go={go} />}
+        {feature === 'bazi' && <BaziPage />}
+        {feature === 'ziwei' && <ZiweiPage />}
+        {feature === 'qimen' && <QimenPage />}
+        {feature === 'fengshui' && <FengshuiPage />}
+        {feature === 'almanac' && <AlmanacPage />}
+        {feature === 'lots' && <LotsPage />}
+        {feature === 'dreams' && <DreamsPage />}
+        {feature === 'naming' && <NamingPage />}
+        {feature === 'match' && <MatchPage />}
+        {feature === 'liuyao' && <LiuyaoPage />}
+        {feature === 'meihua' && <MeihuaPage />}
+        {feature === 'liuren' && <LiurenPage />}
+        {feature === 'xiaoliuren' && <XiaoPage />}
+        {feature === 'tarot' && <TarotPage />}
+        {feature === 'lenormand' && <LenoPage />}
+        {feature === 'astro' && <AstroPage />}
+        {feature === 'zheri' && <ZheriPage />}
+        {feature === 'kline' && <KlinePage />}
       </Shell>
     </ProfileProvider>
   );

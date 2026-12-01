@@ -65,16 +65,15 @@ export function Backdrop({ prominent = false }: { prominent?: boolean }) {
         pen.arc(x, y, star.r, 0, Math.PI * 2);
         pen.fill();
       }
-      const scale = narrow ? 0.42 : prominent ? 1 : 0.72;
-      const ox = narrow ? 12 : prominent ? width * 0.08 : width * 0.18;
-      const oy = narrow ? 8 : prominent ? height * 0.04 : height * 0.02;
       const pts = DIPPER.map((star) => ({
         name: star.name,
-        x: narrow ? width * 0.22 + star.x * 140 : ox + star.x * width * scale + px * 8 * shift,
-        y: narrow ? 6 + star.y * 36 : oy + star.y * height * 0.55 * (prominent ? 1.15 : 0.8) + py * 6 * shift,
+        x: width * (narrow ? 0.62 : 0.74) + (star.x - 0.36) * width * (narrow ? 0.22 : prominent ? 0.24 : 0.18) + px * 4 * shift,
+        y: (narrow ? 8 : 86) + star.y * (narrow ? 28 : prominent ? 110 : 80) + py * 3 * shift,
       }));
-      pen.strokeStyle = 'rgba(227, 201, 141, 0.78)';
-      pen.lineWidth = prominent ? 1.4 : 1;
+      pen.save();
+      pen.globalAlpha = prominent ? 0.34 : 0.22;
+      pen.strokeStyle = 'rgba(227, 201, 141, 0.9)';
+      pen.lineWidth = 1;
       pen.beginPath();
       for (const [a, b] of DIPPER_LINKS) {
         const from = pts[a];
@@ -84,17 +83,13 @@ export function Backdrop({ prominent = false }: { prominent?: boolean }) {
         pen.lineTo(to.x, to.y);
       }
       pen.stroke();
-      pen.font = `${prominent ? 13 : 11}px "KX Sans", sans-serif`;
-      pen.fillStyle = 'rgba(243, 231, 206, 0.88)';
       for (const star of pts) {
         pen.beginPath();
         pen.fillStyle = '#f6e7c1';
-        pen.arc(star.x, star.y, narrow ? 1.6 : prominent ? 2.4 : 1.8, 0, Math.PI * 2);
+        pen.arc(star.x, star.y, narrow ? 1.4 : 1.8, 0, Math.PI * 2);
         pen.fill();
-        if (narrow) continue;
-        pen.fillStyle = 'rgba(243, 231, 206, 0.9)';
-        pen.fillText(star.name, star.x + 6, star.y - 6);
       }
+      pen.restore();
       if (!narrow) {
         pen.fillStyle = 'rgba(214, 206, 186, 0.35)';
         for (const house of MANSIONS) {

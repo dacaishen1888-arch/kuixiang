@@ -1,7 +1,5 @@
 import { useMemo, useState } from 'react';
-import { LogoMark } from '../components/Logo.tsx';
-import { NavGlyph } from '../components/NavGlyph.tsx';
-import { GROUPS, type PageId } from '../components/nav-data.ts';
+import type { PageId } from '../components/nav-data.ts';
 import { dayPage } from '../lib/almanac.ts';
 import { chartBazi } from '../lib/bazi.ts';
 import { CITIES } from '../lib/cities.ts';
@@ -25,14 +23,8 @@ export function DeskPage({ go }: { go: (id: PageId) => void }) {
   return (
     <div className="home">
       <section className="hero">
-        <div className="motes" aria-hidden="true">
-          {Array.from({ length: 14 }, (_, i) => <i key={i} style={{ left: `${8 + (i * 67) % 84}%`, animationDelay: `${-(i % 9) * 0.7}s` }} />)}
-        </div>
-        <div className="hero-mark" aria-hidden="true"><LogoMark size={148} spin /></div>
-        <p className="eyebrow">浏览器内推算 · 数据不上传</p>
         <h2 className="hero-title serif">揆象</h2>
-        <p className="hero-sub">历法、星盘与笔画，都在浏览器里完成。</p>
-        <p className="hero-line">命理 · 占卜 · 签牌 · 堂务</p>
+        <p className="hero-sub">历法、星盘与笔画。</p>
         <form className="quick panel" onSubmit={(event) => event.preventDefault()}>
           <SolarWhen year={draft.year} month={draft.month} day={draft.day} hour={draft.hour} minute={draft.minute} onChange={patchDraft}>
             <label className="field">年<input type="number" value={draft.year} onChange={(e) => patchDraft({ year: Number(e.target.value) })} /></label>
@@ -80,32 +72,6 @@ export function DeskPage({ go }: { go: (id: PageId) => void }) {
           </svg>
           <button className="btn line" onClick={() => go('kline')}>看每年理由</button>
         </section>
-      </div>
-      <div className="frame mobile-tools">
-        {GROUPS.flatMap((group) => group.items).map((item) => (
-          <button key={item.id} onClick={() => go(item.id)}>
-            <NavGlyph id={item.id} />
-            <strong className="serif">{item.label}</strong>
-            <span>{item.blurb}</span>
-          </button>
-        ))}
-      </div>
-      <div className="frame home-groups">
-        {GROUPS.map((group) => (
-          <section key={group.id} className="panel">
-            <h2 className="serif">{group.label}</h2>
-            <div className="entry-grid">
-              {group.items.map((item) => (
-                <button key={item.id} onClick={() => go(item.id)}>
-                  <NavGlyph id={item.id} />
-                  <strong className="serif">{item.label}</strong>
-                  <span>{item.blurb}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-        ))}
-        <footer className="note">命例只存在你的浏览器里。盘面、解读与化解都在页内完成。</footer>
       </div>
     </div>
   );

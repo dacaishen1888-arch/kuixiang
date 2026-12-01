@@ -57,15 +57,41 @@ describe('390 像素没有横向溢出', () => {
           if (audit.small > 0) problems.push(`${hash} small inputs ${audit.small}`);
         }
         await page.goto('http://127.0.0.1:47329/#desk', { waitUntil: 'networkidle0' });
-        await page.click('.menu-toggle');
-        const drawer = await page.evaluate(() => ({
-          open: Boolean(document.querySelector('.drawer')),
-          locked: document.body.classList.contains('nav-lock'),
-          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        await page.click('.tabbar button');
+        await page.waitForFunction(() => location.hash === '#group/mingli');
+        const grouped = await page.evaluate(() => ({
+          cards: document.querySelectorAll('.group-grid button').length,
+          mega: Boolean(document.querySelector('.mega')),
+          drawer: Boolean(document.querySelector('.drawer')),
+          foot: document.querySelectorAll('.site-foot').length,
+          heroSlogan: document.querySelector('.hero')?.textContent?.includes('数据不上传') ?? false,
         }));
-        expect(drawer.open).toBe(true);
-        expect(drawer.locked).toBe(true);
-        expect(drawer.overflow).toBeLessThanOrEqual(1);
+        expect(grouped.cards).toBeGreaterThan(3);
+        expect(grouped.mega).toBe(false);
+        expect(grouped.drawer).toBe(false);
+        expect(grouped.foot).toBe(1);
+        expect(grouped.heroSlogan).toBe(false);
+        await page.setViewport({ width: 1280, height: 800 });
+        await page.goto('http://127.0.0.1:47329/#desk', { waitUntil: 'networkidle0' });
+        const desk = await page.evaluate(() => {
+          const brand = document.querySelector('.brand')?.getBoundingClientRect();
+          return {
+            center: brand ? Math.abs((brand.left + brand.right) / 2 - window.innerWidth / 2) : 999,
+            mega: Boolean(document.querySelector('.mega')),
+            wall: Boolean(document.querySelector('.home-groups, .mobile-tools')),
+            foot: document.querySelector('.site-foot')?.textContent ?? '',
+            hero: document.querySelector('.hero')?.textContent ?? '',
+          };
+        });
+        expect(desk.center).toBeLessThan(48);
+        expect(desk.mega).toBe(false);
+        expect(desk.wall).toBe(false);
+        expect(desk.foot).toBe('浏览器内推算 · 数据不上传');
+        expect(desk.hero.includes('数据不上传')).toBe(false);
+        await page.click('.groups-left .group-btn');
+        await page.waitForFunction(() => location.hash === '#group/mingli');
+        const crumb = await page.evaluate(() => document.body.innerText.includes('八字') && document.body.innerText.includes('看旺衰'));
+        expect(crumb).toBe(true);
         expect(problems).toEqual([]);
       } finally {
         await browser.close();
