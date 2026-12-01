@@ -11,7 +11,7 @@ import { BrandCaption } from '../components/Logo.tsx';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { exportNode } from '../lib/export-png.ts';
 import { lifePalaceBranch, minorLimit } from '../lib/life-pace.ts';
-import { profileToBirth } from '../lib/profile.ts';
+import { profileProblems, profileToBirth } from '../lib/profile.ts';
 import { useProfiles } from '../state.tsx';
 
 const GAN: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };
@@ -47,7 +47,9 @@ export function BaziPage() {
   useChartScroll();
   const ref = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<number | null>(null);
+  const problems = profileProblems(draft);
   const result = useMemo(() => {
+    if (profileProblems(draft).length) return { chart: null, error: '' };
     try {
       return { chart: chartBazi(profileToBirth(draft)), error: '' };
     } catch (err) {
@@ -74,6 +76,8 @@ export function BaziPage() {
         <BirthForm value={draft} onChange={patchDraft} />
       </aside>
       <div className="stack" id="result">
+        {draft.id === 'sample-1990' && problems.length === 0 && <p className="note">这是校验示例，不是你的命盘。改成自己的时间后，盘会跟着变。</p>}
+        {problems.length > 0 && <div className="empty-state"><p>命例还没填完整，盘面先不画。{problems.join('；')}</p></div>}
         {result.error && <div className="error">{result.error}</div>}
         {chart && (
           <>

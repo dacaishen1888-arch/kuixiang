@@ -6,6 +6,7 @@ export type AccountUser = {
   balance: number;
   offeringSpend: number;
   title: string;
+  hasPassword: boolean;
 };
 
 export type ServicePhase = 'loading' | 'guest' | 'user' | 'unconfigured';

@@ -167,6 +167,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           <p className="foot-bless">愿看盘的人，心安即可。</p>
           <nav className="foot-links" aria-label="站点信息">
             {([
+              ['palm', '相手'],
               ['offering', '献案'],
               ['account', '账户'],
               ['about', '关于'],

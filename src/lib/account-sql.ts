@@ -58,8 +58,11 @@ AND NOT EXISTS (SELECT 1 FROM ledger WHERE id = ?1)
 `;
 
 export const ORDER_INSERT_SQL = `
-INSERT INTO orders (id, user_id, sku, amount_cents, points, status, provider, provider_ref, created_at)
-VALUES (?1, ?2, ?3, ?4, ?5, 'pending', NULL, NULL, ?6)
+INSERT INTO orders (
+  id, user_id, sku, amount_cents, points, status, provider, provider_ref, created_at,
+  product_id, cash_cents, credit_used, coupon_off, meta, expires_at
+)
+VALUES (?1, ?2, ?3, ?4, 0, 'pending', NULL, NULL, ?5, ?3, ?6, ?7, ?8, ?9, ?10)
 `;
 
 export const ORDER_MARK_PAID_SQL = `

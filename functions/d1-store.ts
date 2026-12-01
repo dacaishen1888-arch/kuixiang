@@ -1,3 +1,4 @@
+import { productById, spendShareCredits } from '../src/lib/account-model.ts';
 import {
   INVITE_DECREMENT_SQL,
   INVITE_INSERT_SQL,
@@ -6,7 +7,6 @@ import {
   OFFERING_DEBIT_SQL,
   OFFERING_INSERT_SQL,
   ORDER_INSERT_SQL,
-  ORDER_LEDGER_SQL,
   ORDER_MARK_PAID_SQL,
 } from '../src/lib/account-sql.ts';
 import type {
@@ -44,7 +44,35 @@ type UserSql = {
   password_hash: string;
   display_name: string;
   created_at: number;
+  invited_by?: string | null;
 };
+
+type OrderSql = {
+  id: string; user_id: string; sku: string; amount_cents: number; points: number;
+  status: OrderRow['status']; provider: string | null; provider_ref: string | null; created_at: number;
+  product_id: string | null; cash_cents: number | null; credit_used: number | null;
+  coupon_off: number | null; meta: string | null; expires_at: number | null;
+};
+
+function mapOrder(row: OrderSql): OrderRow {
+  return {
+    id: row.id,
+    userId: row.user_id,
+    sku: row.sku,
+    productId: row.product_id || row.sku,
+    amountCents: row.amount_cents,
+    points: row.points,
+    cashCents: row.cash_cents ?? row.amount_cents,
+    creditUsed: row.credit_used ?? 0,
+    couponOffCents: row.coupon_off ?? 0,
+    meta: row.meta ?? '',
+    expiresAt: row.expires_at ?? 0,
+    status: row.status,
+    provider: row.provider,
+    providerRef: row.provider_ref,
+    createdAt: row.created_at,
+  };
+}
 
 function mapUser(row: UserSql): UserRow {
   return {
@@ -54,6 +82,7 @@ function mapUser(row: UserSql): UserRow {
     passwordHash: row.password_hash,
     displayName: row.display_name,
     createdAt: row.created_at,
+    invitedBy: row.invited_by ?? null,
   };
 }
 
@@ -155,6 +184,7 @@ export function createD1Store(db: D1Database): AccountStore {
         db.prepare(INVITE_LEDGER_SQL).bind(input.inviterLedgerId, invite.inviterId, input.inviterDelta, 'invite_out', input.code, input.now, input.userId),
       ]);
       if (changes(redeemed) < 1 || changes(decremented) < 1 || changes(invitee) < 1 || changes(inviter) < 1) return 'rejected';
+      await db.prepare(`UPDATE users SET invited_by = ? WHERE id = ? AND invited_by IS NULL`).bind(invite.inviterId, input.userId).run();
       return 'ok';
     },
     async createOffering(input: CreateOfferingInput) {
@@ -213,56 +243,50 @@ export function createD1Store(db: D1Database): AccountStore {
       return { likes: row?.likes ?? 0, liked };
     },
     async insertOrder(row) {
-      await db.prepare(ORDER_INSERT_SQL).bind(row.id, row.userId, row.sku, row.amountCents, row.points, row.createdAt).run();
+      await db.prepare(ORDER_INSERT_SQL).bind(
+        row.id, row.userId, row.productId || row.sku, row.amountCents, row.createdAt,
+        row.cashCents, row.creditUsed, row.couponOffCents, row.meta, row.expiresAt,
+      ).run();
     },
     async listOrders(userId) {
       const result = await db.prepare(
-        'SELECT id, user_id, sku, amount_cents, points, status, provider, provider_ref, created_at FROM orders WHERE user_id = ? ORDER BY created_at DESC',
-      ).bind(userId).all<{
-        id: string; user_id: string; sku: string; amount_cents: number; points: number;
-        status: OrderRow['status']; provider: string | null; provider_ref: string | null; created_at: number;
-      }>();
-      return (result.results ?? []).map((row) => ({
-        id: row.id,
-        userId: row.user_id,
-        sku: row.sku,
-        amountCents: row.amount_cents,
-        points: row.points,
-        status: row.status,
-        provider: row.provider,
-        providerRef: row.provider_ref,
-        createdAt: row.created_at,
-      }));
+        `SELECT id, user_id, sku, amount_cents, points, status, provider, provider_ref, created_at,
+          product_id, cash_cents, credit_used, coupon_off, meta, expires_at
+         FROM orders WHERE user_id = ? ORDER BY created_at DESC`,
+      ).bind(userId).all<OrderSql>();
+      return (result.results ?? []).map(mapOrder);
     },
     async findOrder(id) {
       const row = await db.prepare(
-        'SELECT id, user_id, sku, amount_cents, points, status, provider, provider_ref, created_at FROM orders WHERE id = ?',
-      ).bind(id).first<{
-        id: string; user_id: string; sku: string; amount_cents: number; points: number;
-        status: OrderRow['status']; provider: string | null; provider_ref: string | null; created_at: number;
-      }>();
-      if (!row) return null;
-      return {
-        id: row.id,
-        userId: row.user_id,
-        sku: row.sku,
-        amountCents: row.amount_cents,
-        points: row.points,
-        status: row.status,
-        provider: row.provider,
-        providerRef: row.provider_ref,
-        createdAt: row.created_at,
-      };
+        `SELECT id, user_id, sku, amount_cents, points, status, provider, provider_ref, created_at,
+          product_id, cash_cents, credit_used, coupon_off, meta, expires_at
+         FROM orders WHERE id = ?`,
+      ).bind(id).first<OrderSql>();
+      return row ? mapOrder(row) : null;
     },
     async settleOrder(input) {
       const existing = await this.findOrder(input.orderId);
       if (!existing) return 'missing';
-      const [updated, credited] = await db.batch([
-        db.prepare(ORDER_MARK_PAID_SQL).bind(input.providerRef, input.orderId),
-        db.prepare(ORDER_LEDGER_SQL).bind(input.ledgerId, input.now, input.orderId, input.providerRef),
-      ]);
-      if (changes(updated) < 1 && changes(credited) < 1) return 'not_pending';
-      return changes(credited) > 0 ? 'settled' : 'not_pending';
+      if (existing.status !== 'pending') return 'not_pending';
+      if (existing.expiresAt && existing.expiresAt <= input.now) return 'not_pending';
+      const updated = await db.prepare(ORDER_MARK_PAID_SQL).bind(input.providerRef, input.orderId).run();
+      if (changes(updated) < 1) return 'not_pending';
+      const product = productById(existing.productId || existing.sku);
+      if (product?.grant) {
+        await db.prepare(`
+          INSERT INTO entitlements (user_id, kind, balance) VALUES (?, ?, 1)
+          ON CONFLICT(user_id, kind) DO UPDATE SET balance = balance + 1
+        `).bind(existing.userId, product.grant).run();
+      }
+      const buyer = await this.findUserById(existing.userId);
+      const share = spendShareCredits(existing.cashCents);
+      if (buyer?.invitedBy && share > 0) {
+        await db.prepare(
+          `INSERT INTO ledger (id, user_id, delta, reason, ref, created_at) VALUES (?, ?, ?, 'invite_spend', ?, ?)`,
+        ).bind(input.ledgerId, buyer.invitedBy, share, existing.id, input.now).run();
+      }
+      await db.prepare(`UPDATE coupons SET status = 'used' WHERE order_id = ? AND status = 'held'`).bind(existing.id).run();
+      return 'settled';
     },
     async rateLimit(key, limit, windowMs, now) {
       // 同一地址的计数允许有很小的并发误差，只用于挡脚本，不是权限边界。
@@ -279,6 +303,98 @@ export function createD1Store(db: D1Database): AccountStore {
       if (row.count >= limit) return false;
       await db.prepare('UPDATE rate_limits SET count = count + 1 WHERE key = ?').bind(key).run();
       return true;
+    },
+    async postLedger(entry, minBalance) {
+      const sql = minBalance == null
+        ? `INSERT INTO ledger (id, user_id, delta, reason, ref, created_at) VALUES (?, ?, ?, ?, ?, ?)`
+        : `INSERT INTO ledger (id, user_id, delta, reason, ref, created_at)
+           SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT COALESCE(SUM(delta), 0) FROM ledger WHERE user_id = ?) >= ?`;
+      const result = minBalance == null
+        ? await db.prepare(sql).bind(entry.id, entry.userId, entry.delta, entry.reason, entry.ref, entry.createdAt).run()
+        : await db.prepare(sql).bind(entry.id, entry.userId, entry.delta, entry.reason, entry.ref, entry.createdAt, entry.userId, minBalance).run();
+      return changes(result) > 0;
+    },
+    async ensureCoupon(userId, name, offCents) {
+      await db.prepare(
+        `INSERT INTO coupons (id, user_id, name, off_cents, status, order_id)
+         SELECT ?, ?, ?, ?, 'open', NULL
+         WHERE NOT EXISTS (SELECT 1 FROM coupons WHERE user_id = ? AND name = ?)`,
+      ).bind(crypto.randomUUID(), userId, name, offCents, userId, name).run();
+    },
+    async listCoupons(userId) {
+      const result = await db.prepare(
+        `SELECT id, user_id, name, off_cents, status, order_id FROM coupons WHERE user_id = ?`,
+      ).bind(userId).all<{ id: string; user_id: string; name: string; off_cents: number; status: 'open' | 'held' | 'used'; order_id: string | null }>();
+      return (result.results ?? []).map((row) => ({
+        id: row.id, userId: row.user_id, name: row.name, offCents: row.off_cents, status: row.status, orderId: row.order_id,
+      }));
+    },
+    async holdCoupon(userId, couponId, orderId) {
+      const result = await db.prepare(
+        `UPDATE coupons SET status = 'held', order_id = ? WHERE id = ? AND user_id = ? AND status = 'open'`,
+      ).bind(orderId, couponId, userId).run();
+      return changes(result) > 0;
+    },
+    async releaseOrderCoupon(orderId) {
+      await db.prepare(`UPDATE coupons SET status = 'open', order_id = NULL WHERE order_id = ? AND status = 'held'`).bind(orderId).run();
+    },
+    async consumeOrderCoupon(orderId) {
+      await db.prepare(`UPDATE coupons SET status = 'used' WHERE order_id = ? AND status = 'held'`).bind(orderId).run();
+    },
+    async checkin(userId, day) {
+      const result = await db.prepare(
+        `INSERT INTO checkins (user_id, day) SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM checkins WHERE user_id = ? AND day = ?)`,
+      ).bind(userId, day, userId, day).run();
+      return changes(result) > 0 ? 'ok' : 'already';
+    },
+    async addEntitlement(userId, kind, delta) {
+      await db.prepare(`
+        INSERT INTO entitlements (user_id, kind, balance) VALUES (?, ?, ?)
+        ON CONFLICT(user_id, kind) DO UPDATE SET balance = balance + ?
+      `).bind(userId, kind, delta, delta).run();
+      return this.entitlement(userId, kind);
+    },
+    async entitlement(userId, kind) {
+      const row = await db.prepare(`SELECT balance FROM entitlements WHERE user_id = ? AND kind = ?`).bind(userId, kind).first<{ balance: number }>();
+      return row?.balance ?? 0;
+    },
+    async useEntitlement(userId, kind) {
+      const result = await db.prepare(
+        `UPDATE entitlements SET balance = balance - 1 WHERE user_id = ? AND kind = ? AND balance >= 1`,
+      ).bind(userId, kind).run();
+      return changes(result) > 0;
+    },
+    async saveOtp(email, codeHash, expiresAt) {
+      await db.prepare(`
+        INSERT INTO otp_codes (email, code_hash, expires_at, attempts) VALUES (?, ?, ?, 0)
+        ON CONFLICT(email) DO UPDATE SET code_hash = excluded.code_hash, expires_at = excluded.expires_at, attempts = 0
+      `).bind(email, codeHash, expiresAt).run();
+    },
+    async takeOtp(email, now) {
+      const row = await db.prepare(`SELECT code_hash, expires_at FROM otp_codes WHERE email = ?`).bind(email).first<{ code_hash: string; expires_at: number }>();
+      await db.prepare(`DELETE FROM otp_codes WHERE email = ?`).bind(email).run();
+      if (!row || row.expires_at <= now) return null;
+      return { codeHash: row.code_hash };
+    },
+    async updateUser(id, patch) {
+      if (patch.displayName != null) await db.prepare(`UPDATE users SET display_name = ? WHERE id = ?`).bind(patch.displayName, id).run();
+      if (patch.email != null) await db.prepare(`UPDATE users SET email = ? WHERE id = ?`).bind(patch.email, id).run();
+      if (patch.passwordHash != null) await db.prepare(`UPDATE users SET password_hash = ? WHERE id = ?`).bind(patch.passwordHash, id).run();
+      if (patch.invitedBy != null) await db.prepare(`UPDATE users SET invited_by = ? WHERE id = ?`).bind(patch.invitedBy, id).run();
+    },
+    async expireOrders(now) {
+      const due = await db.prepare(
+        `SELECT id, user_id, credit_used FROM orders WHERE status = 'pending' AND expires_at > 0 AND expires_at <= ?`,
+      ).bind(now).all<{ id: string; user_id: string; credit_used: number }>();
+      for (const order of due.results ?? []) {
+        await db.prepare(`UPDATE orders SET status = 'cancelled' WHERE id = ? AND status = 'pending'`).bind(order.id).run();
+        if (order.credit_used > 0) {
+          await db.prepare(
+            `INSERT INTO ledger (id, user_id, delta, reason, ref, created_at) VALUES (?, ?, ?, 'hold_release', ?, ?)`,
+          ).bind(crypto.randomUUID(), order.user_id, order.credit_used, order.id, now).run();
+        }
+        await db.prepare(`UPDATE coupons SET status = 'open', order_id = NULL WHERE order_id = ? AND status = 'held'`).bind(order.id).run();
+      }
     },
   };
 }

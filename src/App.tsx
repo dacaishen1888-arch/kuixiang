@@ -32,6 +32,7 @@ const AccountPage = lazy(() => import('./pages/MemberPages.tsx').then((m) => ({ 
 const InvitePage = lazy(() => import('./pages/MemberPages.tsx').then((m) => ({ default: m.InvitePage })));
 const RechargePage = lazy(() => import('./pages/MemberPages.tsx').then((m) => ({ default: m.RechargePage })));
 const OfferingPage = lazy(() => import('./pages/MemberPages.tsx').then((m) => ({ default: m.OfferingPage })));
+const PalmPage = lazy(() => import('./pages/PalmPage.tsx').then((m) => ({ default: m.PalmPage })));
 
 function bootRoute(): RouteId {
   const hash = window.location.hash;
@@ -107,6 +108,7 @@ export default function App() {
           {feature === 'invite' && <InvitePage />}
           {feature === 'recharge' && <RechargePage />}
           {feature === 'offering' && <OfferingPage />}
+          {feature === 'palm' && <PalmPage />}
           {feature === 'unknown' && <NotFoundPage go={go} />}
         </Suspense>
       </Shell>

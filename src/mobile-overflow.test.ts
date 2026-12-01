@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import puppeteer from 'puppeteer-core';
 
 const chrome = ['/usr/local/bin/google-chrome', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'].find((path) => existsSync(path));
-const pages = ['desk', 'bazi', 'ziwei', 'astro', 'match', 'kline', 'liuyao', 'meihua', 'qimen', 'liuren', 'xiaoliuren', 'lots', 'tarot', 'lenormand', 'dreams', 'almanac', 'zheri', 'fengshui', 'naming', 'lantern', 'quiet', 'account', 'invite', 'recharge', 'offering'];
+const pages = ['desk', 'bazi', 'ziwei', 'astro', 'match', 'kline', 'liuyao', 'meihua', 'qimen', 'liuren', 'xiaoliuren', 'lots', 'tarot', 'lenormand', 'dreams', 'almanac', 'zheri', 'fengshui', 'naming', 'lantern', 'quiet', 'account', 'invite', 'recharge', 'offering', 'palm'];
 
 async function waitFor(url: string) {
   for (let i = 0; i < 40; i++) {

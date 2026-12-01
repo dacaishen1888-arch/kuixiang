@@ -9,6 +9,11 @@ describe('版面约束', () => {
     expect(css).not.toContain('min-height: calc(100vh - 76px)');
     expect(css).not.toContain('min-height: calc(100vh - 128px)');
     expect(css).not.toMatch(/\.workbench[^{]*\{[^}]*position:\s*sticky/);
+    const solar = readFileSync(new URL('../components/SolarWhen.tsx', import.meta.url), 'utf8');
+    const almanac = readFileSync(new URL('../pages/AlmanacPage.tsx', import.meta.url), 'utf8');
+    expect(solar).not.toContain('type="date"');
+    expect(solar).not.toContain('type="time"');
+    expect(almanac).not.toContain('type="date"');
   });
 
   it('五行色彼此不同，并且和强调色分开', () => {

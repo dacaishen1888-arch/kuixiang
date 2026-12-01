@@ -81,7 +81,7 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
         </article>
         <article>
           <h2 className="serif">象筹</h2>
-          <p>排盘不需要账户。象筹只花在献案上，支付未接通时余额不会自己增加。</p>
+          <p>排盘不需要账户。象筹只能抵扣事项，不能单独买，也不能提现。</p>
           <button className="btn line" type="button" onClick={() => go('account')}>登录或注册</button>
         </article>
       </section>

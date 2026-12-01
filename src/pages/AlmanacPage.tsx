@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { ChineseDateField } from '../components/ChineseDate.tsx';
 import { BrandCaption } from '../components/Logo.tsx';
 import { ResultActions } from '../components/ResultActions.tsx';
 import { ACTIVITIES, chooseDays, dayPage, iso, monthGrid } from '../lib/almanac.ts';
@@ -125,8 +126,8 @@ export function AlmanacPage() {
               {ACTIVITIES.map((item) => <option key={item.id} value={item.id}>{item.label}（{item.term}）</option>)}
             </select>
           </label>
-          <label className="field">起<input type="date" value={start} onChange={(e) => setStart(e.target.value)} /></label>
-          <label className="field">止<input type="date" value={end} onChange={(e) => setEnd(e.target.value)} /></label>
+          <ChineseDateField label="起" value={start} onChange={setStart} />
+          <ChineseDateField label="止" value={end} onChange={setEnd} />
           <label className="check">
             <input type="checkbox" checked={avoid} onChange={(e) => setAvoid(e.target.checked)} />
             避开冲命主年支{branch ? `（${branch}）` : ''}

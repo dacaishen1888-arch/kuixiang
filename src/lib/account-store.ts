@@ -1,3 +1,5 @@
+import { productById, spendShareCredits } from './account-model.ts';
+
 export type UserRow = {
   id: string;
   email: string | null;
@@ -5,6 +7,7 @@ export type UserRow = {
   passwordHash: string;
   displayName: string;
   createdAt: number;
+  invitedBy: string | null;
 };
 
 export type SessionRow = {
@@ -21,7 +24,7 @@ export type InviteRow = {
   createdAt: number;
 };
 
-export type LedgerReason = 'invite_in' | 'invite_out' | 'offering' | 'recharge';
+export type LedgerReason = 'invite_in' | 'invite_out' | 'invite_spend' | 'offering' | 'signup' | 'checkin' | 'hold' | 'hold_release';
 
 export type LedgerRow = {
   id: string;
@@ -56,6 +59,12 @@ export type OrderRow = {
   provider: string | null;
   providerRef: string | null;
   createdAt: number;
+  productId: string;
+  cashCents: number;
+  creditUsed: number;
+  couponOffCents: number;
+  meta: string;
+  expiresAt: number;
 };
 
 export type GrantInviteInput = {
@@ -76,6 +85,15 @@ export type CreateOfferingInput = {
   body: string;
   spend: number;
   now: number;
+};
+
+export type CouponRow = {
+  id: string;
+  userId: string;
+  name: string;
+  offCents: number;
+  status: 'open' | 'held' | 'used';
+  orderId: string | null;
 };
 
 export interface AccountStore {
@@ -101,6 +119,20 @@ export interface AccountStore {
   findOrder(id: string): Promise<OrderRow | null>;
   settleOrder(input: { orderId: string; providerRef: string; ledgerId: string; now: number }): Promise<'settled' | 'missing' | 'not_pending'>;
   rateLimit(key: string, limit: number, windowMs: number, now: number): Promise<boolean>;
+  postLedger(entry: LedgerRow, minBalance: number | null): Promise<boolean>;
+  ensureCoupon(userId: string, name: string, offCents: number): Promise<void>;
+  listCoupons(userId: string): Promise<CouponRow[]>;
+  holdCoupon(userId: string, couponId: string, orderId: string): Promise<boolean>;
+  releaseOrderCoupon(orderId: string): Promise<void>;
+  consumeOrderCoupon(orderId: string): Promise<void>;
+  checkin(userId: string, day: string): Promise<'ok' | 'already'>;
+  addEntitlement(userId: string, kind: string, delta: number): Promise<number>;
+  entitlement(userId: string, kind: string): Promise<number>;
+  useEntitlement(userId: string, kind: string): Promise<boolean>;
+  saveOtp(email: string, codeHash: string, expiresAt: number): Promise<void>;
+  takeOtp(email: string, now: number): Promise<{ codeHash: string } | null>;
+  updateUser(id: string, patch: Partial<Pick<UserRow, 'displayName' | 'email' | 'passwordHash' | 'invitedBy'>>): Promise<void>;
+  expireOrders(now: number): Promise<void>;
 }
 
 type Rate = { count: number; windowStart: number };
@@ -116,6 +148,10 @@ export function createMemoryStore(): AccountStore {
   const likes = new Set<string>();
   const orders = new Map<string, OrderRow>();
   const rates = new Map<string, Rate>();
+  const coupons = new Map<string, CouponRow>();
+  const entitlements = new Map<string, number>();
+  const checkins = new Set<string>();
+  const otps = new Map<string, { codeHash: string; expiresAt: number }>();
 
   function balanceOfSync(userId: string) {
     return ledger.filter((row) => row.userId === userId).reduce((sum, row) => sum + row.delta, 0);
@@ -159,7 +195,7 @@ export function createMemoryStore(): AccountStore {
       for (const existing of users.values()) {
         if ((user.email && existing.email === user.email) || (user.phone && existing.phone === user.phone)) return 'conflict';
       }
-      users.set(user.id, user);
+      users.set(user.id, { ...user, invitedBy: user.invitedBy ?? null });
       return 'ok';
     },
     async insertSession(row) {
@@ -204,6 +240,8 @@ export function createMemoryStore(): AccountStore {
       if (redemptions.some((item) => item.userId === input.userId)) return 'rejected';
       invite.usesLeft -= 1;
       redemptions.push({ code: input.code, userId: input.userId, createdAt: input.now });
+      const guest = users.get(input.userId);
+      if (guest && !guest.invitedBy) guest.invitedBy = invite.inviterId;
       ledger.push(
         { id: input.inviteeLedgerId, userId: input.userId, delta: input.inviteeDelta, reason: 'invite_in', ref: input.code, createdAt: input.now },
         { id: input.inviterLedgerId, userId: invite.inviterId, delta: input.inviterDelta, reason: 'invite_out', ref: input.code, createdAt: input.now },
@@ -262,18 +300,29 @@ export function createMemoryStore(): AccountStore {
       const order = orders.get(input.orderId);
       if (!order) return 'missing';
       if (order.status !== 'pending') return 'not_pending';
+      if (order.expiresAt && order.expiresAt <= input.now) return 'not_pending';
       order.status = 'paid';
       order.provider = 'webhook';
       order.providerRef = input.providerRef;
-      if (!ledger.some((row) => row.reason === 'recharge' && row.ref === order.id)) {
+      const product = productById(order.productId || order.sku);
+      if (product?.grant) {
+        const key = `${order.userId}:${product.grant}`;
+        entitlements.set(key, (entitlements.get(key) ?? 0) + 1);
+      }
+      const buyer = users.get(order.userId);
+      const share = spendShareCredits(order.cashCents ?? 0);
+      if (buyer?.invitedBy && share > 0 && !ledger.some((row) => row.reason === 'invite_spend' && row.ref === order.id)) {
         ledger.push({
           id: input.ledgerId,
-          userId: order.userId,
-          delta: order.points,
-          reason: 'recharge',
+          userId: buyer.invitedBy,
+          delta: share,
+          reason: 'invite_spend',
           ref: order.id,
           createdAt: input.now,
         });
+      }
+      for (const coupon of coupons.values()) {
+        if (coupon.orderId === order.id && coupon.status === 'held') coupon.status = 'used';
       }
       return 'settled';
     },
@@ -286,6 +335,101 @@ export function createMemoryStore(): AccountStore {
       if (row.count >= limit) return false;
       row.count += 1;
       return true;
+    },
+    async postLedger(entry, minBalance) {
+      if (ledger.some((row) => row.id === entry.id)) return false;
+      if (minBalance != null && balanceOfSync(entry.userId) < minBalance) return false;
+      ledger.push(entry);
+      return true;
+    },
+    async ensureCoupon(userId, name, offCents) {
+      if ([...coupons.values()].some((item) => item.userId === userId && item.name === name)) return;
+      const id = crypto.randomUUID();
+      coupons.set(id, { id, userId, name, offCents, status: 'open', orderId: null });
+    },
+    async listCoupons(userId) {
+      return [...coupons.values()].filter((item) => item.userId === userId).map((item) => ({ ...item }));
+    },
+    async holdCoupon(userId, couponId, orderId) {
+      const coupon = coupons.get(couponId);
+      if (!coupon || coupon.userId !== userId || coupon.status !== 'open') return false;
+      coupon.status = 'held';
+      coupon.orderId = orderId;
+      return true;
+    },
+    async releaseOrderCoupon(orderId) {
+      for (const coupon of coupons.values()) {
+        if (coupon.orderId === orderId && coupon.status === 'held') {
+          coupon.status = 'open';
+          coupon.orderId = null;
+        }
+      }
+    },
+    async consumeOrderCoupon(orderId) {
+      for (const coupon of coupons.values()) {
+        if (coupon.orderId === orderId && coupon.status === 'held') coupon.status = 'used';
+      }
+    },
+    async checkin(userId, day) {
+      const key = `${userId}:${day}`;
+      if (checkins.has(key)) return 'already';
+      checkins.add(key);
+      return 'ok';
+    },
+    async addEntitlement(userId, kind, delta) {
+      const key = `${userId}:${kind}`;
+      const next = (entitlements.get(key) ?? 0) + delta;
+      entitlements.set(key, next);
+      return next;
+    },
+    async entitlement(userId, kind) {
+      return entitlements.get(`${userId}:${kind}`) ?? 0;
+    },
+    async useEntitlement(userId, kind) {
+      const key = `${userId}:${kind}`;
+      const left = entitlements.get(key) ?? 0;
+      if (left < 1) return false;
+      entitlements.set(key, left - 1);
+      return true;
+    },
+    async saveOtp(email, codeHash, expiresAt) {
+      otps.set(email, { codeHash, expiresAt });
+    },
+    async takeOtp(email, now) {
+      const row = otps.get(email);
+      if (!row || row.expiresAt <= now) {
+        otps.delete(email);
+        return null;
+      }
+      otps.delete(email);
+      return { codeHash: row.codeHash };
+    },
+    async updateUser(id, patch) {
+      const user = users.get(id);
+      if (!user) return;
+      Object.assign(user, patch);
+    },
+    async expireOrders(now) {
+      for (const order of orders.values()) {
+        if (order.status !== 'pending' || !order.expiresAt || order.expiresAt > now) continue;
+        order.status = 'cancelled';
+        if (order.creditUsed > 0 && !ledger.some((row) => row.reason === 'hold_release' && row.ref === order.id)) {
+          ledger.push({
+            id: crypto.randomUUID(),
+            userId: order.userId,
+            delta: order.creditUsed,
+            reason: 'hold_release',
+            ref: order.id,
+            createdAt: now,
+          });
+        }
+        for (const coupon of coupons.values()) {
+          if (coupon.orderId === order.id && coupon.status === 'held') {
+            coupon.status = 'open';
+            coupon.orderId = null;
+          }
+        }
+      }
     },
   };
 }

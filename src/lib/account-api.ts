@@ -1,9 +1,14 @@
 import {
+  CHECKIN_CREDITS,
   INVITE_INVITEE,
   INVITE_INVITER,
   INVITE_USES,
   MAX_INVITES_PER_USER,
-  SKUS,
+  ORDER_TTL_MS,
+  PRODUCTS,
+  SIGNUP_GIFT,
+  WELCOME_COUPON_NAME,
+  WELCOME_COUPON_OFF,
   canSettlePayment,
   cleanPassword,
   cleanText,
@@ -11,7 +16,9 @@ import {
   maskName,
   normalizeEmail,
   normalizePhone,
-  skuById,
+  productById,
+  quoteOrder,
+  shanghaiDate,
   titleForSpend,
 } from './account-model.ts';
 import type { AccountStore, OrderRow, UserRow } from './account-store.ts';
@@ -29,6 +36,7 @@ export type PublicUser = {
   balance: number;
   offeringSpend: number;
   title: string;
+  hasPassword: boolean;
 };
 
 export type PaymentProof = { orderId: string; providerRef: string };
@@ -56,6 +64,8 @@ export type AccountDeps = {
   now: () => number;
   iterations: number;
   checkout?: PaymentCheckout;
+  /** 未提供时，验证码接口直接拒绝，不会假装已经发出邮件。 */
+  sendMail?: (email: string, code: string) => Promise<boolean>;
 };
 
 type JsonRecord = Record<string, unknown>;
@@ -195,6 +205,7 @@ async function publicUser(store: AccountStore, user: UserRow): Promise<PublicUse
     balance,
     offeringSpend,
     title: titleForSpend(offeringSpend),
+    hasPassword: user.passwordHash.startsWith('pbkdf2$'),
   };
 }
 
@@ -256,7 +267,15 @@ export async function handleAccountRequest(request: Request, deps: AccountDeps):
 
     if (method === 'POST' && path === '/api/auth/register') return register(request, deps);
     if (method === 'POST' && path === '/api/auth/login') return login(request, deps);
+    if (method === 'POST' && path === '/api/auth/otp/request') return requestOtp(request, deps);
+    if (method === 'POST' && path === '/api/auth/otp/verify') return verifyOtp(request, deps);
     if (method === 'POST' && path === '/api/auth/logout') return logout(request, deps);
+    if (method === 'GET' && path === '/api/account') return accountHome(request, deps);
+    if (method === 'POST' && path === '/api/account/profile') return updateProfile(request, deps);
+    if (method === 'POST' && path === '/api/account/password') return setPassword(request, deps);
+    if (method === 'POST' && path === '/api/checkin') return checkin(request, deps);
+    if (method === 'POST' && path === '/api/entitlements/use') return usePass(request, deps);
+    if (method === 'POST' && path === '/api/palm/report') return palmReport();
     if (method === 'GET' && path === '/api/invites') return listInvites(request, deps);
     if (method === 'POST' && path === '/api/invites') return createInvite(request, deps);
     if (method === 'GET' && path === '/api/ledger') return ledger(request, deps);
@@ -279,7 +298,6 @@ export async function handleAccountRequest(request: Request, deps: AccountDeps):
 
 async function register(request: Request, deps: AccountDeps): Promise<Response> {
   const key = await clientKey(request, deps.pepper, 'register');
-  // 注册按地址限流，且新账户没有赠送象筹，避免批量注册刷榜。
   if (!(await deps.store.rateLimit(key, 5, WINDOW_MS, deps.now()))) return fail('rate_limited', '注册太频繁，请稍后再试。', 429);
   const body = await readJson(request);
   if (!body.ok) return body.response;
@@ -302,9 +320,11 @@ async function register(request: Request, deps: AccountDeps): Promise<Response> 
     passwordHash: await hashPassword(password, deps.iterations),
     displayName,
     createdAt: deps.now(),
+    invitedBy: null,
   };
   const inserted = await deps.store.insertUser(user);
   if (inserted === 'conflict') return fail('conflict', '这个邮箱或手机号已经注册。', 409);
+  await grantStarter(deps, user.id);
 
   let inviteStatus: 'none' | 'ok' | 'rejected' = 'none';
   if (invite) {
@@ -335,7 +355,12 @@ async function login(request: Request, deps: AccountDeps): Promise<Response> {
   const email = loginId.includes('@') ? normalizeEmail(loginId) : null;
   const phone = loginId.includes('@') ? null : normalizePhone(loginId);
   const user = email ? await deps.store.findUserByEmail(email) : phone ? await deps.store.findUserByPhone(phone) : null;
-  const matches = user ? await verifyPassword(password, user.passwordHash) : await verifyPassword(password || 'invalid-password', `pbkdf2$${deps.iterations}$${'00'.repeat(16)}$${'11'.repeat(32)}`);
+  const dummy = `pbkdf2$${deps.iterations}$${'00'.repeat(16)}$${'11'.repeat(32)}`;
+  if (user && !user.passwordHash.startsWith('pbkdf2$')) {
+    await verifyPassword(password || 'invalid-password', dummy);
+    return fail('unauthorized', '这个账户没有设置密码，请用邮箱验证码登录。', 401);
+  }
+  const matches = user ? await verifyPassword(password, user.passwordHash) : await verifyPassword(password || 'invalid-password', dummy);
   if (!user || !matches) return fail('unauthorized', '邮箱、手机号或密码不对。', 401);
   const headers = await openSession(user.id, request, deps);
   return json({ user: await publicUser(deps.store, user) }, 200, headers);
@@ -447,8 +472,8 @@ async function toggleLike(request: Request, deps: AccountDeps, offeringId: strin
 function catalog(): Response {
   return json({
     checkout: 'unconfigured' as const,
-    note: '支付通道尚未接通。可以记下待支付订单，但象筹不会增加。',
-    skus: SKUS,
+    note: '象筹只抵扣订单，100 象筹抵 1 元，最多抵六成，不能和券一起用，也不能提现。支付通道尚未接通，订单会停在待支付。',
+    products: PRODUCTS,
   });
 }
 
@@ -457,29 +482,64 @@ async function createOrder(request: Request, deps: AccountDeps): Promise<Respons
   if (!auth.ok) return auth.response;
   const body = await readJson(request);
   if (!body.ok) return body.response;
-  const sku = typeof body.value.sku === 'string' ? skuById(body.value.sku) : null;
-  if (!sku) return fail('invalid', '没有这一档。', 400);
+  const product = typeof body.value.productId === 'string' ? productById(body.value.productId) : null;
+  if (!product) return fail('invalid', '没有这一项。', 400);
+  const now = deps.now();
+  await deps.store.expireOrders(now);
+  const coupons = await deps.store.listCoupons(auth.user.id);
+  const couponId = typeof body.value.couponId === 'string' ? body.value.couponId : '';
+  const coupon = couponId ? coupons.find((item) => item.id === couponId && item.status === 'open') : undefined;
+  if (couponId && !coupon) return fail('invalid', '这张券不能用。', 400);
+  const balance = await deps.store.balanceOf(auth.user.id);
+  const quote = quoteOrder({
+    amountCents: product.amountCents,
+    credits: balance,
+    useCredits: body.value.useCredits === true && !coupon,
+    couponOffCents: coupon?.offCents ?? 0,
+  });
+  const orderId = crypto.randomUUID();
+  if (quote.creditUsed > 0) {
+    const held = await deps.store.postLedger({
+      id: crypto.randomUUID(),
+      userId: auth.user.id,
+      delta: -quote.creditUsed,
+      reason: 'hold',
+      ref: orderId,
+      createdAt: now,
+    }, quote.creditUsed);
+    if (!held) return fail('insufficient', '象筹不够抵扣，订单没有生成。', 402);
+  }
+  if (coupon && !(await deps.store.holdCoupon(auth.user.id, coupon.id, orderId))) {
+    return fail('conflict', '这张券刚才被用掉了。', 409);
+  }
   const order: OrderRow = {
-    id: crypto.randomUUID(),
+    id: orderId,
     userId: auth.user.id,
-    sku: sku.id,
-    amountCents: sku.amountCents,
-    points: sku.points,
+    sku: product.id,
+    productId: product.id,
+    amountCents: product.amountCents,
+    points: 0,
+    cashCents: quote.cashCents,
+    creditUsed: quote.creditUsed,
+    couponOffCents: quote.couponOffCents,
+    meta: cleanText(body.value.meta, 80) ?? '',
+    expiresAt: now + ORDER_TTL_MS,
     status: 'pending',
     provider: null,
     providerRef: null,
-    createdAt: deps.now(),
+    createdAt: now,
   };
   await deps.store.insertOrder(order);
   const checkout = await (deps.checkout ?? unconfiguredCheckout).start(order);
   console.log(JSON.stringify({ message: 'recharge order created', orderId: order.id, checkout: checkout.mode }));
   return json({
     order,
+    quote,
     checkout,
     user: await publicUser(deps.store, auth.user),
     message: checkout.mode === 'redirect'
-      ? '正在前往服务商收银台。付清之前，象筹不会增加。'
-      : '订单已记下，状态是待支付。支付通道还没有接通，象筹不会增加。',
+      ? '正在前往收银台。付清之前，订单保持待支付。'
+      : '订单已记下，待支付。支付通道还没有接通，不会变成已支付。用掉的象筹若超时未付会退回。',
   }, 201);
 }
 
@@ -511,5 +571,155 @@ async function webhook(request: Request, deps: AccountDeps): Promise<Response> {
     now: deps.now(),
   });
   console.log(JSON.stringify({ message: 'payment webhook', orderId: order.id, settled }));
-  return json({ status: settled === 'settled' ? 'paid' : order.status, credited: settled === 'settled' });
+  return json({ status: settled === 'settled' ? 'paid' : order.status, settled: settled === 'settled', credited: false });
+}
+
+async function grantStarter(deps: AccountDeps, userId: string) {
+  await deps.store.postLedger({
+    id: crypto.randomUUID(),
+    userId,
+    delta: SIGNUP_GIFT,
+    reason: 'signup',
+    ref: 'signup',
+    createdAt: deps.now(),
+  }, null);
+  await deps.store.ensureCoupon(userId, WELCOME_COUPON_NAME, WELCOME_COUPON_OFF);
+}
+
+async function requestOtp(request: Request, deps: AccountDeps): Promise<Response> {
+  const key = await clientKey(request, deps.pepper, 'otp');
+  if (!(await deps.store.rateLimit(key, 5, WINDOW_MS, deps.now()))) return fail('rate_limited', '验证码要得太勤，请稍后再试。', 429);
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+  const email = normalizeEmail(body.value.email);
+  if (!email) return fail('invalid', '邮箱格式不对。', 400);
+  if (!deps.sendMail) return fail('mail_unconfigured', '验证码邮件尚未接通，没有发出验证码，也没有登录。', 501);
+  const code = String((crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) % 1000000).padStart(6, '0');
+  await deps.store.saveOtp(email, await sha256Hex(`${deps.pepper}|${email}|${code}`), deps.now() + 10 * 60 * 1000);
+  const sent = await deps.sendMail(email, code);
+  if (!sent) return fail('mail_unconfigured', '验证码邮件没有发出。', 502);
+  return json({ sent: true });
+}
+
+async function verifyOtp(request: Request, deps: AccountDeps): Promise<Response> {
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+  const email = normalizeEmail(body.value.email);
+  const code = typeof body.value.code === 'string' ? body.value.code.trim() : '';
+  if (!email || !/^\d{6}$/.test(code)) return fail('invalid', '请填写邮箱和 6 位验证码。', 400);
+  const saved = await deps.store.takeOtp(email, deps.now());
+  const expected = bytesFromHex(saved?.codeHash ?? '');
+  const actual = bytesFromHex(await sha256Hex(`${deps.pepper}|${email}|${code}`));
+  if (!saved || !expected || !actual || !timingSafeEqual(expected, actual)) return fail('unauthorized', '验证码不对或已经过期。', 401);
+  let user = await deps.store.findUserByEmail(email);
+  let created = false;
+  if (!user) {
+    const displayName = cleanText(body.value.displayName, 16) ?? '新读者';
+    user = {
+      id: crypto.randomUUID(),
+      email,
+      phone: null,
+      passwordHash: '',
+      displayName,
+      createdAt: deps.now(),
+      invitedBy: null,
+    };
+    const inserted = await deps.store.insertUser(user);
+    if (inserted === 'conflict') return fail('conflict', '这个邮箱已经注册。', 409);
+    await grantStarter(deps, user.id);
+    created = true;
+    const invite = typeof body.value.invite === 'string' ? body.value.invite.trim().toUpperCase() : '';
+    if (invite && /^[A-Z0-9]{8}$/.test(invite)) {
+      await deps.store.grantInvite({
+        code: invite,
+        userId: user.id,
+        inviterDelta: INVITE_INVITER,
+        inviteeDelta: INVITE_INVITEE,
+        now: deps.now(),
+        inviterLedgerId: crypto.randomUUID(),
+        inviteeLedgerId: crypto.randomUUID(),
+      });
+    }
+  }
+  const headers = await openSession(user.id, request, deps);
+  return json({ user: await publicUser(deps.store, user), created }, 200, headers);
+}
+
+async function accountHome(request: Request, deps: AccountDeps): Promise<Response> {
+  const auth = await requireUser(request, deps);
+  if (!auth.ok) return auth.response;
+  await deps.store.expireOrders(deps.now());
+  const [coupons, orders, tarot, dream, lot] = await Promise.all([
+    deps.store.listCoupons(auth.user.id),
+    deps.store.listOrders(auth.user.id),
+    deps.store.entitlement(auth.user.id, 'tarot'),
+    deps.store.entitlement(auth.user.id, 'dream'),
+    deps.store.entitlement(auth.user.id, 'lot'),
+  ]);
+  return json({ user: await publicUser(deps.store, auth.user), coupons, orders, passes: { tarot, dream, lot } });
+}
+
+async function updateProfile(request: Request, deps: AccountDeps): Promise<Response> {
+  const auth = await requireUser(request, deps);
+  if (!auth.ok) return auth.response;
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+  const displayName = cleanText(body.value.displayName, 16);
+  if (!displayName) return fail('invalid', '怎么称呼请写 1 到 16 个字。', 400);
+  await deps.store.updateUser(auth.user.id, { displayName });
+  auth.user.displayName = displayName;
+  return json({ user: await publicUser(deps.store, auth.user) });
+}
+
+async function setPassword(request: Request, deps: AccountDeps): Promise<Response> {
+  const auth = await requireUser(request, deps);
+  if (!auth.ok) return auth.response;
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+  const next = cleanPassword(body.value.password);
+  if (!next) return fail('invalid', '密码需要 8 到 72 位。', 400);
+  if (auth.user.passwordHash.startsWith('pbkdf2$')) {
+    const current = typeof body.value.current === 'string' ? body.value.current : '';
+    if (!(await verifyPassword(current, auth.user.passwordHash))) return fail('unauthorized', '当前密码不对。', 401);
+  }
+  const passwordHash = await hashPassword(next, deps.iterations);
+  await deps.store.updateUser(auth.user.id, { passwordHash });
+  auth.user.passwordHash = passwordHash;
+  return json({ user: await publicUser(deps.store, auth.user) });
+}
+
+async function checkin(request: Request, deps: AccountDeps): Promise<Response> {
+  const auth = await requireUser(request, deps);
+  if (!auth.ok) return auth.response;
+  const day = shanghaiDate(deps.now());
+  const result = await deps.store.checkin(auth.user.id, day);
+  if (result === 'already') return fail('conflict', '今天已经签过。', 409);
+  await deps.store.postLedger({
+    id: crypto.randomUUID(),
+    userId: auth.user.id,
+    delta: CHECKIN_CREDITS,
+    reason: 'checkin',
+    ref: day,
+    createdAt: deps.now(),
+  }, null);
+  return json({ user: await publicUser(deps.store, auth.user), day });
+}
+
+async function usePass(request: Request, deps: AccountDeps): Promise<Response> {
+  const auth = await requireUser(request, deps);
+  if (!auth.ok) return auth.response;
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+  const kind = body.value.kind === 'tarot' || body.value.kind === 'dream' || body.value.kind === 'lot' ? body.value.kind : '';
+  if (!kind) return fail('invalid', '没有这种次数。', 400);
+  const ok = await deps.store.useEntitlement(auth.user.id, kind);
+  if (!ok) return fail('insufficient', '没有可用次数。支付完成之前不会增加。', 402);
+  return json({ left: await deps.store.entitlement(auth.user.id, kind) });
+}
+
+function palmReport(): Response {
+  return json({
+    ready: false,
+    message: '解读模型尚未接通，没有生成报告。待支付的订单也不会被写成已经看过。',
+  });
 }
