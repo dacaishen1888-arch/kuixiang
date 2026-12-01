@@ -68,9 +68,7 @@ export function readQimen(chart: QimenChart, topic: QimenTopic = 'ask'): Reading
         palace.horse ? '有马星，事情宜动不宜守。' : '',
       ]),
       block('remedy', '化解与趋避', [
-        good
-          ? `用神门为${palace.door}门，宜在这个时辰主动处理${topicLabel}，座位和出行朝${palace.direction}。过了这个时辰不必硬等，改看下一次开门、休门或生门。`
-          : `用神落在${palace.door || '不利'}门，此事不宜在此时辰强推。可改到值符所在的${fallback.direction}（${fallback.name}宫），或等到开、休、生三门当值再办。`,
+        `为什么：用神落在${palace.name}宫，门是${palace.door || '未定'}，星神写在这一宫。怎么做：${good ? `这个时辰可以办${topicLabel}，座位朝${palace.direction}` : `此时不宜强推，改到值符所在的${fallback.direction}`}。`,
         related.some((item) => item.luck === '凶')
           ? `宫内有${related.filter((item) => item.luck === '凶').map((item) => item.name).join('、')}。这些格局在，就不要加码：不追加投入，不在这一方签长期约定。`
           : '用神宫没有凶格。按门的吉凶行动即可，不必另找仪式。',

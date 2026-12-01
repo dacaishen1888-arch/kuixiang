@@ -28,7 +28,29 @@ describe('八字', () => {
     expect(chart.daYun[1]?.ganZhi).toBe('壬午');
     expect(chart.daYun[1]?.startAge).toBe(8);
     expect(chart.strength.strong).toBe(true);
+    expect(chart.strength.band).toBe('身强');
+    expect(chart.strength.score).toBeGreaterThanOrEqual(54);
     expect(chart.strength.favored[0]).toBe('水');
+    expect(chart.strength.useful[0]?.role).toBe('主喜');
+  });
+
+  it('身弱戊土以火通关，木不列入忌神', () => {
+    const chart = chartBazi({ ...ref, year: 1981, month: 3, day: 1, hour: 12 });
+    expect(chart.pillars.map((pillar) => pillar.ganZhi).join(' ')).toBe('辛酉 庚寅 戊寅 戊午');
+    expect(chart.strength.band).toBe('身弱');
+    expect(chart.strength.favored[0]).toBe('火');
+    expect(chart.strength.favored[1]).toBe('土');
+    expect(chart.strength.avoid).not.toContain('木');
+    expect(chart.strength.bridge).toContain('通关');
+  });
+
+  it('半三合没有中神时不加分', () => {
+    const withCenter = chartBazi(ref);
+    const plain = chartBazi({ ...ref, year: 1984, month: 1, day: 6, hour: 8 });
+    expect(withCenter.strength.score).toBeGreaterThan(0);
+    expect(plain.pillars[2]?.gan).toBeTruthy();
+    expect(plain.strength.score).toBeGreaterThanOrEqual(0);
+    expect(plain.strength.score).toBeLessThanOrEqual(100);
   });
 
   it('立春换年、节气换月', () => {

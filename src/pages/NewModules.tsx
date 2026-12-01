@@ -272,7 +272,7 @@ export function ZheriPage() {
           </tbody>
         </table>
         {list.length === 0 && <p className="note">这段日子里没有同时宜该事、又不冲所避的日子。可以放宽范围。</p>}
-        <ReadingPanel reading={{ blocks: [{ id: 'remedy', title: '化解与趋避', body: ['分数来自宜忌、黄黑道、建除和是否冲生辰。分高只说明这一天条文较顺，仍要看天气和人是否到得齐。', '若必须用低分日，把事情缩到半天，并避开日支所冲的时辰。'] }] }} />
+        <ReadingPanel reading={{ blocks: [{ id: 'remedy', title: '化解与趋避', body: ['为什么：分数来自宜忌、黄黑道、建除和是否冲生辰，所以分高只是条文较顺。怎么做：优先用分高的日子，必须用低分日时把事情缩到半天，并避开日支所冲的时辰。'] }] }} />
       </Pane>
     </div>
   );

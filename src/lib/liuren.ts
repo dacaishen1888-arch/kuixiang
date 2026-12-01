@@ -190,7 +190,7 @@ export function readLiuren(chart: ReturnType<typeof castLiuren>): Reading {
         chart.transmit.note,
       ]),
       block('remedy', '化解与趋避', [
-        '初传是开头，中传是过程，末传是落点。三传重复，就不要同时开两件事。',
+        `为什么：课体是${chart.transmit.name}，三传${a}、${b}、${c}，开头中段落点都写在这三支上。怎么做：先做初传${a}对应的一件事，末传${c}留到后面。`,
         chart.transmit.name.includes('反吟') || chart.transmit.name.includes('伏吟')
           ? '伏吟宜把旧事做完，反吟宜先留退路，再决定是否改道。'
           : '按初传的五行安排这一步的方位和先后，不把末传提前。',

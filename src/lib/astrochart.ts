@@ -142,7 +142,7 @@ export function readNatal(chart: NatalChart): Reading {
         ? chart.aspects.slice(0, 8).map((item) => `${item.a}与${item.b}${item.name}，容许度 ${item.orb}°。`)
         : ['主要相位容许度 6° 内没有成相。']),
       block('remedy', '化解与趋避', [
-        `${sun?.name ?? '太阳'}在${sun?.sign ?? '—'}，宜把白天的一件事做完。${moon?.name ?? '月亮'}在${moon?.sign ?? '—'}，晚上少做不能反悔的决定。`,
+        `为什么：太阳在${sun?.sign ?? '—'}第${sun?.house ?? '—'}宫，月亮在${moon?.sign ?? '—'}第${moon?.house ?? '—'}宫，上升${Math.round(chart.asc)}°。怎么做：白天做完太阳所在宫的一件事，晚上少做不能反悔的决定。`,
         '上升是别人先看见的样子，天顶是想被交付的位置。相位紧时先处理合与冲，六合与拱可以后做。',
       ]),
     ],

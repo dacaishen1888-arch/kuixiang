@@ -73,7 +73,7 @@ export function readMei(chart: MeiHua): Reading {
         `卦辞：${chart.original.judgment}`,
       ]),
       block('remedy', '化解与趋避', [
-        good ? '宜主动做一件当天能完成的事。' : '宜等待，先补体卦五行所缺的作息与环境。',
+        `为什么：体卦${chart.body}、用卦${chart.use}，关系是${chart.relation}，所以${good ? '体方占上风' : '体方先受损耗'}。怎么做：${good ? '今天完成一件小事' : '先休息，不把全部押上'}。颜色和方位按体卦五行来，不必另找仪式。`,
         `应期看动爻之后的地支「${due}」，对应含该支的月份或时辰，只是提示。`,
       ]),
     ],

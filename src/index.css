@@ -450,6 +450,7 @@ button:disabled:hover { filter: none; }
 .table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .table th, .table td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; }
 .table th { color: var(--muted); font-weight: 500; }
+.table tr.is-now td { color: var(--gold-2); }
 
 .ziwei-scroll { width: 100%; min-width: 0; overflow: hidden; }
 .ziwei {

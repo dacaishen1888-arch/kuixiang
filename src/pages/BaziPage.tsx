@@ -96,8 +96,8 @@ export function BaziPage() {
               </div>
               <div className="panel mt">
                 <div className="section-title">
-                  <h2 className="serif">{chart.strength.dayMaster}{chart.strength.dayElement} · {chart.strength.label}</h2>
-                  <span className="note">{chart.strength.deLing ? '得令' : '失令'} · {chart.strength.deDi ? '得地' : '失地'}</span>
+                  <h2 className="serif">{chart.strength.dayMaster}{chart.strength.dayElement} · {chart.strength.label} · {chart.strength.score}分</h2>
+                  <span className="note">{chart.strength.deLing ? '得令' : '失令'} · {chart.strength.deShi ? '得势' : '失势'} · {chart.strength.deSheng ? '得生' : '不得生'} · {chart.strength.deDi ? '得地' : '失地'} · 通根{chart.strength.roots}</span>
                 </div>
                 <div className="bars">
                   {(Object.keys(chart.strength.scores) as Array<keyof typeof chart.strength.scores>).map((el) => (
@@ -108,7 +108,8 @@ export function BaziPage() {
                     </div>
                   ))}
                 </div>
-                <p className="note">喜用 {chart.strength.favored.join('、')}。忌 {chart.strength.avoid.join('、')}。{chart.strength.note}</p>
+                <p className="note">{chart.strength.useful.map((item) => `${item.role}${item.element}：${item.reason}`).join(' ')}</p>
+                <p className="note">喜用 {chart.strength.favored.join('、')}。忌 {chart.strength.avoid.join('、')}。{chart.strength.bridge} {chart.strength.note}</p>
               </div>
               <div className="panel mt">
                 <div className="section-title">
@@ -130,7 +131,7 @@ export function BaziPage() {
                     <thead><tr><th>流年</th><th>岁</th><th>干支</th></tr></thead>
                     <tbody>
                       {current.liuNian.map((row) => (
-                        <tr key={row.year}><td>{row.year}</td><td>{row.age}</td><td className="serif">{row.ganZhi}</td></tr>
+                        <tr key={row.year} className={row.year === year ? 'is-now' : ''}><td>{row.year}</td><td>{row.age}</td><td className="serif">{row.ganZhi}</td></tr>
                       ))}
                     </tbody>
                   </table>

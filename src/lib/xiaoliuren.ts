@@ -33,7 +33,10 @@ export function readXiao(cast: ReturnType<typeof castXiao>): Reading {
         `月课${cast.month}，日课${cast.day}，时课${cast.hour}。以时课为落点。`,
         TEXT[focus].note,
       ]),
-      block('remedy', '化解与趋避', [TEXT[focus].act, '月课看起势，日课看过程，时课看当下这一步。']),
+      block('remedy', '化解与趋避', [
+        `为什么：时课落在${focus}，所以当下按这一课，不按月课改结论。怎么做：${TEXT[focus].act}`,
+        '月课看起势，日课看过程，时课看当下这一步。',
+      ]),
     ],
   };
 }

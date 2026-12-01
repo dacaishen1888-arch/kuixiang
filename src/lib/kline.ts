@@ -61,7 +61,7 @@ export function candlesOf(chart: BaziChart): Candle[] {
         high: clamp(Math.max(open, close) + Math.max(best, 0) / 3),
         low: clamp(Math.min(open, close) + Math.min(worst, 0) / 3),
         reason: `${flow.year} ${flow.ganZhi}。天干对日主为${god || '未定'}，记 ${ss}。日支与流支${isHalfSanhe(dayZhi, zhi) ? '半合' : isChong(dayZhi, zhi) ? '相冲' : '平常'}，记 ${bs}。干支合看，不把天干和地支拆成两年。`,
-        remedy: ss + bs >= 8 ? '这一年宜把一件已经开始的事做完。' : '这一年宜少做不能反悔的决定，账分开，合同留退路。',
+        remedy: `为什么：天干${god || '未定'}记 ${ss}，地支记 ${bs}。怎么做：${ss + bs >= 8 ? '把一件已经开始的事做完' : '少做不能反悔的决定，账分开，合同留退路'}。`,
       });
     }
   }

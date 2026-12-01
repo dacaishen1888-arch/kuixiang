@@ -46,6 +46,7 @@ export function readMatch(left: BirthInput, right: BirthInput): Reading {
         `四项合计 ${result.total}，记为「${result.label}」。分数只比较年支、日干、五行和纳音，不作成婚的判断。`,
       ]),
       block('remedy', '化解与趋避', [
+        `为什么：双方日主是${a.pillars[2]?.gan}${ea}与${b.pillars[2]?.gan}${eb}，合计 ${result.total}。怎么做：大事分开谈，各留一段自己的时间。`,
         result.parts.some((part) => part.detail.includes('冲') || part.detail.includes('刑') || part.detail.includes('害'))
           ? `冲、刑或害落在${result.parts.filter((part) => /冲|刑|害/.test(part.detail)).map((part) => part.name).join('、')}。相处时把分歧写成两个可选做法，不在同一晚决定钱和住处。各自保留一段不被打断的时间。`
           : '没有明显的冲、刑、害。仍不要把两个人的日程完全叠在一起，各留一段自己的时间。',

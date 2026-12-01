@@ -47,7 +47,7 @@ describe('解读规则', () => {
     const reading = readBazi(chart, 2026);
     const text = readingText(reading);
     expect(reading.blocks.map((item) => item.title)).toEqual([
-      '日主强弱', '喜用与忌神', '格局', '十神与柱位', '五行旺衰', '神煞', '性格', '事业', '财运', '婚姻', '健康', '当前大运与流年', '调候', '命宫与小限', '化解与趋避',
+      '一句话', '什么是四柱', '日主强弱', '喜用与忌神', '格局', '十神与柱位', '五行旺衰', '神煞', '纳音与空亡', '性格', '事业', '财运', '婚姻', '健康', '大运分步', '当前大运与流年', '流月与今日', '人生关键年份', '调候', '命宫与小限', '准确度', '化解与趋避',
     ]);
     expect(text).toContain('日主偏旺');
     expect(text).toContain('得令');
@@ -56,6 +56,10 @@ describe('解读规则', () => {
     expect(patternName(chart)).toBe('七杀格');
     expect(text).toContain('喜用');
     expect(text).toContain('2026');
+    expect(text).toContain('什么是四柱');
+    expect(text).toContain('通关');
+    expect(text).toContain('当前大运');
+    expect(text).toContain('纳音');
     expect(text).toContain('颜色可用');
     expect(text).toContain('不必另买法器');
     expect(text.endsWith('仅供文化参考')).toBe(true);
