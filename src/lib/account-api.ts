@@ -1,0 +1,515 @@
+import {
+  INVITE_INVITEE,
+  INVITE_INVITER,
+  INVITE_USES,
+  MAX_INVITES_PER_USER,
+  SKUS,
+  canSettlePayment,
+  cleanPassword,
+  cleanText,
+  isOfferingSpend,
+  maskName,
+  normalizeEmail,
+  normalizePhone,
+  skuById,
+  titleForSpend,
+} from './account-model.ts';
+import type { AccountStore, OrderRow, UserRow } from './account-store.ts';
+
+const COOKIE = 'kx_session';
+const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
+const WINDOW_MS = 15 * 60 * 1000;
+const MAX_ITERATIONS = 200_000;
+
+export type PublicUser = {
+  id: string;
+  displayName: string;
+  email: string | null;
+  phone: string | null;
+  balance: number;
+  offeringSpend: number;
+  title: string;
+};
+
+export type PaymentProof = { orderId: string; providerRef: string };
+
+/**
+ * 结账适配器。
+ * 本仓库只提供「未接通」实现：它不返回付款成功，也不改订单状态。
+ * 接上服务商时，在 Worker 入口换成会返回服务商托管收银台地址的实现。
+ * 入账只走验签后的 webhook，不走这个函数。
+ */
+export type PaymentCheckout = {
+  start(order: OrderRow): Promise<{ mode: 'unconfigured' } | { mode: 'redirect'; url: string }>;
+};
+
+export const unconfiguredCheckout: PaymentCheckout = {
+  async start() {
+    return { mode: 'unconfigured' };
+  },
+};
+
+export type AccountDeps = {
+  store: AccountStore;
+  pepper: string;
+  paymentSecret?: string;
+  now: () => number;
+  iterations: number;
+  checkout?: PaymentCheckout;
+};
+
+type JsonRecord = Record<string, unknown>;
+
+function json(body: unknown, status = 200, headers?: Headers): Response {
+  const next = new Headers(headers);
+  next.set('content-type', 'application/json; charset=utf-8');
+  next.set('cache-control', 'no-store');
+  return new Response(JSON.stringify(body), { status, headers: next });
+}
+
+function fail(error: string, message: string, status: number) {
+  return json({ error, message }, status);
+}
+
+async function sha256Hex(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return hex(new Uint8Array(digest));
+}
+
+function hex(bytes: Uint8Array): string {
+  return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function bytesFromHex(value: string): Uint8Array | null {
+  if (value.length % 2 !== 0 || !/^[0-9a-f]+$/i.test(value)) return null;
+  const out = new Uint8Array(value.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = Number.parseInt(value.slice(i * 2, i * 2 + 2), 16);
+  return out;
+}
+
+function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= (a[i] ?? 0) ^ (b[i] ?? 0);
+  return diff === 0;
+}
+
+async function pbkdf2(password: string, salt: Uint8Array, iterations: number): Promise<Uint8Array> {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', hash: 'SHA-256', salt: salt as BufferSource, iterations },
+    key,
+    256,
+  );
+  return new Uint8Array(bits);
+}
+
+export async function hashPassword(password: string, iterations: number): Promise<string> {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const hash = await pbkdf2(password, salt, iterations);
+  return `pbkdf2$${iterations}$${hex(salt)}$${hex(hash)}`;
+}
+
+export async function verifyPassword(password: string, stored: string): Promise<boolean> {
+  const [algo, iterText, saltHex, hashHex] = stored.split('$');
+  const iterations = Number(iterText);
+  if (algo !== 'pbkdf2' || !saltHex || !hashHex || !Number.isInteger(iterations) || iterations < 1 || iterations > MAX_ITERATIONS) return false;
+  const salt = bytesFromHex(saltHex);
+  const expected = bytesFromHex(hashHex);
+  if (!salt || !expected) return false;
+  const actual = await pbkdf2(password, salt, iterations);
+  return timingSafeEqual(actual, expected);
+}
+
+export async function signWebhook(secret: string, body: string): Promise<string> {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(body));
+  return hex(new Uint8Array(sig));
+}
+
+async function verifyWebhook(secret: string | undefined, signature: string | null, body: string): Promise<PaymentProof | null> {
+  if (!secret || !signature) return null;
+  const expectedHex = await signWebhook(secret, body);
+  const expected = bytesFromHex(expectedHex);
+  const actual = bytesFromHex(signature.trim().toLowerCase());
+  if (!expected || !actual || !timingSafeEqual(expected, actual)) return null;
+  try {
+    const parsed = JSON.parse(body) as unknown;
+    if (!parsed || typeof parsed !== 'object') return null;
+    const orderId = 'orderId' in parsed && typeof parsed.orderId === 'string' ? parsed.orderId : '';
+    const providerRef = 'providerRef' in parsed && typeof parsed.providerRef === 'string' ? parsed.providerRef.trim() : '';
+    if (!orderId || !providerRef) return null;
+    return { orderId, providerRef };
+  } catch {
+    return null;
+  }
+}
+
+function cookieValue(header: string | null): string | null {
+  if (!header) return null;
+  for (const part of header.split(';')) {
+    const [name, ...rest] = part.trim().split('=');
+    if (name === COOKIE) return rest.join('=');
+  }
+  return null;
+}
+
+function writeCookie(token: string, request: Request, maxAge: number): string {
+  const secure = new URL(request.url).protocol === 'https:';
+  const parts = [`${COOKIE}=${token}`, 'HttpOnly', 'Path=/', 'SameSite=Lax', `Max-Age=${maxAge}`];
+  if (secure) parts.push('Secure');
+  return parts.join('; ');
+}
+
+function sameOrigin(request: Request): boolean {
+  const origin = request.headers.get('origin');
+  if (!origin) return true;
+  try {
+    return new URL(origin).host === new URL(request.url).host;
+  } catch {
+    return false;
+  }
+}
+
+async function readJson(request: Request): Promise<{ ok: true; value: JsonRecord } | { ok: false; response: Response }> {
+  const type = request.headers.get('content-type') ?? '';
+  if (!type.includes('application/json')) return { ok: false, response: fail('invalid', '请用 JSON 提交。', 415) };
+  const raw = await request.text();
+  if (raw.length > 8000) return { ok: false, response: fail('invalid', '内容太长。', 400) };
+  try {
+    const value = JSON.parse(raw) as unknown;
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return { ok: false, response: fail('invalid', '格式不对。', 400) };
+    return { ok: true, value: value as JsonRecord };
+  } catch {
+    return { ok: false, response: fail('invalid', '格式不对。', 400) };
+  }
+}
+
+async function publicUser(store: AccountStore, user: UserRow): Promise<PublicUser> {
+  const [balance, offeringSpend] = await Promise.all([store.balanceOf(user.id), store.totalOfferingSpend(user.id)]);
+  return {
+    id: user.id,
+    displayName: user.displayName,
+    email: user.email,
+    phone: user.phone,
+    balance,
+    offeringSpend,
+    title: titleForSpend(offeringSpend),
+  };
+}
+
+async function currentUser(request: Request, deps: AccountDeps): Promise<UserRow | null> {
+  const raw = cookieValue(request.headers.get('cookie'));
+  if (!raw) return null;
+  const dot = raw.indexOf('.');
+  if (dot < 1) return null;
+  const id = raw.slice(0, dot);
+  const token = raw.slice(dot + 1);
+  const session = await deps.store.findSession(id, deps.now());
+  if (!session) return null;
+  const hash = await sha256Hex(`${deps.pepper}.${token}`);
+  const expected = bytesFromHex(session.tokenHash);
+  const actual = bytesFromHex(hash);
+  if (!expected || !actual || !timingSafeEqual(expected, actual)) return null;
+  return deps.store.findUserById(session.userId);
+}
+
+async function openSession(userId: string, request: Request, deps: AccountDeps): Promise<Headers> {
+  const id = crypto.randomUUID();
+  const token = hex(crypto.getRandomValues(new Uint8Array(32)));
+  const tokenHash = await sha256Hex(`${deps.pepper}.${token}`);
+  await deps.store.insertSession({ id, userId, tokenHash, expiresAt: deps.now() + SESSION_MS });
+  const headers = new Headers();
+  headers.append('set-cookie', writeCookie(`${id}.${token}`, request, SESSION_MS / 1000));
+  return headers;
+}
+
+function clientKey(request: Request, pepper: string, action: string): Promise<string> {
+  // 只取 Cloudflare 写入的地址做分桶。没有这枚头时共用 unknown，避免信任可伪造的转发头。
+  const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
+  return sha256Hex(`${pepper}|${action}|${ip}`);
+}
+
+function inviteCode(): string {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  return [...bytes].map((byte) => alphabet[byte % alphabet.length]).join('');
+}
+
+function logFailure(path: string, error: string) {
+  console.error(JSON.stringify({ message: 'account request failed', path, error }));
+}
+
+export async function handleAccountRequest(request: Request, deps: AccountDeps): Promise<Response> {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/+$/, '') || '/';
+  const method = request.method.toUpperCase();
+  if (!deps.pepper) return fail('unconfigured', '账户服务还没有配置会话密钥。排盘不受影响。', 503);
+
+  try {
+    if (method === 'POST' && !sameOrigin(request)) return fail('forbidden', '跨站提交已拒绝。', 403);
+
+    if (method === 'GET' && path === '/api/auth/session') {
+      const user = await currentUser(request, deps);
+      return json({ user: user ? await publicUser(deps.store, user) : null });
+    }
+
+    if (method === 'POST' && path === '/api/auth/register') return register(request, deps);
+    if (method === 'POST' && path === '/api/auth/login') return login(request, deps);
+    if (method === 'POST' && path === '/api/auth/logout') return logout(request, deps);
+    if (method === 'GET' && path === '/api/invites') return listInvites(request, deps);
+    if (method === 'POST' && path === '/api/invites') return createInvite(request, deps);
+    if (method === 'GET' && path === '/api/ledger') return ledger(request, deps);
+    if (method === 'GET' && path === '/api/leaderboard') return leaderboard(deps);
+    if (method === 'POST' && path === '/api/offerings') return createOffering(request, deps);
+    if (method === 'GET' && path === '/api/recharge/catalog') return catalog();
+    if (method === 'POST' && path === '/api/recharge/orders') return createOrder(request, deps);
+    if (method === 'GET' && path === '/api/recharge/orders') return listOrders(request, deps);
+    if (method === 'POST' && path === '/api/recharge/webhook') return webhook(request, deps);
+
+    const like = /^\/api\/offerings\/([0-9a-f-]{36})\/like$/.exec(path);
+    if (like && method === 'POST') return toggleLike(request, deps, like[1] ?? '');
+
+    return fail('not_found', '没有这个接口。', 404);
+  } catch (error) {
+    logFailure(path, error instanceof Error ? error.name : 'error');
+    return fail('error', '账户服务暂时没有完成这次请求。', 500);
+  }
+}
+
+async function register(request: Request, deps: AccountDeps): Promise<Response> {
+  const key = await clientKey(request, deps.pepper, 'register');
+  // 注册按地址限流，且新账户没有赠送象筹，避免批量注册刷榜。
+  if (!(await deps.store.rateLimit(key, 5, WINDOW_MS, deps.now()))) return fail('rate_limited', '注册太频繁，请稍后再试。', 429);
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+  const email = body.value.email == null || body.value.email === '' ? null : normalizeEmail(body.value.email);
+  const phone = body.value.phone == null || body.value.phone === '' ? null : normalizePhone(body.value.phone);
+  if (body.value.email && !email) return fail('invalid', '邮箱格式不对。', 400);
+  if (body.value.phone && !phone) return fail('invalid', '请填写 11 位大陆手机号。本站不发送短信验证码。', 400);
+  if (!email && !phone) return fail('invalid', '请填写邮箱或手机号。', 400);
+  const password = cleanPassword(body.value.password);
+  if (!password) return fail('invalid', '密码需要 8 到 72 位。', 400);
+  const displayName = cleanText(body.value.displayName, 16);
+  if (!displayName) return fail('invalid', '怎么称呼请写 1 到 16 个字。', 400);
+  const invite = typeof body.value.invite === 'string' ? body.value.invite.trim().toUpperCase() : '';
+  if (invite && !/^[A-Z0-9]{8}$/.test(invite)) return fail('invalid', '引介码是 8 位。', 400);
+
+  const user: UserRow = {
+    id: crypto.randomUUID(),
+    email,
+    phone,
+    passwordHash: await hashPassword(password, deps.iterations),
+    displayName,
+    createdAt: deps.now(),
+  };
+  const inserted = await deps.store.insertUser(user);
+  if (inserted === 'conflict') return fail('conflict', '这个邮箱或手机号已经注册。', 409);
+
+  let inviteStatus: 'none' | 'ok' | 'rejected' = 'none';
+  if (invite) {
+    const granted = await deps.store.grantInvite({
+      code: invite,
+      userId: user.id,
+      inviterDelta: INVITE_INVITER,
+      inviteeDelta: INVITE_INVITEE,
+      now: deps.now(),
+      inviterLedgerId: crypto.randomUUID(),
+      inviteeLedgerId: crypto.randomUUID(),
+    });
+    inviteStatus = granted;
+  }
+  const headers = await openSession(user.id, request, deps);
+  return json({ user: await publicUser(deps.store, user), invite: inviteStatus }, 201, headers);
+}
+
+async function login(request: Request, deps: AccountDeps): Promise<Response> {
+  const key = await clientKey(request, deps.pepper, 'login');
+  if (!(await deps.store.rateLimit(key, 20, WINDOW_MS, deps.now()))) return fail('rate_limited', '登录太频繁，请稍后再试。', 429);
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+  const loginId = typeof body.value.login === 'string' ? body.value.login.trim() : '';
+  const password = typeof body.value.password === 'string' ? body.value.password : '';
+  // 超长密码在散列前拒绝，避免占满 Worker 的 CPU 时间。
+  if (password.length > 72) return fail('unauthorized', '邮箱、手机号或密码不对。', 401);
+  const email = loginId.includes('@') ? normalizeEmail(loginId) : null;
+  const phone = loginId.includes('@') ? null : normalizePhone(loginId);
+  const user = email ? await deps.store.findUserByEmail(email) : phone ? await deps.store.findUserByPhone(phone) : null;
+  const matches = user ? await verifyPassword(password, user.passwordHash) : await verifyPassword(password || 'invalid-password', `pbkdf2$${deps.iterations}$${'00'.repeat(16)}$${'11'.repeat(32)}`);
+  if (!user || !matches) return fail('unauthorized', '邮箱、手机号或密码不对。', 401);
+  const headers = await openSession(user.id, request, deps);
+  return json({ user: await publicUser(deps.store, user) }, 200, headers);
+}
+
+async function logout(request: Request, deps: AccountDeps): Promise<Response> {
+  const raw = cookieValue(request.headers.get('cookie'));
+  if (raw) {
+    const id = raw.slice(0, raw.indexOf('.'));
+    if (id) await deps.store.deleteSession(id);
+  }
+  const headers = new Headers();
+  headers.append('set-cookie', writeCookie('', request, 0));
+  return json({ user: null }, 200, headers);
+}
+
+async function requireUser(request: Request, deps: AccountDeps): Promise<{ ok: true; user: UserRow } | { ok: false; response: Response }> {
+  const user = await currentUser(request, deps);
+  if (!user) return { ok: false, response: fail('unauthorized', '请先登录。', 401) };
+  return { ok: true, user };
+}
+
+async function listInvites(request: Request, deps: AccountDeps): Promise<Response> {
+  const auth = await requireUser(request, deps);
+  if (!auth.ok) return auth.response;
+  const invites = await deps.store.listInvites(auth.user.id);
+  return json({
+    invites: invites.map((item) => ({ code: item.code, usesLeft: item.usesLeft, createdAt: item.createdAt })),
+    max: MAX_INVITES_PER_USER,
+    uses: INVITE_USES,
+    invitee: INVITE_INVITEE,
+    inviter: INVITE_INVITER,
+  });
+}
+
+async function createInvite(request: Request, deps: AccountDeps): Promise<Response> {
+  const auth = await requireUser(request, deps);
+  if (!auth.ok) return auth.response;
+  const key = await clientKey(request, deps.pepper, 'invite');
+  if (!(await deps.store.rateLimit(`${key}:${auth.user.id}`, 10, WINDOW_MS, deps.now()))) return fail('rate_limited', '生成太频繁，请稍后再试。', 429);
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const code = inviteCode();
+    const created = await deps.store.insertInvite({
+      code,
+      inviterId: auth.user.id,
+      usesLeft: INVITE_USES,
+      createdAt: deps.now(),
+    }, MAX_INVITES_PER_USER);
+    if (created) return json({ code, usesLeft: INVITE_USES }, 201);
+  }
+  return fail('conflict', `每人最多 ${MAX_INVITES_PER_USER} 枚引介码。`, 409);
+}
+
+async function ledger(request: Request, deps: AccountDeps): Promise<Response> {
+  const auth = await requireUser(request, deps);
+  if (!auth.ok) return auth.response;
+  const entries = await deps.store.listLedger(auth.user.id, 30);
+  return json({ balance: await deps.store.balanceOf(auth.user.id), entries });
+}
+
+async function leaderboard(deps: AccountDeps): Promise<Response> {
+  const rows = await deps.store.listOfferings(50);
+  return json({
+    offerings: rows.map((row, index) => ({
+      id: row.id,
+      rank: index + 1,
+      name: maskName(row.displayName),
+      title: titleForSpend(row.totalSpend),
+      offeringTitle: row.title,
+      body: row.body,
+      spend: row.spend,
+      likes: row.likes,
+      createdAt: row.createdAt,
+    })),
+  });
+}
+
+async function createOffering(request: Request, deps: AccountDeps): Promise<Response> {
+  const auth = await requireUser(request, deps);
+  if (!auth.ok) return auth.response;
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+  const title = cleanText(body.value.title, 16);
+  const text = cleanText(body.value.body, 80);
+  const spend = typeof body.value.spend === 'number' ? body.value.spend : Number.NaN;
+  if (!title || !text) return fail('invalid', '标题 1 到 16 字，正文 1 到 80 字。', 400);
+  if (!isOfferingSpend(spend)) return fail('invalid', '请选择一档象筹。', 400);
+  const ok = await deps.store.createOffering({
+    ledgerId: crypto.randomUUID(),
+    offeringId: crypto.randomUUID(),
+    userId: auth.user.id,
+    title,
+    body: text,
+    spend,
+    now: deps.now(),
+  });
+  if (!ok) return fail('insufficient', '象筹不够，这次没有写上案，余额也没有变。', 402);
+  return json({ user: await publicUser(deps.store, auth.user) }, 201);
+}
+
+async function toggleLike(request: Request, deps: AccountDeps, offeringId: string): Promise<Response> {
+  const auth = await requireUser(request, deps);
+  if (!auth.ok) return auth.response;
+  const result = await deps.store.toggleLike(offeringId, auth.user.id);
+  if (!result) return fail('not_found', '没有这条献词。', 404);
+  return json(result);
+}
+
+function catalog(): Response {
+  return json({
+    checkout: 'unconfigured' as const,
+    note: '支付通道尚未接通。可以记下待支付订单，但象筹不会增加。',
+    skus: SKUS,
+  });
+}
+
+async function createOrder(request: Request, deps: AccountDeps): Promise<Response> {
+  const auth = await requireUser(request, deps);
+  if (!auth.ok) return auth.response;
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+  const sku = typeof body.value.sku === 'string' ? skuById(body.value.sku) : null;
+  if (!sku) return fail('invalid', '没有这一档。', 400);
+  const order: OrderRow = {
+    id: crypto.randomUUID(),
+    userId: auth.user.id,
+    sku: sku.id,
+    amountCents: sku.amountCents,
+    points: sku.points,
+    status: 'pending',
+    provider: null,
+    providerRef: null,
+    createdAt: deps.now(),
+  };
+  await deps.store.insertOrder(order);
+  const checkout = await (deps.checkout ?? unconfiguredCheckout).start(order);
+  console.log(JSON.stringify({ message: 'recharge order created', orderId: order.id, checkout: checkout.mode }));
+  return json({
+    order,
+    checkout,
+    user: await publicUser(deps.store, auth.user),
+    message: checkout.mode === 'redirect'
+      ? '正在前往服务商收银台。付清之前，象筹不会增加。'
+      : '订单已记下，状态是待支付。支付通道还没有接通，象筹不会增加。',
+  }, 201);
+}
+
+async function listOrders(request: Request, deps: AccountDeps): Promise<Response> {
+  const auth = await requireUser(request, deps);
+  if (!auth.ok) return auth.response;
+  return json({ orders: await deps.store.listOrders(auth.user.id) });
+}
+
+async function webhook(request: Request, deps: AccountDeps): Promise<Response> {
+  // 浏览器页面不能调用这里。没有密钥就整段拒绝，避免把待支付误标成已支付。
+  if (!deps.paymentSecret) {
+    logFailure('/api/recharge/webhook', 'payment_unconfigured');
+    return fail('payment_unconfigured', '支付通道尚未接通，订单保持待支付。', 501);
+  }
+  const raw = await request.text();
+  if (raw.length > 8000) return fail('invalid', '内容太长。', 400);
+  const proof = await verifyWebhook(deps.paymentSecret, request.headers.get('x-kuixiang-signature'), raw);
+  if (!proof) return fail('unauthorized', '支付通知验签没有通过。', 401);
+  const order = await deps.store.findOrder(proof.orderId);
+  if (!order || order.id !== proof.orderId) return fail('not_found', '没有这张订单。', 404);
+  if (!canSettlePayment({ secretConfigured: true, proof, orderStatus: order.status })) {
+    return json({ status: order.status, credited: false });
+  }
+  const settled = await deps.store.settleOrder({
+    orderId: order.id,
+    providerRef: proof.providerRef,
+    ledgerId: crypto.randomUUID(),
+    now: deps.now(),
+  });
+  console.log(JSON.stringify({ message: 'payment webhook', orderId: order.id, settled }));
+  return json({ status: settled === 'settled' ? 'paid' : order.status, credited: settled === 'settled' });
+}

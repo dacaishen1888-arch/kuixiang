@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import puppeteer from 'puppeteer-core';
 
 const chrome = ['/usr/local/bin/google-chrome', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'].find((path) => existsSync(path));
-const pages = ['desk', 'bazi', 'ziwei', 'astro', 'match', 'kline', 'liuyao', 'meihua', 'qimen', 'liuren', 'xiaoliuren', 'lots', 'tarot', 'lenormand', 'dreams', 'almanac', 'zheri', 'fengshui', 'naming', 'lantern', 'quiet'];
+const pages = ['desk', 'bazi', 'ziwei', 'astro', 'match', 'kline', 'liuyao', 'meihua', 'qimen', 'liuren', 'xiaoliuren', 'lots', 'tarot', 'lenormand', 'dreams', 'almanac', 'zheri', 'fengshui', 'naming', 'lantern', 'quiet', 'account', 'invite', 'recharge', 'offering'];
 
 async function waitFor(url: string) {
   for (let i = 0; i < 40; i++) {
@@ -81,15 +81,22 @@ describe('390 像素没有横向溢出', () => {
         await page.goto('http://127.0.0.1:47329/#desk', { waitUntil: 'networkidle0' });
         const desk = await page.evaluate(() => {
           const brand = document.querySelector('.brand')?.getBoundingClientRect();
+          const account = document.querySelector('.account-chip')?.getBoundingClientRect();
+          const title = document.querySelector('.hero-title')?.getBoundingClientRect();
+          const overlap = Boolean(brand && account && brand.left < account.right && account.left < brand.right && brand.top < account.bottom && account.top < brand.bottom);
           return {
             center: brand ? Math.abs((brand.left + brand.right) / 2 - window.innerWidth / 2) : 999,
             mega: Boolean(document.querySelector('.mega')),
             wall: Boolean(document.querySelector('.home-groups, .mobile-tools')),
             foot: document.querySelector('.site-foot')?.textContent ?? '',
             hero: document.querySelector('.hero')?.textContent ?? '',
+            heroTop: title?.top ?? 999,
+            overlap,
           };
         });
         expect(desk.center).toBeLessThan(48);
+        expect(desk.heroTop).toBeLessThan(220);
+        expect(desk.overlap).toBe(false);
         expect(desk.mega).toBe(false);
         expect(desk.wall).toBe(false);
         expect(desk.foot).toContain('本地推算 · 数据不上传');

@@ -3,7 +3,8 @@ export type PageId =
   | 'liuyao' | 'meihua' | 'qimen' | 'liuren' | 'xiaoliuren'
   | 'lots' | 'tarot' | 'lenormand' | 'dreams'
   | 'almanac' | 'zheri' | 'fengshui' | 'naming'
-  | 'about' | 'contact' | 'faq' | 'guide' | 'sitemap' | 'terms' | 'privacy' | 'method' | 'lantern' | 'quiet';
+  | 'about' | 'contact' | 'faq' | 'guide' | 'sitemap' | 'terms' | 'privacy' | 'method' | 'lantern' | 'quiet'
+  | 'account' | 'invite' | 'recharge' | 'offering';
 
 export type NavItem = { id: PageId; label: string; blurb: string; answers: string };
 export type GroupSlug = 'mingli' | 'zhanbu' | 'qianpai' | 'tangwu';
@@ -92,7 +93,13 @@ export const PAGE_TITLE: Record<PageId, string> = {
   method: '玄算说明',
   lantern: '点灯',
   quiet: '静心',
+  account: '账户',
+  invite: '引介',
+  recharge: '象筹',
+  offering: '献案',
 };
+
+export const ACCOUNT_PAGES = ['account', 'invite', 'recharge', 'offering'] as const satisfies readonly PageId[];
 
 export const ALL_PAGES: PageId[] = GROUPS.flatMap((group) => group.items.map((item) => item.id));
 
@@ -126,7 +133,20 @@ export function readRoute(raw: string): RouteId {
   if (id === 'zen') return 'quiet';
   const slug = /^group\/(mingli|zhanbu|qianpai|tangwu)$/.exec(id)?.[1];
   if (slug) return `group-${slug}` as GroupRoute;
-  return (['desk', ...ALL_PAGES, ...INFO_PAGES] as string[]).includes(id) ? id as PageId : 'unknown';
+  return (['desk', ...ALL_PAGES, ...INFO_PAGES, ...ACCOUNT_PAGES] as string[]).includes(id) ? id as PageId : 'unknown';
+}
+
+export function knownPaths(): string[] {
+  const routes: RouteId[] = [
+    ...ALL_PAGES,
+    ...INFO_PAGES,
+    ...ACCOUNT_PAGES,
+    'group-mingli',
+    'group-zhanbu',
+    'group-qianpai',
+    'group-tangwu',
+  ];
+  return [...new Set([...routes.map(routePath), '/zodiac', '/zen'])].filter((path) => path !== '/' && path !== '/404');
 }
 
 export function isGroupRoute(route: RouteId): route is GroupRoute {

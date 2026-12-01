@@ -5,6 +5,7 @@ import { GroupPage } from './pages/GroupPage.tsx';
 import { ContactPage, FaqPage, NotFoundPage, ProsePage, SitemapPage } from './pages/InfoPages.tsx';
 import { readRoute, routePath, type RouteId } from './components/nav-data.ts';
 import { applySeo } from './lib/seo.ts';
+import { AccountProvider } from './account.tsx';
 import { ProfileProvider } from './state.tsx';
 
 const BaziPage = lazy(() => import('./pages/BaziPage.tsx').then((m) => ({ default: m.BaziPage })));
@@ -27,6 +28,10 @@ const LenoPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ defa
 const AstroPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.AstroPage })));
 const ZheriPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.ZheriPage })));
 const KlinePage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.KlinePage })));
+const AccountPage = lazy(() => import('./pages/MemberPages.tsx').then((m) => ({ default: m.AccountPage })));
+const InvitePage = lazy(() => import('./pages/MemberPages.tsx').then((m) => ({ default: m.InvitePage })));
+const RechargePage = lazy(() => import('./pages/MemberPages.tsx').then((m) => ({ default: m.RechargePage })));
+const OfferingPage = lazy(() => import('./pages/MemberPages.tsx').then((m) => ({ default: m.OfferingPage })));
 
 function bootRoute(): RouteId {
   const hash = window.location.hash;
@@ -65,6 +70,7 @@ export default function App() {
   const feature = page.startsWith('group-') ? null : page;
   return (
     <ProfileProvider>
+      <AccountProvider>
       <Shell page={page} go={go}>
         <Suspense fallback={<p className="note">正在打开这一页…</p>}>
           {page === 'desk' && <DeskPage go={go} />}
@@ -97,9 +103,14 @@ export default function App() {
           {feature === 'faq' && <FaqPage />}
           {feature === 'contact' && <ContactPage />}
           {feature === 'sitemap' && <SitemapPage go={go} />}
+          {feature === 'account' && <AccountPage go={go} />}
+          {feature === 'invite' && <InvitePage />}
+          {feature === 'recharge' && <RechargePage />}
+          {feature === 'offering' && <OfferingPage />}
           {feature === 'unknown' && <NotFoundPage go={go} />}
         </Suspense>
       </Shell>
+      </AccountProvider>
     </ProfileProvider>
   );
 }

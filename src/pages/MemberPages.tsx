@@ -1,0 +1,405 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { useAccount } from '../account.tsx';
+import { copyText } from '../lib/clipboard.ts';
+import { accountRequest, type AccountUser } from '../lib/account-client.ts';
+import { formatYuan, OFFERING_SPENDS, SKUS, type OfferingSpend } from '../lib/account-model.ts';
+import type { RouteId } from '../components/nav-data.ts';
+
+function Callout({ children }: { children: string }) {
+  return <p className="callout">{children}</p>;
+}
+
+function useInviteParam(): string {
+  const [code] = useState(() => new URLSearchParams(window.location.search).get('invite')?.toUpperCase() ?? '');
+  return code;
+}
+
+export function AccountPage({ go }: { go: (id: RouteId) => void }) {
+  const { phase, user, message, refresh } = useAccount();
+  const invite = useInviteParam();
+  const [mode, setMode] = useState<'login' | 'register'>(invite ? 'register' : 'login');
+  const [login, setLogin] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [code, setCode] = useState(invite);
+  const [error, setError] = useState('');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const blocked = phase === 'unconfigured' || phase === 'loading';
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setError('');
+    setNote('');
+    setBusy(true);
+    const result = mode === 'login'
+      ? await accountRequest<{ user: AccountUser }>('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ login, password }),
+      })
+      : await accountRequest<{ user: AccountUser; invite: string }>('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ email, phone, password, displayName, invite: code }),
+      });
+    setBusy(false);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    if (mode === 'register' && 'invite' in result.data && result.data.invite === 'rejected') {
+      setNote('账户已建好。引介码没有兑上，象筹没有增加。');
+    }
+    await refresh();
+  }
+
+  async function logout() {
+    await accountRequest('/api/auth/logout', { method: 'POST', body: '{}' });
+    await refresh();
+  }
+
+  return (
+    <div className="member">
+      <p className="lede">排盘仍在这台浏览器里完成。账户只保存登录名、象筹流水和献词，不接收出生时间。</p>
+      {phase === 'unconfigured' && <Callout>{message || '账户服务还没有接通。排盘不受影响。'}</Callout>}
+      {user ? (
+        <section className="panel account-home">
+          <div className="account-balance">
+            <span>象筹</span>
+            <b className="serif">{user.balance}</b>
+            <em>{user.title}</em>
+          </div>
+          <div>
+            <h2 className="serif">{user.displayName}</h2>
+            <p className="note">{user.email || '未留邮箱'} · {user.phone || '未留手机号'}</p>
+            <p className="note">献案已花 {user.offeringSpend} 象筹。手机号不发短信，只当作登录名。</p>
+            <div className="actions">
+              <button className="btn" type="button" onClick={() => go('offering')}>去献案</button>
+              <button className="btn line" type="button" onClick={() => go('invite')}>引介</button>
+              <button className="btn line" type="button" onClick={() => go('recharge')}>象筹</button>
+              <button className="btn ghost" type="button" onClick={() => void logout()}>退出</button>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <form className="panel auth-card" onSubmit={(event) => void submit(event)}>
+          <div className="segmented" role="tablist" aria-label="登录或注册">
+            <button type="button" className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>登录</button>
+            <button type="button" className={mode === 'register' ? 'on' : ''} onClick={() => setMode('register')}>注册</button>
+          </div>
+          {mode === 'login' ? (
+            <label className="field">邮箱或手机号
+              <input value={login} onChange={(event) => setLogin(event.target.value)} autoComplete="username" inputMode="email" />
+            </label>
+          ) : (
+            <>
+              <label className="field">怎么称呼
+                <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} autoComplete="nickname" maxLength={16} />
+              </label>
+              <div className="form-grid">
+                <label className="field">邮箱
+                  <input value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" inputMode="email" />
+                </label>
+                <label className="field">手机号
+                  <input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="numeric" placeholder="选填" />
+                </label>
+              </div>
+              <label className="field">引介码
+                <input value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} autoComplete="off" maxLength={8} placeholder="没有可以留空" />
+              </label>
+            </>
+          )}
+          <label className="field">密码
+            <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
+          </label>
+          {error && <p className="field-error">{error}</p>}
+          {note && <p className="note">{note}</p>}
+          <button className="btn" type="submit" disabled={blocked || busy || password.length < 8}>
+            {phase === 'unconfigured' ? '服务未接通' : busy ? '正在提交' : mode === 'login' ? '登录' : '注册'}
+          </button>
+          <p className="note">密码至少 8 位。注册不赠送象筹。短信验证还没有接上。</p>
+        </form>
+      )}
+    </div>
+  );
+}
+
+type InviteItem = { code: string; usesLeft: number; createdAt: number };
+
+export function InvitePage() {
+  const { phase, user, message } = useAccount();
+  const [invites, setInvites] = useState<InviteItem[]>([]);
+  const [error, setError] = useState('');
+  const [copied, setCopied] = useState('');
+
+  async function load() {
+    const result = await accountRequest<{ invites: InviteItem[] }>('/api/invites');
+    if (result.ok) setInvites(result.data.invites);
+  }
+
+  useEffect(() => {
+    if (user) void load();
+  }, [user]);
+
+  async function create() {
+    setError('');
+    const result = await accountRequest<{ code: string }>('/api/invites', { method: 'POST', body: '{}' });
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    await load();
+  }
+
+  async function copy(code: string) {
+    const link = `${window.location.origin}/account?invite=${code}`;
+    await copyText(link);
+    setCopied(code);
+  }
+
+  return (
+    <div className="member">
+      <p className="lede">一枚引介码最多给 5 个新账户用。新账户得 30 象筹，你得 15。每人只能兑现一次，也不能用自己的码。</p>
+      {phase === 'unconfigured' && <Callout>{message || '账户服务还没有接通。'}</Callout>}
+      {!user && phase !== 'loading' && <Callout>登录之后才能生成引介码。</Callout>}
+      <section className="panel">
+        <div className="section-title">
+          <h2 className="serif">我的引介码</h2>
+          <button className="btn" type="button" onClick={() => void create()} disabled={!user || phase === 'unconfigured'}>生成</button>
+        </div>
+        {error && <p className="field-error">{error}</p>}
+        {invites.length === 0 ? (
+          <div className="empty-state">
+            <span className="desk-mark" aria-hidden="true" />
+            <p>还没有引介码。每人最多三枚。</p>
+          </div>
+        ) : (
+          <ul className="invite-list">
+            {invites.map((item) => (
+              <li key={item.code}>
+                <b className="serif">{item.code}</b>
+                <span>还可用 {item.usesLeft} 次</span>
+                <button className="btn line" type="button" onClick={() => void copy(item.code)}>{copied === item.code ? '已复制' : '复制链接'}</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
+
+type OrderItem = {
+  id: string;
+  sku: string;
+  amountCents: number;
+  points: number;
+  status: 'pending' | 'paid' | 'cancelled';
+  createdAt: number;
+};
+
+const STATUS_LABEL = { pending: '待支付', paid: '已入账', cancelled: '已取消' };
+
+export function RechargePage() {
+  const { phase, user, message, refresh } = useAccount();
+  const [orders, setOrders] = useState<OrderItem[]>([]);
+  const [notice, setNotice] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState<string>('');
+
+  async function load() {
+    const result = await accountRequest<{ orders: OrderItem[] }>('/api/recharge/orders');
+    if (result.ok) setOrders(result.data.orders);
+  }
+
+  useEffect(() => {
+    if (user) void load();
+  }, [user]);
+
+  async function order(sku: string) {
+    setError('');
+    setNotice('');
+    setBusy(sku);
+    const result = await accountRequest<{ message: string; order: OrderItem; checkout: { mode: string; url?: string } }>('/api/recharge/orders', {
+      method: 'POST',
+      body: JSON.stringify({ sku }),
+    });
+    setBusy('');
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    if (result.data.checkout.mode === 'redirect' && result.data.checkout.url) {
+      window.location.assign(result.data.checkout.url);
+      return;
+    }
+    setNotice(result.data.message);
+    await refresh();
+    await load();
+  }
+
+  return (
+    <div className="member">
+      <p className="lede">象筹只用于献案。这里的价格是价目，不是已经收到的款项。</p>
+      <Callout>{phase === 'unconfigured' ? (message || '账户服务还没有接通，现在不能下单。') : '支付通道尚未接通。订单会停在待支付，象筹不会增加。'}</Callout>
+      {error && <p className="field-error">{error}</p>}
+      {notice && <p className="note">{notice}</p>}
+      <div className="sku-grid">
+        {SKUS.map((sku) => (
+          <article key={sku.id} className="panel sku">
+            <h2 className="serif">{sku.name}</h2>
+            <b>{formatYuan(sku.amountCents)}</b>
+            <p>{sku.points} 象筹</p>
+            <p className="note">{sku.note}</p>
+            <button className="btn" type="button" disabled={!user || phase === 'unconfigured' || busy === sku.id} onClick={() => void order(sku.id)}>
+              {busy === sku.id ? '正在记下' : '记下待支付订单'}
+            </button>
+          </article>
+        ))}
+      </div>
+      <section className="panel">
+        <h2 className="serif">订单</h2>
+        {orders.length === 0 ? (
+          <div className="empty-state">
+            <span className="desk-mark" aria-hidden="true" />
+            <p>{user ? '还没有订单。' : '登录后才能看到自己的订单。'}</p>
+          </div>
+        ) : (
+          <ul className="order-list">
+            {orders.map((item) => (
+              <li key={item.id}>
+                <b>{SKUS.find((sku) => sku.id === item.sku)?.name ?? item.sku}</b>
+                <span>{formatYuan(item.amountCents)} · {item.points} 象筹</span>
+                <em className={item.status === 'paid' ? 'is-paid' : ''}>{STATUS_LABEL[item.status]}</em>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
+
+type BoardRow = {
+  id: string;
+  rank: number;
+  name: string;
+  title: string;
+  offeringTitle: string;
+  body: string;
+  spend: number;
+  likes: number;
+};
+
+export function OfferingPage() {
+  const { phase, user, message, refresh } = useAccount();
+  const [rows, setRows] = useState<BoardRow[] | null>(null);
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+  const [spend, setSpend] = useState<OfferingSpend>(8);
+  const [error, setError] = useState('');
+  const [offline, setOffline] = useState('');
+
+  async function load() {
+    const result = await accountRequest<{ offerings: BoardRow[] }>('/api/leaderboard');
+    if (!result.ok) {
+      setRows([]);
+      setOffline(result.message);
+      return;
+    }
+    setOffline('');
+    setRows(result.data.offerings);
+  }
+
+  useEffect(() => { void load(); }, []);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setError('');
+    const result = await accountRequest('/api/offerings', {
+      method: 'POST',
+      body: JSON.stringify({ title, body, spend }),
+    });
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    setTitle('');
+    setBody('');
+    await refresh();
+    await load();
+  }
+
+  async function like(id: string) {
+    const result = await accountRequest(`/api/offerings/${id}/like`, { method: 'POST', body: '{}' });
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    await load();
+  }
+
+  return (
+    <div className="member offering-page">
+      <p className="lede">献案按这一条花掉的象筹排列。名字打码，称号看累计花费。不寄物品，也不提供符咒。</p>
+      {(phase === 'unconfigured' || offline) && <Callout>{offline || message || '榜单还读不到。排盘不受影响。'}</Callout>}
+      <div className="offering-layout">
+        <form className="panel" onSubmit={(event) => void submit(event)}>
+          <h2 className="serif">写一条</h2>
+          <label className="field">标题
+            <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={16} />
+          </label>
+          <label className="field">祝愿
+            <textarea value={body} onChange={(event) => setBody(event.target.value)} maxLength={80} rows={4} />
+          </label>
+          <fieldset className="spend-picks">
+            <legend>花费</legend>
+            {OFFERING_SPENDS.map((amount) => (
+              <label key={amount} className={spend === amount ? 'on' : ''}>
+                <input type="radio" name="spend" checked={spend === amount} onChange={() => setSpend(amount)} />
+                {amount} 象筹
+              </label>
+            ))}
+          </fieldset>
+          {error && <p className="field-error">{error}</p>}
+          <button className="btn" type="submit" disabled={!user || phase === 'unconfigured'}>
+            {user ? `用 ${spend} 象筹写下` : '请先登录'}
+          </button>
+          {user && <p className="note">当前 {user.balance} 象筹。不够就不会写上，余额也不变。</p>}
+        </form>
+        <section className="panel">
+          <h2 className="serif">案上</h2>
+          {rows == null ? <p className="note">正在读取…</p> : offline ? (
+            <div className="empty-state">
+              <span className="desk-mark" aria-hidden="true" />
+              <p>榜单还读不到。接通账户服务之后，这里按花费排列。</p>
+            </div>
+          ) : rows.length === 0 ? (
+            <div className="empty-state">
+              <span className="desk-mark" aria-hidden="true" />
+              <p>案上还没有献词。</p>
+            </div>
+          ) : (
+            <ol className="board">
+              {rows.map((row) => (
+                <li key={row.id} className="board-row">
+                  <b className="rank">{row.rank}</b>
+                  <div>
+                    <strong className="serif">{row.offeringTitle}</strong>
+                    <p>{row.body}</p>
+                    <span className="note">{row.name} · {row.title}</span>
+                  </div>
+                  <div className="board-meta">
+                    <span>{row.spend}</span>
+                    <button className="btn ghost" type="button" onClick={() => void like(row.id)}>赞 {row.likes}</button>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
