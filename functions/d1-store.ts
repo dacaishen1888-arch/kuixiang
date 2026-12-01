@@ -354,6 +354,10 @@ export function createD1Store(db: D1Database): AccountStore {
       ).bind(userId, day, userId, day).run();
       return changes(result) > 0 ? 'ok' : 'already';
     },
+    async hasCheckin(userId, day) {
+      const row = await db.prepare(`SELECT 1 AS ok FROM checkins WHERE user_id = ? AND day = ?`).bind(userId, day).first<{ ok: number }>();
+      return Boolean(row);
+    },
     async addEntitlement(userId, kind, delta) {
       await db.prepare(`
         INSERT INTO entitlements (user_id, kind, balance) VALUES (?, ?, ?)

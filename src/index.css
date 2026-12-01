@@ -1392,8 +1392,9 @@ fieldset.panel { border: 1px solid var(--line); }
   gap: 10px;
   min-width: 0;
   max-width: 100%;
+  position: relative;
   min-height: 52px;
-  padding: 6px 14px 6px 10px;
+  padding: 6px 8px 6px 10px;
   border: 1px solid rgba(228, 210, 168, 0.55);
   border-radius: 12px;
   background: rgba(16, 6, 18, 0.35);
@@ -1411,9 +1412,61 @@ fieldset.panel { border: 1px solid var(--line); }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.today-open {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
 .today-copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; gap: 2px; }
 .today-copy b { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; line-height: 1.2; color: var(--gold-2); }
 .today-copy small { font-size: 12px; line-height: 1.2; color: var(--muted); letter-spacing: 0.02em; white-space: nowrap; }
+.today-seal {
+  appearance: none;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--gold);
+  border-radius: 5px;
+  background: linear-gradient(165deg, #6e2b50, #3a152c);
+  color: var(--gold-2);
+  font-family: "KX Serif", "Songti SC", serif;
+  font-size: 15px;
+  line-height: 1;
+}
+.today-seal.is-done {
+  background: #2a1222;
+  color: var(--gold);
+  box-shadow: inset 0 0 0 1px rgba(228, 210, 168, 0.5);
+}
+.today-seal:disabled { opacity: 0.55; }
+.today-seal-note {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  top: calc(100% + 8px);
+  width: max-content;
+  max-width: min(240px, calc(100vw - 32px));
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(228, 210, 168, 0.45);
+  border-radius: 8px;
+  background: rgba(16, 6, 18, 0.96);
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+}
 @media (max-width: 1280px) {
   .group-btn { padding: 0 10px; }
 }
@@ -1540,14 +1593,16 @@ fieldset.panel { border: 1px solid var(--line); }
     max-width: calc(100% - 4px);
     height: 44px;
     min-height: 44px;
-    padding: 0 10px 0 8px;
-    gap: 6px;
+    padding: 0 4px 0 6px;
+    gap: 4px;
     border-radius: 10px;
   }
+  .today-open { gap: 4px; min-height: 44px; }
+  .today-seal { width: 24px; height: 24px; font-size: 13px; }
   .today-entry .today-copy { display: flex; min-width: 0; }
   .today-entry .today-copy small { display: none; }
-  .today-entry .today-copy b { font-size: 13px; letter-spacing: 0.04em; overflow: hidden; text-overflow: ellipsis; }
-  .today-icon { width: 18px; height: 18px; }
+  .today-entry .today-copy b { font-size: 12px; letter-spacing: 0; white-space: nowrap; }
+  .today-icon { width: 16px; height: 16px; }
   .center-nav { gap: 0; }
   .case-mobile { display: inline-flex; }
   .group-grid { grid-template-columns: 1fr 1fr; }

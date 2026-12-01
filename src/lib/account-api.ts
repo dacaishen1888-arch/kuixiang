@@ -256,7 +256,9 @@ export async function handleAccountRequest(request: Request, deps: AccountDeps):
 
     if (method === 'GET' && path === '/api/auth/session') {
       const user = await currentUser(request, deps);
-      return json({ user: user ? await publicUser(deps.store, user) : null });
+      if (!user) return json({ user: null, checkedInToday: false });
+      const checkedInToday = await deps.store.hasCheckin(user.id, shanghaiDate(deps.now()));
+      return json({ user: await publicUser(deps.store, user), checkedInToday });
     }
 
     if (method === 'POST' && path === '/api/auth/register') return register(request, deps);

@@ -39,13 +39,13 @@ export async function accountRequest<T>(path: string, init?: RequestInit): Promi
   }
 }
 
-export async function fetchSession(): Promise<{ phase: Exclude<ServicePhase, 'loading'>; user: AccountUser | null; message: string }> {
-  const result = await accountRequest<{ user: AccountUser | null }>('/api/auth/session');
+export async function fetchSession(): Promise<{ phase: Exclude<ServicePhase, 'loading'>; user: AccountUser | null; message: string; checkedInToday: boolean }> {
+  const result = await accountRequest<{ user: AccountUser | null; checkedInToday?: boolean }>('/api/auth/session');
   if (!result.ok) {
-    if (result.status === 401) return { phase: 'guest', user: null, message: '' };
-    return { phase: 'unconfigured', user: null, message: result.message };
+    if (result.status === 401) return { phase: 'guest', user: null, message: '', checkedInToday: false };
+    return { phase: 'unconfigured', user: null, message: result.message, checkedInToday: false };
   }
   return result.data.user
-    ? { phase: 'user', user: result.data.user, message: '' }
-    : { phase: 'guest', user: null, message: '' };
+    ? { phase: 'user', user: result.data.user, message: '', checkedInToday: result.data.checkedInToday === true }
+    : { phase: 'guest', user: null, message: '', checkedInToday: false };
 }
