@@ -221,6 +221,7 @@ function luckLines(chart: BaziChart, year: number): string[] {
     flow
       ? `${year}流年${flow.ganZhi}，天干是${flowGod || '未定'}。流年只改这一年的主题，不改原局的旺衰。`
       : `${year}的流年未列入这步大运。`,
+    '为什么：大运管这一步的十年，流年只改这一年。怎么做：先按大运的十神定主题，再按流年决定这一年做不做。',
   ];
 }
 
@@ -287,16 +288,22 @@ export function readBazi(chart: BaziChart, year = new Date().getFullYear()): Rea
       block('pattern', '格局', [
         `月柱${chart.pillars[1]?.ganZhi ?? ''}。月干若是官、杀、印、食伤或财，即以月干定格；月干若是比劫，则改用月支本气。本盘取${pattern}。`,
         '格局只说明月令最显眼的十神，不代替旺衰，也不保证应验某一件事。',
+        `为什么：月柱${chart.pillars[1]?.ganZhi ?? ''}最显眼的十神是${pattern.replace('格', '')}。怎么做：按这个十神安排一种职责，不把格局当成应验的保证。`,
       ]),
       block('gods', '十神与柱位', [
         '十神是日主和其他天干的关系：同我为比劫，我生为食伤，我克为财，克我为官杀，生我为印。正与偏只差阴阳是否相同。',
+        '为什么：每一柱的天干和藏干都相对日主取十神。怎么做：年柱看长辈与早年，月柱看事业环境，日柱看自己和配偶，时柱看晚年和子女。',
         ...placesOf(chart),
       ]),
       block('elements', '五行旺衰', elementLines(chart)),
-      block('sha', '神煞', sha),
+      block('sha', '神煞', [
+        ...sha,
+        '为什么：神煞按日干或月令落到某一柱。怎么做：只把它当成那一柱的提醒，不单独下断。',
+      ]),
       block('nayin', '纳音与空亡', [
         ...chart.pillars.map((pillar) => `${pillar.label}${pillar.ganZhi}，纳音${pillar.naYin}，空亡${pillar.xunKong}。`),
         `日柱空亡是${chart.dayXunKong}。空亡不是消失，是那一支的事少依赖口头承诺，宜写成文字。`,
+        '为什么：纳音是干支的旧名，空亡是旬中没有的地支。怎么做：空亡所在的事写成文字再答应，不靠口头。',
       ]),
       block('nature', '性格', domain(chart, '性格')),
       block('work', '事业', domain(chart, '事业')),
@@ -310,7 +317,10 @@ export function readBazi(chart: BaziChart, year = new Date().getFullYear()): Rea
         todayLine(s.dayMaster),
         '流月只改当月的节奏，不改原局旺衰。今日运势按今天的日干对日主的十神来安排一件事。',
       ]),
-      block('years', '人生关键年份', keyYears(chart, chart.pillars[2]?.zhi ?? '')),
+      block('years', '人生关键年份', [
+        ...keyYears(chart, chart.pillars[2]?.zhi ?? ''),
+        '为什么：这些年份的地支冲日支或与日支半合。怎么做：冲的年份少做不能反悔的决定，半合的年份把一件事做完。',
+      ]),
       block('climate', '调候', [
         `日干${s.dayMaster}，月令${chart.pillars[1]?.zhi ?? ''}。穷通宝典取：${qiongtong(s.dayMaster, chart.pillars[1]?.zhi ?? '')}。`,
         '调候看月令寒暖燥湿需要的字，和旺衰的喜用可以不同。两者一致时更有把握，不一致就写不确定，不硬合成一个神。',

@@ -78,7 +78,7 @@ export function LogoMark({ size = 64, spin = false }: { size?: number; spin?: bo
         ))}
         <circle cx="64" cy="64" r="16" strokeWidth="0.8" />
         <path d="M64 49.2a6.8 6.8 0 0 1 0 13.6 6.8 6.8 0 0 0 0 13.6 14.8 14.8 0 0 1 0-27.2z" fill={`url(#${gold})`} stroke="none" opacity="0.92" />
-        <circle cx="64" cy="56" r="1.5" fill="#10201b" stroke="none" />
+        <circle cx="64" cy="56" r="1.5" fill="#140810" stroke="none" />
         <circle cx="64" cy="72" r="1.5" fill="#f4efe4" stroke="none" />
         <circle cx="64" cy="64" r="2.1" fill="#c45c48" stroke="none" />
       </g>

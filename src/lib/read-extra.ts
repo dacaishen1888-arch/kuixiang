@@ -83,6 +83,7 @@ export function readHouse(house: HouseChart, gua: MingGua | null): Reading {
         `少停留的方位：${bad.map((item) => `${item.direction}${item.star}`).join('、')}。`,
       ]),
       block('remedy', '化解与趋避', [
+        `为什么：坐${house.mountain.name}向${house.facing.name}定出${house.trigram}宅，吉凶星落在固定方位。怎么做：多停留在${good[0]?.direction ?? '吉方'}，少在凶方做决定。`,
         ...house.directions.map((item) => `${item.direction}${item.star}：${FIX[item.star] ?? '按吉凶决定停留时间。'}`),
         '调整只用摆设、颜色和动线，不购买法器，也不改承重墙。',
       ]),
@@ -108,7 +109,7 @@ export function readNaming(advice: NameAdvice, score: NameScore | null): Reading
       ]),
       block('name', '这个名字', given),
       block('remedy', '化解与趋避', [
-        `日常先用喜用${advice.favored.join('、')}的颜色和材质，名字只是其中一个提醒。`,
+        `为什么：日主${advice.dayMaster}取喜用${advice.favored.join('、')}。怎么做：名字里尽量有这些五行，日常也用对应的颜色，不必反复改名。`,
         score && score.ge.some((item) => item.level === '凶')
           ? '五格里有凶数。若仍想用这个名字，就不要按凶格那一项去放大承诺，换一个笔画五行不同的字再比一次。'
           : '没有必须改掉的结构。不必反复改名。',

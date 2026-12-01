@@ -25,7 +25,7 @@ export function readLot(lot: Lot): Reading {
   return {
     blocks: [
       block('remedy', '化解与趋避', [
-        pace,
+        `为什么：这支签的等级是${lot.level}，诗意落在「${lot.poem.slice(0, 8)}」。怎么做：${pace}`,
         `事业参考「${lot.work}」，财运参考「${lot.wealth}」。做得到的就做一小步，做不到的放下，不必为此添置物品。`,
       ]),
     ],
@@ -38,7 +38,7 @@ export function readTarot(drawn: Drawn[]): Reading {
   return {
     blocks: [
       block('remedy', '化解与趋避', [
-        wait ? '逆位较多，宜等待：本周不新开题目，只把已经翻开的一张牌对应的事收一收。' : '正位较多，宜主动：选一张正位牌，做它写的那一件小事。',
+        `为什么：${drawn.length}张里有${reversed}张逆位。怎么做：${wait ? '宜等待，本周不新开题目，先收一件已经开始的事' : '宜主动，选一张正位牌，做它写的那一件小事'}。`,
         ...drawn.map((item) => `${item.card.name}${item.reversed ? '逆位' : '正位'}：${item.reversed ? `先停一下，${item.card.reversed}` : `可以做，${item.card.upright}`}`),
       ]),
     ],

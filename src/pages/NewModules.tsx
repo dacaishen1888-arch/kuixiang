@@ -298,7 +298,7 @@ export function KlinePage() {
           return (
             <g key={row.year} onMouseEnter={() => setHover(index)} onClick={() => setHover(index)}>
               <line x1={x} x2={x} y1={y(row.high)} y2={y(row.low)} stroke="#c9a464" />
-              <rect x={x - 4} y={y(Math.max(row.open, row.close))} width="8" height={Math.max(2, Math.abs(y(row.open) - y(row.close)))} fill={up ? '#c45c48' : '#8ea8a4'} />
+              <rect x={x - 4} y={y(Math.max(row.open, row.close))} width="8" height={Math.max(2, Math.abs(y(row.open) - y(row.close)))} fill={up ? '#c23a72' : '#7eb0d4'} />
             </g>
           );
         })}

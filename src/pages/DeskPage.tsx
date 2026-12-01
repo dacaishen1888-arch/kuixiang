@@ -67,7 +67,7 @@ export function DeskPage({ go }: { go: (id: PageId) => void }) {
               const x = 16 + index * 14;
               const y = (n: number) => 100 - n;
               const up = row.close >= row.open;
-              return <rect key={row.year} x={x} y={y(Math.max(row.open, row.close))} width="8" height={Math.max(2, Math.abs(row.close - row.open))} fill={up ? '#c45c48' : '#8ea8a4'} />;
+              return <rect key={row.year} x={x} y={y(Math.max(row.open, row.close))} width="8" height={Math.max(2, Math.abs(row.close - row.open))} fill={up ? 'var(--accent)' : 'var(--water)'} />;
             })}
           </svg>
           <button className="btn line" onClick={() => go('kline')}>看每年理由</button>

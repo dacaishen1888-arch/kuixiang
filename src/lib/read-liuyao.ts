@@ -43,6 +43,7 @@ export function readLiuyao(chart: LiuYaoChart): Reading {
           : `综合：无动爻，以${chart.original.name}的卦辞和世爻${useful}为主，互卦${chart.mutual.name}只看过程，不另起一断。`,
       ]),
       block('remedy', '化解与趋避', [
+        `为什么：用神是${useful}，宫在${chart.palace}，动爻${moving.length}个。怎么做：${dayHelps ? '可以推进一小步' : '先等，不追加投入'}。`,
         dayHelps && (shi?.moving || same.some((line) => line.moving))
           ? '用神得日辰帮扶并且发动，宜主动：把下一步写成一个当天能完成的动作。'
           : '用神未见帮扶或并未发动，宜等待：这几天不追加投入，先把已有的事收干净。',

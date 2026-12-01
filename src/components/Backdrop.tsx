@@ -51,9 +51,9 @@ export function Backdrop({ prominent = false }: { prominent?: boolean }) {
       pen.clearRect(0, 0, width, height);
       const shift = reduce || narrow ? 0 : 1;
       const gx = pen.createLinearGradient(0, height * 0.2, width, height * 0.8);
-      gx.addColorStop(0, 'rgba(180, 190, 210, 0)');
-      gx.addColorStop(0.45, 'rgba(190, 198, 214, 0.05)');
-      gx.addColorStop(0.7, 'rgba(180, 190, 210, 0)');
+      gx.addColorStop(0, 'rgba(122, 63, 176, 0)');
+      gx.addColorStop(0.45, 'rgba(180, 35, 90, 0.07)');
+      gx.addColorStop(0.7, 'rgba(122, 63, 176, 0)');
       pen.fillStyle = gx;
       pen.fillRect(0, 0, width, height);
       for (const star of stars) {
@@ -61,7 +61,7 @@ export function Backdrop({ prominent = false }: { prominent?: boolean }) {
         const x = (star.x + px * 0.015 * shift) * width;
         const y = (star.y + py * 0.01 * shift) * height;
         pen.beginPath();
-        pen.fillStyle = `rgba(236, 230, 214, ${tw})`;
+        pen.fillStyle = `rgba(244, 220, 230, ${tw})`;
         pen.arc(x, y, star.r, 0, Math.PI * 2);
         pen.fill();
       }
