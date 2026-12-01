@@ -1382,22 +1382,32 @@ fieldset.panel { border: 1px solid var(--line); }
   box-sizing: border-box;
 }
 .glass-right { display: flex; align-items: center; justify-self: end; gap: 8px; min-width: 0; }
-.today-entry {
+.today-pair {
   grid-column: 1;
   justify-self: start;
   align-self: center;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  height: 52px;
+}
+.today-entry {
+  appearance: none;
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 10px;
   min-width: 0;
-  max-width: 100%;
-  position: relative;
-  min-height: 52px;
-  padding: 6px 8px 6px 10px;
+  height: 52px;
+  margin: 0;
+  padding: 0 14px 0 10px;
   border: 1px solid rgba(228, 210, 168, 0.55);
   border-radius: 12px;
   background: rgba(16, 6, 18, 0.35);
+  color: inherit;
   text-align: left;
 }
 .today-entry:hover { border-color: var(--gold); background: rgba(228, 210, 168, 0.08); }
@@ -1412,35 +1422,22 @@ fieldset.panel { border: 1px solid var(--line); }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.today-open {
-  appearance: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-}
 .today-copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; gap: 2px; }
 .today-copy b { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; line-height: 1.2; color: var(--gold-2); }
 .today-copy small { font-size: 12px; line-height: 1.2; color: var(--muted); letter-spacing: 0.02em; white-space: nowrap; }
 .today-seal {
   appearance: none;
   flex: none;
-  width: 28px;
-  height: 28px;
+  width: 52px;
+  height: 52px;
   margin: 0;
   padding: 0;
   border: 1px solid var(--gold);
-  border-radius: 5px;
+  border-radius: 10px;
   background: linear-gradient(165deg, #6e2b50, #3a152c);
   color: var(--gold-2);
   font-family: "KX Serif", "Songti SC", serif;
-  font-size: 15px;
+  font-size: 20px;
   line-height: 1;
 }
 .today-seal.is-done {
@@ -1472,7 +1469,9 @@ fieldset.panel { border: 1px solid var(--line); }
 }
 @media (max-width: 900px) {
   .today-copy small { display: none; }
-  .today-entry { min-height: 44px; padding: 6px 12px 6px 8px; gap: 8px; }
+  .today-pair, .today-entry, .today-seal { height: 44px; }
+  .today-entry { min-height: 44px; padding: 0 12px 0 8px; gap: 8px; }
+  .today-seal { width: 44px; font-size: 18px; }
 }
 .cases { position: relative; }
 .case-menu { right: 0; width: 240px; display: flex; flex-direction: column; gap: 4px; padding: 8px; }
@@ -1582,23 +1581,20 @@ fieldset.panel { border: 1px solid var(--line); }
     gap: 8px;
     padding: calc(6px + env(safe-area-inset-top)) 12px 6px;
   }
-  .today-entry { grid-column: 1; }
+  .today-pair { grid-column: 1; }
   .center-nav { grid-column: 2; justify-self: center; }
   .glass-right { grid-column: 3; justify-self: end; }
   .glass-right { margin-left: auto; gap: 0; }
   .groups, .cases { display: none; }
+  .today-pair { height: 44px; gap: 6px; max-width: calc(100% - 4px); }
   .today-entry {
-    display: flex;
-    width: auto;
-    max-width: calc(100% - 4px);
     height: 44px;
     min-height: 44px;
-    padding: 0 4px 0 6px;
+    padding: 0 8px 0 6px;
     gap: 4px;
     border-radius: 10px;
   }
-  .today-open { gap: 4px; min-height: 44px; }
-  .today-seal { width: 24px; height: 24px; font-size: 13px; }
+  .today-seal { width: 44px; height: 44px; border-radius: 8px; font-size: 16px; }
   .today-entry .today-copy { display: flex; min-width: 0; }
   .today-entry .today-copy small { display: none; }
   .today-entry .today-copy b { font-size: 12px; letter-spacing: 0; white-space: nowrap; }

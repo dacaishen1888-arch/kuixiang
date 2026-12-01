@@ -120,8 +120,8 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
       <a className="skip" href="#main">跳到正文</a>
       <Backdrop prominent={page === 'desk'} />
       <header className="glassbar" ref={menuRef}>
-        <div className={`today-entry${page === 'almanac' ? ' on' : ''}`}>
-          <button type="button" className="today-open" aria-current={page === 'almanac' ? 'page' : undefined} aria-label="今日黄历，每日宜忌，十二时辰" onClick={() => go('almanac')}>
+        <div className="today-pair">
+          <button type="button" className={`today-entry${page === 'almanac' ? ' on' : ''}`} aria-current={page === 'almanac' ? 'page' : undefined} aria-label="今日黄历，每日宜忌，十二时辰" onClick={() => go('almanac')}>
             <svg className="today-icon" viewBox="0 0 32 32" aria-hidden="true">
               <path d="M8 6h16v20H8zM8 12h16M12 4v4M20 4v4" />
             </svg>
