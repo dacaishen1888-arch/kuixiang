@@ -31,6 +31,8 @@ declare module 'lunar-javascript' {
     next: (days: number) => SolarDate;
     toYmd: () => string;
     toYmdHms: () => string;
+    getFestivals: () => string[];
+    getOtherFestivals: () => string[];
   }
 
   interface JieQi {
@@ -146,6 +148,8 @@ declare module 'lunar-javascript' {
     getNextJieQi: (wholeDay?: boolean) => JieQi;
     getDayTianShenLuck: () => string;
     getZhiXing: () => string;
+    getFestivals: () => string[];
+    getOtherFestivals: () => string[];
     getTimes: () => LunarTime[];
     toString: () => string;
   }

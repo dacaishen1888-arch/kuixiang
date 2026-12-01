@@ -17,7 +17,7 @@ const TOOL: Partial<Record<RouteId, string>> = {
   tarot: '在页内抽牌。随机只用于当次牌阵。',
   lenormand: '雷诺曼三张、九宫或全牌。',
   dreams: '按物象检索传统说法，当作意象备忘。',
-  almanac: '按节气月柱列出宜忌。',
+  almanac: '按公历翻月历，查看当日宜忌、节气、干支和财喜福方位。',
   zheri: '按事项在黄历里找可用的日子。',
   fengshui: '按坐向看八宅方位。',
   naming: '按喜用和康熙笔画核对名字。',
