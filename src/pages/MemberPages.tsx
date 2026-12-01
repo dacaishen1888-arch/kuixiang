@@ -1,0 +1,538 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { useAccount } from '../account.tsx';
+import { copyText } from '../lib/clipboard.ts';
+import { accountRequest, type AccountUser } from '../lib/account-client.ts';
+import { CREDIT_PACKS, formatChineseDateTime, formatYuan, OFFERING_SPENDS, PRODUCTS, type OfferingSpend } from '../lib/account-model.ts';
+import type { RouteId } from '../components/nav-data.ts';
+
+function Callout({ children }: { children: string }) {
+  return <p className="callout">{children}</p>;
+}
+
+function Checkin() {
+  const { refresh } = useAccount();
+  const [text, setText] = useState('');
+  return (
+    <div className="actions">
+      <button className="btn" type="button" onClick={() => void accountRequest<{ user: AccountUser }>('/api/checkin', { method: 'POST', body: '{}' }).then(async (result) => {
+        setText(result.ok ? '今日已签到，象筹已记上一笔。' : result.message);
+        if (result.ok) await refresh();
+      })}>今日签到</button>
+      {text && <span className="note">{text}</span>}
+    </div>
+  );
+}
+
+function PasswordForm({ label, needsCurrent }: { label: string; needsCurrent: boolean }) {
+  const [password, setPassword] = useState('');
+  const [current, setCurrent] = useState('');
+  const [text, setText] = useState('');
+  return (
+    <form className="stack" onSubmit={(event) => {
+      event.preventDefault();
+      void accountRequest('/api/account/password', { method: 'POST', body: JSON.stringify({ password, current }) }).then((result) => {
+        setText(result.ok ? (needsCurrent ? '密码已更新。' : '密码已设置。之后仍可用验证码登录。') : result.message);
+      });
+    }}>
+      {needsCurrent && (
+        <label className="field">当前密码
+          <input type="password" value={current} onChange={(event) => setCurrent(event.target.value)} autoComplete="current-password" />
+        </label>
+      )}
+      <label className="field">{label}
+        <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" />
+      </label>
+      <button className="btn line" type="submit">{label}</button>
+      {text && <p className="note">{text}</p>}
+    </form>
+  );
+}
+
+function useInviteParam(): string {
+  const [code] = useState(() => new URLSearchParams(window.location.search).get('invite')?.toUpperCase() ?? '');
+  return code;
+}
+
+export function AccountPage({ go }: { go: (id: RouteId) => void }) {
+  const { phase, user, message, refresh } = useAccount();
+  const invite = useInviteParam();
+  const [mode, setMode] = useState<'login' | 'register' | 'otp'>(invite ? 'register' : 'login');
+  const [otpChannel, setOtpChannel] = useState<'email' | 'phone'>('email');
+  const [code, setOtpCode] = useState('');
+  const [login, setLogin] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [inviteCode, setCode] = useState(invite);
+  const [error, setError] = useState('');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const blocked = phase === 'unconfigured' || phase === 'loading';
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setError('');
+    setNote('');
+    setBusy(true);
+    const result = mode === 'login'
+      ? await accountRequest<{ user: AccountUser }>('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ login, password }),
+      })
+      : mode === 'otp'
+        ? await accountRequest<{ user: AccountUser }>(otpChannel === 'phone' ? '/api/auth/sms/verify' : '/api/auth/otp/verify', {
+          method: 'POST',
+          body: JSON.stringify(otpChannel === 'phone'
+            ? { phone, code, displayName, invite: inviteCode }
+            : { email, code, displayName, invite: inviteCode }),
+        })
+        : await accountRequest<{ user: AccountUser; invite: string }>('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({ email, phone, password, displayName, invite: inviteCode }),
+        });
+    setBusy(false);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    if (mode === 'register' && 'invite' in result.data && result.data.invite === 'rejected') {
+      setNote('账户已建好。引介码没有兑上，象筹没有增加。');
+    }
+    await refresh();
+  }
+
+  async function logout() {
+    await accountRequest('/api/auth/logout', { method: 'POST', body: '{}' });
+    await refresh();
+  }
+
+  return (
+    <div className="member">
+      <p className="lede">排盘仍在这台浏览器里完成。账户只保存登录名、象筹流水和献词，不接收出生时间。</p>
+      {phase === 'unconfigured' && <Callout>{message || '账户服务还没有接通。排盘不受影响。'}</Callout>}
+      {user ? (
+        <section className="panel account-home">
+          <div className="account-balance">
+            <span>象筹</span>
+            <b className="serif">{user.balance}</b>
+            <em>{user.title}</em>
+          </div>
+          <div>
+            <h2 className="serif">{user.displayName}</h2>
+            <p className="note">{user.email || '未留邮箱'} · {user.phone || '未留手机号'}</p>
+            <p className="note">献案已花 {user.offeringSpend} 象筹。100 象筹抵 1 元，最多抵一单的六成，不能提现。手机号不发短信。</p>
+            <Checkin />
+            {user.hasPassword
+              ? <PasswordForm label="修改密码" needsCurrent />
+              : (
+                <>
+                  <p className="note">这个账户用验证码登录，没有密码，所以不提供修改密码。</p>
+                  <PasswordForm label="设置密码" needsCurrent={false} />
+                </>
+              )}
+            <div className="actions">
+              <button className="btn" type="button" onClick={() => go('offering')}>去献案</button>
+              <button className="btn line" type="button" onClick={() => go('invite')}>引介</button>
+              <button className="btn line" type="button" onClick={() => go('recharge')}>象筹</button>
+              <button className="btn ghost" type="button" onClick={() => void logout()}>退出</button>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <form className="panel auth-card" onSubmit={(event) => void submit(event)}>
+          <div className="segmented" role="tablist" aria-label="登录或注册">
+            <button type="button" className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>登录</button>
+            <button type="button" className={mode === 'register' ? 'on' : ''} onClick={() => setMode('register')}>注册</button>
+            <button type="button" className={mode === 'otp' ? 'on' : ''} onClick={() => setMode('otp')}>验证码</button>
+          </div>
+          {mode === 'login' ? (
+            <label className="field">邮箱或手机号
+              <input value={login} onChange={(event) => setLogin(event.target.value)} autoComplete="username" inputMode="email" />
+            </label>
+          ) : (
+            <>
+              <label className="field">怎么称呼
+                <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} autoComplete="nickname" maxLength={16} />
+              </label>
+              <label className="field">邮箱
+                <input value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" inputMode="email" />
+              </label>
+              {mode === 'register' && (
+                <label className="field">手机号
+                  <input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="numeric" placeholder="选填" />
+                </label>
+              )}
+              <label className="field">引介码
+                <input value={inviteCode} onChange={(event) => setCode(event.target.value.toUpperCase())} autoComplete="off" maxLength={8} placeholder="没有可以留空" />
+              </label>
+              {mode === 'otp' && (
+                <>
+                  <div className="segmented" role="tablist" aria-label="验证码渠道">
+                    <button type="button" className={otpChannel === 'email' ? 'on' : ''} onClick={() => setOtpChannel('email')}>邮箱</button>
+                    <button type="button" className={otpChannel === 'phone' ? 'on' : ''} onClick={() => setOtpChannel('phone')}>手机</button>
+                  </div>
+                  {otpChannel === 'phone' && (
+                    <label className="field">手机号
+                      <input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="numeric" />
+                    </label>
+                  )}
+                  <div className="actions">
+                    <label className="field grow">验证码
+                      <input value={code} onChange={(event) => setOtpCode(event.target.value)} inputMode="numeric" maxLength={6} />
+                    </label>
+                    <button className="btn line" type="button" disabled={blocked || (otpChannel === 'email' ? !email.includes('@') : phone.replace(/\D/g, '').length !== 11)} onClick={() => void accountRequest(otpChannel === 'phone' ? '/api/auth/sms/request' : '/api/auth/otp/request', {
+                      method: 'POST',
+                      body: JSON.stringify(otpChannel === 'phone' ? { phone } : { email }),
+                    }).then((result) => {
+                      if (result.ok) setNote(otpChannel === 'phone' ? '若短信已接通，验证码会发到手机。页面不会显示验证码。' : '若邮件已接通，验证码会发到邮箱。页面不会显示验证码。');
+                      else setError(result.message);
+                    })}>获取验证码</button>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+          {mode !== 'otp' && (
+            <label className="field">密码
+              <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
+            </label>
+          )}
+          {error && <p className="field-error">{error}</p>}
+          {note && <p className="note">{note}</p>}
+          <button className="btn" type="submit" disabled={blocked || busy || (mode !== 'otp' && password.length < 8) || (mode === 'otp' && code.length < 6)}>
+            {phase === 'unconfigured' ? '服务未接通' : busy ? '正在提交' : mode === 'login' ? '登录' : mode === 'otp' ? '用验证码进入' : '注册'}
+          </button>
+          <p className="note">密码注册至少 8 位，并送 20 象筹和一张新户券。验证码账户不必设密码。验证码不会显示在页面上。</p>
+        </form>
+      )}
+    </div>
+  );
+}
+
+type InviteItem = { code: string; usesLeft: number; createdAt: number };
+
+export function InvitePage() {
+  const { phase, user, message } = useAccount();
+  const [invites, setInvites] = useState<InviteItem[]>([]);
+  const [error, setError] = useState('');
+  const [copied, setCopied] = useState('');
+
+  async function load() {
+    const result = await accountRequest<{ invites: InviteItem[] }>('/api/invites');
+    if (result.ok) setInvites(result.data.invites);
+  }
+
+  useEffect(() => {
+    if (user) void load();
+  }, [user]);
+
+  async function create() {
+    setError('');
+    const result = await accountRequest<{ code: string }>('/api/invites', { method: 'POST', body: '{}' });
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    await load();
+  }
+
+  async function copy(code: string) {
+    const link = `${window.location.origin}/account?invite=${code}`;
+    await copyText(link);
+    setCopied(code);
+  }
+
+  return (
+    <div className="member">
+      <p className="lede">一枚引介码最多给 5 个新账户用。新账户另得 30 象筹，你得 15。好友以后实付的金额，再按一成记成象筹，券和象筹抵掉的部分不算。每人只能兑现一次，也不能用自己的码。</p>
+      {phase === 'unconfigured' && <Callout>{message || '账户服务还没有接通。'}</Callout>}
+      {!user && phase !== 'loading' && <Callout>登录之后才能生成引介码。</Callout>}
+      <section className="panel">
+        <div className="section-title">
+          <h2 className="serif">我的引介码</h2>
+          <button className="btn" type="button" onClick={() => void create()} disabled={!user || phase === 'unconfigured'}>生成</button>
+        </div>
+        {error && <p className="field-error">{error}</p>}
+        {invites.length === 0 ? (
+          <div className="empty-state">
+            <span className="desk-mark" aria-hidden="true" />
+            <p>还没有引介码。每人最多三枚。</p>
+          </div>
+        ) : (
+          <ul className="invite-list">
+            {invites.map((item) => (
+              <li key={item.code}>
+                <b className="serif">{item.code}</b>
+                <span>还可用 {item.usesLeft} 次</span>
+                <button className="btn line" type="button" onClick={() => void copy(item.code)}>{copied === item.code ? '已复制' : '复制链接'}</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
+
+type OrderItem = {
+  id: string;
+  sku: string;
+  productId?: string;
+  amountCents: number;
+  cashCents?: number;
+  points: number;
+  status: 'pending' | 'paid' | 'cancelled' | 'expired';
+  createdAt: number;
+  expiresAt?: number;
+};
+
+const STATUS_LABEL = { pending: '待支付', paid: '已支付', cancelled: '已取消', expired: '已过期' };
+
+function orderName(id: string): string {
+  return CREDIT_PACKS.find((item) => item.id === id)?.name ?? PRODUCTS.find((item) => item.id === id)?.name ?? id;
+}
+
+function orderCredits(id: string): number {
+  return CREDIT_PACKS.find((item) => item.id === id)?.credits ?? 0;
+}
+
+export function RechargePage() {
+  const { phase, user, message, refresh } = useAccount();
+  const [packId, setPackId] = useState<(typeof CREDIT_PACKS)[number]['id']>(CREDIT_PACKS[0].id);
+  const [orders, setOrders] = useState<OrderItem[]>([]);
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState('');
+  const pack = CREDIT_PACKS.find((item) => item.id === packId) ?? CREDIT_PACKS[0];
+
+  async function load() {
+    const result = await accountRequest<{ orders: OrderItem[] }>('/api/recharge/orders');
+    if (result.ok) setOrders(result.data.orders);
+  }
+
+  useEffect(() => {
+    if (user) void load();
+  }, [user]);
+
+  async function confirm(provider: 'alipay' | 'wechat') {
+    if (!user) {
+      setNotice('请先登录。未登录不会生成订单。');
+      return;
+    }
+    setBusy(provider);
+    setNotice('');
+    const result = await accountRequest<{
+      order: OrderItem;
+      message: string;
+      checkout: { mode: string; url?: string; message?: string };
+    }>('/api/recharge/orders', {
+      method: 'POST',
+      body: JSON.stringify({ productId: pack.id, provider }),
+    });
+    setBusy('');
+    if (!result.ok) {
+      setNotice(result.message);
+      return;
+    }
+    if (result.data.checkout.mode === 'redirect' && result.data.checkout.url) {
+      window.location.assign(result.data.checkout.url);
+      return;
+    }
+    setNotice(result.data.checkout.message || result.data.message);
+    await refresh();
+    await load();
+  }
+
+  return (
+    <div className="member recharge-page">
+      <p className="lede">充值按档购买象筹。付清的通知到达之后才会入账，而且同一张订单只入一次。象筹仍只能抵扣事项，不能提现，也不能转让。</p>
+      <p className="note">一百象筹抵一元，一单最多抵六成，不能和券一起用。</p>
+      {phase === 'unconfigured' && <Callout>{message || '账户服务还没有接通，现在不能下单。'}</Callout>}
+      <div className="recharge-layout">
+        <section className="stack">
+          <div className="panel balance-strip">
+            <span>当前象筹</span>
+            <b className="serif">{user ? user.balance : '—'}</b>
+            <em>{user ? '未支付的订单不会改这个数字' : '登录后显示余额'}</em>
+          </div>
+          <div className="sku-grid">
+            {CREDIT_PACKS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={item.id === pack.id ? 'panel sku on' : 'panel sku'}
+                onClick={() => setPackId(item.id)}
+              >
+                <h2 className="serif">{item.name}</h2>
+                <b>{formatYuan(item.amountCents)}</b>
+                <p>{item.credits} 象筹</p>
+                <p className="note">{item.note}</p>
+              </button>
+            ))}
+          </div>
+        </section>
+        <aside className="panel stack order-summary">
+          <h2 className="serif">本次订单</h2>
+          <p><b>{pack.name}</b></p>
+          <p>应付 {formatYuan(pack.amountCents)}</p>
+          <p>付清后到账 {pack.credits} 象筹</p>
+          <p className="note">现在 {user ? user.balance : 0}。若这单付清，会变成 {(user ? user.balance : 0) + pack.credits}。在那之前保持不变。</p>
+          <button className="btn" type="button" disabled={!user || phase === 'unconfigured' || busy !== ''} onClick={() => void confirm('alipay')}>
+            {busy === 'alipay' ? '正在记下' : '用支付宝支付'}
+          </button>
+          <button className="btn line" type="button" disabled={!user || phase === 'unconfigured' || busy !== ''} onClick={() => void confirm('wechat')}>
+            {busy === 'wechat' ? '正在记下' : '用微信支付'}
+          </button>
+          {notice && <p className="callout">{notice}</p>}
+        </aside>
+      </div>
+      <section className="panel">
+        <h2 className="serif">订单</h2>
+        {orders.length === 0 ? (
+          <div className="empty-state">
+            <span className="desk-mark" aria-hidden="true" />
+            <p>{user ? '还没有订单。确认上面的档位后，会先出现待支付。' : '登录后才能看到自己的订单。'}</p>
+          </div>
+        ) : (
+          <ul className="order-list">
+            {orders.map((item) => {
+              const id = item.productId || item.sku;
+              const credits = orderCredits(id);
+              return (
+                <li key={item.id}>
+                  <b>{orderName(id)}</b>
+                  <span>{formatYuan(item.cashCents ?? item.amountCents)}{credits ? ` · 到账 ${credits} 象筹` : ''}</span>
+                  <time>{formatChineseDateTime(item.createdAt)}</time>
+                  <em className={`status is-${item.status}`}>{STATUS_LABEL[item.status]}</em>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
+
+type BoardRow = {
+  id: string;
+  rank: number;
+  name: string;
+  title: string;
+  offeringTitle: string;
+  body: string;
+  spend: number;
+  likes: number;
+};
+
+export function OfferingPage() {
+  const { phase, user, message, refresh } = useAccount();
+  const [rows, setRows] = useState<BoardRow[] | null>(null);
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+  const [spend, setSpend] = useState<OfferingSpend>(8);
+  const [error, setError] = useState('');
+  const [offline, setOffline] = useState('');
+
+  async function load() {
+    const result = await accountRequest<{ offerings: BoardRow[] }>('/api/leaderboard');
+    if (!result.ok) {
+      setRows([]);
+      setOffline(result.message);
+      return;
+    }
+    setOffline('');
+    setRows(result.data.offerings);
+  }
+
+  useEffect(() => { void load(); }, []);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setError('');
+    const result = await accountRequest('/api/offerings', {
+      method: 'POST',
+      body: JSON.stringify({ title, body, spend }),
+    });
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    setTitle('');
+    setBody('');
+    await refresh();
+    await load();
+  }
+
+  async function like(id: string) {
+    const result = await accountRequest(`/api/offerings/${id}/like`, { method: 'POST', body: '{}' });
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    await load();
+  }
+
+  return (
+    <div className="member offering-page">
+      <p className="lede">献案按这一条花掉的象筹排列。名字打码，称号看累计花费。不寄物品，也不提供符咒。</p>
+      {(phase === 'unconfigured' || offline) && <Callout>{offline || message || '榜单还读不到。排盘不受影响。'}</Callout>}
+      <div className="offering-layout">
+        <form className="panel" onSubmit={(event) => void submit(event)}>
+          <h2 className="serif">写一条</h2>
+          <label className="field">标题
+            <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={16} />
+          </label>
+          <label className="field">祝愿
+            <textarea value={body} onChange={(event) => setBody(event.target.value)} maxLength={80} rows={4} />
+          </label>
+          <fieldset className="spend-picks">
+            <legend>花费</legend>
+            {OFFERING_SPENDS.map((amount) => (
+              <label key={amount} className={spend === amount ? 'on' : ''}>
+                <input type="radio" name="spend" checked={spend === amount} onChange={() => setSpend(amount)} />
+                {amount} 象筹
+              </label>
+            ))}
+          </fieldset>
+          {error && <p className="field-error">{error}</p>}
+          <button className="btn" type="submit" disabled={!user || phase === 'unconfigured'}>
+            {user ? `用 ${spend} 象筹写下` : '请先登录'}
+          </button>
+          {user && <p className="note">当前 {user.balance} 象筹。不够就不会写上，余额也不变。</p>}
+        </form>
+        <section className="panel">
+          <h2 className="serif">案上</h2>
+          {rows == null ? <p className="note">正在读取…</p> : offline ? (
+            <div className="empty-state">
+              <span className="desk-mark" aria-hidden="true" />
+              <p>榜单还读不到。接通账户服务之后，这里按花费排列。</p>
+            </div>
+          ) : rows.length === 0 ? (
+            <div className="empty-state">
+              <span className="desk-mark" aria-hidden="true" />
+              <p>案上还没有献词。</p>
+            </div>
+          ) : (
+            <ol className="board">
+              {rows.map((row) => (
+                <li key={row.id} className="board-row">
+                  <b className="rank">{row.rank}</b>
+                  <div>
+                    <strong className="serif">{row.offeringTitle}</strong>
+                    <p>{row.body}</p>
+                    <span className="note">{row.name} · {row.title}</span>
+                  </div>
+                  <div className="board-meta">
+                    <span>{row.spend}</span>
+                    <button className="btn ghost" type="button" onClick={() => void like(row.id)}>赞 {row.likes}</button>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

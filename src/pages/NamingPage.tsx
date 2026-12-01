@@ -44,6 +44,7 @@ const FAV_KEY = 'kuixiang.fav-names.v1';
 export function NamingPage() {
   const { draft, patchDraft } = useProfiles();
   const ref = useRef<HTMLDivElement>(null);
+  const [mode, setMode] = useState<'newborn' | 'adult' | 'shop' | 'handle'>('newborn');
   const [length, setLength] = useState<1 | 2>(2);
   const [given, setGiven] = useState('清和');
   const [results, setResults] = useState<NameScore[]>([]);
@@ -82,6 +83,19 @@ export function NamingPage() {
       <aside className="panel stack no-print">
         <BirthForm value={draft} onChange={patchDraft} />
         <label className="field">
+          用途
+          <select value={mode} onChange={(event) => {
+            const next = event.target.value as 'newborn' | 'adult' | 'shop' | 'handle';
+            setMode(next);
+            setLength(next === 'adult' ? 1 : 2);
+          }}>
+            <option value="newborn">新生儿</option>
+            <option value="adult">成人改名</option>
+            <option value="shop">商号</option>
+            <option value="handle">网名</option>
+          </select>
+        </label>
+        <label className="field">
           名字字数
           <select value={length} onChange={(e) => setLength(Number(e.target.value) as 1 | 2)}>
             <option value={2}>双名</option>
@@ -99,7 +113,13 @@ export function NamingPage() {
         >
           生成候选
         </button>
-        <p className="note">字库是常用字，不是全部汉字。生成时优先用喜用五行的康熙笔画，并避开人格为凶的组合。</p>
+        <p className="note">
+          {mode === 'newborn' && '给孩子起名，默认双名，仍按命主喜用五行取字。'}
+          {mode === 'adult' && '成人改名默认单名，字数可以再改。分数算法与新生儿相同。'}
+          {mode === 'shop' && '商号看笔画和五行，不另做一套数理。'}
+          {mode === 'handle' && '网名沿用同一套音律和五格，方便和本名对照。'}
+          字库是常用字，不是全部汉字。
+        </p>
       </aside>
       <div className="stack" id="result" ref={ref}>
         {advice.error && <div className="error">{advice.error}</div>}

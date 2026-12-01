@@ -5,7 +5,11 @@ import { exportNode } from '../lib/export-png.ts';
 import { castByTime, chartFromLines, coinsToValue, type Hexagram, type LiuYaoChart, type Yao } from '../lib/liuyao.ts';
 import { readLiuyao } from '../lib/read-liuyao.ts';
 import { readingText } from '../lib/reading.ts';
+import { accountRequest } from '../lib/account-client.ts';
+import { formatYuan, PRODUCTS } from '../lib/account-model.ts';
 import { scrollToResult } from '../lib/viewport.ts';
+
+const NOTE_PRICE = PRODUCTS.find((item) => item.id === 'liuyao-note');
 
 type Face = 2 | 3;
 
@@ -72,6 +76,8 @@ export function LiuyaoPage() {
   const [chart, setChart] = useState<LiuYaoChart | null>(null);
   const [coins, setCoins] = useState<Face[][]>([]);
   const [busy, setBusy] = useState(false);
+  const [question, setQuestion] = useState('');
+  const [note, setNote] = useState('');
 
   function shake() {
     if (busy) return;
@@ -115,13 +121,18 @@ export function LiuyaoPage() {
           </div>
           <div className="cast-copy">
             <h2 className="serif">铜钱</h2>
-            <p className="note">三枚一起摇。字为二，背为三。三字为老阴，三背为老阳，皆动。也可以按此刻的月日时辰起一卦。</p>
+            <p className="note">三枚一起摇，这一步不收费。字为二，背为三。三字为老阴，三背为老阳，皆动。也可以按此刻的月日时辰起一卦。</p>
+            <label className="field">所问
+              <input value={question} maxLength={40} placeholder="例如 这周要不要换工作" onChange={(event) => setQuestion(event.target.value)} />
+            </label>
           </div>
           <div className="actions">
             <button className="btn" onClick={shake} disabled={busy}>{busy ? '摇动中' : '摇卦'}</button>
             <button className="btn line" onClick={byClock} disabled={busy}>按此刻起卦</button>
+            <button className="btn ghost" type="button" disabled={question.trim().length < 2} onClick={() => void accountRequest('/api/recharge/orders', { method: 'POST', body: JSON.stringify({ productId: 'liuyao-note', meta: question.trim() }) }).then((result) => setNote(result.ok ? `专问已记下，${NOTE_PRICE ? formatYuan(NOTE_PRICE.amountCents) : ''}，待支付。本地这一卦仍然只是刚才摇出来的。` : result.message))}>为这问记一单</button>
           </div>
         </div>
+        {note && <p className="callout">{note}</p>}
         {coins.length > 0 && (
           <div className="toss-log">
             {coins.map((row, index) => (

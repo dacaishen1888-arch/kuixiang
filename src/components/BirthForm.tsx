@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Profile } from '../lib/profile.ts';
+import { profileProblems, type Profile } from '../lib/profile.ts';
 import { CityField } from './CityField.tsx';
 import { scrollToResult } from '../lib/viewport.ts';
 import { SolarWhen } from './SolarWhen.tsx';
@@ -89,7 +89,7 @@ export function BirthForm({ value, onChange, children }: { value: Profile; onCha
           disabled={value.longitude == null}
           onChange={(e) => onChange({ useTrueSolar: e.target.checked })}
         />
-        <span title="按出生地经度把北京时间改成真太阳时。只有靠近时辰交界，四柱才会变。">真太阳时</span>
+        <span>真太阳时</span>
       </label>
       {problems.length > 0 && <p className="field-error">{problems.join('；')}</p>}
       <button type="button" className="btn mobile-only" onClick={scrollToResult}>查看盘面</button>
@@ -125,11 +125,5 @@ function DateParts({ value, onChange }: { value: Profile; onChange: (patch: Part
 }
 
 function problemsOf(value: Profile): string[] {
-  const problems: string[] = [];
-  if (!Number.isFinite(value.year) || value.year < 1 || value.year > 2100) problems.push('年份需在 1–2100');
-  if (!Number.isFinite(value.month) || value.month < 1 || value.month > 12) problems.push('月份需在 1–12');
-  if (!Number.isFinite(value.day) || value.day < 1 || value.day > 30) problems.push('日期需在 1–30');
-  if (!Number.isFinite(value.hour) || value.hour < 0 || value.hour > 23) problems.push('时辰需在 0–23');
-  if (!Number.isFinite(value.minute) || value.minute < 0 || value.minute > 59) problems.push('分钟需在 0–59');
-  return problems;
+  return profileProblems(value);
 }

@@ -16,6 +16,7 @@ type Ctx = {
   saveAsNew: () => void;
   removeProfile: (id: string) => void;
   importProfiles: (profiles: Profile[]) => void;
+  addProfile: (seed: Partial<Profile>) => Profile;
 };
 
 const ProfileContext = createContext<Ctx | null>(null);
@@ -89,6 +90,11 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
           setActiveId(null);
         }
       }
+    },
+    addProfile: (seed) => {
+      const created = normalizeProfile({ ...seed, id: crypto.randomUUID(), name: seed.name || '未命名' });
+      setProfiles((prev) => [...prev, created]);
+      return created;
     },
     importProfiles: (incoming) => {
       const clean = incoming.map((item) => normalizeProfile(item));

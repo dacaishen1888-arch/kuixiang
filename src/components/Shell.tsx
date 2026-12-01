@@ -4,6 +4,7 @@ import type { Profile } from '../lib/profile.ts';
 import { useProfiles } from '../state.tsx';
 import { Backdrop } from './Backdrop.tsx';
 import { LogoLockup } from './Logo.tsx';
+import { useAccount } from '../account.tsx';
 import { ICP_NUMBER } from '../lib/site.ts';
 import { GROUPS, PAGE_TITLE, activeGroup, isGroupRoute, type RouteId } from './nav-data.ts';
 
@@ -11,6 +12,7 @@ export type { PageId } from './nav-data.ts';
 
 export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId) => void; children: ReactNode }) {
   const { profiles, draft, dirty, selectProfile, saveDraft, saveAsNew, removeProfile, importProfiles, patchDraft } = useProfiles();
+  const { user } = useAccount();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const menuRef = useRef<HTMLElement>(null);
@@ -107,6 +109,9 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           </div>
         </nav>
         <div className="glass-right">
+            <button className={`btn line account-chip ${page === 'account' ? 'on' : ''}`} onClick={() => go('account')}>
+              {user ? user.displayName : '登录'}
+            </button>
             <div className="cases">
               <button className="btn line" aria-expanded={cases} onClick={() => setCases((value) => !value)}>
                 我的命例{dirty ? ' · 未保存' : ''}
@@ -162,6 +167,9 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           <p className="foot-bless">愿看盘的人，心安即可。</p>
           <nav className="foot-links" aria-label="站点信息">
             {([
+              ['palm', '相手'],
+              ['offering', '献案'],
+              ['account', '账户'],
               ['about', '关于'],
               ['guide', '指南'],
               ['faq', '问答'],

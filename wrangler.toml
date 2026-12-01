@@ -1,0 +1,22 @@
+name = "kuixiang"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.01
+
+# 这是 Cloudflare 账户里已经建好的 D1「kuixiang」（APAC）。
+# 不要从这个仓库部署。SESSION_SECRET 和其他密钥仍须用 wrangler pages secret put 设置，不要写进文件。
+[[d1_databases]]
+binding = "DB"
+database_name = "kuixiang"
+database_id = "e101f63f-1e1c-4aaa-bdb7-e5fb4e7377d1"
+migrations_dir = "migrations"

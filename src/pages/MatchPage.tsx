@@ -4,7 +4,15 @@ import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { chartBazi, pillarLine } from '../lib/bazi.ts';
 import { exportNode } from '../lib/export-png.ts';
 import { matchCharts } from '../lib/match.ts';
+import { accountRequest } from '../lib/account-client.ts';
 import { SAMPLE_PROFILE, profileToBirth, type Profile } from '../lib/profile.ts';
+import { chartZiwei } from '../lib/ziwei.ts';
+import { useProfiles } from '../state.tsx';
+
+const ANIMAL: Record<string, string> = {
+  子: '鼠', 丑: '牛', 寅: '虎', 卯: '兔', 辰: '龙', 巳: '蛇',
+  午: '马', 未: '羊', 申: '猴', 酉: '鸡', 戌: '狗', 亥: '猪',
+};
 import { readMatch } from '../lib/read-match.ts';
 import { readingText } from '../lib/reading.ts';
 import { SolarWhen } from '../components/SolarWhen.tsx';
@@ -14,15 +22,51 @@ function person(seed: Partial<Profile>): Profile {
 }
 
 export function MatchPage() {
+  const { profiles, addProfile } = useProfiles();
   const [left, setLeft] = useState<Profile>(() => person({ name: '甲', gender: 'male', year: 1990, month: 5, day: 15 }));
   const [right, setRight] = useState<Profile>(() => person({ name: '乙', gender: 'female', year: 1991, month: 6, day: 1 }));
+  const [honorNote, setHonorNote] = useState('');
   const sheetRef = useRef<HTMLDivElement>(null);
   const result = useMemo(() => matchCharts(profileToBirth(left), profileToBirth(right)), [left, right]);
   const reading = useMemo(() => readMatch(profileToBirth(left), profileToBirth(right)), [left, right]);
+  const animals = `${ANIMAL[chartBazi(profileToBirth(left)).pillars[0]?.zhi ?? ''] ?? '—'} / ${ANIMAL[chartBazi(profileToBirth(right)).pillars[0]?.zhi ?? ''] ?? '—'}`;
+  const spouse = useMemo(() => {
+    try {
+      const year = new Date().getFullYear();
+      return [left, right].map((item) => {
+        const palace = chartZiwei(profileToBirth(item), year).palaces.find((entry) => entry.name.includes('夫妻'));
+        const stars = palace?.major.map((star) => star.name).join('、') || '无主星';
+        return `${item.name}：${palace?.name ?? '夫妻宫'} ${stars}`;
+      }).join('；');
+    } catch {
+      return '夫妻宫这次没有排成';
+    }
+  }, [left, right]);
   return (
     <div className="workbench">
       <div className="stack">
-      <p className="note">两边都用同一套八字。分数只比较年支、日干、五行与纳音，供对照，不作婚断。</p>
+      <p className="note">两边都用同一套八字。分数只比较年支、日干、五行与纳音，供对照，不作婚断。可以从已有命例里选，也可以把乙方另存成一份命例。</p>
+      <div className="row">
+        <label className="field">甲方命例
+          <select value={profiles.some((item) => item.id === left.id) ? left.id : ''} onChange={(event) => {
+            const found = profiles.find((item) => item.id === event.target.value);
+            if (found) setLeft({ ...found });
+          }}>
+            <option value="">当前填写</option>
+            {profiles.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </label>
+        <label className="field">乙方命例
+          <select value={profiles.some((item) => item.id === right.id) ? right.id : ''} onChange={(event) => {
+            const found = profiles.find((item) => item.id === event.target.value);
+            if (found) setRight({ ...found });
+          }}>
+            <option value="">当前填写</option>
+            {profiles.map((item) => <option key={`r-${item.id}`} value={item.id}>{item.name}</option>)}
+          </select>
+        </label>
+        <button className="btn line" type="button" onClick={() => addProfile({ ...right, name: right.name === '乙' ? '乙方' : right.name })}>把乙方存成命例</button>
+      </div>
       <div className="match-grid">
         <PersonForm title="甲方" value={left} onChange={setLeft} />
         <PersonForm title="乙方" value={right} onChange={setRight} />
@@ -45,6 +89,8 @@ export function MatchPage() {
           </div>
         </div>
         <div className="track"><span style={{ width: `${Math.max(0, Math.min(100, result.total))}%`, background: 'var(--gold)' }} /></div>
+        <p>生肖 {animals}。紫微夫妻宫：{spouse}。</p>
+        <p className="note">关系只作文化对照：年支看生肖，八字看日干五行，夫妻宫看星曜落点。三者不必合成一个分数。</p>
         <ul className="parts">
           {result.parts.map((item) => (
             <li key={item.name}><b>{item.name}</b><span>{item.score}</span><em>{item.detail}</em></li>
@@ -52,6 +98,15 @@ export function MatchPage() {
         </ul>
       </article>
       <ReadingPanel reading={reading} />
+      <section className="panel stack">
+        <h2 className="serif">案上题名</h2>
+        <p className="note">若要把两人的名字留在合婚页上，可以记一笔待支付。付清之前，名字不会出现在公开榜上。</p>
+        <button className="btn line" type="button" onClick={() => void accountRequest('/api/recharge/orders', {
+          method: 'POST',
+          body: JSON.stringify({ productId: 'honor-plaque', meta: `${left.name}与${right.name}` }),
+        }).then((result) => setHonorNote(result.ok ? '题名订单已记下，待支付。' : result.message))}>记下题名</button>
+        {honorNote && <p className="callout">{honorNote}</p>}
+      </section>
       </div>
     </div>
   );
