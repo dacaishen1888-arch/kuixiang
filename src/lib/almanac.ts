@@ -37,6 +37,9 @@ export type DayPage = {
   pengZuZhi: string;
   jiShen: string[];
   xiongSha: string[];
+  lunarMonthName: string;
+  lunarDayName: string;
+  festivals: string[];
   times: TimeLuck[];
 };
 
@@ -62,13 +65,29 @@ export const ACTIVITIES: Activity[] = [
 ];
 
 const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+const BEARINGS = ['正北', '东北', '正东', '东南', '正南', '西南', '正西', '西北'] as const;
+export type Bearing = (typeof BEARINGS)[number];
+
+function uniqueNames(groups: string[][]): string[] {
+  const seen = new Set<string>();
+  const names: string[] = [];
+  for (const group of groups) {
+    for (const name of group) {
+      if (!name || seen.has(name)) continue;
+      seen.add(name);
+      names.push(name);
+    }
+  }
+  return names;
+}
 
 export function dayPage(year: number, month: number, day: number): DayPage {
   const solar = Solar.fromYmdHms(year, month, day, 12, 0, 0);
   const lunar = solar.getLunar();
   const ec = lunar.getEightChar();
   ec.setSect(2);
-  const leap = lunar.getMonth() < 0 ? '闰' : '';
+  const monthChinese = lunar.getMonthInChinese();
+  const leapPrefix = lunar.getMonth() < 0 && !monthChinese.startsWith('闰') ? '闰' : '';
   const prev = lunar.getPrevJieQi();
   const next = lunar.getNextJieQi();
   return {
@@ -76,7 +95,7 @@ export function dayPage(year: number, month: number, day: number): DayPage {
     month,
     day,
     week: WEEK[solar.getWeek()] ?? '',
-    lunarText: `${lunar.getYearInChinese()}年${leap}${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`,
+    lunarText: `${lunar.getYearInChinese()}年${leapPrefix}${monthChinese}月${lunar.getDayInChinese()}`,
     lunarYear: lunar.getYear(),
     zodiac: lunar.getYearShengXiao(),
     yearGz: ec.getYear(),
@@ -98,6 +117,9 @@ export function dayPage(year: number, month: number, day: number): DayPage {
     pengZuZhi: lunar.getPengZuZhi(),
     jiShen: lunar.getDayJiShen(),
     xiongSha: lunar.getDayXiongSha(),
+    lunarMonthName: `${leapPrefix}${monthChinese}月`,
+    lunarDayName: lunar.getDayInChinese(),
+    festivals: uniqueNames([lunar.getFestivals(), solar.getFestivals(), lunar.getOtherFestivals()]),
     times: lunar.getTimes().map((t) => ({
       ganZhi: t.getGanZhi(),
       zhi: t.getZhi(),
@@ -109,6 +131,47 @@ export function dayPage(year: number, month: number, day: number): DayPage {
   };
 }
 
+export type JiePoint = { name: string; year: number; month: number; day: number; time: string };
+
+export function parseJie(text: string): JiePoint | null {
+  const match = /^(\S+)\s+(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}:\d{2}))?/.exec(text);
+  if (!match) return null;
+  return {
+    name: match[1] ?? '',
+    year: Number(match[2]),
+    month: Number(match[3]),
+    day: Number(match[4]),
+    time: match[5] ?? '',
+  };
+}
+
+export function termLine(page: DayPage): string {
+  if (page.jieqi) return `本日${page.jieqi}`;
+  const prev = parseJie(page.prevJie);
+  const next = parseJie(page.nextJie);
+  if (!prev || !next) return '';
+  const here = Date.UTC(page.year, page.month - 1, page.day);
+  const since = Math.round((here - Date.UTC(prev.year, prev.month - 1, prev.day)) / 86400000);
+  const until = Math.round((Date.UTC(next.year, next.month - 1, next.day) - here) / 86400000);
+  return `${prev.name}已过${since}日，距${next.name}还有${until}日`;
+}
+
+export function bearingOf(position: string): Bearing | null {
+  const desc = position.split('（')[0]?.trim() ?? '';
+  return (BEARINGS as readonly string[]).includes(desc) ? (desc as Bearing) : null;
+}
+
+const CELL_MARK_LIMIT = 4;
+export type MarkKind = 'term' | 'festival' | 'month' | 'day';
+
+export function cellMark(page: Pick<DayPage, 'jieqi' | 'festivals' | 'lunarDayName' | 'lunarMonthName'>): { text: string; kind: MarkKind } {
+  if (page.jieqi) return { text: page.jieqi, kind: 'term' };
+  const festival = page.festivals.find((name) => name.length <= CELL_MARK_LIMIT);
+  if (festival) return { text: festival, kind: 'festival' };
+  if (page.lunarDayName === '初一') return { text: page.lunarMonthName, kind: 'month' };
+  return { text: page.lunarDayName, kind: 'day' };
+}
+
 export type MonthCell = {
   year: number;
   month: number;
@@ -118,6 +181,8 @@ export type MonthCell = {
   dayGz: string;
   luck: string;
   jieqi: string;
+  mark: string;
+  markKind: MarkKind;
 };
 
 export function monthGrid(year: number, month: number): MonthCell[] {
@@ -132,15 +197,18 @@ export function monthGrid(year: number, month: number): MonthCell[] {
     const m = date.getUTCMonth() + 1;
     const d = date.getUTCDate();
     const page = dayPage(y, m, d);
+    const mark = cellMark(page);
     cells.push({
       year: y,
       month: m,
       day: d,
       inMonth: offset >= 0 && offset < days,
-      lunarDay: page.jieqi || page.lunarText.slice(page.lunarText.indexOf('月') + 1),
+      lunarDay: page.jieqi || page.lunarDayName,
       dayGz: page.dayGz,
       luck: page.tianShenLuck,
       jieqi: page.jieqi,
+      mark: mark.text,
+      markKind: mark.kind,
     });
   }
   return cells;

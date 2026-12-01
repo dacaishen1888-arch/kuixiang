@@ -126,6 +126,7 @@ export interface AccountStore {
   releaseOrderCoupon(orderId: string): Promise<void>;
   consumeOrderCoupon(orderId: string): Promise<void>;
   checkin(userId: string, day: string): Promise<'ok' | 'already'>;
+  hasCheckin(userId: string, day: string): Promise<boolean>;
   addEntitlement(userId: string, kind: string, delta: number): Promise<number>;
   entitlement(userId: string, kind: string): Promise<number>;
   useEntitlement(userId: string, kind: string): Promise<boolean>;
@@ -385,6 +386,9 @@ export function createMemoryStore(): AccountStore {
       if (checkins.has(key)) return 'already';
       checkins.add(key);
       return 'ok';
+    },
+    async hasCheckin(userId, day) {
+      return checkins.has(`${userId}:${day}`);
     },
     async addEntitlement(userId, kind, delta) {
       const key = `${userId}:${kind}`;

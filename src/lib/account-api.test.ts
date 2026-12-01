@@ -294,10 +294,16 @@ describe('账户接口', () => {
     }, { ip: '203.0.113.42' }), env);
     expect(passwordLogin.status).toBe(401);
     expect(await read<{ message: string }>(passwordLogin)).toMatchObject({ message: expect.stringContaining('没有设置密码') });
+    const before = await handleAccountRequest(new Request('https://kuixiang.test/api/auth/session', { headers: { cookie: `kx_session=${cookie}` } }), env);
+    expect((await read<{ checkedInToday: boolean }>(before)).checkedInToday).toBe(false);
     const once = await handleAccountRequest(post('/api/checkin', {}, { cookie, ip: '203.0.113.41' }), env);
     expect(once.status).toBe(200);
     const twice = await handleAccountRequest(post('/api/checkin', {}, { cookie, ip: '203.0.113.41' }), env);
     expect(twice.status).toBe(409);
+    const after = await handleAccountRequest(new Request('https://kuixiang.test/api/auth/session', { headers: { cookie: `kx_session=${cookie}` } }), env);
+    const afterBody = await read<{ checkedInToday: boolean; user: { balance: number } }>(after);
+    expect(afterBody.checkedInToday).toBe(true);
+    expect(afterBody.user.balance).toBe(30);
     const report = await handleAccountRequest(post('/api/palm/report', {}, { cookie, ip: '203.0.113.41' }), env);
     expect(await read<{ ready: boolean }>(report)).toEqual({ ready: false, message: expect.any(String) });
     const home = await handleAccountRequest(new Request('https://kuixiang.test/api/account', { headers: { cookie: `kx_session=${cookie}` } }), env);
