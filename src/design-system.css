@@ -2522,49 +2522,76 @@ html, body { overflow-x: hidden; }
 }
 .almanac-page .times { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
 
-.pray-page .lamp-themes { flex-wrap: nowrap !important; justify-content: center; gap: 8px !important; margin-bottom: 12px !important; }
+.pray-card {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  align-items: stretch;
+}
+.pray-page .lamp-themes {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 14px 8px !important;
+  margin: 0 !important;
+}
 .pray-page .lamp-themes > button {
-  flex: 0 0 136px !important;
-  width: 136px !important;
-  max-width: 136px !important;
+  flex: 0 0 132px !important;
+  width: 132px !important;
+  max-width: 132px !important;
   min-height: 0 !important;
   height: auto !important;
+  transform: none !important;
   overflow: visible !important;
 }
+.pray-page .lamp-themes > button.on { transform: none !important; }
 .pray-page .lamp-themes > button .wish-lantern,
-.pray-page .lamp-themes svg {
-  width: 132px !important;
-  height: 148px !important;
+.pray-page .lamp-themes svg.wish-lantern {
+  display: block !important;
+  width: 128px !important;
+  height: 181px !important;
   max-width: none !important;
   max-height: none !important;
 }
+.pray-page .lamp-line { position: static !important; display: block; margin-top: 6px; line-height: 16px; }
+.pray-page .field {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  position: static !important;
+}
+.pray-page .field input,
+.pray-page .field select,
+.pray-page .field textarea {
+  position: static !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  margin: 0 !important;
+}
+.pray-fields { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px !important; margin: 0 !important; }
+.pray-page .duration-cards {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  position: static !important;
+}
+.pray-page .duration-cards > button {
+  position: static !important;
+  height: 64px !important;
+  max-height: none !important;
+}
 .pray-submit.btn.gold {
+  position: static !important;
   opacity: 1 !important;
   min-width: 240px;
   height: 48px !important;
-  margin: 8px auto 0 !important;
+  margin: 0 auto !important;
   background: linear-gradient(135deg, #5a3878 0%, #7a5a34 46%, #e7c98a 100%) !important;
   color: #f6efe2 !important;
   filter: none !important;
-}
-@media (max-height: 760px) {
-  .shell:has(.pray-page) .content { padding-top: 4px !important; }
-  .frame:has(.pray-page) .page-banner { height: 128px !important; min-height: 128px !important; max-height: 128px !important; margin-bottom: 4px !important; }
-  .pray-page .pray-kicker, .pray-page .pray-title { display: none !important; }
-  .pray-card { padding-left: 4px !important; padding-right: 4px !important; }
-  .pray-page .lamp-themes { margin: 0 0 10px !important; gap: 2px !important; }
-  .pray-page .lamp-themes > button.on { transform: none !important; }
-  .pray-page .lamp-themes svg,
-  .pray-page .lamp-themes > button .wish-lantern { width: 138px !important; height: 104px !important; }
-  .pray-page .lamp-themes > button { flex: 0 0 140px !important; width: 140px !important; max-width: 140px !important; }
-  .pray-page .lamp-line { margin-top: 0 !important; line-height: 14px; }
-  .pray-fields { margin-top: 0 !important; }
-  .pray-fields .field input, .pray-fields .field select, .pray-page .wish-field textarea { height: 28px !important; min-height: 28px !important; }
-  .pray-page .wish-field { gap: 0 !important; }
-  .pray-page .duration-cards { margin-bottom: 4px !important; }
-  .pray-page .duration-cards > button { height: 40px !important; max-height: 40px !important; }
-  .pray-card { gap: 4px !important; }
-  .pray-submit.btn.gold { height: 42px !important; margin-top: 2px !important; }
 }
 
 .lots-stage { display: flex; flex-direction: column; align-items: center; gap: 6px; }
