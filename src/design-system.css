@@ -2354,7 +2354,15 @@ details[open] > .note, details[open] .note { display: block; }
   align-items: center;
   box-sizing: border-box;
 }
-.home .hero-seal .logo-mark { width: 88px; height: 88px; }
+.home .hero-seal { position: relative; margin-inline: auto; }
+.home .hero-seal .logo-mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 88px;
+  height: 88px;
+  transform: translate(-50%, -50%);
+}
 .home .hero-title { font-size: clamp(54px, 7vw, 90px); line-height: 1.05; letter-spacing: 0.14em; margin: 8px 0; }
 .home .hero-sub { font-size: 18px; line-height: 2; max-width: 660px; }
 .home .gate-cards { width: min(720px, 100%); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -2849,9 +2857,10 @@ html, body { overflow-x: hidden; }
   }
   .bar-wrap {
     container-type: inline-size;
-    display: flex !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
     align-items: center !important;
-    justify-content: flex-start !important;
+    justify-content: stretch !important;
     gap: 0 !important;
     height: auto !important;
   }
@@ -2861,28 +2870,32 @@ html, body { overflow-x: hidden; }
     align-items: center !important;
   }
   .bar-left, .bar-right {
-    flex: none !important;
     display: flex !important;
+    min-width: 0;
     padding: 0 !important;
     margin: 0 !important;
     overflow: visible !important;
   }
-  .bar-left { justify-content: flex-start !important; gap: calc(100cqw * 23 / 904.5) !important; }
-  .bar-right { justify-content: flex-end !important; gap: calc(100cqw * 24 / 904.5) !important; }
-  .brand-egg {
+  .bar-left { justify-self: start; justify-content: flex-start !important; gap: 0 !important; }
+  .bar-right { justify-self: end; justify-content: flex-end !important; gap: 0 !important; }
+  .bar-left::after, .bar-right::before {
+    content: "";
     flex: 1 1 auto;
+    align-self: center;
+    height: 1px;
+    min-width: 8px;
+    background: #e7c98a;
+  }
+  .bar-left .edge-frame { margin-right: calc(100cqw * 23 / 904.5) !important; }
+  .bar-right .tile-row { margin-right: calc(100cqw * 24 / 904.5) !important; }
+  .brand-egg {
+    justify-self: center;
     display: flex !important;
     justify-content: center;
     min-width: 0;
     gap: 0 !important;
   }
-  .brand-egg::before, .brand-egg::after {
-    content: "";
-    flex: 1 1 calc(100cqw * 21 / 904.5);
-    height: 1px;
-    background: #e7c98a;
-    min-width: 8px;
-  }
+  .brand-egg::before, .brand-egg::after { content: none; }
   .brand.plaque {
     flex: none;
     width: calc(100cqw * 135 / 904.5) !important;
