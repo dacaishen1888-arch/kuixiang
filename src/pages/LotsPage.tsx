@@ -114,47 +114,65 @@ export function LotsPage() {
 }
 
 function LotTube({ shaking }: { shaking: boolean }) {
-  const sticks = [12, 27, 36, 48, 7];
+  const sticks = ['六十四', '五十八', '四十七', '三十六', '二十八', '二十一', '九', '三'];
   return (
-    <svg className={`lot-tube ${shaking ? 'is-shake' : ''}`} viewBox="0 0 220 280" role="img" aria-label="签筒">
+    <svg className={`lot-tube ${shaking ? 'is-shake' : ''}`} viewBox="0 0 280 340" role="img" aria-label="签筒">
       <defs>
-        <linearGradient id="bronze" x1="0" x2="1">
-          <stop offset="0" stopColor="#2a1c28" />
-          <stop offset="0.28" stopColor="#6e5844" />
-          <stop offset="0.55" stopColor="#c4b08a" />
-          <stop offset="0.78" stopColor="#7a624c" />
-          <stop offset="1" stopColor="#241820" />
+        <linearGradient id="rose-wood" x1="0" x2="1">
+          <stop offset="0" stopColor="#1a0c16" />
+          <stop offset="0.18" stopColor="#4a2434" />
+          <stop offset="0.46" stopColor="#6a3830" />
+          <stop offset="0.72" stopColor="#3a1c28" />
+          <stop offset="1" stopColor="#120810" />
         </linearGradient>
-        <linearGradient id="slip" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f4efe4" />
-          <stop offset="1" stopColor="#d9cbb4" />
+        <linearGradient id="ivory" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#e7d7b8" />
+          <stop offset="0.5" stopColor="#f8f1e2" />
+          <stop offset="1" stopColor="#d9c49a" />
         </linearGradient>
-        <filter id="tube-shade" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="10" stdDeviation="4" floodColor="#08020c" floodOpacity="0.55" />
-        </filter>
+        <linearGradient id="bronze-ring" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#f6e7c4" />
+          <stop offset="0.4" stopColor="#a88448" />
+          <stop offset="1" stopColor="#4a321c" />
+        </linearGradient>
+        <radialGradient id="mouth-well" cx="50%" cy="35%">
+          <stop offset="0" stopColor="#07040a" />
+          <stop offset="1" stopColor="#3a241c" />
+        </radialGradient>
       </defs>
-      <ellipse cx="110" cy="252" rx="74" ry="12" fill="rgba(8,2,12,.55)" />
-      {sticks.map((id, index) => {
-        const x = 78 + index * 14;
-        const tilt = (index - 2) * 6;
+      <ellipse cx="140" cy="312" rx="96" ry="12" fill="rgba(0,0,0,.35)" />
+      {sticks.map((label, index) => {
+        const x = 62 + index * 20;
+        const tilt = (index - 3.5) * 6.5;
         return (
-          <g key={id} transform={`rotate(${tilt} ${x} 90)`}>
-            <rect x={x} y="28" width="14" height="86" rx="6" fill="url(#slip)" stroke="#8a6a48" />
-            <text x={x + 7} y="74" textAnchor="middle" fill="#3a2418" fontSize="8" transform={`rotate(90 ${x + 7} 74)`}>第{id}签</text>
+          <g key={label} className="lot-stick" transform={`rotate(${tilt} ${x + 11} 156)`}>
+            <rect x={x} y="28" width="22" height="132" rx="3" fill="url(#ivory)" stroke="#c4a36a" />
+            <circle cx={x + 11} cy="40" r="3.2" fill="#c0392b" />
+            <text x={x + 11} y="58" textAnchor="middle" fill="#8a6230" fontSize="13" fontFamily="KX Serif, serif">
+              {label.split('').map((char, charIndex) => <tspan key={charIndex} x={x + 11} dy={charIndex === 0 ? 0 : 15}>{char}</tspan>)}
+            </text>
           </g>
         );
       })}
-      <g filter="url(#tube-shade)">
-        <path d="M46 112h128l-12 112c-8 26-96 26-104 0z" fill="url(#bronze)" />
-        <path d="M62 128c18 10 78 10 98 0" fill="none" stroke="rgba(240,220,160,.35)" strokeWidth="3" />
-        <path d="M56 148h108" stroke="#8a6844" strokeWidth="7" />
-        <path d="M58 148h104" stroke="#e7d3a4" strokeWidth="1.4" />
-        <path d="M62 196h96" stroke="#6a5038" strokeWidth="2" />
-        <ellipse cx="110" cy="112" rx="64" ry="16" fill="#5a4638" stroke="#d4b06a" strokeWidth="2" />
-        <ellipse cx="110" cy="112" rx="42" ry="9" fill="#140814" />
-        <ellipse cx="110" cy="112" rx="42" ry="9" fill="none" stroke="#000" strokeWidth="3" opacity="0.35" />
-        <ellipse cx="92" cy="106" rx="18" ry="4" fill="rgba(240,220,160,.28)" />
-      </g>
+      <rect x="48" y="168" width="184" height="128" fill="url(#rose-wood)" />
+      <path d="M62 196c28 8 128 8 156 0M66 230c24 6 120 6 148 0M70 258c20 5 110 5 136 0" fill="none" stroke="rgba(90,48,40,.55)" />
+      <ellipse cx="140" cy="176" rx="92" ry="16" fill="url(#bronze-ring)" />
+      <ellipse cx="140" cy="296" rx="92" ry="16" fill="url(#bronze-ring)" />
+      {Array.from({ length: 16 }, (_, index) => {
+        const left = 56 + index * 10.5;
+        return (
+          <g key={index}>
+            <path d={`M${left} 170 h4 v-6 h4 v6 h4`} fill="none" stroke="#3a2414" strokeWidth="1.1" />
+            <path d={`M${left} 302 h4 v6 h4 v-6 h4`} fill="none" stroke="#3a2414" strokeWidth="1.1" />
+          </g>
+        );
+      })}
+      <circle cx="140" cy="236" r="28" fill="url(#bronze-ring)" />
+      <circle cx="140" cy="236" r="22" fill="#4a3018" />
+      <text x="140" y="244" textAnchor="middle" fill="#f6e7c4" fontSize="22" fontFamily="KX Serif, serif">签</text>
+      <ellipse cx="140" cy="168" rx="92" ry="22" fill="#5a3828" stroke="#e4c98a" strokeWidth="2" />
+      <ellipse cx="140" cy="168" rx="70" ry="14" fill="url(#mouth-well)" />
+      <ellipse cx="116" cy="162" rx="26" ry="5" fill="rgba(246,231,196,.25)" />
     </svg>
   );
 }

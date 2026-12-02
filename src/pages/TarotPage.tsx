@@ -191,17 +191,23 @@ export function TarotPage() {
 }
 
 function SpreadMark({ id }: { id: string }) {
-  const dots: Record<string, Array<[number, number]>> = {
-    one: [[48, 28]],
-    three: [[20, 28], [48, 28], [76, 28]],
-    five: [[48, 12], [24, 28], [48, 28], [72, 28], [48, 44]],
-    moon: [[18, 36], [34, 22], [48, 14], [62, 22], [78, 36], [48, 40]],
-    horse: [[16, 40], [30, 28], [44, 18], [58, 18], [72, 28], [86, 40], [48, 44]],
-    cross: [[48, 10], [48, 26], [32, 26], [64, 26], [48, 42], [78, 14], [78, 26], [78, 38], [78, 50]],
+  const cards: Record<string, Array<[number, number]>> = {
+    one: [[86, 40]],
+    three: [[28, 44], [86, 44], [144, 44]],
+    five: [[86, 8], [40, 48], [86, 48], [132, 48], [86, 88]],
+    moon: [[18, 70], [52, 36], [86, 16], [120, 36], [154, 70], [86, 78]],
+    horse: [[16, 78], [46, 48], [76, 24], [110, 24], [140, 48], [170, 78], [93, 88]],
+    cross: [[78, 52], [62, 36], [78, 4], [28, 52], [118, 52], [78, 96], [162, 2], [162, 40], [162, 78], [162, 116]],
   };
   return (
-    <svg className="spread-fig" viewBox="0 0 96 56" aria-hidden="true">
-      {(dots[id] ?? dots.three).map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="4" fill="none" stroke="currentColor" />)}
+    <svg className="spread-fig" viewBox="0 0 210 160" aria-hidden="true">
+      {(cards[id] ?? cards.three).map(([x, y]) => (
+        <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
+          <rect width="26" height="38" rx="3" fill="#241428" stroke="#d4b06a" />
+          <rect x="4" y="4" width="18" height="30" rx="2" fill="none" stroke="#8a6a30" />
+          <path d="M13 14l1.4 3h3l-2.4 1.8.9 3-2.9-1.8-2.9 1.8.9-3L9 17h3z" fill="#f0dca0" />
+        </g>
+      ))}
     </svg>
   );
 }

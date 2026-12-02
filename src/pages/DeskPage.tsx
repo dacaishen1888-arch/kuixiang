@@ -93,7 +93,7 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
           {HOME_CARDS.slice(0, 4).map((item) => (
             <button key={item.id} type="button" onClick={() => { markChartScroll(); go(item.id); }}>
               <em>{item.tag}</em>
-              <NavGlyph id={item.id} />
+              <NavGlyph id={item.id} size={64} />
               <strong className="serif">{item.title}</strong>
               <span>{item.line}</span>
             </button>
@@ -107,7 +107,7 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
           {HOME_CARDS.slice(4).map((item) => (
             <button key={item.id} type="button" onClick={() => { markChartScroll(); go(item.id); }}>
               <em>{item.tag}</em>
-              <NavGlyph id={item.id} />
+              <NavGlyph id={item.id} size={64} />
               <strong className="serif">{item.title}</strong>
               <span>{item.line}</span>
             </button>

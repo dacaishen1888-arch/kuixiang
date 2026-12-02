@@ -10,7 +10,7 @@ export function GroupPage({ slug, go }: { slug: GroupSlug; go: (id: PageId) => v
       <div className="entry-grid group-grid">
         {group.items.map((item) => (
           <button key={item.id} onClick={() => go(item.id)}>
-            <NavGlyph id={item.id} />
+            <NavGlyph id={item.id} size={64} />
             <strong className="serif">{item.label}</strong>
             <span>{item.blurb}</span>
             <em>{item.answers}</em>

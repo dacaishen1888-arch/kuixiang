@@ -39,7 +39,9 @@ export function MatchPage() {
   }, []);
   const result = useMemo(() => matchCharts(profileToBirth(left), profileToBirth(right)), [left, right]);
   const reading = useMemo(() => readMatch(profileToBirth(left), profileToBirth(right)), [left, right]);
-  const animals = `${ANIMAL[chartBazi(profileToBirth(left)).pillars[0]?.zhi ?? ''] ?? '—'} / ${ANIMAL[chartBazi(profileToBirth(right)).pillars[0]?.zhi ?? ''] ?? '—'}`;
+  const leftChart = useMemo(() => chartBazi(profileToBirth(left)), [left]);
+  const rightChart = useMemo(() => chartBazi(profileToBirth(right)), [right]);
+  const animals = `${ANIMAL[leftChart.pillars[0]?.zhi ?? ''] ?? '—'} / ${ANIMAL[rightChart.pillars[0]?.zhi ?? ''] ?? '—'}`;
   const spouse = useMemo(() => {
     try {
       const year = new Date().getFullYear();
@@ -91,30 +93,37 @@ export function MatchPage() {
         <button type="button" className={tab === 'overview' ? 'on' : ''} onClick={() => setTab('overview')}>合盘总览</button>
         <button type="button" className={tab === 'star' ? 'on' : ''} onClick={() => setTab('star')}>红鸾星动</button>
       </div>
-      <p className="note">两边都用同一套八字。六轴是年支、月支、时支、日干、五行、纳音，供对照，不作婚断。</p>
       {tab === 'star' ? (
-        <article className="panel">
-          <h2 className="serif">红鸾星动</h2>
-          <p>生肖 {animals}</p>
-          <p>紫微夫妻宫：{spouse}</p>
-        </article>
+        <section className="panel star-board">
+          <article className="person-brief">
+            <b>{left.name.slice(0, 1)}</b>
+            <h3 className="serif">{left.name}</h3>
+            <p>{pillarLine(leftChart)}</p>
+            <p>生肖 {ANIMAL[leftChart.pillars[0]?.zhi ?? ''] ?? '—'}</p>
+            <p>{spouse.split('；')[0]}</p>
+          </article>
+          <div className="star-core">
+            <h2 className="serif">红鸾星动</h2>
+            <p>生肖 {animals}</p>
+            <p className="note">夫妻宫只作星曜对照，不另合成一个分数。</p>
+          </div>
+          <article className="person-brief">
+            <b>{right.name.slice(0, 1)}</b>
+            <h3 className="serif">{right.name}</h3>
+            <p>{pillarLine(rightChart)}</p>
+            <p>生肖 {ANIMAL[rightChart.pillars[0]?.zhi ?? ''] ?? '—'}</p>
+            <p>{spouse.split('；')[1] ?? spouse}</p>
+          </article>
+        </section>
       ) : (
-      <svg className="radar" viewBox="0 0 200 200" role="img" aria-label="合婚分轴">
-        <polygon points="100,20 170,60 170,140 100,180 30,140 30,60" fill="none" stroke="rgba(228,210,168,.4)" />
-        <polygon
-          fill="rgba(122,63,176,.28)"
-          stroke="#e4d2a8"
-          points={result.parts.map((part, index) => {
-            const angle = (-90 + index * (360 / result.parts.length)) * Math.PI / 180;
-            const radius = 20 + (part.score / 100) * 60;
-            return `${100 + Math.cos(angle) * radius},${100 + Math.sin(angle) * radius}`;
-          }).join(' ')}
-        />
-        {result.parts.map((part, index) => {
-          const angle = (-90 + index * (360 / result.parts.length)) * Math.PI / 180;
-          return <text key={part.name} x={100 + Math.cos(angle) * 92} y={100 + Math.sin(angle) * 92} textAnchor="middle" fill="#e4d2a8" fontSize="9">{part.name}</text>;
-        })}
-      </svg>
+        <section className="panel overview-board">
+          <AxisSide person={left} role="我" line={pillarLine(leftChart)} parts={result.parts.slice(0, 3)} />
+          <div className="radar-col">
+            <Radar parts={result.parts} />
+            <p className="fit-score"><b className="serif">{result.total}</b><span> / 100</span><em>{result.label}</em></p>
+          </div>
+          <AxisSide person={right} role="对方" line={pillarLine(rightChart)} parts={result.parts.slice(3)} />
+        </section>
       )}
       <div className="match-quad">
         <article className="panel"><h3 className="serif">年支 · 月支 · 时支</h3><p>{result.parts.filter((item) => ['年支', '月支', '时支'].includes(item.name)).map((item) => `${item.name} ${item.score} / 100 ${item.detail}`).join('。')}</p></article>
@@ -190,6 +199,59 @@ export function MatchPage() {
         <button className="btn gold" type="button" onClick={() => void accountRequest('/api/recharge/orders', { method: 'POST', body: JSON.stringify({ productId: 'honor-plaque', meta: `${left.name}与${right.name}` }) }).then((order) => setHonorNote(order.ok ? `合盘题名已记下，${formatYuan(PRODUCTS.find((item) => item.id === 'honor-plaque')?.amountCents ?? 0)}，待支付。` : order.message))}>解锁基础合盘</button>
       </div>
     </div>
+  );
+}
+
+function AxisSide({ person, role, line, parts }: { person: Profile; role: string; line: string; parts: Array<{ name: string; score: number; detail: string }> }) {
+  return (
+    <article className="axis-side">
+      <div className="person-brief">
+        <b>{person.name.slice(0, 1) || role}</b>
+        <h3 className="serif">{role} · {person.name}</h3>
+        <p>{line}</p>
+      </div>
+      <ul className="axis-bars">
+        {parts.map((item) => (
+          <li key={item.name}>
+            <span>{item.name}</span>
+            <i><em style={{ width: `${item.score}%` }} /></i>
+            <strong>{item.score}</strong>
+            <small>{item.detail}</small>
+          </li>
+        ))}
+      </ul>
+    </article>
+  );
+}
+
+function Radar({ parts }: { parts: Array<{ name: string; score: number }> }) {
+  const cx = 180;
+  const cy = 180;
+  const radius = 112;
+  const point = (index: number, score: number) => {
+    const angle = (-90 + index * (360 / parts.length)) * Math.PI / 180;
+    const span = 24 + (score / 100) * radius;
+    return `${cx + Math.cos(angle) * span},${cy + Math.sin(angle) * span}`;
+  };
+  const ring = (scale: number) => parts.map((_, index) => {
+    const angle = (-90 + index * (360 / parts.length)) * Math.PI / 180;
+    return `${cx + Math.cos(angle) * radius * scale},${cy + Math.sin(angle) * radius * scale}`;
+  }).join(' ');
+  return (
+    <svg className="radar radar-lg" viewBox="0 0 360 360" role="img" aria-label="合婚分轴">
+      <defs>
+        <radialGradient id="radar-fill" cx="50%" cy="40%">
+          <stop offset="0" stopColor="#f0dca0" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#a85a62" stopOpacity="0.18" />
+        </radialGradient>
+      </defs>
+      {[1, 0.66, 0.33].map((scale) => <polygon key={scale} points={ring(scale)} fill="none" stroke="rgba(212,176,106,.4)" />)}
+      <polygon points={parts.map((item, index) => point(index, item.score)).join(' ')} fill="url(#radar-fill)" stroke="#f0dca0" strokeWidth="2.4" />
+      {parts.map((item, index) => {
+        const angle = (-90 + index * (360 / parts.length)) * Math.PI / 180;
+        return <text key={item.name} x={cx + Math.cos(angle) * 148} y={cy + Math.sin(angle) * 148} textAnchor="middle" dominantBaseline="middle" fill="#f4ead2" fontSize="13">{item.name}</text>;
+      })}
+    </svg>
   );
 }
 

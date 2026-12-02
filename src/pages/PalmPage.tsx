@@ -1,4 +1,5 @@
 import { useRef, useState, type DragEvent, type FormEvent } from 'react';
+import { Mark } from '../components/Icon.tsx';
 import { accountRequest } from '../lib/account-client.ts';
 import { formatYuan, PRODUCTS } from '../lib/account-model.ts';
 
@@ -73,12 +74,12 @@ export function PalmPage() {
         <form className="stack" onSubmit={(event) => void submit(event)}>
           <div className="choice-cards" role="tablist" aria-label="手相或面相">
             <button type="button" className={mode === 'palm' ? 'on' : ''} onClick={() => setMode('palm')}>
-              <HandIcon side="右" />
+              <Mark id="palm" size={64} />
               <b className="serif">手相</b>
               <small>看掌纹的传统说法</small>
             </button>
             <button type="button" className={mode === 'face' ? 'on' : ''} onClick={() => setMode('face')}>
-              <FaceIcon />
+              <Mark id="face" size={64} />
               <b className="serif">面相</b>
               <small>看眉目轮廓的传统说法</small>
             </button>
@@ -88,7 +89,7 @@ export function PalmPage() {
               <legend>看哪只手</legend>
               {(['左', '右'] as const).map((item) => (
                 <button key={item} type="button" className={hand === item ? 'on' : ''} onClick={() => setHand(item)}>
-                  <HandIcon side={item} />
+                  <Mark id="palm" size={64} />
                   <b className="serif">{item}手</b>
                   <small>{item === '左' ? '先天' : '后天'}</small>
                 </button>
@@ -141,26 +142,6 @@ export function PalmPage() {
         </aside>
       </div>
     </div>
-  );
-}
-
-function HandIcon({ side }: { side: '左' | '右' }) {
-  const flip = side === '左' ? 'scale(-1,1) translate(-32,0)' : undefined;
-  return (
-    <svg viewBox="0 0 32 32" className="choice-icon" aria-hidden="true">
-      <g transform={flip}>
-        <path d="M11 14V7.5a1.5 1.5 0 0 1 3 0V13M14 13V6.2a1.5 1.5 0 0 1 3 0V13M17 13V7.2a1.5 1.5 0 0 1 3 0V15M20 15.2V11a1.5 1.5 0 0 1 3 0v6.2c0 4.2-2.6 8.8-8.2 8.8-4.6 0-7.8-3-7.8-7.2V12a1.5 1.5 0 0 1 3 0v2" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-      </g>
-    </svg>
-  );
-}
-
-function FaceIcon() {
-  return (
-    <svg viewBox="0 0 32 32" className="choice-icon" aria-hidden="true">
-      <ellipse cx="16" cy="16" rx="8" ry="10" fill="none" stroke="currentColor" strokeWidth="1.3" />
-      <path d="M11 15h2M19 15h2M13 20c1.2 1 4.8 1 6 0" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-    </svg>
   );
 }
 

@@ -14,7 +14,15 @@ const THEMES = [
   ['家宅', '愿宅院安宁'],
   ['事业', '愿所做有成'],
 ] as const;
-const LAMP_COLORS = ['#c0392b', '#d4b06a', '#7f9a90', '#e7c2b8', '#f0dca0', '#8a6a30', '#c46a4a'];
+const LAMP_FACE = [
+  ['#c0392b', '平'],
+  ['#d4b06a', '寿'],
+  ['#6f9a86', '慧'],
+  ['#a87898', '缘'],
+  ['#e09a45', '福'],
+  ['#a07848', '宅'],
+  ['#c46a4a', '业'],
+] as const;
 
 type Draft = { id: string; text: string; status: string };
 type BoardRow = { id: string; rank: number; name: string; title: string; offeringTitle: string; body: string; spend: number; likes: number };
@@ -35,6 +43,7 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
   const [showRecords, setShowRecords] = useState(false);
   const [note, setNote] = useState('');
   const [board, setBoard] = useState<BoardRow[] | null>(null);
+  const [mine, setMine] = useState<Array<{ id: number; x: number; y: number }>>([]);
   const chosen = LAMPS.find((item) => item.id === lamp) ?? LAMPS[0];
 
   useEffect(() => {
@@ -82,6 +91,8 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
 
   return (
     <div className="pray-page">
+      <SkyField />
+      {mine.map((item) => <i key={item.id} className="my-lamp" style={{ left: item.x, top: item.y }} />)}
       {rows.length > 0 && (
         <div className="danmaku" aria-label="已写下的祈愿">
           {rows.slice(0, 8).map((row) => (
@@ -90,7 +101,7 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
         </div>
       )}
       <div className="pray-top">
-        <button className="btn line" type="button" onClick={() => go('desk')}>返回灵境</button>
+        <button className="btn line" type="button" onClick={() => go('desk')}>返回首页</button>
         <button className="btn line" type="button" onClick={() => setShowRecords((value) => !value)}>祈福记录 {records.length}</button>
       </div>
       <div className="lantern-board">
@@ -107,10 +118,10 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
               {RELATIONS.map((item) => <option key={item}>{item}</option>)}
             </select>
           </label>
-          <div className="lamp-themes">
+          <div className="lamp-themes card-grid">
             {THEMES.map(([name, line], index) => (
               <button key={name} type="button" className={theme === name ? 'on' : ''} onClick={() => setTheme(name)}>
-                <MiniLantern color={LAMP_COLORS[index] ?? '#d4b06a'} />
+                <WishLantern color={LAMP_FACE[index][0]} glyph={LAMP_FACE[index][1]} />
                 <b className="serif">{name}</b>
                 <small>{line}</small>
               </button>
@@ -134,7 +145,11 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
           <label className="field">愿望
             <textarea rows={3} value={wish} maxLength={40} onChange={(event) => setWish(event.target.value)} />
           </label>
-          <button className="btn gold" type="submit" disabled={wish.trim().length < 2 || beneficiary.trim().length < 1}>记下这一盏 · {formatYuan(chosen.amountCents)}</button>
+          <button className="btn gold" type="submit" disabled={wish.trim().length < 2 || beneficiary.trim().length < 1} onClick={(event) => {
+            const id = Date.now();
+            setMine((prev) => [...prev, { id, x: event.clientX, y: event.clientY }]);
+            window.setTimeout(() => setMine((prev) => prev.filter((row) => row.id !== id)), 4200);
+          }}>记下这一盏 · {formatYuan(chosen.amountCents)}</button>
           {note && <p className="callout">{note}</p>}
           {showRecords && (
             <section id="lamp-records">
@@ -173,25 +188,61 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
   );
 }
 
-function MiniLantern({ color }: { color: string }) {
-  const id = `lantern-${color.replace('#', '')}`;
+function SkyField() {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const narrow = window.matchMedia('(max-width: 800px)').matches;
+  const count = reduce ? 6 : narrow ? 7 : 14;
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    const onVis = () => setPaused(document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
   return (
-    <svg viewBox="0 0 64 96" aria-hidden="true">
+    <div className={`sky-field ${paused ? 'is-paused' : ''} ${reduce ? 'is-still' : ''}`} aria-hidden="true">
+      {Array.from({ length: count }, (_, index) => (
+        <i
+          key={index}
+          className={`sky-lamp layer-${index % 3}`}
+          style={{
+            left: `${(index * 13 + 4) % 96}%`,
+            animationDuration: `${22 + (index % 6) * 5}s, ${2 + (index % 4) * 0.4}s`,
+            animationDelay: `${-index * 2.1}s, 0s`,
+            ['--sway' as string]: `${(index % 2 ? 1 : -1) * (10 + (index % 5) * 4)}px`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function WishLantern({ color, glyph }: { color: string; glyph: string }) {
+  const id = `wish-${glyph}`;
+  return (
+    <svg className="wish-lantern" viewBox="0 0 120 168" aria-hidden="true">
       <defs>
-        <radialGradient id={id} cx="38%" cy="32%">
-          <stop offset="0" stopColor="#fff6df" />
-          <stop offset="0.42" stopColor={color} />
-          <stop offset="1" stopColor="#2a140c" />
+        <linearGradient id={id} x1="0" x2="1">
+          <stop offset="0" stopColor="#2a140c" />
+          <stop offset="0.35" stopColor={color} />
+          <stop offset="0.7" stopColor={color} stopOpacity="0.82" />
+          <stop offset="1" stopColor="#1a0c10" />
+        </linearGradient>
+        <radialGradient id={`${id}-fire`} cx="50%" cy="60%">
+          <stop offset="0" stopColor="#fff6d0" />
+          <stop offset="0.45" stopColor="#e09a45" />
+          <stop offset="1" stopColor={color} stopOpacity="0" />
         </radialGradient>
       </defs>
-      <ellipse cx="32" cy="90" rx="16" ry="3" fill="rgba(0,0,0,.45)" />
-      <path d="M32 2v8" stroke="#d4b06a" strokeWidth="1.4" />
-      <path d="M20 10h24l-2 5H22z" fill="#c4a36a" />
-      <ellipse cx="32" cy="42" rx="18" ry="24" fill={`url(#${id})`} />
-      <ellipse cx="26" cy="34" rx="6" ry="9" fill="rgba(255,244,214,.35)" />
-      <path d="M22 62h20l-2 5H24z" fill="#8a6844" />
-      <path d="M32 67v8" stroke="#d4b06a" />
-      <path d="M27 78c3 8 10 8 10 0" fill="none" stroke="#a84832" />
+      <path d="M60 2v12" stroke="#d4b06a" strokeWidth="1.6" />
+      <path d="M16 16h88l-4 8H20z" fill="#e7c98a" />
+      <path d="M18 24h84c4 16 8 72 0 100H18c-8-28-4-84 0-100z" fill={`url(#${id})`} />
+      <path d="M36 24v100M60 24v100M84 24v100" stroke="rgba(240,220,160,.45)" />
+      <ellipse className="flame" cx="60" cy="78" rx="16" ry="22" fill={`url(#${id}-fire)`} />
+      <text x="60" y="86" textAnchor="middle" fill="#f6e7c4" fontSize="22" fontFamily="KX Serif, serif">{glyph}</text>
+      <path d="M16 124h88l-4 8H20z" fill="#c4a36a" />
+      <path d="M60 128v10" stroke="#d4b06a" />
+      <path d="M52 140c4 10 12 10 16 0" fill="none" stroke="#c0392b" strokeWidth="1.4" />
+      <path d="M60 138v14" stroke="#c0392b" />
     </svg>
   );
 }

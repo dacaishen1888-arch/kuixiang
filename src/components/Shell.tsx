@@ -9,6 +9,8 @@ import { accountRequest } from '../lib/account-client.ts';
 import { copyText } from '../lib/clipboard.ts';
 import { CREDITS_PER_YUAN, INVITE_INVITEE, INVITE_INVITER } from '../lib/account-model.ts';
 import { checkedToday, rememberCheckin, todayKey } from '../lib/checkin.ts';
+import { dayPage } from '../lib/almanac.ts';
+import { playTone } from '../lib/sound.ts';
 import { ICP_NUMBER } from '../lib/site.ts';
 import { GROUPS, PAGE_TITLE, SHUSHU_IDS, activeGroup, isGroupRoute, type PageId, type RouteId } from './nav-data.ts';
 
@@ -62,6 +64,16 @@ function themeOf(page: RouteId): string {
   if (page.startsWith('group-qianpai')) return 'lots';
   if (page.startsWith('group-tangwu')) return 'fengshui';
   return THEME[page] ?? 'desk';
+}
+
+function todayLine() {
+  const now = new Date();
+  const page = dayPage(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const lunar = page.lunarText.replace(/^.*?年/, '');
+  return {
+    date: `${page.month}月${page.day}日 · 农历${lunar}`,
+    yi: page.yi.length ? `宜 ${page.yi.slice(0, 2).join('、')}` : '宜忌见黄历',
+  };
 }
 
 function yuanOf(credits: number): string {
@@ -201,9 +213,9 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
   }
 
   return (
-    <div className="shell" data-theme={themeOf(page)}>
+    <div className="shell" data-theme={themeOf(page)} data-bg={page}>
       <a className="skip" href="#main">跳到正文</a>
-      <Backdrop prominent={page === 'desk'} />
+      {page === 'desk' && <Backdrop prominent />}
       <header className="glassbar">
         <div className="bar-left">
           <div className="edge-frame">
@@ -211,7 +223,8 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
               <svg className="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1.5" /><path d="M8 3.5v3M16 3.5v3M4 9.5h16" /></svg>
               <span className="today-copy">
                 <b>今日黄历</b>
-                <small>每日宜忌 · 十二时辰</small>
+                <small>{todayLine().date}</small>
+                <small>{todayLine().yi}</small>
               </span>
             </button>
             <i className="edge-rule" aria-hidden="true" />
@@ -307,7 +320,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
                   <span>{featureTitle}</span>
                 </p>
               )}
-              <h1 className="page-title serif">{page.startsWith('group-') ? current?.label : featureTitle}</h1>
+              <h1 className="page-title serif">{page.startsWith('group-') ? current?.label : featureTitle}{page === 'palm' && <i className="test-badge title-badge">测试中</i>}</h1>
               <p className="mast-lead">{pageLead(page)}</p>
               </div>
             </header>
@@ -350,6 +363,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
               const next = !sound;
               setSound(next);
               localStorage.setItem('kuixiang-sound', next ? 'on' : 'off');
+              if (next) playTone(523, 0.18);
             }}
           >
             {sound ? '仪式音效开' : '仪式音效关'}

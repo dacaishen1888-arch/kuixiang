@@ -6,12 +6,13 @@ export function playTone(frequency = 520, seconds = 0.12) {
   if (!soundEnabled()) return;
   const Ctx = window.AudioContext;
   const ctx = new Ctx();
+  void ctx.resume();
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = 'sine';
   osc.frequency.value = frequency;
   gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.04, ctx.currentTime + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + 0.02);
   gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + seconds);
   osc.connect(gain);
   gain.connect(ctx.destination);

@@ -12,7 +12,7 @@ export function ShushuPage({ go }: { go: (id: PageId) => void }) {
       <div className="entry-grid group-grid">
         {items.map((item) => (
           <button key={item.id} type="button" onClick={() => go(item.id)}>
-            <NavGlyph id={item.id} />
+            <NavGlyph id={item.id} size={64} />
             <strong className="serif">{item.label}</strong>
             <span>{item.blurb}</span>
             <em>{item.answers}</em>

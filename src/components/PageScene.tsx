@@ -3,16 +3,12 @@ const PHOTO: Record<string, string> = {
   desk: '/scenes/celestial.webp',
   lantern: '/scenes/lantern.webp',
   bazi: '/scenes/mountains.webp',
-  dreams: '/scenes/mountains.webp',
-  quiet: '/scenes/mountains.webp',
-  astro: '/scenes/stars.webp',
-  liuyao: '/scenes/stars.webp',
 };
 
 export function SceneSlot({ id }: { id: string }) {
   const src = PHOTO[id];
   return (
-    <div className={`scene-slot scene-${id}`}>
+    <div className={`scene-slot scene-${id}`} data-hero={id}>
       {src && (
         <picture>
           <img alt="" src={src} />
@@ -75,13 +71,23 @@ function motif(id: string) {
       </>
     );
   }
-  if (id === 'dreams' || id === 'quiet') {
+  if (id === 'dreams') {
     return (
       <>
-        <circle cx="220" cy="84" r="34" fill="none" stroke="#f0dca0" strokeWidth="1.5" />
-        <path d="M226 64a26 26 0 1 0 20 38 20 20 0 1 1-20-38z" fill="#0f0a14" stroke="#d4b06a" />
-        <path d="M40 168c36-28 70-8 108-22 34-12 70 6 120-10" fill="none" stroke="rgba(240,220,160,.55)" strokeWidth="1.5" />
-        <path d="M60 196c40-18 90-6 140-16" fill="none" stroke="rgba(127,154,144,.6)" />
+        <circle cx="250" cy="70" r="28" fill="rgba(214,220,236,.35)" />
+        <path d="M20 150c40-24 70-8 110-20 36-10 60 8 100-6 28-10 50 4 90-8v80H20z" fill="rgba(150,160,190,.18)" />
+        <path d="M10 176c50-16 90 6 140-8 40-12 70 8 120-4" fill="none" stroke="rgba(220,226,240,.45)" />
+        <path d="M30 198c46-10 80 8 130-6 36-10 70 6 110-2" fill="none" stroke="rgba(180,188,210,.3)" />
+      </>
+    );
+  }
+  if (id === 'quiet') {
+    return (
+      <>
+        <circle cx="250" cy="64" r="18" fill="none" stroke="#dce7e6" />
+        <ellipse cx="180" cy="190" rx="120" ry="22" fill="none" stroke="rgba(127,150,148,.7)" />
+        <ellipse cx="180" cy="190" rx="78" ry="12" fill="none" stroke="rgba(220,231,230,.45)" />
+        <path d="M70 190h220" stroke="rgba(220,231,230,.25)" />
       </>
     );
   }
@@ -115,23 +121,33 @@ function motif(id: string) {
     );
   }
   if (id === 'astro') {
+    const stars = [[90, 80], [130, 60], [170, 96], [210, 70], [250, 110], [200, 150]];
     return (
       <>
-        <circle cx="180" cy="140" r="84" fill="none" stroke="#d4b06a" />
-        <circle cx="180" cy="140" r="54" fill="none" stroke="rgba(240,220,160,.5)" />
-        <path d="M120 90l8 16h16l-12 10 4 16-16-10-16 10 4-16-12-10h16z" fill="none" stroke="#f0dca0" />
-        <circle cx="230" cy="170" r="4" fill="#f0dca0" />
-        <circle cx="150" cy="180" r="3" fill="#d4b06a" />
+        <polyline points={stars.map((point) => point.join(',')).join(' ')} fill="none" stroke="#9ec4e0" strokeWidth="1.2" />
+        {stars.map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="2.2" fill="#d5e6f6" />)}
       </>
     );
   }
-  if (id === 'liuyao' || id === 'qimen' || id === 'meihua' || id === 'shushu' || id === 'liuren' || id === 'xiaoliuren') {
+  if (id === 'liuyao') {
     return (
       <>
-        <circle cx="168" cy="150" r="16" fill="none" stroke="#d4b06a" />
-        <circle cx="214" cy="150" r="16" fill="none" stroke="#d4b06a" />
-        <circle cx="190" cy="118" r="16" fill="none" stroke="#c0392b" />
-        <path d="M150 190h80M160 206h60M170 222h40" stroke="#d4b06a" />
+        <circle cx="150" cy="130" r="22" fill="#c4a15a" stroke="#f3e2bc" />
+        <circle cx="210" cy="130" r="22" fill="#8a6844" stroke="#f3e2bc" />
+        <circle cx="180" cy="176" r="22" fill="#c4a15a" stroke="#f3e2bc" />
+        <rect x="142" y="122" width="16" height="16" fill="#1a1020" />
+      </>
+    );
+  }
+  if (id === 'qimen') return <path d="M120 80h120v120H120z M160 80v120 M200 80v120 M120 120h120 M120 160h120" fill="none" stroke="#c4b0e0" />;
+  if (id === 'meihua') return <path d="M180 70c20 20 20 40 0 60-20-20-20-40 0-60z M150 120c20 10 40 10 60 0" fill="none" stroke="#d4b06a" strokeWidth="1.6" />;
+  if (id === 'liuren') return <path d="M120 90h140 M120 130h140 M120 170h140 M150 70v140 M210 70v140" fill="none" stroke="#b7a8d8" />;
+  if (id === 'xiaoliuren') return <path d="M140 80h80v80h-80z M140 120h80 M180 80v80" fill="none" stroke="#e3daf2" />;
+  if (id === 'shushu') {
+    return (
+      <>
+        <circle cx="180" cy="140" r="70" fill="none" stroke="#8a74b0" />
+        <circle cx="180" cy="140" r="36" fill="none" stroke="#e3daf2" />
       </>
     );
   }
@@ -163,7 +179,13 @@ function motif(id: string) {
   if (id === 'palm') {
     return <path d="M160 200c0-40 8-70 20-90 6-20 8-40 4-52M184 70c6 16 8 36 6 54M200 84c4 16 4 36 0 54M216 104c2 14 0 32-6 48" fill="none" stroke="#d4b06a" strokeWidth="1.5" />;
   }
-  return <circle cx="180" cy="140" r="46" fill="none" stroke="#d4b06a" />;
+  const hue = [...id].reduce((sum, char) => (sum * 33 + char.charCodeAt(0)) % 360, 0);
+  return (
+    <>
+      <circle cx="180" cy="140" r={40 + (hue % 24)} fill="none" stroke={`hsl(${hue} 28% 62%)`} />
+      <path d={`M80 ${200 - (hue % 40)} C140 ${120 + (hue % 30)} 220 ${160 - (hue % 20)} 300 ${140 + (hue % 30)}`} fill="none" stroke={`hsl(${(hue + 40) % 360} 24% 70%)`} />
+    </>
+  );
 }
 
 function Lantern({ x, y }: { x: number; y: number }) {

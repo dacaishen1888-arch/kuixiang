@@ -6,6 +6,7 @@ import { accountRequest } from '../lib/account-client.ts';
 import { dreamAction, dreamModern } from '../lib/read-advice.ts';
 
 const PRICE = PRODUCTS.find((item) => item.id === 'dream-extra');
+const SAMPLES = ['水', '桥', '蛇', '坠落', '牙齿', '飞翔'];
 const CAT_LINE: Record<string, string> = {
   人物: '梦见的人',
   动物: '梦见的兽',
@@ -57,20 +58,27 @@ export function DreamsPage() {
   }
 
   return (
-    <div className="page stack">
-      <p className="note">词条 {DREAMS.length} 条。分类和搜索只是筛选，不会用掉今天的免费次数。要看一条，请点「看这条」。</p>
-      <p className="note">以下内容是文化意象和心理备忘，不是医疗诊断，也不能代替咨询。</p>
-      <div className="dream-ask panel">
-        <label className="field grow">
-          梦里看见什么
-          <textarea value={query} rows={3} placeholder="例如 水 桥" onChange={(event) => { setQuery(event.target.value); setOpened(null); }} />
+    <div className="page stack dream-page">
+      <form className="dream-ask panel" onSubmit={(event) => { event.preventDefault(); const first = rows[0]; if (first) openEntry(first); }}>
+        <div className="section-title">
+          <h2 className="serif">梦里看见什么</h2>
+          <span className="note">{query.length}/80</span>
+        </div>
+        <p className="note">词条 {DREAMS.length} 条。分类和搜索不扣次数。以下是文化意象，不是医疗诊断。</p>
+        <label className="field">
+          梦境
+          <textarea value={query} maxLength={80} placeholder="写成你看见的物象" onChange={(event) => { setQuery(event.target.value.slice(0, 80)); setOpened(null); }} />
         </label>
-        <button className="btn cinnabar" type="button" onClick={() => {
-          const first = rows[0];
-          if (first) openEntry(first);
-        }}>立即解梦</button>
-      </div>
-      <p className="note">{freeLeft ? '今日还可免费解梦 1 次。' : `今日免费已用。下一次 ${PRICE ? formatYuan(PRICE.amountCents) : ''}。`}</p>
+        <div className="dream-samples">
+          {SAMPLES.map((word) => (
+            <button key={word} type="button" className={query === word ? 'on' : ''} onClick={() => { setQuery(word); setOpened(null); }}>{word}</button>
+          ))}
+        </div>
+        <div className="dream-bar">
+          <p>{freeLeft ? '今日还可免费解梦 1 次。' : `今日免费已用，下次 ${PRICE ? formatYuan(PRICE.amountCents) : ''}`}</p>
+          <button className="btn gold" type="submit">立即解梦</button>
+        </div>
+      </form>
       <h2 className="serif">按类查梦</h2>
       <div className="dream-cats">
         {DREAM_CATEGORIES.map((item) => {
