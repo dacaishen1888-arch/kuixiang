@@ -2815,12 +2815,24 @@ html, body { overflow-x: hidden; }
   .bar-right, .glass-right { gap: 2px !important; }
   .menu-toggle { width: 28px !important; min-width: 28px !important; height: 28px !important; min-height: 28px !important; padding: 0 !important; flex: none; }
   .nav-more { height: 28px !important; min-height: 28px !important; padding: 0 8px !important; }
+  .glassbar, .bar-wrap, .bar-left { overflow: visible !important; }
   .nav-more-pop {
+    position: absolute;
+    z-index: 80;
     top: calc(100% + 6px);
     left: 0;
     right: auto;
     bottom: auto;
-    max-height: calc(100vh - 96px);
-    overflow: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  .nav-more-pop button {
+    color: #f6e7c4;
+    background: transparent;
+    border: 0;
+    text-align: left;
+    padding: 7px 8px;
+    font-size: 15px;
+    line-height: 1.2;
   }
 }

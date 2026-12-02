@@ -203,6 +203,16 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
   const [inviteOpen, setInviteOpen] = useState(false);
   useEffect(() => { setMenuOpen(false); setMoreOpen(false); }, [page]);
   useEffect(() => {
+    if (!moreOpen) return;
+    const onPointer = (event: PointerEvent) => {
+      const wrap = document.querySelector('.nav-more-wrap');
+      if (wrap && event.target instanceof Node && wrap.contains(event.target)) return;
+      setMoreOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointer);
+    return () => document.removeEventListener('pointerdown', onPointer);
+  }, [moreOpen]);
+  useEffect(() => {
     const open = () => setAuthOpen(true);
     window.addEventListener('kuixiang-open-login', open);
     return () => window.removeEventListener('kuixiang-open-login', open);
