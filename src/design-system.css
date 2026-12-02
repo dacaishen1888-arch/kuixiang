@@ -2376,6 +2376,7 @@ details[open] > .note, details[open] .note { display: block; }
 .quiet-label { display: none; }
 
 .tarot-deck-stage { width: min(720px, 100%); margin: 8px auto 0; }
+.tarot-deck-stage:has(.spread-one) { width: min(240px, 100%); }
 .tarot-deck-stage .tarot-board {
   position: relative;
   width: 100%;
