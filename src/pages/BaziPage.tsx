@@ -104,7 +104,7 @@ export function BaziPage() {
         <article className="panel archive-guide">
           <h2 className="serif">个人档案</h2>
           <p>{draft.name || '未署名'} · {draft.gender === 'male' ? '男' : '女'} · {draft.year}-{draft.month}-{draft.day} {draft.hour}:{String(draft.minute).padStart(2, '0')}</p>
-          <p className="note">五行能量与十神细条在盘面下方，按这张盘现算。</p>
+          {chart && <BaziFigures chart={chart} />}
           <button className="btn line" type="button" onClick={() => { window.history.pushState(null, '', '/records'); window.dispatchEvent(new PopStateEvent('popstate')); }}>去档案改生辰</button>
         </article>
       </div>
@@ -142,7 +142,6 @@ export function BaziPage() {
                 <h2 className="serif">{chart.strength.score}</h2>
                 <p>{chart.strength.dayMaster}{chart.strength.dayElement} · {chart.strength.label}</p>
               </div>
-              <BaziFigures chart={chart} />
               <div className="panel mt">
                 <div className="section-title">
                   <h2 className="serif">{chart.strength.dayMaster}{chart.strength.dayElement} · {chart.strength.label} · {chart.strength.score}分</h2>

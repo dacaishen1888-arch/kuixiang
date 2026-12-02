@@ -2163,8 +2163,23 @@ label.check, .anon-check {
   padding: 0;
   opacity: 0.72;
 }
+.pray-page .lamp-themes { flex-wrap: wrap !important; }
+.pray-page .lamp-themes > button {
+  flex: 0 0 120px !important;
+  width: 120px !important;
+  max-width: 130px !important;
+  height: auto !important;
+  min-height: 168px !important;
+  overflow: visible !important;
+}
 .pray-page .lamp-themes > button .wish-lantern,
-.pray-page .lamp-themes svg { width: 120px !important; height: 132px !important; }
+.pray-page .lamp-themes svg { width: 120px !important; height: 140px !important; max-width: none !important; }
+.pray-page .lamp-line { position: static; display: block; margin-top: 4px; line-height: 16px; }
+.lantern-board { min-width: 0; }
+@media (max-width: 1100px) {
+  .lantern-board { grid-template-columns: 1fr !important; }
+}
+.pray-page, .pray-shell, .pray-card { max-width: 100%; min-width: 0; overflow-x: hidden; }
 .pray-page .lamp-themes > button.on { opacity: 1; transform: scale(1.06); }
 .pray-page .lamp-themes > button.on .wish-lantern { filter: drop-shadow(0 0 12px rgba(255, 196, 120, 0.85)); }
 .pray-home { display: block; margin-bottom: 4px; border: 0; background: none; color: #e7c98a; padding: 0; font-size: 13px; }
@@ -2230,3 +2245,90 @@ form.dream-ask.panel .dream-row .btn.gold { flex: 0 0 140px; height: 68px; }
 
 details:not([open]) > :not(summary) { display: none !important; }
 details[open] > .note, details[open] .note { display: block; }
+
+.content, .content-home, .bar-wrap {
+  width: min(1120px, calc(100% - 32px)) !important;
+  max-width: 1120px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  box-sizing: border-box;
+}
+.frame, .page-banner { width: 100% !important; max-width: none; }
+@media (min-width: 1024px) {
+  .glassbar, .bar-left, .bar-right { height: 88px !important; min-height: 88px !important; }
+}
+.today-mini { flex-direction: column; align-items: center; gap: 2px; padding: 4px 6px; max-width: 76px; }
+.today-copy { align-items: center; max-width: 72px; }
+.today-copy b, .today-copy .today-lunar, .today-copy small:last-child { display: none; }
+.today-solar { display: block !important; font-size: 12px; line-height: 14px; white-space: nowrap; }
+.glassbar .test-badge { position: static; }
+.bar-left, .bar-right { overflow: hidden; min-width: 0; }
+.lots-stage .lot-tube, .lots-stage .bamboo-tube { width: 240px !important; height: 270px !important; max-height: 270px !important; }
+.frame:has(.almanac-page) .page-banner,
+.frame:has(.pray-page) .page-banner,
+.frame:has(.lots-stage) .page-banner,
+.frame:has(.bazi-page) .page-banner { display: none !important; }
+.bazi-page .reading, .bazi-page .side-notes, .bazi-page .facts, .bazi-page .chips, .bazi-page .pillars, .bazi-page .score-card, .bazi-page .panel.mt, .bazi-page .section-title, .bazi-page .bazi-board > section:not(.energy-card) { display: none !important; }
+.bazi-form-card .field input, .bazi-form-card .field select { height: 36px; min-height: 36px; }
+.lantern-board { grid-template-columns: 1fr !important; }
+.pray-card { gap: 8px; }
+.pray-page .lamp-themes > button { min-height: 0 !important; height: auto !important; }
+.pray-fields { margin-top: 6px; }
+.pray-page .duration-cards > button { height: 56px !important; max-height: 64px !important; }
+.pray-kicker, .pray-kicker-cn, .pray-title { margin: 0; }
+.pray-kicker-cn { display: none; }
+.pray-title { font-size: 22px; line-height: 1.1; }
+.pray-page .lamp-themes svg { height: 108px !important; }
+.pray-page .wish-field textarea { height: 40px !important; min-height: 40px !important; }
+.pray-page .duration-cards > button { height: 48px !important; max-height: 56px !important; }
+.pray-page .lamp-themes > button .wish-lantern,
+.pray-page .lamp-themes svg { width: 120px !important; height: 100px !important; }
+.pray-page .wish-field textarea { min-height: 48px; height: 48px; }
+.almanac-page .daybtn { height: 36px !important; min-height: 36px !important; padding: 2px; }
+.almanac-banner { max-height: 72px; padding: 8px 12px; }
+.almanac-page .facts { display: none; }
+.bazi-form-card .birthbar { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.bazi-form-card .stack { gap: 4px; }
+.bazi-page .reading-block > :not(summary) { display: none !important; }
+.bazi-page .pillar { min-height: 0; padding: 8px; }
+.almanac-page { margin-top: 8px; }
+.zen-intro p, .zen-hint, .zen-volume { display: none !important; }
+.zen-intro h2 { margin: 0; font-size: 20px; }
+.zen-stage { width: 150px !important; height: 150px !important; }
+.zen-actions .btn { height: 44px; min-height: 44px; }
+.bazi-page { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr); align-items: start; gap: 16px; }
+.bazi-studio, .bazi-page > .chart-shell, .bazi-page .bazi-board { display: contents !important; }
+.bazi-form-card { grid-column: 1; grid-row: 1; }
+.bazi-side { grid-column: 2; grid-row: 1; }
+.bazi-side .fig-grid > article:not(.god-card) { display: none; }
+.bazi-page .energy-card {
+  position: absolute;
+  top: 104px;
+  right: max(16px, calc((100vw - 1120px) / 2));
+  width: min(420px, 42vw);
+  max-height: 280px;
+  z-index: 3;
+  grid-column: auto;
+  grid-row: auto;
+}
+.bazi-page .bazi-board > :not(.energy-card),
+.bazi-page > .chart-shell > :not(.bazi-board) { grid-column: 1 / -1; }
+.bazi-side .energy-card, .bazi-page .energy-card { max-height: 300px; }
+.bazi-page .energy-ring { width: 180px; height: 180px; }
+.bazi-page .chart-shell { gap: 12px; }
+.shell[data-bg="shushu"] { --scene: linear-gradient(180deg, #6a5a88, #524868) !important; }
+.shell[data-bg="almanac"], .shell[data-bg="zheri"] { --scene: linear-gradient(180deg, #7a6848, #5a4834) !important; }
+.shell[data-bg="naming"] { --scene: linear-gradient(180deg, #4e6a58, #3a5244) !important; }
+.shell[data-bg="desk"] { --scene: linear-gradient(180deg, #6a5888, #5a4878) !important; }
+.home .hero.gate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: rgba(132, 108, 168, 0.46);
+}
+.home .hero.gate > :not(.scene-slot) { position: relative; z-index: 2; }
+html, body { overflow-x: hidden; }
