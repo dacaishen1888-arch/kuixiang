@@ -52,7 +52,7 @@ export function DreamsPage() {
     <div className="page stack">
       <p className="note">词条 {DREAMS.length} 条。分类和搜索只是筛选，不会用掉今天的免费次数。要看一条，请点「看这条」。</p>
       <p className="note">以下内容是文化意象和心理备忘，不是医疗诊断，也不能代替咨询。</p>
-      <div className="dream-ask">
+      <div className="dream-ask panel">
         <label className="field grow">
           梦里看见什么
           <textarea value={query} rows={3} placeholder="例如 水 桥" onChange={(event) => { setQuery(event.target.value); setOpened(null); }} />
@@ -63,6 +63,7 @@ export function DreamsPage() {
         }}>立即解梦</button>
       </div>
       <p className="note">{freeLeft ? '今日还可免费解梦 1 次。' : `今日免费已用。下一次 ${PRICE ? formatYuan(PRICE.amountCents) : ''}。`}</p>
+      <h2 className="serif">按类查梦</h2>
       <div className="dream-cats">
         {DREAM_CATEGORIES.map((item) => (
           <button key={item} type="button" className={category === item ? 'on' : ''} onClick={() => chooseCategory(category === item ? '' : item)}>

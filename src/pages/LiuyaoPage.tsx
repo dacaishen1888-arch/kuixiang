@@ -111,6 +111,7 @@ export function LiuyaoPage() {
 
   return (
     <div className="liuyao-page stack">
+      <div className="liuyao-split">
       <section className="panel cast-panel">
         <div className="cast-bar">
           <div className={`coin-stage ${busy ? 'is-live' : ''}`} aria-hidden="true">
@@ -153,6 +154,23 @@ export function LiuyaoPage() {
           </div>
         )}
       </section>
+      <aside className="panel hex-preview">
+        <h2 className="serif">卦象预览</h2>
+        <ol>
+          {YAO_NAME.map((name, index) => {
+            const row = coins[index];
+            const value = row ? coinsToValue(row) : 0;
+            const yang = value % 2 === 1;
+            return (
+              <li key={name}>
+                <b>{name}</b>
+                <i className={row ? (yang ? 'is-yang' : 'is-yin') : ''}>{row ? (yang ? '▅▅▅' : '▅ ▅') : '待摇'}</i>
+              </li>
+            );
+          })}
+        </ol>
+      </aside>
+      </div>
       <div className="stack" id="result">
       <div className="hex-board">
         <HexColumn

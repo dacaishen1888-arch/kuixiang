@@ -265,6 +265,15 @@ html { overflow-x: clip; }
 .lantern-page .shrine-list li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
 .liuyao-page { display: flex; flex-direction: column; gap: 16px; width: 100%; min-width: 0; }
+.liuyao-split { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.7fr); gap: 16px; align-items: start; }
+.hex-preview ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column-reverse; gap: 8px; }
+.hex-preview li { display: flex; justify-content: space-between; gap: 8px; }
+.hex-preview i { font-style: normal; letter-spacing: 0.12em; color: var(--gold-2); }
+.match-page { width: min(1040px, 100%); margin: 0 auto 72px; }
+.match-dock { position: sticky; bottom: 12px; display: flex; justify-content: space-between; gap: 12px; padding: 10px; border: 1px solid var(--gold); border-radius: var(--r); background: rgba(15, 10, 20, 0.92); }
+.naming-studio { width: min(1040px, 100%); margin: 0 auto; }
+.naming-pitch { text-align: center; letter-spacing: 0.18em; color: var(--gold); }
+@media (max-width: 800px) { .liuyao-split { grid-template-columns: 1fr; } }
 .liuyao-page .cast-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .liuyao-page .actions { display: flex; flex-direction: row; flex-wrap: wrap; writing-mode: horizontal-tb; }
 .liuyao-page .cast-copy, .liuyao-page .hex-col, .liuyao-page .panel { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }

@@ -5,6 +5,7 @@ import { chartBazi, pillarLine } from '../lib/bazi.ts';
 import { exportNode } from '../lib/export-png.ts';
 import { matchCharts } from '../lib/match.ts';
 import { accountRequest } from '../lib/account-client.ts';
+import { formatYuan, PRODUCTS } from '../lib/account-model.ts';
 import { SAMPLE_PROFILE, profileToBirth, type Profile } from '../lib/profile.ts';
 import { chartZiwei } from '../lib/ziwei.ts';
 import { useProfiles } from '../state.tsx';
@@ -51,7 +52,11 @@ export function MatchPage() {
     }
   }, [left, right]);
   return (
-    <div className="workbench">
+    <div className="match-page">
+      <header className="match-banner">
+        <h2 className="serif">缘分合盘</h2>
+        <p>同一套八字看年支、月支、时支、日干、五行、纳音。分数已收成 100 制。</p>
+      </header>
       <div className="stack">
       <div className="crown-row">
         {[0, 1, 2].map((index) => {
@@ -156,6 +161,10 @@ export function MatchPage() {
         }).then((result) => setHonorNote(result.ok ? '题名订单已记下，待支付。' : result.message))}>记下题名</button>
         {honorNote && <p className="callout">{honorNote}</p>}
       </section>
+      </div>
+      <div className="match-dock">
+        <button className="btn line" type="button" onClick={() => { window.history.pushState(null, '', '/records'); window.dispatchEvent(new PopStateEvent('popstate')); }}>编辑档案</button>
+        <button className="btn gold" type="button" onClick={() => void accountRequest('/api/recharge/orders', { method: 'POST', body: JSON.stringify({ productId: 'honor-plaque', meta: `${left.name}与${right.name}` }) }).then((order) => setHonorNote(order.ok ? `合盘题名已记下，${formatYuan(PRODUCTS.find((item) => item.id === 'honor-plaque')?.amountCents ?? 0)}，待支付。` : order.message))}>解锁基础合盘</button>
       </div>
     </div>
   );

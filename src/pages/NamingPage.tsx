@@ -85,7 +85,8 @@ export function NamingPage() {
   }, [draft.surname, given, advice.data, overrides]);
 
   return (
-    <div className="workbench">
+    <div className="naming-studio">
+      <p className="naming-pitch">字有出处 · 音有清韵 · 名有所寓</p>
       <aside className="panel stack no-print">
         <BirthForm value={draft} onChange={patchDraft} />
         <div className="name-scrolls" role="tablist" aria-label="起名分类">

@@ -102,8 +102,8 @@ export function BaziPage() {
         {problems.length > 0 && <div className="empty-state"><p>命例还没填完整，盘面先不画。{problems.join('；')}</p></div>}
         {result.error && <div className="error">{result.error}</div>}
         <div className="side-notes">
-          <article className="panel"><h2 className="serif">解读会包含</h2><p>四柱、十神、喜用，以及你选的「{focus}」怎么落在盘上。</p></article>
-          <article className="panel"><h2 className="serif">隐私保护</h2><p>不上传出生时间。两处勾选之后，才展开文字解读。</p></article>
+          <article className="panel"><h2 className="serif">解读会包含</h2><p>四柱信息与口轻确认。五行十神结构。大运流年。你选的「{focus}」落在盘上。</p></article>
+          <article className="panel"><h2 className="serif">隐私保护</h2><p>出生时间只在这台浏览器里排盘，不会在页面公开。</p></article>
         </div>
         {chart && ritual && <p className="testing-seal">正在按节气排四柱…</p>}
         {chart && !ritual && (
@@ -113,6 +113,7 @@ export function BaziPage() {
               <ResultActions text={`${baziText(chart)}\n\n${readingText(readBazi(chart))}`} onExport={() => ref.current && void exportNode(ref.current, `揆象-八字-${draft.name}.png`)} />
             </div>
             <div ref={ref}>
+              <BaziBoard chart={chart} />
               <BrandCaption kicker="八字" detail={chart.clockText} />
               <div className="facts">
                 <span className="fact">钟表时 <b>{chart.clockText}</b></span>
@@ -187,6 +188,85 @@ export function BaziPage() {
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+function BaziBoard({ chart }: { chart: BaziChart }) {
+  const scores = Object.entries(chart.strength.scores) as Array<[string, number]>;
+  const total = scores.reduce((sum, [, value]) => sum + value, 0) || 1;
+  const gods = new Map<string, number>();
+  for (const pillar of chart.pillars) {
+    gods.set(pillar.shiShen, (gods.get(pillar.shiShen) ?? 0) + 1);
+    for (const hidden of pillar.hide) gods.set(hidden.shiShen, (gods.get(hidden.shiShen) ?? 0) + 1);
+  }
+  const godMax = Math.max(1, ...gods.values());
+  const rows = ['天干', '地支', '藏干', '十神', '纳音', '星运', '空亡'] as const;
+  return (
+    <div className="bazi-board stack">
+      <section className="panel bazi-energy">
+        <h2 className="serif">五行能量</h2>
+        <svg viewBox="0 0 160 160" className="ring" role="img" aria-label="五行占比">
+          {scores.map(([name, value], index) => {
+            const start = scores.slice(0, index).reduce((sum, [, item]) => sum + item, 0) / total;
+            const end = start + value / total;
+            const a0 = start * Math.PI * 2 - Math.PI / 2;
+            const a1 = end * Math.PI * 2 - Math.PI / 2;
+            const x0 = 80 + Math.cos(a0) * 58;
+            const y0 = 80 + Math.sin(a0) * 58;
+            const x1 = 80 + Math.cos(a1) * 58;
+            const y1 = 80 + Math.sin(a1) * 58;
+            const fill: Record<string, string> = { 木: '#7f9a90', 火: '#c0392b', 土: '#d4b06a', 金: '#f0dca0', 水: '#6d8ea8' };
+            return <path key={name} d={`M80 80 L${x0} ${y0} A58 58 0 ${end - start > 0.5 ? 1 : 0} 1 ${x1} ${y1} Z`} fill={fill[name] ?? '#d4b06a'} />;
+          })}
+          <circle cx="80" cy="80" r="28" className="ring-hole" />
+          <text x="80" y="84" textAnchor="middle">{chart.strength.dayMaster}</text>
+        </svg>
+        <p>{chart.strength.label} · 喜用 {chart.strength.favored.join('、')}</p>
+      </section>
+      <section className="panel">
+        <h2 className="serif">专业四柱排盘</h2>
+        <table className="table bazi-table">
+          <thead><tr><th></th>{chart.pillars.map((pillar) => <th key={pillar.key}>{pillar.label}</th>)}</tr></thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row}>
+                <th>{row}</th>
+                {chart.pillars.map((pillar) => (
+                  <td key={pillar.key} className="serif">
+                    {row === '天干' && pillar.gan}
+                    {row === '地支' && pillar.zhi}
+                    {row === '藏干' && pillar.hide.map((item) => item.gan).join('')}
+                    {row === '十神' && pillar.shiShen}
+                    {row === '纳音' && pillar.naYin}
+                    {row === '星运' && pillar.diShi}
+                    {row === '空亡' && pillar.xunKong}
+                  </td>
+                ))}
+              </tr>
+            ))}
+            <tr>
+              <th>神煞</th>
+              <td colSpan={4}>{chart.shenSha.map((item) => `${item.name}·${item.where}`).join(' ') || '这张盘没有列出常见神煞'}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <section className="panel">
+        <h2 className="serif">大运流年</h2>
+        <div className="dayun">
+          {chart.daYun.filter((row) => row.ganZhi).slice(0, 8).map((row) => (
+            <div key={row.index}><b className="serif">{row.ganZhi}</b><span>{row.startAge}–{row.endAge}岁</span></div>
+          ))}
+        </div>
+      </section>
+      <section className="panel">
+        <h2 className="serif">十神占比</h2>
+        {[...gods.entries()].map(([name, count]) => (
+          <div className="bar-row" key={name}><span>{name}</span><div className="track"><i style={{ width: `${(count / godMax) * 100}%` }} /></div><em>{count}</em></div>
+        ))}
+        <p className="note">根数来自四柱天干和藏干，没有人口占比，所以不写稀有百分比。</p>
+      </section>
     </div>
   );
 }
