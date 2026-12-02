@@ -109,7 +109,7 @@ describe('顶栏滚动后仍贴住视口', () => {
               return {
                 edge,
                 sealTop: seal && seal.width > 0 ? seal.top : null,
-                titleTop: title?.top ?? null,
+                titleTop: title && title.width > 0 ? title.top : null,
                 sceneLeft: scene?.left ?? 0,
                 sceneRight: scene ? window.innerWidth - scene.right : 0,
                 leftGap: main?.left ?? 0,
@@ -138,35 +138,38 @@ describe('顶栏滚动后仍贴住视口', () => {
             const box = (sel: string) => document.querySelector(sel)?.getBoundingClientRect();
             const plaque = box('.brand.plaque');
             const mid = (r: DOMRect) => (r.top + r.bottom) / 2;
-            const hit = (a: DOMRect, b: DOMRect) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
             const buttons = ['.quiet-btn', '.icon-btn', '.account-chip'].map(box).filter((r): r is DOMRect => !!r && r.width > 0);
-            const lines = [...document.querySelectorAll('.brand-link')].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
-            const tiles = [...document.querySelectorAll('.nav-tile')].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0);
+            const tiles = [...document.querySelectorAll('.glassbar .nav-tile')].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0);
+            const edge = box('.edge-frame');
             const seal = box('.brand.plaque > .seal');
+            const badge = box('.test-badge');
+            const palm = badge ? badge && document.querySelector('.test-badge')?.parentElement?.getBoundingClientRect() : null;
+            const barBox = box('.glassbar');
             return {
               plaque,
+              barH: barBox?.height ?? 0,
               centers: buttons.map((r) => Math.abs(mid(r) - mid(plaque!))),
-              lineCenters: lines.map((r) => Math.abs(mid(r) - mid(plaque!))),
-              gaps: lines.map((r) => r.right <= plaque!.left ? plaque!.left - r.right : r.left - plaque!.right),
-              lineHits: lines.some((line) => buttons.some((btn) => hit(line, btn))),
+              edgeOff: edge && edge.width > 0 ? Math.abs(mid(edge) - mid(plaque!)) : null,
               tileCenters: tiles.map((r) => Math.abs(mid(r) - mid(plaque!))),
-              sealIn: seal ? seal.top >= plaque!.top + 1 && seal.bottom <= plaque!.bottom - 1 && seal.left >= plaque!.left + 1 && seal.right <= plaque!.right - 1 : false,
+              sealIn: seal ? seal.top >= plaque!.top - 0.5 && seal.bottom <= plaque!.bottom + 0.5 && seal.left >= plaque!.left - 0.5 && seal.right <= plaque!.right + 0.5 : false,
+              badgeIn: badge && palm ? badge.top >= palm.top - 0.5 && badge.bottom <= palm.bottom + 0.5 && badge.left >= palm.left - 0.5 && badge.right <= palm.right + 0.5 : true,
+              links: document.querySelectorAll('.brand-link').length,
             };
           });
+          if (bar.links) problems.push(`${width} gold link still in the bar`);
           bar.centers.forEach((delta, index) => {
-            if (delta > 2) problems.push(`${width} button ${index} off ${delta}`);
+            if (delta > 1) problems.push(`${width} button ${index} off ${delta}`);
           });
-          if (bar.lineHits) problems.push(`${width} gold line crosses a button`);
-          bar.lineCenters.forEach((delta) => {
-            if (delta > 2) problems.push(`${width} line off ${delta}`);
-          });
-          bar.gaps.forEach((gap) => {
-            if (gap < 8 || gap > 12) problems.push(`${width} line gap ${gap}`);
-          });
+          if (bar.edgeOff != null && bar.edgeOff > 1) problems.push(`${width} edge off ${bar.edgeOff}`);
           if (width >= 1440) {
+            if (bar.barH < 84 || bar.barH > 92) problems.push(`${width} bar height ${bar.barH}`);
+            if (bar.tileCenters.length < 12) problems.push(`${width} tiles ${bar.tileCenters.length}`);
             bar.tileCenters.forEach((delta, index) => {
-              if (delta > 2) problems.push(`${width} tile ${index} off ${delta}`);
+              if (delta > 1) problems.push(`${width} tile ${index} off ${delta}`);
             });
+            if (!bar.badgeIn) problems.push(`${width} badge outside tile`);
+          } else if (bar.tileCenters.length > 0) {
+            problems.push(`${width} still showing ${bar.tileCenters.length} tiles`);
           }
           if (!bar.sealIn) problems.push(`${width} seal outside plaque`);
         }

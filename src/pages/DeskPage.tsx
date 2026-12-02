@@ -84,26 +84,27 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
           向下滚动 · 看更多服务
         </button>
       </section>
-      <section className="daily daily-scene reveal" aria-label="每日一悟">
-        <svg className="daily-art" viewBox="0 0 640 180" aria-hidden="true">
-          <circle cx="520" cy="70" r="36" fill="none" stroke="#e3c98d" strokeWidth="1" />
-          <circle cx="508" cy="64" r="2" fill="#f6e7c1" />
-          <path d="M80 120 L140 90 L190 110 L250 70 L320 100 L390 60 L460 96" fill="none" stroke="rgba(227,201,141,0.7)" />
-          <circle cx="80" cy="120" r="2.2" fill="#f6e7c1" />
-          <circle cx="250" cy="70" r="2.2" fill="#f6e7c1" />
-          <circle cx="460" cy="96" r="2.2" fill="#f6e7c1" />
-        </svg>
-        <p className="eyebrow">每日一悟 · {saying.source}</p>
-        <p className="serif daily-line">{saying.line}</p>
-        <p>{saying.gloss}</p>
-      </section>
       <div id="services" className="reveal">
         <header className="section-head">
-          <h2 className="serif">十四件事</h2>
-          <p>每张卡只做一件事。点进去就是那一页，计算仍在这台浏览器里。</p>
+          <h2 className="serif">常用</h2>
+          <p>先从这四件开始。点进去就是那一页。</p>
         </header>
-        <nav className="service-grid" aria-label="服务">
-          {HOME_CARDS.map((item) => (
+        <nav className="service-grid is-featured" aria-label="常用">
+          {HOME_CARDS.slice(0, 4).map((item) => (
+            <button key={item.id} type="button" onClick={() => { markChartScroll(); go(item.id); }}>
+              <em>{item.tag}</em>
+              <NavGlyph id={item.id} />
+              <strong className="serif">{item.title}</strong>
+              <span>{item.line}</span>
+            </button>
+          ))}
+        </nav>
+        <header className="section-head">
+          <h2 className="serif">其余服务</h2>
+          <p>每张卡只做一件事。计算仍在这台浏览器里。</p>
+        </header>
+        <nav className="service-grid is-rest" aria-label="其余服务">
+          {HOME_CARDS.slice(4).map((item) => (
             <button key={item.id} type="button" onClick={() => { markChartScroll(); go(item.id); }}>
               <em>{item.tag}</em>
               <NavGlyph id={item.id} />
@@ -113,6 +114,17 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
           ))}
         </nav>
       </div>
+      <section className="daily daily-scene reveal" aria-label="每日一悟">
+        <svg className="daily-art" viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="78" cy="42" r="18" fill="none" stroke="#e3c98d" strokeWidth="1.2" />
+          <path d="M16 88c18-22 34-22 48-6 10 12 28 10 40-8" fill="none" stroke="rgba(227,201,141,0.7)" />
+        </svg>
+        <div>
+          <p className="eyebrow">每日一悟 · {saying.source}</p>
+          <p className="serif daily-line">{saying.line}</p>
+          <p>{saying.gloss}</p>
+        </div>
+      </section>
       <section className="steps" aria-label="使用步骤">
         <h2 className="serif">五步看完</h2>
         <ol>

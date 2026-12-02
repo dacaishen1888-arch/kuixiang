@@ -59,7 +59,7 @@ export const GROUPS: NavGroup[] = [
       { id: 'naming', label: '起名', blurb: '喜用五格，笔画可核', answers: '看名字的笔画和五行' },
       { id: 'lantern', label: '祈福灯', blurb: '为某人点一盏，按时长计', answers: '写给谁、点多久，未支付不会点亮' },
       { id: 'palm', label: '相术', blurb: '手相或面相，报告另计', answers: '手相 / 面相' },
-      { id: 'quiet', label: '心斋', blurb: '坐下来，跟着呼吸', answers: '给自己一段安静时间' },
+      { id: 'quiet', label: '心斋', blurb: '计时呼吸，不排盘', answers: '跟着圆圈吸气、停住、呼气' },
     ],
   },
 ];

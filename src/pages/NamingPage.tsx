@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BirthForm } from '../components/BirthForm.tsx';
+import { CityField } from '../components/CityField.tsx';
 import { ResultActions } from '../components/ResultActions.tsx';
 import { exportNode } from '../lib/export-png.ts';
 import { generateNames, nameAdvice, scoreName, type NameScore } from '../lib/naming.ts';
@@ -163,7 +163,14 @@ export function NamingPage() {
                 <button key={item} type="button" className={sex === item ? 'on' : ''} onClick={() => { setSex(item); if (item !== 'neutral') patchDraft({ gender: item }); }}>{item === 'female' ? '女' : item === 'male' ? '男' : '中性'}</button>
               ))}
             </div>
-            <BirthForm value={draft} onChange={patchDraft} />
+            <div className="name-when">
+              <label className="field">出生年<input type="number" value={draft.year} onChange={(event) => patchDraft({ year: Number(event.target.value) })} /></label>
+              <label className="field">月<input type="number" value={draft.month} onChange={(event) => patchDraft({ month: Number(event.target.value) })} /></label>
+              <label className="field">日<input type="number" value={draft.day} onChange={(event) => patchDraft({ day: Number(event.target.value) })} /></label>
+              <label className="field">时<input type="number" value={draft.hour} onChange={(event) => patchDraft({ hour: Number(event.target.value) })} /></label>
+              <label className="field">分<input type="number" value={draft.minute} onChange={(event) => patchDraft({ minute: Number(event.target.value) })} /></label>
+              <label className="field">地点<CityField cityId={draft.cityId} onPick={(place) => patchDraft({ cityId: place?.id ?? null, longitude: place?.longitude ?? draft.longitude })} /></label>
+            </div>
             <label className="check"><input type="checkbox" checked={hourLoose} onChange={(event) => setHourLoose(event.target.checked)} />时辰不确定，按午时起名</label>
             {mode === 'newborn' && (
               <div className="row">

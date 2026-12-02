@@ -174,23 +174,50 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
 }
 
 function MiniLantern({ color }: { color: string }) {
+  const id = `lantern-${color.replace('#', '')}`;
   return (
-    <svg viewBox="0 0 28 36" aria-hidden="true">
-      <path d="M14 2v6" stroke="#d4b06a" />
-      <path d="M6 8h16c1 10-1 16-8 22C7 24 5 18 6 8z" fill={color} fillOpacity="0.85" stroke="#f0dca0" />
-      <path d="M14 30v4" stroke="#f0dca0" />
+    <svg viewBox="0 0 64 96" aria-hidden="true">
+      <defs>
+        <radialGradient id={id} cx="38%" cy="32%">
+          <stop offset="0" stopColor="#fff6df" />
+          <stop offset="0.42" stopColor={color} />
+          <stop offset="1" stopColor="#2a140c" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="32" cy="90" rx="16" ry="3" fill="rgba(0,0,0,.45)" />
+      <path d="M32 2v8" stroke="#d4b06a" strokeWidth="1.4" />
+      <path d="M20 10h24l-2 5H22z" fill="#c4a36a" />
+      <ellipse cx="32" cy="42" rx="18" ry="24" fill={`url(#${id})`} />
+      <ellipse cx="26" cy="34" rx="6" ry="9" fill="rgba(255,244,214,.35)" />
+      <path d="M22 62h20l-2 5H24z" fill="#8a6844" />
+      <path d="M32 67v8" stroke="#d4b06a" />
+      <path d="M27 78c3 8 10 8 10 0" fill="none" stroke="#a84832" />
     </svg>
   );
 }
 
 function Censer() {
   return (
-    <svg className="censer" viewBox="0 0 80 72" aria-hidden="true">
-      <path d="M28 18c4-10 20-10 24 0" fill="none" stroke="#d4b06a" />
-      <path d="M18 28h44l-6 22H24z" fill="#3a2418" stroke="#d4b06a" />
-      <path d="M22 50h36" stroke="#8a6a30" />
-      <rect x="34" y="50" width="12" height="10" fill="#8a6a30" />
-      <path d="M16 64h48" stroke="#d4b06a" />
+    <svg className="censer" viewBox="0 0 160 150" aria-hidden="true">
+      <defs>
+        <linearGradient id="wood" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#6a4a32" />
+          <stop offset="1" stopColor="#2a1a14" />
+        </linearGradient>
+        <radialGradient id="flame" cx="50%" cy="60%">
+          <stop offset="0" stopColor="#fff1c8" />
+          <stop offset="0.5" stopColor="#e09a45" />
+          <stop offset="1" stopColor="#a84832" />
+        </radialGradient>
+      </defs>
+      <path d="M8 118c24-28 40-28 58-8 16 18 40 16 62-10 8 22 10 36 4 40H16z" fill="#1a1424" opacity="0.85" />
+      <rect x="18" y="102" width="124" height="16" rx="3" fill="url(#wood)" />
+      <ellipse cx="80" cy="118" rx="50" ry="6" fill="rgba(0,0,0,.35)" />
+      <path d="M48 78h64l-8 28H56z" fill="#5a4030" stroke="#d4b06a" />
+      <path d="M58 70h44l-4 8H62z" fill="#c4a36a" />
+      <ellipse cx="80" cy="78" rx="22" ry="6" fill="#3a2418" />
+      <path d="M80 46c8 10 8 18 0 26-8-8-8-16 0-26z" fill="url(#flame)" />
+      <ellipse cx="80" cy="132" rx="18" ry="4" fill="#8a6844" />
     </svg>
   );
 }

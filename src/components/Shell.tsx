@@ -6,6 +6,8 @@ import { SceneSlot } from './PageScene.tsx';
 import { useAccount } from '../account.tsx';
 import { AccountPage } from '../pages/MemberPages.tsx';
 import { accountRequest } from '../lib/account-client.ts';
+import { copyText } from '../lib/clipboard.ts';
+import { CREDITS_PER_YUAN, INVITE_INVITEE, INVITE_INVITER } from '../lib/account-model.ts';
 import { checkedToday, rememberCheckin, todayKey } from '../lib/checkin.ts';
 import { ICP_NUMBER } from '../lib/site.ts';
 import { GROUPS, PAGE_TITLE, SHUSHU_IDS, activeGroup, isGroupRoute, type PageId, type RouteId } from './nav-data.ts';
@@ -47,6 +49,85 @@ function maskEmail(email: string | null): string {
   return `${name.slice(0, 1)}***@${host}`;
 }
 
+const THEME: Partial<Record<RouteId, string>> = {
+  lantern: 'lantern', lots: 'lots', bazi: 'bazi', ziwei: 'bazi', dreams: 'dreams', palm: 'palm',
+  naming: 'naming', kline: 'kline', match: 'match', shushu: 'shushu', qimen: 'shushu', meihua: 'shushu',
+  liuren: 'shushu', xiaoliuren: 'shushu', lenormand: 'shushu', liuyao: 'liuyao', tarot: 'tarot',
+  astro: 'astro', fengshui: 'fengshui', quiet: 'quiet',
+};
+
+function themeOf(page: RouteId): string {
+  if (page.startsWith('group-zhanbu')) return 'shushu';
+  if (page.startsWith('group-mingli')) return 'bazi';
+  if (page.startsWith('group-qianpai')) return 'lots';
+  if (page.startsWith('group-tangwu')) return 'fengshui';
+  return THEME[page] ?? 'desk';
+}
+
+function yuanOf(credits: number): string {
+  const value = credits / CREDITS_PER_YUAN;
+  return Number.isInteger(value) ? String(value) : value.toFixed(2);
+}
+
+function InviteDock({ open, setOpen, loggedIn, openLogin }: { open: boolean; setOpen: (value: boolean) => void; loggedIn: boolean; openLogin: () => void }) {
+  const [code, setCode] = useState('');
+  const [note, setNote] = useState('');
+  const [copied, setCopied] = useState<'code' | 'link' | ''>('');
+  useEffect(() => {
+    if (!open || !loggedIn) return;
+    let alive = true;
+    void accountRequest<{ invites: Array<{ code: string }> }>('/api/invites').then(async (result) => {
+      if (!alive) return;
+      if (result.ok && result.data.invites[0]) {
+        setCode(result.data.invites[0].code);
+        return;
+      }
+      const created = await accountRequest<{ code: string }>('/api/invites', { method: 'POST', body: '{}' });
+      if (!alive) return;
+      if (created.ok) setCode(created.data.code);
+      else setNote(created.ok ? '' : created.message);
+    });
+    return () => { alive = false; };
+  }, [open, loggedIn]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, setOpen]);
+  const link = code ? `${window.location.origin}/?invite_code=${code}` : '';
+  async function copy(kind: 'code' | 'link') {
+    await copyText(kind === 'code' ? code : link);
+    setCopied(kind);
+    window.setTimeout(() => setCopied(''), 1400);
+  }
+  return (
+    <div className="invite-dock">
+      {open && <button className="invite-shade" type="button" aria-label="关闭邀请" onClick={() => setOpen(false)} />}
+      {open && (
+        <section className="invite-pop" role="dialog" aria-label="邀请好友">
+          <h2 className="serif">邀请好友</h2>
+          <p>每邀请 1 位新用户注册，你获得 {INVITE_INVITER} 象筹（可抵 {yuanOf(INVITE_INVITER)} 元）。对方另得 {INVITE_INVITEE} 象筹。把邀请码发给好友，或对方打开链接注册，都会绑到这枚码上并记入奖励。</p>
+          {loggedIn ? (
+            <>
+              <p className="invite-code serif">{code || '…'}</p>
+              <p className="invite-link">{link || '正在取邀请码'}</p>
+              {note && <p className="note">{note}</p>}
+              <div className="invite-actions">
+                <button className="btn line" type="button" disabled={!code} onClick={() => void copy('code')}>{copied === 'code' ? '已复制' : '复制邀请码'}</button>
+                <button className="btn gold" type="button" disabled={!code} onClick={() => void copy('link')}>{copied === 'link' ? '已复制' : '复制邀请链接'}</button>
+              </div>
+            </>
+          ) : (
+            <button className="btn gold" type="button" onClick={openLogin}>请先登录，再取邀请码</button>
+          )}
+        </section>
+      )}
+      <button className={`invite-fab ${open ? 'on' : ''}`} type="button" aria-expanded={open} onClick={() => setOpen(!open)}>邀</button>
+    </div>
+  );
+}
+
 export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId) => void; children: ReactNode }) {
   const { user, refresh } = useAccount();
   useEffect(() => {
@@ -70,6 +151,9 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
   const [signed, setSigned] = useState(() => checkedToday());
   const [toast, setToast] = useState('');
   const [authOpen, setAuthOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  useEffect(() => { setMenuOpen(false); }, [page]);
   useEffect(() => {
     const open = () => setAuthOpen(true);
     window.addEventListener('kuixiang-open-login', open);
@@ -117,22 +201,22 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
   }
 
   return (
-    <div className="shell">
+    <div className="shell" data-theme={themeOf(page)}>
       <a className="skip" href="#main">跳到正文</a>
       <Backdrop prominent={page === 'desk'} />
       <header className="glassbar">
-        <div className="edge-frame">
-          <button className={`today-mini ${page === 'almanac' ? 'on' : ''}`} aria-current={page === 'almanac' ? 'page' : undefined} onClick={() => go('almanac')}>
-            <svg className="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1.5" /><path d="M8 3.5v3M16 3.5v3M4 9.5h16" /></svg>
-            <span className="today-copy">
-              <b>今日黄历</b>
-              <small>每日宜忌 · 十二时辰</small>
-            </span>
-          </button>
-          <i className="edge-rule" aria-hidden="true" />
-          <button className={`lot-edge sign-edge ${signed ? 'done' : ''}`} type="button" onClick={() => void signDay()}>{signed ? '今日已签' : '签'}</button>
-        </div>
-        <div className="tile-band">
+        <div className="bar-left">
+          <div className="edge-frame">
+            <button className={`today-mini ${page === 'almanac' ? 'on' : ''}`} aria-current={page === 'almanac' ? 'page' : undefined} onClick={() => go('almanac')}>
+              <svg className="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1.5" /><path d="M8 3.5v3M16 3.5v3M4 9.5h16" /></svg>
+              <span className="today-copy">
+                <b>今日黄历</b>
+                <small>每日宜忌 · 十二时辰</small>
+              </span>
+            </button>
+            <i className="edge-rule" aria-hidden="true" />
+            <button className={`lot-edge sign-edge ${signed ? 'done' : ''}`} type="button" onClick={() => void signDay()}>{signed ? '已签' : '签'}</button>
+          </div>
           <nav className="tile-row" aria-label="左侧">
             {LEFT_TILES.map((item) => (
               <button key={item.id} type="button" className={`nav-tile ${tileOn(item.id) ? 'on' : ''}`} aria-current={tileOn(item.id) ? 'page' : undefined} onClick={() => go(item.id)}>
@@ -141,6 +225,12 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
               </button>
             ))}
           </nav>
+        </div>
+        <button className="brand plaque" type="button" onClick={() => go('desk')} aria-label="揆象，回到首页">
+          <LogoLockup mark={28} />
+          <span className="seal" aria-hidden="true">揆</span>
+        </button>
+        <div className="bar-right">
           <nav className="tile-row" aria-label="右侧">
             {RIGHT_TILES.map((item) => (
               <button key={item.id} type="button" className={`nav-tile ${tileOn(item.id) ? 'on' : ''}`} aria-current={tileOn(item.id) ? 'page' : undefined} onClick={() => go(item.id)}>
@@ -149,29 +239,37 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
               </button>
             ))}
           </nav>
-        </div>
-        <div className="brand-wrap">
-          <i className="brand-link" aria-hidden="true" />
-          <button className="brand plaque" type="button" onClick={() => go('desk')} aria-label="揆象，回到首页">
-            <LogoLockup mark={36} />
-            <span className="seal" aria-hidden="true">揆</span>
-          </button>
-          <i className="brand-link" aria-hidden="true" />
-        </div>
-        <div className="glass-right">
-          <button className={`quiet-btn ${page === 'quiet' ? 'on' : ''}`} type="button" onClick={() => go('quiet')}>
-            <svg className="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" /><path d="M12 8v4l2.5 1.5" /></svg>
-            心斋
-          </button>
-          <button className={`icon-btn ${page === 'records' ? 'on' : ''}`} type="button" aria-label="个人档案" onClick={() => go('records')}>
-            <svg className="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3" /><path d="M6 18c1.2-2.4 3.2-3.5 6-3.5S16.8 15.6 18 18" /></svg>
-          </button>
-          <button className={`btn line account-chip ${page === 'account' ? 'on' : ''}`} type="button" onClick={() => { if (!user) setAuthOpen(true); else go('account'); }}>
-            {user?.email ? maskEmail(user.email) : user ? '账号' : '登录'}
+          <div className="glass-right">
+            <button className={`head-btn quiet-btn ${page === 'quiet' ? 'on' : ''}`} type="button" title="心斋：跟着圆圈做一段计时呼吸，不排盘" aria-label="心斋，静下心跟着呼吸" onClick={() => go('quiet')}>心斋</button>
+            <button className={`head-btn icon-btn ${page === 'records' ? 'on' : ''}`} type="button" aria-label="个人档案" onClick={() => go('records')}>档案</button>
+            <button className={`head-btn account-chip ${page === 'account' ? 'on' : ''}`} type="button" onClick={() => { if (!user) setAuthOpen(true); else go('account'); }}>
+              {user?.email ? maskEmail(user.email) : user ? '账号' : '登录'}
+            </button>
+          </div>
+          <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-label={menuOpen ? '关闭导航' : '打开导航'} onClick={() => setMenuOpen((value) => !value)}>
+            <i className="burger" />
           </button>
         </div>
       </header>
-      <button className="invite-fab" type="button" onClick={() => go('invite')}>邀</button>
+      {menuOpen && (
+        <div className="drawer-back" role="presentation" onClick={() => setMenuOpen(false)}>
+          <nav className="site-drawer" aria-label="全站导航" onClick={(event) => event.stopPropagation()}>
+            <header>
+              <b className="serif">揆象</b>
+              <button className="btn line" type="button" onClick={() => setMenuOpen(false)}>关闭</button>
+            </header>
+            {GROUPS.map((group) => (
+              <section key={group.id}>
+                <h2>{group.label}</h2>
+                {group.items.map((item) => (
+                  <button key={item.id} type="button" className={page === item.id ? 'on' : ''} onClick={() => go(item.id)}>{item.label}<small>{item.blurb}</small></button>
+                ))}
+              </section>
+            ))}
+          </nav>
+        </div>
+      )}
+      <InviteDock open={inviteOpen} setOpen={setInviteOpen} loggedIn={Boolean(user)} openLogin={() => setAuthOpen(true)} />
       {toast && (
         <p className="checkin-toast" role="status">
           {toast}

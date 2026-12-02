@@ -147,8 +147,9 @@ function LotTube({ shaking }: { shaking: boolean }) {
       <g filter="url(#tube-shade)">
         <path d="M46 112h128l-12 112c-8 26-96 26-104 0z" fill="url(#bronze)" />
         <path d="M62 128c18 10 78 10 98 0" fill="none" stroke="rgba(240,220,160,.35)" strokeWidth="3" />
-        <path d="M58 150h104" stroke="#5c3d55" strokeWidth="8" />
-        <path d="M64 196h92" stroke="#1a1020" strokeWidth="3" opacity="0.35" />
+        <path d="M56 148h108" stroke="#8a6844" strokeWidth="7" />
+        <path d="M58 148h104" stroke="#e7d3a4" strokeWidth="1.4" />
+        <path d="M62 196h96" stroke="#6a5038" strokeWidth="2" />
         <ellipse cx="110" cy="112" rx="64" ry="16" fill="#5a4638" stroke="#d4b06a" strokeWidth="2" />
         <ellipse cx="110" cy="112" rx="42" ry="9" fill="#140814" />
         <ellipse cx="110" cy="112" rx="42" ry="9" fill="none" stroke="#000" strokeWidth="3" opacity="0.35" />

@@ -131,8 +131,9 @@ export function QuietPage() {
   return (
     <div className="zen zen-center">
       <header className="zen-intro">
-        <h2 className="serif">给自己的心，做一次大扫除</h2>
-        <p className="note">《庄子·人间世》有「心斋」之说。这里只借这个名字，做一段呼吸，不做法事。</p>
+        <h2 className="serif">心斋 · 静心呼吸</h2>
+        <p>心斋是计时呼吸：选 1 到 10 分钟，跟着圆圈吸气、停住、呼气，钟声可以关掉。这里不排盘，也不记命例。</p>
+        <p className="note">名字借自《庄子·人间世》。这一页只做这段安静时间。</p>
       </header>
       <aside className="panel zen-note">
         <h2 className="serif">什么是心斋</h2>

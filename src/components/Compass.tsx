@@ -26,8 +26,22 @@ export function Compass({ mountain, onChange }: { mountain: string; onChange: (n
   return (
     <div className="compass-wrap">
       <svg width="100%" viewBox={`0 0 ${size} ${size}`} role="img" aria-label="二十四山罗盘">
-        <circle cx={c} cy={c} r="198" fill="#140f0c" stroke="#c4a46a" strokeWidth="1" />
-        <circle cx={c} cy={c} r="156" fill="none" stroke="rgba(214,186,146,.35)" />
+        <defs>
+          <radialGradient id="compass-metal" cx="36%" cy="30%">
+            <stop offset="0" stopColor="#6a5844" />
+            <stop offset="0.55" stopColor="#241c18" />
+            <stop offset="1" stopColor="#100c10" />
+          </radialGradient>
+        </defs>
+        <circle cx={c} cy={c} r="204" fill="url(#compass-metal)" stroke="#d4b06a" strokeWidth="3" />
+        <circle cx={c} cy={c} r="198" fill="none" stroke="#8a6a30" />
+        <circle cx={c} cy={c} r="156" fill="none" stroke="rgba(214,186,146,.45)" />
+        <circle cx={c} cy={c} r="108" fill="none" stroke="rgba(95,154,144,.65)" />
+        {Array.from({ length: 24 }, (_, index) => {
+          const [x0, y0] = point(c, c, 150, index * 15);
+          const [x1, y1] = point(c, c, index % 2 ? 146 : 142, index * 15);
+          return <line key={index} x1={x0} y1={y0} x2={x1} y2={y1} stroke="#d4b06a" strokeWidth="0.6" />;
+        })}
         {MOUNTAINS.map((item) => {
           const [x, y] = point(c, c, 176, item.bearing);
           const on = item.name === selected.name;

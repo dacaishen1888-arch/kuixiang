@@ -160,7 +160,10 @@ function AccountDesk() {
 }
 
 function useInviteParam(): string {
-  const [code] = useState(() => new URLSearchParams(window.location.search).get('invite')?.toUpperCase() ?? '');
+  const [code] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return (params.get('invite_code') || params.get('invite') || '').toUpperCase();
+  });
   return code;
 }
 
