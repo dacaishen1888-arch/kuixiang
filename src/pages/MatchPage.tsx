@@ -29,6 +29,7 @@ export function MatchPage() {
   const [honorNote, setHonorNote] = useState('');
   const [seats, setSeats] = useState<Array<{ id: string; name: string; amountCents: number }> | null>(null);
   const [boardOpen, setBoardOpen] = useState(false);
+  const [tab, setTab] = useState<'overview' | 'star'>('overview');
   const sheetRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     void accountRequest<{ seats: Array<{ id: string; name: string; amountCents: number }> }>('/api/bonds').then((result) => {
@@ -58,12 +59,16 @@ export function MatchPage() {
         <p>同一套八字看年支、月支、时支、日干、五行、纳音。分数已收成 100 制。</p>
       </header>
       <div className="stack">
+      <div className="pair-avatars">
+        <div className="avatar"><b>{left.name.slice(0, 1) || '我'}</b><span>我 · {left.name}</span></div>
+        <button className="avatar" type="button" onClick={() => document.getElementById('match-right')?.scrollIntoView({ block: 'center' })}><b>＋</b><span>添加对方</span></button>
+      </div>
       <div className="crown-row">
         {[0, 1, 2].map((index) => {
           const seat = seats?.[index];
           return (
-            <article key={index} className="crown">
-              <b>冠 {index + 1}</b>
+            <article key={index} className={index === 1 ? 'crown crown-mid' : 'crown'}>
+              <b>{index === 1 ? '冠席 · 中' : `冠 ${index + 1}`}</b>
               <p className="serif">{seats == null ? '…' : seat ? seat.name : '虚位以待'}</p>
               <small>{seat ? `${seat.amountCents / 100} 元` : seats == null ? '正在读取已付清的题名' : '尚无已付清的题名'}</small>
             </article>
@@ -82,7 +87,18 @@ export function MatchPage() {
           {honorNote && <p className="note">{honorNote}</p>}
         </section>
       )}
+      <div className="match-tabs" role="tablist">
+        <button type="button" className={tab === 'overview' ? 'on' : ''} onClick={() => setTab('overview')}>合盘总览</button>
+        <button type="button" className={tab === 'star' ? 'on' : ''} onClick={() => setTab('star')}>红鸾星动</button>
+      </div>
       <p className="note">两边都用同一套八字。六轴是年支、月支、时支、日干、五行、纳音，供对照，不作婚断。</p>
+      {tab === 'star' ? (
+        <article className="panel">
+          <h2 className="serif">红鸾星动</h2>
+          <p>生肖 {animals}</p>
+          <p>紫微夫妻宫：{spouse}</p>
+        </article>
+      ) : (
       <svg className="radar" viewBox="0 0 200 200" role="img" aria-label="合婚分轴">
         <polygon points="100,20 170,60 170,140 100,180 30,140 30,60" fill="none" stroke="rgba(228,210,168,.4)" />
         <polygon
@@ -99,6 +115,13 @@ export function MatchPage() {
           return <text key={part.name} x={100 + Math.cos(angle) * 92} y={100 + Math.sin(angle) * 92} textAnchor="middle" fill="#e4d2a8" fontSize="9">{part.name}</text>;
         })}
       </svg>
+      )}
+      <div className="match-quad">
+        <article className="panel"><h3 className="serif">年支 · 月支 · 时支</h3><p>{result.parts.filter((item) => ['年支', '月支', '时支'].includes(item.name)).map((item) => `${item.name} ${item.score} / 100 ${item.detail}`).join('。')}</p></article>
+        <article className="panel"><h3 className="serif">日干 · 五行</h3><p>{result.parts.filter((item) => ['日干', '五行'].includes(item.name)).map((item) => `${item.name} ${item.score} / 100 ${item.detail}`).join('。')}</p></article>
+        <article className="panel"><h3 className="serif">纳音</h3><p>{result.parts.filter((item) => item.name === '纳音').map((item) => `${item.score} / 100 ${item.detail}`).join('')}</p></article>
+        <article className="panel"><h3 className="serif">夫妻宫</h3><p>{spouse}</p></article>
+      </div>
       <p className="note">{result.parts.map((part) => `${part.name}${part.score}`).join(' · ')} · {spouse}</p>
       <div className="row">
         <label className="field">甲方命例
@@ -121,7 +144,7 @@ export function MatchPage() {
         </label>
         <button className="btn line" type="button" onClick={() => addProfile({ ...right, name: right.name === '乙' ? '乙方' : right.name })}>把乙方存成命例</button>
       </div>
-      <div className="match-grid">
+      <div className="match-grid" id="match-right">
         <PersonForm title="甲方" value={left} onChange={setLeft} />
         <PersonForm title="乙方" value={right} onChange={setRight} />
       </div>

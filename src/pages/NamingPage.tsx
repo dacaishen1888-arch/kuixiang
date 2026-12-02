@@ -40,12 +40,40 @@ function ScoreBlock({ score }: { score: NameScore }) {
 }
 
 const FAV_KEY = 'kuixiang.fav-names.v1';
+const STYLES = ['国风雅韵', '诗意清新', '温润大气', '简洁现代', '沉稳端方', '灵动独特'] as const;
+const MODES = [
+  { id: 'newborn', title: '新生儿起名', sub: '传世吉名' },
+  { id: 'adult', title: '成人改名', sub: '转运定制' },
+  { id: 'shop', title: '企业起名', sub: '商标品牌定制' },
+  { id: 'handle', title: '星运网名', sub: '专属IP定制' },
+] as const;
+const STYLE_EL: Record<string, string[]> = {
+  诗意清新: ['木', '水'],
+  温润大气: ['土', '水'],
+  沉稳端方: ['金', '土'],
+  灵动独特: ['火', '木'],
+};
+
+function sixDims(manual: NameScore | null, advice: { favored: string[] } | null): Array<[string, string]> {
+  return [
+    ['五格', manual ? String(manual.parts.wuge) : '待起名'],
+    ['三才', manual ? String(manual.parts.sancai) : '待起名'],
+    ['五行', manual ? String(manual.parts.wuxing) : '待起名'],
+    ['音律', manual ? String(manual.parts.rhythm) : '待起名'],
+    ['喜用', advice ? advice.favored.join('') || '—' : '待起名'],
+    ['笔画', manual ? manual.strokes.join('/') : '待起名'],
+  ];
+}
 
 export function NamingPage() {
   const { draft, patchDraft } = useProfiles();
   const ref = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<'newborn' | 'adult' | 'shop' | 'handle'>('newborn');
-  const [length, setLength] = useState<1 | 2>(2);
+  const [length, setLength] = useState<2 | 3 | 4>(2);
+  const [sex, setSex] = useState<'female' | 'male' | 'neutral'>(draft.gender === 'female' ? 'female' : 'male');
+  const [style, setStyle] = useState('国风雅韵');
+  const [expect, setExpect] = useState('');
+  const [hourLoose, setHourLoose] = useState(false);
   const [given, setGiven] = useState('清和');
   const [results, setResults] = useState<NameScore[]>([]);
   const [overrides, setOverrides] = useState<number[]>([]);
@@ -72,11 +100,12 @@ export function NamingPage() {
   }
   const advice = useMemo(() => {
     try {
-      return { data: nameAdvice(profileToBirth(draft)), error: '' };
+      const birth = profileToBirth(hourLoose ? { ...draft, hour: 12, minute: 0 } : draft);
+      return { data: nameAdvice(birth), error: '' };
     } catch (err) {
       return { data: null, error: err instanceof Error ? err.message : '八字未算出' };
     }
-  }, [draft]);
+  }, [draft, hourLoose]);
   const manual = useMemo(() => {
     if (!draft.surname || !given) return null;
     const chars = [...`${draft.surname}${given}`];
@@ -84,90 +113,108 @@ export function NamingPage() {
     return scoreName(draft.surname, given, advice.data?.favored ?? [], advice.data?.avoid ?? [], strokeOverride);
   }, [draft.surname, given, advice.data, overrides]);
 
+  function runNames() {
+    if (!advice.data || !draft.surname) return;
+    const genders: Array<'male' | 'female'> = sex === 'neutral' ? ['female', 'male'] : [sex];
+    const base = genders.flatMap((gender) => generateNames(draft.surname, gender, 2, advice.data!.favored, advice.data!.avoid, 16));
+    const pool = [...new Set(base.flatMap((item) => [...item.given]))];
+    let next = base;
+    if (length > 2) {
+      const grown: NameScore[] = [];
+      for (const item of base.slice(0, 8)) {
+        for (const extra of pool.slice(0, 6)) {
+          if ([...item.given].includes(extra)) continue;
+          const given3 = item.given + extra;
+          grown.push(scoreName(draft.surname, length === 3 ? given3 : `${given3}${pool.find((ch) => ch !== extra && ![...given3].includes(ch)) ?? ''}`, advice.data!.favored, advice.data!.avoid));
+        }
+      }
+      next = grown.filter((item) => [...item.given].length === length && item.missing.length === 0);
+    }
+    const want = STYLE_EL[style];
+    if (want) next = next.filter((item) => want.some((el) => item.wuxingText.includes(el)));
+    const blocked = [...taboo];
+    const must = mode === 'newborn' ? generation : mode === 'adult' ? keep : mode === 'handle' ? embed : '';
+    next = next.filter((item) => (!must || item.given.includes(must)) && blocked.every((char) => !item.full.includes(char)));
+    next.sort((a, b) => b.total - a.total);
+    if (mode === 'shop' && brand.length >= 2) {
+      const custom = scoreName(brand.slice(0, 1), brand.slice(1), advice.data.favored, advice.data.avoid);
+      next = [custom, ...next.filter((item) => item.full !== custom.full)];
+    }
+    setResults(next.slice(0, 12));
+    scrollToResult();
+  }
+
   return (
     <div className="naming-studio">
       <p className="naming-pitch">字有出处 · 音有清韵 · 名有所寓</p>
-      <aside className="panel stack no-print">
-        <BirthForm value={draft} onChange={patchDraft} />
-        <div className="name-scrolls" role="tablist" aria-label="起名分类">
-          {([
-            ['newborn', '新生儿起名'],
-            ['adult', '成人改名'],
-            ['shop', '企业起名'],
-            ['handle', '星运网名'],
-          ] as const).map(([id, label]) => (
-            <button key={id} type="button" className={mode === id ? 'on' : ''} onClick={() => { setMode(id); setLength(id === 'adult' ? 1 : 2); }}>{label}</button>
+      <div className="naming-stage">
+        <section className="naming-open">
+          <div className="scroll-edge" aria-hidden="true">
+            <b>{MODES.find((item) => item.id === mode)?.title}</b>
+            <small>{MODES.find((item) => item.id === mode)?.sub}</small>
+          </div>
+          <form className="naming-form stack" onSubmit={(event) => { event.preventDefault(); runNames(); }}>
+            <label className="field">姓氏
+              <input required value={draft.surname} maxLength={2} placeholder="必填" onChange={(event) => patchDraft({ surname: event.target.value })} />
+            </label>
+            {!draft.surname && <p className="error">姓氏必填，未填不会起名。</p>}
+            <div className="seg" role="radiogroup" aria-label="性别">
+              {(['female', 'male', 'neutral'] as const).map((item) => (
+                <button key={item} type="button" className={sex === item ? 'on' : ''} onClick={() => { setSex(item); if (item !== 'neutral') patchDraft({ gender: item }); }}>{item === 'female' ? '女' : item === 'male' ? '男' : '中性'}</button>
+              ))}
+            </div>
+            <BirthForm value={draft} onChange={patchDraft} />
+            <label className="check"><input type="checkbox" checked={hourLoose} onChange={(event) => setHourLoose(event.target.checked)} />时辰不确定，按午时起名</label>
+            {mode === 'newborn' && (
+              <div className="row">
+                <label className="field">辈分字<input value={generation} maxLength={1} onChange={(event) => setGeneration(event.target.value)} /></label>
+                <label className="field">忌用字<input value={taboo} maxLength={4} onChange={(event) => setTaboo(event.target.value)} /></label>
+              </div>
+            )}
+            {mode === 'adult' && (
+              <div className="row">
+                <label className="field">想留下的字<input value={keep} maxLength={1} onChange={(event) => setKeep(event.target.value)} /></label>
+                <label className="field">忌用字<input value={taboo} maxLength={4} onChange={(event) => setTaboo(event.target.value)} /></label>
+              </div>
+            )}
+            {mode === 'shop' && (
+              <div className="row">
+                <label className="field">行业<input value={industry} maxLength={8} onChange={(event) => setIndustry(event.target.value)} /></label>
+                <label className="field">字号<input value={brand} maxLength={4} onChange={(event) => setBrand(event.target.value)} /></label>
+              </div>
+            )}
+            {mode === 'handle' && <label className="field">想嵌入的字<input value={embed} maxLength={1} onChange={(event) => setEmbed(event.target.value)} /></label>}
+            <div className="seg" role="radiogroup" aria-label="名字字数">
+              {([2, 3, 4] as const).map((item) => (
+                <button key={item} type="button" className={length === item ? 'on' : ''} onClick={() => setLength(item)}>{item} 字</button>
+              ))}
+            </div>
+            <div className="style-pills">
+              {STYLES.map((item) => (
+                <button key={item} type="button" className={style === item ? 'on' : ''} onClick={() => setStyle(item)}>{item}</button>
+              ))}
+            </div>
+            <label className="field">补充期待
+              <textarea rows={3} maxLength={80} value={expect} placeholder="例如 想要清、安" onChange={(event) => setExpect(event.target.value)} />
+            </label>
+            <button className="btn gold" type="submit" disabled={!draft.surname || !advice.data}>立即起名</button>
+          </form>
+        </section>
+        <div className="scroll-rest" role="tablist" aria-label="其他分类">
+          {MODES.filter((item) => item.id !== mode).map((item) => (
+            <button key={item.id} type="button" className="scroll-thin" onClick={() => setMode(item.id)}>
+              <b>{item.title}</b>
+              <small>{item.sub}</small>
+            </button>
           ))}
         </div>
-        {mode === 'newborn' && (
-          <fieldset className="stack name-form">
-            <legend className="serif">新生儿起名</legend>
-            <label className="field">辈分字<input value={generation} maxLength={1} onChange={(event) => setGeneration(event.target.value)} /></label>
-            <label className="field">忌用字<input value={taboo} maxLength={4} onChange={(event) => setTaboo(event.target.value)} /></label>
-            <p className="note">姓、性别和生辰用上面的命例。候选必须带上辈分字，并避开忌用字。</p>
-          </fieldset>
-        )}
-        {mode === 'adult' && (
-          <fieldset className="stack name-form">
-            <legend className="serif">成人改名</legend>
-            <label className="field">现在的名字<input value={given} maxLength={4} onChange={(event) => setGiven(event.target.value)} /></label>
-            <label className="field">想留下的字<input value={keep} maxLength={1} onChange={(event) => setKeep(event.target.value)} /></label>
-            <label className="field">忌用字<input value={taboo} maxLength={4} onChange={(event) => setTaboo(event.target.value)} /></label>
-          </fieldset>
-        )}
-        {mode === 'shop' && (
-          <fieldset className="stack name-form">
-            <legend className="serif">企业起名</legend>
-            <label className="field">行业<input value={industry} maxLength={8} onChange={(event) => setIndustry(event.target.value)} /></label>
-            <label className="field">字号或商标<input value={brand} maxLength={4} onChange={(event) => setBrand(event.target.value)} /></label>
-            <p className="note">{industry ? `${industry}的字号仍按笔画和喜用五行打分。` : '商号看笔画和五行，不另做一套数理。'}</p>
-          </fieldset>
-        )}
-        {mode === 'handle' && (
-          <fieldset className="stack name-form">
-            <legend className="serif">星运网名</legend>
-            <label className="field">想嵌入的字<input value={embed} maxLength={1} onChange={(event) => setEmbed(event.target.value)} /></label>
-            <p className="note">网名沿用同一套音律和五格。对照时可以把姓拿掉。</p>
-          </fieldset>
-        )}
-        <label className="field">
-          名字字数
-          <select value={length} onChange={(e) => setLength(Number(e.target.value) as 1 | 2)}>
-            <option value={2}>双名</option>
-            <option value={1}>单名</option>
-          </select>
-        </label>
-        <button
-          className="btn"
-          disabled={!draft.surname}
-          onClick={() => {
-            if (!advice.data) return;
-            const generated = generateNames(draft.surname || brand.slice(0, 1) || '名', draft.gender, length, advice.data.favored, advice.data.avoid);
-            const blocked = [...taboo];
-            const must = mode === 'newborn' ? generation : mode === 'adult' ? keep : mode === 'handle' ? embed : '';
-            const next = generated.filter((item) => (
-              (!must || item.given.includes(must))
-              && blocked.every((char) => !item.full.includes(char))
-            ));
-            if (mode === 'shop' && brand.length >= 2) {
-              const custom = scoreName(brand.slice(0, 1), brand.slice(1), advice.data.favored, advice.data.avoid);
-              setResults([custom, ...next.filter((item) => item.full !== custom.full)]);
-            } else {
-              setResults(next);
-            }
-            scrollToResult();
-          }}
-        >
-          生成候选
-        </button>
-        <p className="note">
-          {mode === 'newborn' && '给孩子起名，默认双名，仍按命主喜用五行取字。'}
-          {mode === 'adult' && '成人改名默认单名，字数可以再改。分数算法与新生儿相同。'}
-          {mode === 'shop' && '商号看笔画和五行，不另做一套数理。'}
-          {mode === 'handle' && '网名沿用同一套音律和五格，方便和本名对照。'}
-          字库是常用字，不是全部汉字。
-        </p>
-      </aside>
+      </div>
+      <section className="six-dims" aria-label="六维度综合筛选">
+        {sixDims(manual, advice.data).map(([label, value]) => (
+          <article key={label}><b>{label}</b><span>{value}</span></article>
+        ))}
+      </section>
+      <p className="note">六维来自五格、三才、五行、音律和这张盘的喜用、笔画。{expect ? `补充期待：${expect}。` : ''}风格「{style}」只在已算出的名字里筛选五行。</p>
       <div className="stack" id="result" ref={ref}>
         {advice.error && <div className="error">{advice.error}</div>}
         {advice.data && (

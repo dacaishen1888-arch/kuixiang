@@ -47,7 +47,7 @@ export function LotsPage() {
     setNote('');
     setPhase('shake');
     playTone(392, 0.08);
-    window.setTimeout(() => finish(drawLot(Date.now())), reduce ? 0 : 900);
+    window.setTimeout(() => finish(drawLot(Date.now())), reduce ? 0 : 700);
   }
 
   return (
@@ -70,7 +70,7 @@ export function LotsPage() {
       {!freeLeft && <button className="btn line" type="button" onClick={() => void accountRequest('/api/recharge/orders', { method: 'POST', body: JSON.stringify({ productId: 'lot-extra', meta: question }) }).then((result) => setNote(result.ok ? '再求一签的订单已记下，待支付。不会因此多摇一支。' : result.message))}>记下再求订单</button>}
       {(phase === 'fly' || phase === 'open') && lot && (
         <div className={`lot-pop ${phase === 'open' ? 'is-open' : ''}`} role="dialog" aria-label="签文">
-          <article className="slip lot-face">
+          <article className="slip lot-face" data-lot={lot.id}>
             <div className="slip-head">
               <div>
                 <div className="date-y">第 {lot.id} 签</div>
@@ -118,34 +118,42 @@ function LotTube({ shaking }: { shaking: boolean }) {
   return (
     <svg className={`lot-tube ${shaking ? 'is-shake' : ''}`} viewBox="0 0 220 280" role="img" aria-label="签筒">
       <defs>
-        <linearGradient id="wood" x1="0" x2="1">
-          <stop offset="0" stopColor="#3a2414" />
-          <stop offset="0.35" stopColor="#8a5a32" />
-          <stop offset="0.7" stopColor="#c4a15a" />
-          <stop offset="1" stopColor="#4a2c18" />
+        <linearGradient id="bronze" x1="0" x2="1">
+          <stop offset="0" stopColor="#2a1c28" />
+          <stop offset="0.28" stopColor="#6e5844" />
+          <stop offset="0.55" stopColor="#c4b08a" />
+          <stop offset="0.78" stopColor="#7a624c" />
+          <stop offset="1" stopColor="#241820" />
         </linearGradient>
         <linearGradient id="slip" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f6efe2" />
-          <stop offset="1" stopColor="#d8c4a0" />
+          <stop offset="0" stopColor="#f4efe4" />
+          <stop offset="1" stopColor="#d9cbb4" />
         </linearGradient>
+        <filter id="tube-shade" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="10" stdDeviation="4" floodColor="#08020c" floodOpacity="0.55" />
+        </filter>
       </defs>
-      <ellipse cx="110" cy="248" rx="70" ry="14" fill="rgba(0,0,0,.35)" />
+      <ellipse cx="110" cy="252" rx="74" ry="12" fill="rgba(8,2,12,.55)" />
       {sticks.map((id, index) => {
         const x = 78 + index * 14;
         const tilt = (index - 2) * 6;
         return (
           <g key={id} transform={`rotate(${tilt} ${x} 90)`}>
-            <rect x={x} y="36" width="16" height="78" rx="8" fill="url(#slip)" stroke="#8a6a30" />
-            <text x={x + 8} y="78" textAnchor="middle" fill="#2a160c" fontSize="9" transform={`rotate(90 ${x + 8} 78)`}>第{id}签</text>
+            <rect x={x} y="28" width="14" height="86" rx="6" fill="url(#slip)" stroke="#8a6a48" />
+            <text x={x + 7} y="74" textAnchor="middle" fill="#3a2418" fontSize="8" transform={`rotate(90 ${x + 7} 74)`}>第{id}签</text>
           </g>
         );
       })}
-      <path d="M48 108h124l-10 118c-8 28-96 28-104 0z" fill="url(#wood)" />
-      <path d="M58 132h104" stroke="#f0dca0" strokeWidth="4" />
-      <path d="M62 188h96" stroke="#3a2414" strokeWidth="3" opacity="0.45" />
-      <ellipse cx="110" cy="108" rx="62" ry="16" fill="#6a4328" stroke="#f0dca0" strokeWidth="2" />
-      <ellipse cx="110" cy="108" rx="40" ry="9" fill="#1a0e0c" />
-      <ellipse cx="96" cy="104" rx="16" ry="4" fill="rgba(240,220,160,.35)" />
+      <g filter="url(#tube-shade)">
+        <path d="M46 112h128l-12 112c-8 26-96 26-104 0z" fill="url(#bronze)" />
+        <path d="M62 128c18 10 78 10 98 0" fill="none" stroke="rgba(240,220,160,.35)" strokeWidth="3" />
+        <path d="M58 150h104" stroke="#5c3d55" strokeWidth="8" />
+        <path d="M64 196h92" stroke="#1a1020" strokeWidth="3" opacity="0.35" />
+        <ellipse cx="110" cy="112" rx="64" ry="16" fill="#5a4638" stroke="#d4b06a" strokeWidth="2" />
+        <ellipse cx="110" cy="112" rx="42" ry="9" fill="#140814" />
+        <ellipse cx="110" cy="112" rx="42" ry="9" fill="none" stroke="#000" strokeWidth="3" opacity="0.35" />
+        <ellipse cx="92" cy="106" rx="18" ry="4" fill="rgba(240,220,160,.28)" />
+      </g>
     </svg>
   );
 }

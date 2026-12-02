@@ -6,6 +6,14 @@ import { accountRequest } from '../lib/account-client.ts';
 import { dreamAction, dreamModern } from '../lib/read-advice.ts';
 
 const PRICE = PRODUCTS.find((item) => item.id === 'dream-extra');
+const CAT_LINE: Record<string, string> = {
+  人物: '梦见的人',
+  动物: '梦见的兽',
+  自然: '水火风雨',
+  物品: '用过的物件',
+  行为: '正在做的事',
+  场所: '到过的地方',
+};
 
 export function DreamsPage() {
   const [query, setQuery] = useState('');
@@ -65,13 +73,26 @@ export function DreamsPage() {
       <p className="note">{freeLeft ? '今日还可免费解梦 1 次。' : `今日免费已用。下一次 ${PRICE ? formatYuan(PRICE.amountCents) : ''}。`}</p>
       <h2 className="serif">按类查梦</h2>
       <div className="dream-cats">
-        {DREAM_CATEGORIES.map((item) => (
-          <button key={item} type="button" className={category === item ? 'on' : ''} onClick={() => chooseCategory(category === item ? '' : item)}>
-            <CatIcon name={item} />
-            <b>{item}</b>
-          </button>
-        ))}
+        {DREAM_CATEGORIES.map((item) => {
+          const sample = DREAMS.find((entry) => entry.category === item);
+          return (
+            <button key={item} type="button" className={category === item ? 'on' : ''} onClick={() => chooseCategory(category === item ? '' : item)}>
+              <CatIcon name={item} />
+              <b>{item}</b>
+              <small>{CAT_LINE[item]}</small>
+              <em>{sample ? `例：${sample.word}` : ''}</em>
+            </button>
+          );
+        })}
       </div>
+      {opened && (
+        <article className="dream-result panel">
+          <h2 className="serif">{opened.word}</h2>
+          <p><b>传统说法</b> {opened.text}</p>
+          <p><b>心理层面</b> {dreamModern(opened.category)}</p>
+          <p><b>可以怎么做</b> {dreamAction(opened.category)}</p>
+        </article>
+      )}
       <h2 className="serif">热门梦境</h2>
       <div className="dream-hot">
         {hot.map((item) => (

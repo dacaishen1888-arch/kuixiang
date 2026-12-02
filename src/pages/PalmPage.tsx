@@ -90,6 +90,7 @@ export function PalmPage() {
                 <button key={item} type="button" className={hand === item ? 'on' : ''} onClick={() => setHand(item)}>
                   <HandIcon side={item} />
                   <b className="serif">{item}手</b>
+                  <small>{item === '左' ? '先天' : '后天'}</small>
                 </button>
               ))}
             </fieldset>
@@ -120,8 +121,8 @@ export function PalmPage() {
             <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
             <span>我同意这张照片只用于这一次文化参考，不用于其他用途。</span>
           </label>
-          <p className="note">报告价 {product ? formatYuan(product.amountCents) : ''}。模型未接通时不会写出报告，未支付的订单也不会被当成已付款。</p>
-          <button className="btn gold" type="submit" disabled={!consent || !image || (mode === 'palm' && !hand)}>提交并记下订单</button>
+          <p className="note">现价 {product ? formatYuan(product.amountCents) : ''}。价目里没有另标原价，所以这里不画划线价。模型未接通时不会写出报告。</p>
+          <button className="btn gold" type="submit" disabled={!consent || !image || (mode === 'palm' && !hand)}>支付并记下订单{product ? ` · ${formatYuan(product.amountCents)}` : ''}</button>
           {note && <p className="callout">{note}</p>}
         </form>
         <aside className="palm-stage">

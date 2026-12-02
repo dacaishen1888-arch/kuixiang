@@ -83,20 +83,26 @@ export function LiuyaoPage() {
   function shake() {
     if (busy) return;
     setBusy(true);
-    playTone(330, 0.2);
-    window.setTimeout(() => {
-      const tossed: Face[][] = Array.from({ length: 6 }, () => [
-        Math.random() < 0.5 ? 2 : 3,
-        Math.random() < 0.5 ? 2 : 3,
-        Math.random() < 0.5 ? 2 : 3,
-      ]);
-      setCoins(tossed);
-      const now = new Date();
-      const day = castByTime(now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours());
-      setChart(chartFromLines(tossed.map((row) => coinsToValue(row)), day.dayStem));
-      setBusy(false);
-      scrollToResult();
-    }, 880);
+    setCoins([]);
+    setChart(null);
+    const tossed: Face[][] = Array.from({ length: 6 }, () => [
+      Math.random() < 0.5 ? 2 : 3,
+      Math.random() < 0.5 ? 2 : 3,
+      Math.random() < 0.5 ? 2 : 3,
+    ]);
+    tossed.forEach((row, index) => {
+      window.setTimeout(() => {
+        playTone(280 + index * 36, 0.06);
+        setCoins((prev) => [...prev, row]);
+        if (index === tossed.length - 1) {
+          const now = new Date();
+          const day = castByTime(now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours());
+          setChart(chartFromLines(tossed.map((line) => coinsToValue(line)), day.dayStem));
+          setBusy(false);
+          scrollToResult();
+        }
+      }, 420 * (index + 1));
+    });
   }
 
   function byClock() {
@@ -114,14 +120,17 @@ export function LiuyaoPage() {
       <div className="liuyao-split">
       <section className="panel cast-panel">
         <div className="cast-bar">
-          <div className={`coin-stage ${busy ? 'is-live' : ''}`} aria-hidden="true">
-            {[0, 1, 2].map((index) => (
-              <span className="coin3d" key={index} style={{ animationDelay: `${index * 0.12}s` }}>
-                <i className="face front serif">字</i>
-                <i className="face back serif">背</i>
-              </span>
-            ))}
+          <div className={`coin-stage ${busy ? 'is-live' : ''}`} aria-label="三枚铜钱">
+            {[0, 1, 2].map((index) => {
+              const face = coins.at(-1)?.[index];
+              return (
+                <span className={`cash-coin ${busy ? 'is-spin' : ''}`} key={index} style={{ animationDelay: `${index * 0.08}s` }}>
+                  <b className="serif">{face === 3 ? '背' : '字'}</b>
+                </span>
+              );
+            })}
           </div>
+          <p className="note">第 {Math.min(6, coins.length + (busy ? 1 : 0)) || 0} / 6 爻{busy ? ' · 铜钱还在落' : coins.length === 6 ? ' · 六爻已齐' : ''}</p>
           <div className="cast-copy">
             <h2 className="serif">铜钱</h2>
             <details>

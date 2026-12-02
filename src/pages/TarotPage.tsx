@@ -11,15 +11,11 @@ import { playTone } from '../lib/sound.ts';
 
 const PRICE = PRODUCTS.find((item) => item.id === 'tarot-key');
 const LOG = 'kuixiang-tarot-log';
-const HOT = [
-  '这段关系还要不要继续',
-  '这份工作该不该留下',
-  '眼前的选择哪一边更稳',
-  '我想开始的事时机到了吗',
-  '和家里的矛盾怎么收场',
-  '这笔钱现在动合适吗',
-  '我是不是想太多了',
-  '接下来一个月先做什么',
+const HOT_CATS = [
+  { title: '感情关系', qs: ['这段关系还要不要继续', '和家里的矛盾怎么收场', '我们适合再见一面吗', '对方现在怎么看这件事'] },
+  { title: '事业学业', qs: ['这份工作该不该留下', '眼前的选择哪一边更稳', '学业上先补哪一块', '要不要换一个方向'] },
+  { title: '个人成长', qs: ['我是不是想太多了', '我想开始的事时机到了吗', '最近该把精力放在哪', '哪一个习惯先改'] },
+  { title: '趋势选择', qs: ['接下来一个月先做什么', '这笔钱现在动合适吗', '两条路哪条更稳', '这个月宜进还是宜守'] },
 ];
 
 export function TarotPage() {
@@ -100,7 +96,7 @@ export function TarotPage() {
     setNote('这次占卜已留在这台浏览器的记录里。');
   }
 
-  const shownHot = [0, 1, 2, 3].map((offset) => HOT[(hotAt + offset) % HOT.length]);
+  const pair = hotAt % 2;
 
   return (
     <div className="tarot-sheet">
@@ -131,9 +127,14 @@ export function TarotPage() {
           <h3 className="serif">热门问题</h3>
           <button className="btn line" type="button" onClick={() => setHotAt((value) => value + 4)}>换一换</button>
         </div>
-        <div className="hot-qs">
-          {shownHot.map((item) => (
-            <button key={item} className="btn line" type="button" onClick={() => setQuestion(item)}>{item}</button>
+        <div className="hot-cards">
+          {HOT_CATS.map((item) => (
+            <article key={item.title}>
+              <h3 className="serif">{item.title}</h3>
+              {item.qs.slice(pair * 2, pair * 2 + 2).map((line) => (
+                <button key={line} type="button" onClick={() => setQuestion(line)}>{line}</button>
+              ))}
+            </article>
           ))}
         </div>
         <button className="btn gold" type="button" disabled={shuffling || question.trim().length < 1} onClick={() => void draw()}>{shuffling ? '洗牌中' : '开始占卜'}</button>

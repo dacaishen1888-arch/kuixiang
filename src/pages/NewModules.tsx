@@ -9,6 +9,7 @@ import { LENO, drawLeno, lenoArt, readLeno } from '../lib/lenormand.ts';
 import { castByNumbers, castByText, castByTime, readMei } from '../lib/meihua.ts';
 import { readingText } from '../lib/reading.ts';
 import { chartBazi } from '../lib/bazi.ts';
+import { ChartBoard } from '../components/ChartBoard.tsx';
 import { profileToBirth } from '../lib/profile.ts';
 import { CityField } from '../components/CityField.tsx';
 import { placeLongitude } from '../lib/cities.ts';
@@ -583,38 +584,23 @@ export function KlinePage() {
     link.download = `揆象-生辰-${draft.name}.png`;
     link.click();
   }
-  const scores = birth ? (Object.entries(birth.strength.scores) as Array<[string, number]>) : [];
-  const scoreTotal = scores.reduce((sum, [, value]) => sum + value, 0) || 1;
+  const yearNow = new Date().getFullYear();
   return (
     <Pane text={text} file="揆象-人生K线.png">
       {birth && (
-        <section className="birth-sheet">
-          <svg className="ring" viewBox="0 0 160 160" role="img" aria-label="五行占比">
-            {scores.map(([name, value], index) => {
-              const start = scores.slice(0, index).reduce((sum, [, item]) => sum + item, 0) / scoreTotal;
-              const end = start + value / scoreTotal;
-              const a0 = start * Math.PI * 2 - Math.PI / 2;
-              const a1 = end * Math.PI * 2 - Math.PI / 2;
-              const large = end - start > 0.5 ? 1 : 0;
-              const x0 = 80 + Math.cos(a0) * 58;
-              const y0 = 80 + Math.sin(a0) * 58;
-              const x1 = 80 + Math.cos(a1) * 58;
-              const y1 = 80 + Math.sin(a1) * 58;
-              const colors: Record<string, string> = { 木: '#6e8f62', 火: '#c45c48', 土: '#c4a15a', 金: '#d8d0c4', 水: '#6d8ea8' };
-              return <path key={name} d={`M80 80 L${x0} ${y0} A58 58 0 ${large} 1 ${x1} ${y1} Z`} fill={colors[name]} />;
-            })}
-            <circle cx="80" cy="80" r="28" fill="#f6efe2" />
-            <text x="80" y="84" textAnchor="middle" fontSize="14" fill="#2a160c">{birth.strength.dayMaster}</text>
-          </svg>
-          <div className="birth-cards">
-            <article><b>命局</b><p>{birth.strength.label}</p></article>
-            <article><b>喜用神</b><p>{birth.strength.favored.join('、')}</p></article>
-            <article><b>幸运色</b><p>{luck.color}</p></article>
-            <article><b>方位</b><p>{luck.direction}</p></article>
-            <article><b>数字</b><p>{luck.number}</p></article>
-          </div>
-          <button className="btn gold" type="button" onClick={poster}>生成生辰海报</button>
-        </section>
+        <div className="birth-layout">
+          <article className="panel archive-narrow">
+            <h2 className="serif">个人档案</h2>
+            <p>{draft.name || '未署名'} · {draft.gender === 'male' ? '男' : '女'}</p>
+            <p>{draft.year}-{draft.month}-{draft.day} {draft.hour}:{String(draft.minute).padStart(2, '0')}</p>
+            <p>命局 {birth.strength.label}</p>
+            <p>喜用 {birth.strength.favored.join('、')} · {luck.color} · {luck.direction} · {luck.number}</p>
+            <p className="note">盘在这一页现算，价目里没有生辰折扣，所以不标划线价。</p>
+            <button className="btn line" type="button" onClick={() => { window.history.pushState(null, '', '/records'); window.dispatchEvent(new PopStateEvent('popstate')); }}>编辑档案</button>
+            <button className="btn gold" type="button" onClick={poster}>生成生辰海报</button>
+          </article>
+          <ChartBoard chart={birth} year={yearNow} trend={rows.map((row) => ({ year: row.year, close: row.close }))} />
+        </div>
       )}
       <p className="note">点或悬停某一根，看当年理由与化解。导出图片含盘面和当前这一年。</p>
       <div className="chart-scroll">

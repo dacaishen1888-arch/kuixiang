@@ -116,15 +116,14 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
               </button>
             ))}
           </div>
-          <fieldset className="spend-picks">
-            <legend>供奉时长</legend>
+          <div className="duration-cards" role="radiogroup" aria-label="供奉时长">
             {LAMPS.map((item) => (
-              <label key={item.id} className={lamp === item.id ? 'on' : ''}>
-                <input type="radio" name="lamp" checked={lamp === item.id} onChange={() => setLamp(item.id)} />
-                {item.name.replace('祈福灯·', '')} {formatYuan(item.amountCents)}
-              </label>
+              <button key={item.id} type="button" role="radio" aria-checked={lamp === item.id} className={lamp === item.id ? 'on' : ''} onClick={() => setLamp(item.id)}>
+                <b className="serif">{item.name.replace('祈福灯·', '')}</b>
+                <strong>{formatYuan(item.amountCents)}</strong>
+              </button>
             ))}
-          </fieldset>
+          </div>
           <label className="field">祈福人姓名
             <input value={donor} maxLength={16} disabled={anonymous} onChange={(event) => setDonor(event.target.value)} />
           </label>
