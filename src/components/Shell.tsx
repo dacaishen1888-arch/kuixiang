@@ -104,6 +104,7 @@ function todayLine() {
   const page = dayPage(now.getFullYear(), now.getMonth() + 1, now.getDate());
   const lunar = page.lunarText.replace(/^.*?年/, '');
   return {
+    solar: `${page.month}月${page.day}日`,
     date: `${page.month}月${page.day}日 · 农历${lunar}`,
     yi: page.yi.length ? `宜 ${page.yi.slice(0, 2).join('、')}` : '宜忌见黄历',
   };
@@ -198,6 +199,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
   const [authOpen, setAuthOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [egg, setEgg] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
   useEffect(() => { setMenuOpen(false); setMoreOpen(false); }, [page]);
   useEffect(() => {
@@ -258,7 +260,8 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
               <svg className="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1.5" /><path d="M8 3.5v3M16 3.5v3M4 9.5h16" /></svg>
               <span className="today-copy">
                 <b>今日黄历</b>
-                <small>{todayLine().date}</small>
+                <small className="today-solar">{todayLine().solar}</small>
+                <small className="today-lunar">{todayLine().date}</small>
                 <small>{todayLine().yi}</small>
               </span>
             </button>
@@ -274,7 +277,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
             ))}
           </nav>
           <div className="nav-more-wrap">
-            <button className="nav-more" type="button" aria-expanded={moreOpen} aria-haspopup="true" onClick={() => setMoreOpen((value) => !value)}>更多</button>
+            <button className="nav-more" type="button" aria-expanded={moreOpen} aria-haspopup="true" onClick={() => setMoreOpen((value) => !value)}><i className="nav-more-mark" aria-hidden="true" />更多</button>
             {moreOpen && (
               <div className="nav-more-pop" role="menu">
                 {[...LEFT_TILES, ...RIGHT_TILES].map((item) => (
@@ -284,10 +287,26 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
             )}
           </div>
         </div>
-        <button className="brand plaque" type="button" onClick={() => go('desk')} aria-label="揆象，回到首页">
+        <div
+          className={`brand-egg${egg ? ' is-open' : ''}`}
+          onMouseEnter={() => setEgg(true)}
+          onMouseLeave={() => setEgg(false)}
+          onFocus={() => setEgg(true)}
+          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setEgg(false); }}
+        >
+        <button className="brand plaque" type="button" onClick={() => { if (window.matchMedia('(hover: none)').matches) { setEgg((value) => !value); return; } go('desk'); }} aria-label="揆象，回到首页">
           <LogoLockup mark={28} />
           <span className="seal" aria-hidden="true">揆</span>
         </button>
+        {egg && (
+          <div className="egg-drop">
+            <button className="egg-entry" type="button" onClick={() => go('xiangwei')}>
+              <b className="serif">观象入微</b>
+              <small>LOOK CLOSER</small>
+            </button>
+          </div>
+        )}
+        </div>
         <div className="bar-right">
           <nav className="tile-row" aria-label="右侧">
             {RIGHT_TILES.map((item) => (
@@ -359,7 +378,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
         <div key={page} className="page-enter">
         {page === 'desk' ? children : (
           <div className="frame">
-            {page !== 'unknown' && (
+            {page !== 'unknown' && page !== 'xiangwei' && (
               <PageBanner
                 page={page}
                 title={isGroupRoute(page) ? (current?.label ?? '') : featureTitle}

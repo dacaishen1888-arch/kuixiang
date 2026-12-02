@@ -91,7 +91,6 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
 
   return (
     <div className="pray-page">
-      <SkyField />
       {mine.map((item) => <i key={item.id} className="my-lamp" style={{ left: item.x, top: item.y }} />)}
       {rows.length > 0 && (
         <div className="danmaku" aria-label="已写下的祈愿">
@@ -103,9 +102,17 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
       <form className="pray-shell" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
       <div className="lantern-board">
         <div className="panel pray-card">
-          <p className="pray-kicker">A LAMP, A NAME, A WISH <button type="button" onClick={() => go('desk')}>回首页</button></p>
+          <p className="pray-kicker"><button type="button" className="pray-home" onClick={() => go('desk')}>回首页</button>A LAMP, A NAME, A WISH</p>
           <p className="pray-kicker-cn">一盏心灯 · 一份牵挂</p>
           <h2 className="serif pray-title">为家人祈福</h2>
+          <div className="lamp-themes">
+            {THEMES.map(([name, line], index) => (
+              <button key={name} type="button" className={theme === name ? 'on' : ''} onClick={() => setTheme(name)}>
+                <WishLantern name={name} face={LAMP_FACE[index]} />
+                <small className="lamp-line">{line}</small>
+              </button>
+            ))}
+          </div>
           <div className="pray-fields">
             <label className="field">给谁祈福
               <input value={beneficiary} maxLength={16} onChange={(event) => setBeneficiary(event.target.value)} />
@@ -115,25 +122,16 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
                 {RELATIONS.map((item) => <option key={item}>{item}</option>)}
               </select>
             </label>
-            <div className="field donor-col">
-              <span>祈福人姓名</span>
+            <label className="field">祈福人姓名
               <input value={donor} maxLength={16} disabled={anonymous} onChange={(event) => setDonor(event.target.value)} />
-              <label className="check">
-                <input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} />
-                <span>不落姓名</span>
-              </label>
-            </div>
-          </div>
-          <div className="lamp-themes">
-            {THEMES.map(([name, line], index) => (
-              <button key={name} type="button" className={theme === name ? 'on' : ''} onClick={() => setTheme(name)}>
-                <WishLantern name={name} face={LAMP_FACE[index]} />
-                <small className="lamp-line">{line}</small>
-              </button>
-            ))}
+            </label>
           </div>
           <label className="field wish-field">愿望
             <textarea rows={2} value={wish} maxLength={40} placeholder="写下这一愿" onChange={(event) => setWish(event.target.value)} />
+          </label>
+          <label className="check anon-check">
+            <input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} />
+            <span>不落姓名</span>
           </label>
           <div className="duration-cards" role="radiogroup" aria-label="供奉时长">
             {LAMPS.map((item) => (
@@ -188,77 +186,39 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
   );
 }
 
-function SkyField() {
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const narrow = window.matchMedia('(max-width: 800px)').matches;
-  const count = reduce ? 8 : narrow ? 12 : 28;
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    const onVis = () => setPaused(document.hidden);
-    document.addEventListener('visibilitychange', onVis);
-    return () => document.removeEventListener('visibilitychange', onVis);
-  }, []);
-  return (
-    <div className={`sky-field ${paused ? 'is-paused' : ''} ${reduce ? 'is-still' : ''}`} aria-hidden="true">
-      {Array.from({ length: count }, (_, index) => (
-        <i
-          key={index}
-          className={`sky-lamp layer-${index % 3}`}
-          style={{
-            left: `${(index * 13 + 4) % 96}%`,
-            animationDuration: `${22 + (index % 6) * 5}s, ${2 + (index % 4) * 0.4}s`,
-            animationDelay: `${-index * 2.1}s, 0s`,
-            ['--sway' as string]: `${(index % 2 ? 1 : -1) * (10 + (index % 5) * 4)}px`,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
 function WishLantern({ name, face }: { name: string; face: { light: string; color: string; dark: string } }) {
   const id = `wish-${name}`;
   return (
-    <svg className="wish-lantern" viewBox="0 0 120 150" aria-hidden="true">
+    <svg className="wish-lantern" viewBox="0 0 140 190" aria-hidden="true">
       <defs>
-        <linearGradient id={`${id}-body`} x1="0" x2="1">
-          <stop offset="0" stopColor={face.dark} />
-          <stop offset="0.22" stopColor={face.color} />
-          <stop offset="0.48" stopColor={face.light} />
-          <stop offset="0.72" stopColor={face.color} />
+        <radialGradient id={`${id}-body`} cx="42%" cy="38%">
+          <stop offset="0" stopColor="#fff1c4" />
+          <stop offset="0.28" stopColor={face.light} />
+          <stop offset="0.62" stopColor={face.color} />
           <stop offset="1" stopColor={face.dark} />
-        </linearGradient>
-        <linearGradient id={`${id}-cap`} x1="0" x2="0" y1="0" y2="1">
+        </radialGradient>
+        <linearGradient id={`${id}-cap`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#f8ecc8" />
-          <stop offset="0.45" stopColor="#c4a15a" />
+          <stop offset="0.5" stopColor="#c4a15a" />
           <stop offset="1" stopColor="#6a4a20" />
         </linearGradient>
-        <radialGradient id={`${id}-glow`} cx="42%" cy="40%">
-          <stop offset="0" stopColor="#fff6d0" stopOpacity="0.95" />
-          <stop offset="0.42" stopColor={face.light} stopOpacity="0.45" />
-          <stop offset="1" stopColor={face.color} stopOpacity="0" />
-        </radialGradient>
-        <filter id={`${id}-soft`} x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="0.7" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
+        <filter id={`${id}-halo`} x="-50%" y="-30%" width="200%" height="180%">
+          <feGaussianBlur stdDeviation="6" />
         </filter>
       </defs>
-      <path d="M60 2v10" stroke="#e7c98a" strokeWidth="1.6" />
-      <ellipse cx="60" cy="14" rx="28" ry="5" fill={`url(#${id}-cap)`} />
-      <path d="M36 14h48l-4 7H40z" fill={`url(#${id}-cap)`} />
-      <ellipse cx="60" cy="68" rx="40" ry="46" fill={`url(#${id}-body)`} />
-      <path d="M42 28c-1 22 1 48 6 64M60 24v72M78 28c1 22-1 48-6 64" fill="none" stroke="rgba(255,236,190,.6)" strokeWidth="1.2" />
-      <ellipse cx="52" cy="62" rx="18" ry="26" fill={`url(#${id}-glow)`} />
-      <ellipse cx="60" cy="112" rx="32" ry="6" fill={`url(#${id}-cap)`} />
-      <path d="M34 112h52l-3 6H37z" fill="#8a6230" />
-      <path d="M60 118v8" stroke="#c0392b" strokeWidth="1.3" />
-      <path d="M52 126c2.4 4 5 4 8 0M60 126c2.4 4 5 4 8 0" fill="none" stroke="#c0392b" strokeWidth="1.1" />
-      <text className="lamp-word" x="60" y="52" textAnchor="middle" fill="#fff6e4" fontSize="28" fontFamily="KX Serif, Songti SC, serif" stroke="#e7a84a" strokeWidth="0.6" paintOrder="stroke fill" filter={`url(#${id}-soft)`}>
-        <tspan x="60" dy="0">{name[0]}</tspan>
-        <tspan x="60" dy="32">{name[1]}</tspan>
+      <ellipse cx="70" cy="96" rx="48" ry="58" fill="#e7a24a" opacity="0.45" filter={`url(#${id}-halo)`} />
+      <path d="M70 6v12" stroke="#e7c98a" strokeWidth="1.6" />
+      <circle cx="70" cy="6" r="3.2" fill="none" stroke="#e7c98a" strokeWidth="1.4" />
+      <path d="M34 20h72l-6 12H40z" fill={`url(#${id}-cap)`} stroke="#f6e7c4" strokeWidth="0.8" />
+      <path d="M42 32c-8 18-10 48-2 78 10 8 50 8 60 0 8-30 6-60-2-78-16 8-40 8-56 0z" fill={`url(#${id}-body)`} stroke="#e7c98a" strokeWidth="1.1" />
+      <path d="M52 36c-2 22 0 46 4 70M70 32v78M88 36c2 22 0 46-4 70" fill="none" stroke="#f6e7c4" strokeWidth="0.9" opacity="0.8" />
+      <ellipse cx="62" cy="78" rx="16" ry="28" fill="#fff6d0" opacity="0.55" />
+      <path d="M70 70c6 10 6 18 0 26-6-8-6-16 0-26z" fill="#fff1c4" opacity="0.9" />
+      <path d="M40 112h60l-4 8H44z" fill={`url(#${id}-cap)`} />
+      <path d="M58 120c4 10 6 10 12 0M70 120c4 12 6 12 12 0M82 120c3 8 5 8 9 0" fill="none" stroke="#e7c98a" strokeWidth="1.1" />
+      <text className="lamp-word" x="70" y="62" textAnchor="middle" fill="#fff6e4" fontSize="16" fontFamily="KX Serif, serif">
+        <tspan x="70" dy="0">{name[0]}</tspan>
+        <tspan x="70" dy="20">{name[1]}</tspan>
       </text>
     </svg>
   );

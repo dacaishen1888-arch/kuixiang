@@ -82,7 +82,8 @@ export function BaziPage() {
   }, [chart, draft, year]);
 
   return (
-    <div className="workbench bazi-page">
+    <div className="bazi-page">
+      <section className="bazi-studio">
       <aside className="panel no-print bazi-form-card">
         <div className="stack">
           <h2 className="serif">填写信息</h2>
@@ -99,12 +100,16 @@ export function BaziPage() {
         <BirthForm value={draft} onChange={patchDraft} />
         <button className="btn gold bazi-go" type="button" onClick={() => document.getElementById('result')?.scrollIntoView({ block: 'start' })}>开始解读</button>
       </aside>
-      <div className="stack chart-shell" id="result">
+      <div className="bazi-side">
         <article className="panel archive-guide">
           <h2 className="serif">个人档案</h2>
           <p>{draft.name || '未署名'} · {draft.gender === 'male' ? '男' : '女'} · {draft.year}-{draft.month}-{draft.day} {draft.hour}:{String(draft.minute).padStart(2, '0')}</p>
+          <p className="note">五行能量与十神细条在盘面下方，按这张盘现算。</p>
           <button className="btn line" type="button" onClick={() => { window.history.pushState(null, '', '/records'); window.dispatchEvent(new PopStateEvent('popstate')); }}>去档案改生辰</button>
         </article>
+      </div>
+      </section>
+      <div className="stack chart-shell" id="result">
         {draft.id === 'sample-1990' && problems.length === 0 && <p className="note">这是校验示例，不是你的命盘。改成自己的时间后，盘会跟着变。</p>}
         {problems.length > 0 && <div className="empty-state"><p>命例还没填完整，盘面先不画。{problems.join('；')}</p></div>}
         {result.error && <div className="error">{result.error}</div>}

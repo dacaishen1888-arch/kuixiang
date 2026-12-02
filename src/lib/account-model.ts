@@ -39,6 +39,7 @@ export const CREDIT_PACKS = [
   { id: 'pack-note', name: '一札', amountCents: 600, grant: '', credits: 600, note: '六百象筹，按标价一对一' },
   { id: 'pack-letter', name: '一函', amountCents: 3000, grant: '', credits: 3000, note: '三千象筹，没有加赠' },
   { id: 'pack-desk', name: '一案', amountCents: 6800, grant: '', credits: 6800, note: '六千八象筹，同样一对一' },
+  { id: 'pack-case', name: '一匣', amountCents: 12800, grant: '', credits: 12800, note: '一万二千八百象筹，一对一' },
 ] as const;
 
 export type ProductId = (typeof PRODUCTS)[number]['id'] | (typeof CREDIT_PACKS)[number]['id'];

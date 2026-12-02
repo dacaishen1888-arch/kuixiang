@@ -4,7 +4,7 @@ export type PageId =
   | 'lots' | 'tarot' | 'lenormand' | 'dreams'
   | 'almanac' | 'zheri' | 'fengshui' | 'naming'
   | 'about' | 'contact' | 'faq' | 'guide' | 'sitemap' | 'terms' | 'privacy' | 'method' | 'lantern' | 'quiet'
-  | 'account' | 'invite' | 'recharge' | 'offering' | 'palm' | 'shushu' | 'records';
+  | 'account' | 'invite' | 'recharge' | 'offering' | 'palm' | 'shushu' | 'records' | 'xiangwei';
 
 export type NavItem = { id: PageId; label: string; blurb: string; answers: string };
 export type GroupSlug = 'mingli' | 'zhanbu' | 'qianpai' | 'tangwu';
@@ -101,6 +101,7 @@ export const PAGE_TITLE: Record<PageId, string> = {
   invite: '引介',
   recharge: '象筹',
   offering: '献案',
+  xiangwei: '观象入微',
 };
 
 export const ACCOUNT_PAGES = ['account', 'invite', 'recharge', 'offering'] as const satisfies readonly PageId[];
@@ -139,6 +140,7 @@ export function readRoute(raw: string): RouteId {
   if (id === 'zodiac' || id === 'chart') return 'astro';
   if (id === 'pray') return 'lantern';
   if (id === 'zen') return 'quiet';
+  if (id === 'xiangwei') return 'xiangwei';
   const slug = /^group\/(mingli|zhanbu|qianpai|tangwu)$/.exec(id)?.[1];
   if (slug) return `group-${slug}` as GroupRoute;
   return (['desk', ...ALL_PAGES, ...INFO_PAGES, ...ACCOUNT_PAGES, ...EXTRA_PAGES] as string[]).includes(id) ? id as PageId : 'unknown';

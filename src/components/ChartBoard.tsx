@@ -14,6 +14,23 @@ function EnergyRing({ scores, total, dayMaster }: { scores: Array<[string, numbe
   const point = (angle: number, radius: number) => [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius];
   return (
     <svg viewBox="0 0 280 280" className="energy-ring" role="img" aria-label="五行占比">
+      <defs>
+        <filter id="ring-shade" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="3" stdDeviation="2.2" floodColor="#120810" floodOpacity="0.55" />
+        </filter>
+        <radialGradient id="ring-disc" cx="38%" cy="32%">
+          <stop offset="0" stopColor="#f8ecc8" />
+          <stop offset="0.55" stopColor="#c4a15a" />
+          <stop offset="1" stopColor="#6a4a20" />
+        </radialGradient>
+        {scores.map(([name]) => (
+          <linearGradient key={name} id={`ring-${name}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#f6e7c4" />
+            <stop offset="0.45" stopColor={FILL[name]} />
+            <stop offset="1" stopColor="#2a1840" />
+          </linearGradient>
+        ))}
+      </defs>
       {scores.map(([name, value], index) => {
         const start = scores.slice(0, index).reduce((sum, [, item]) => sum + item, 0) / total;
         const span = value / total;
@@ -29,15 +46,19 @@ function EnergyRing({ scores, total, dayMaster }: { scores: Array<[string, numbe
         const mid = (a0 + a1) / 2;
         const [lx, ly] = point(mid, 126);
         const pct = Math.round(span * 100);
+        const gid = `ring-${name}`;
         return (
-          <g key={name}>
-            <path d={`M ${x0} ${y0} A ${outer} ${outer} 0 ${large} 1 ${x1} ${y1} L ${ix1} ${iy1} A ${inner} ${inner} 0 ${large} 0 ${ix0} ${iy0} Z`} fill={FILL[name]} stroke="none" />
-            {pct >= 6 && <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fill="#f4ead2" fontSize="12">{pct}%</text>}
+          <g key={name} filter="url(#ring-shade)">
+            <path d={`M ${x0} ${y0} A ${outer} ${outer} 0 ${large} 1 ${x1} ${y1} L ${ix1} ${iy1} A ${inner} ${inner} 0 ${large} 0 ${ix0} ${iy0} Z`} fill={`url(#${gid})`} stroke="#f6e7c4" strokeWidth="0.6" />
+            {pct >= 6 && <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fill="#f4ead2" fontSize="13">{pct}%</text>}
           </g>
         );
       })}
-      <text x={cx} y={cy - 4} textAnchor="middle" fill="#f4ead2" fontSize="36" fontFamily="KX Serif, serif">{dayMaster}</text>
-      <text x={cx} y={cy + 24} textAnchor="middle" fill="#b7a588" fontSize="12">日主</text>
+      <circle cx={cx} cy={cy} r={inner - 6} fill="#1a1020" />
+      <circle cx={cx} cy={cy} r="28" fill="url(#ring-disc)" />
+      <path d={`M ${cx - 36} ${cy - 18} A 40 18 0 0 1 ${cx + 36} ${cy - 18}`} fill="none" stroke="#fff6d8" strokeWidth="2" opacity="0.55" />
+      <text x={cx} y={cy - 2} textAnchor="middle" fill="#f4ead2" fontSize="28" fontFamily="KX Serif, serif">{dayMaster}</text>
+      <text x={cx} y={cy + 18} textAnchor="middle" fill="#b7a588" fontSize="12">日主</text>
     </svg>
   );
 }

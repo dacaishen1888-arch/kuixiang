@@ -5,6 +5,7 @@ import { GroupPage } from './pages/GroupPage.tsx';
 import { RecordsPage } from './pages/RecordsPage.tsx';
 import { ShushuPage } from './pages/ShushuPage.tsx';
 import { ContactPage, FaqPage, NotFoundPage, ProsePage, SitemapPage } from './pages/InfoPages.tsx';
+import { XiangweiPage } from './pages/XiangweiPage.tsx';
 import { readRoute, routePath, type RouteId } from './components/nav-data.ts';
 import { applySeo } from './lib/seo.ts';
 import { AccountProvider } from './account.tsx';
@@ -113,6 +114,7 @@ export default function App() {
           {feature === 'recharge' && <RechargePage />}
           {feature === 'offering' && <OfferingPage />}
           {feature === 'palm' && <PalmPage />}
+          {feature === 'xiangwei' && <XiangweiPage go={go} />}
           {feature === 'unknown' && <NotFoundPage go={go} />}
         </Suspense>
       </Shell>
