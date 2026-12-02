@@ -1,9 +1,46 @@
 import type { BaziChart } from '../lib/bazi.ts';
 
-const FILL: Record<string, string> = { 木: '#7f9a90', 火: '#c0392b', 土: '#d4b06a', 金: '#e7d7a8', 水: '#6d8ea8' };
+const FILL: Record<string, string> = { 木: '#6f9a86', 火: '#b85a4c', 土: '#c4a15a', 金: '#e4d7b8', 水: '#5d7ea3' };
 const GAN_EL: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };
 const ZHI_EL: Record<string, string> = { 子: '水', 丑: '土', 寅: '木', 卯: '木', 辰: '土', 巳: '火', 午: '火', 未: '土', 申: '金', 酉: '金', 戌: '土', 亥: '水' };
 const ROWS = ['天干', '地支', '藏干', '十神', '纳音', '星运', '空亡'] as const;
+
+function EnergyRing({ scores, total, dayMaster }: { scores: Array<[string, number]>; total: number; dayMaster: string }) {
+  const cx = 140;
+  const cy = 140;
+  const outer = 108;
+  const inner = 64;
+  const gap = 0.045;
+  const point = (angle: number, radius: number) => [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius];
+  return (
+    <svg viewBox="0 0 280 280" className="energy-ring" role="img" aria-label="五行占比">
+      {scores.map(([name, value], index) => {
+        const start = scores.slice(0, index).reduce((sum, [, item]) => sum + item, 0) / total;
+        const span = value / total;
+        if (span <= 0) return null;
+        const a0 = start * Math.PI * 2 - Math.PI / 2 + gap / 2;
+        const a1 = (start + span) * Math.PI * 2 - Math.PI / 2 - gap / 2;
+        if (a1 <= a0) return null;
+        const large = a1 - a0 > Math.PI ? 1 : 0;
+        const [x0, y0] = point(a0, outer);
+        const [x1, y1] = point(a1, outer);
+        const [ix1, iy1] = point(a1, inner);
+        const [ix0, iy0] = point(a0, inner);
+        const mid = (a0 + a1) / 2;
+        const [lx, ly] = point(mid, 126);
+        const pct = Math.round(span * 100);
+        return (
+          <g key={name}>
+            <path d={`M ${x0} ${y0} A ${outer} ${outer} 0 ${large} 1 ${x1} ${y1} L ${ix1} ${iy1} A ${inner} ${inner} 0 ${large} 0 ${ix0} ${iy0} Z`} fill={FILL[name]} stroke="none" />
+            {pct >= 6 && <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fill="#f4ead2" fontSize="12">{pct}%</text>}
+          </g>
+        );
+      })}
+      <text x={cx} y={cy - 4} textAnchor="middle" fill="#f4ead2" fontSize="36" fontFamily="KX Serif, serif">{dayMaster}</text>
+      <text x={cx} y={cy + 24} textAnchor="middle" fill="#b7a588" fontSize="12">日主</text>
+    </svg>
+  );
+}
 
 export function ChartSkeleton() {
   return (
@@ -41,29 +78,35 @@ export function ChartBoard({
   const span = Math.max(1, high - low);
   return (
     <div className="bazi-board stack">
-      <section className="panel bazi-energy">
-        <h2 className="serif">五行能量</h2>
-        <svg viewBox="0 0 160 160" className="ring" role="img" aria-label="五行占比">
-          {scores.map(([name, value], index) => {
-            const start = scores.slice(0, index).reduce((sum, [, item]) => sum + item, 0) / total;
-            const end = start + value / total;
-            const a0 = start * Math.PI * 2 - Math.PI / 2;
-            const a1 = end * Math.PI * 2 - Math.PI / 2;
-            const x0 = 80 + Math.cos(a0) * 58;
-            const y0 = 80 + Math.sin(a0) * 58;
-            const x1 = 80 + Math.cos(a1) * 58;
-            const y1 = 80 + Math.sin(a1) * 58;
-            return <path key={name} d={`M80 80 L${x0} ${y0} A58 58 0 ${end - start > 0.5 ? 1 : 0} 1 ${x1} ${y1} Z`} fill={FILL[name] ?? '#d4b06a'} />;
-          })}
-          <circle cx="80" cy="80" r="28" fill="#140c18" />
-          <text x="80" y="84" textAnchor="middle" fill="#f0dca0" fontSize="14">{chart.strength.dayMaster}</text>
-        </svg>
-        <ul className="energy-legend">
-          {scores.map(([name, value]) => (
-            <li key={name}><i style={{ background: FILL[name] }} />{name} {Math.round((value / total) * 100)}%</li>
-          ))}
-        </ul>
-        <p>{chart.strength.label} · 喜用 {chart.strength.favored.join('、') || '—'} · 日主 {chart.strength.dayMaster}{chart.strength.dayElement}</p>
+      <section className="panel energy-card">
+        <header className="energy-head">
+          <h2 className="serif">五行能量流转</h2>
+          <p>按这张盘的天干和藏干权重</p>
+        </header>
+        <div className="energy-split">
+          <EnergyRing scores={scores} total={total} dayMaster={chart.strength.dayMaster} />
+          <div className="energy-side">
+            <ul className="energy-legend">
+              {scores.map(([name, value]) => {
+                const pct = Math.round((value / total) * 100);
+                return (
+                  <li key={name}>
+                    <i style={{ background: FILL[name] }} />
+                    <b>{name}</b>
+                    <em>{pct}%</em>
+                    <span className="track"><i style={{ width: `${pct}%`, background: FILL[name] }} /></span>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="energy-pills">
+              <span>{chart.strength.band}</span>
+              <span>喜用 {chart.strength.favored.join('、') || '—'}</span>
+              <span>日主 {chart.strength.dayMaster}{chart.strength.dayElement}</span>
+            </div>
+            <p>{chart.strength.note}{chart.strength.bridge ? ` ${chart.strength.bridge}` : ''}</p>
+          </div>
+        </div>
       </section>
       <section className="panel">
         <h2 className="serif">专业四柱排盘</h2>

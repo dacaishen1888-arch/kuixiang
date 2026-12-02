@@ -667,3 +667,20 @@ html { overflow-x: clip; }
 .hcell.good { box-shadow: inset 3px 0 0 #d4b06a; }
 .hcell.bad { box-shadow: inset 3px 0 0 #a84832; }
 .compass-wrap svg { width: min(460px, 100%); }
+.energy-card { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.energy-head { text-align: left; }
+.energy-head h2 { margin: 0; }
+.energy-head p { margin: 4px 0 8px; font-size: 12px; color: var(--type-aux); }
+.energy-split { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 28px; align-items: center; }
+.energy-ring { width: 240px; height: 240px; display: block; margin: 0 auto; background: transparent; border: 0; outline: 0; box-shadow: none; }
+.energy-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.energy-legend li { display: grid; grid-template-columns: 12px 2em 3em minmax(80px, 1fr); gap: 10px; align-items: center; }
+.energy-legend i { width: 10px; height: 10px; border-radius: 50%; }
+.energy-legend .track { height: 4px; border-radius: 999px; background: rgba(212, 176, 106, 0.16); overflow: hidden; }
+.energy-legend .track i { display: block; height: 100%; width: auto; border-radius: 999px; }
+.energy-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.energy-pills span { padding: 4px 12px; border-radius: 999px; background: rgba(212, 176, 106, 0.14); color: var(--type-title); }
+.energy-side p { margin: 10px 0 0; color: var(--type-meta); font-size: 13px; }
+@media (max-width: 800px) {
+  .energy-split { grid-template-columns: 1fr; }
+}

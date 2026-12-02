@@ -2,8 +2,96 @@ import { useEffect, useRef, useState } from 'react';
 
 const CYCLE = 14000;
 const DURATIONS = [1, 3, 5, 10] as const;
+const PARTIALS = [220, 329.63, 440, 554.37, 659.25];
+const PARTIAL_GAIN = [0.34, 0.2, 0.12, 0.07, 0.04];
+
+type Bed = {
+  src: AudioBufferSourceNode;
+  gain: GainNode;
+  lfo: OscillatorNode;
+};
+
+type Rig = {
+  ctx: AudioContext;
+  master: GainNode;
+  analyser: AnalyserNode;
+  bed: Bed | null;
+};
+
+function strike(rig: Rig) {
+  const when = rig.ctx.currentTime;
+  PARTIALS.forEach((freq, index) => {
+    const osc = rig.ctx.createOscillator();
+    const gain = rig.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.exponentialRampToValueAtTime(PARTIAL_GAIN[index], when + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + 2.2 + index * 0.12);
+    osc.connect(gain);
+    gain.connect(rig.master);
+    osc.start(when);
+    osc.stop(when + 2.6);
+  });
+}
+
+function startBed(rig: Rig) {
+  if (rig.bed) return;
+  const { ctx } = rig;
+  const length = ctx.sampleRate * 2;
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  let brown = 0;
+  for (let i = 0; i < length; i += 1) {
+    const white = Math.random() * 2 - 1;
+    brown = (brown + 0.02 * white) / 1.02;
+    data[i] = brown * 3.2;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  src.loop = true;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 480;
+  filter.Q.value = 0.6;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.45, ctx.currentTime + 0.45);
+  const lfo = ctx.createOscillator();
+  const lfoGain = ctx.createGain();
+  lfo.frequency.value = 0.07;
+  lfoGain.gain.value = 140;
+  lfo.connect(lfoGain);
+  lfoGain.connect(filter.frequency);
+  src.connect(filter);
+  filter.connect(gain);
+  gain.connect(rig.master);
+  src.start();
+  lfo.start();
+  rig.bed = { src, gain, lfo };
+}
+
+function stopBed(rig: Rig | null) {
+  if (!rig?.bed) return;
+  const { ctx } = rig;
+  const bed = rig.bed;
+  rig.bed = null;
+  const now = ctx.currentTime;
+  bed.gain.gain.cancelScheduledValues(now);
+  bed.gain.gain.setValueAtTime(Math.max(bed.gain.gain.value, 0.0001), now);
+  bed.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+  window.setTimeout(() => {
+    try { bed.src.stop(); bed.lfo.stop(); } catch { /* 已经停了 */ }
+  }, 460);
+}
 
 type Status = 'idle' | 'run' | 'pause' | 'done';
+
+declare global {
+  interface Window {
+    __kuixiangQuiet?: { state: () => string; level: () => number };
+  }
+}
 
 function cueOf(ms: number): '吸气' | '屏息' | '呼气' {
   const t = ms % CYCLE;
@@ -26,55 +114,44 @@ export function QuietPage() {
   const [elapsed, setElapsed] = useState(0);
   const [bell, setBell] = useState(true);
   const [ambient, setAmbient] = useState(false);
+  const [volume, setVolume] = useState(0.25);
   const acc = useRef(0);
   const stamp = useRef(0);
-  const audio = useRef<AudioContext | null>(null);
-  const drone = useRef<{ osc: OscillatorNode; gain: GainNode } | null>(null);
+  const rigRef = useRef<Rig | null>(null);
+  const bellRef = useRef(true);
+  const ambientRef = useRef(false);
   const cue = useRef<string>('吸气');
+  bellRef.current = bell;
+  ambientRef.current = ambient;
   const total = minutes * 60 * 1000;
 
-  function context() {
-    if (!audio.current) audio.current = new AudioContext();
-    if (audio.current.state === 'suspended') void audio.current.resume();
-    return audio.current;
-  }
-
-  function chime() {
-    if (!bell || reduce) return;
-    const ctx = context();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = 494;
-    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.03, ctx.currentTime + 0.05);
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.5);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 1.6);
-  }
-
-  function setDrone(on: boolean) {
-    if (on && !drone.current) {
-      const ctx = context();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = 110;
-      gain.gain.value = 0.012;
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      drone.current = { osc, gain };
+  async function ensure(): Promise<Rig> {
+    if (!rigRef.current) {
+      const ctx = new AudioContext();
+      const master = ctx.createGain();
+      master.gain.value = volume;
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 2048;
+      master.connect(analyser);
+      analyser.connect(ctx.destination);
+      rigRef.current = { ctx, master, analyser, bed: null };
+      window.__kuixiangQuiet = {
+        state: () => rigRef.current?.ctx.state ?? 'closed',
+        level: () => {
+          const analyserNode = rigRef.current?.analyser;
+          if (!analyserNode) return 0;
+          const buf = new Float32Array(analyserNode.fftSize);
+          analyserNode.getFloatTimeDomainData(buf);
+          let peak = 0;
+          for (const sample of buf) peak = Math.max(peak, Math.abs(sample));
+          return peak;
+        },
+      };
     }
-    if (!on && drone.current) {
-      const ctx = audio.current;
-      const node = drone.current;
-      drone.current = null;
-      if (ctx) node.gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
-      window.setTimeout(() => node.osc.stop(), 320);
-    }
+    const rig = rigRef.current;
+    rig.master.gain.value = volume;
+    if (rig.ctx.state !== 'running') await rig.ctx.resume();
+    return rig;
   }
 
   useEffect(() => {
@@ -94,38 +171,68 @@ export function QuietPage() {
       if (now - last > 200) {
         last = now;
         const next = cueOf(acc.current);
-        if (cue.current === '呼气' && next === '吸气') chime();
-        cue.current = next;
+        if (next !== cue.current) {
+          cue.current = next;
+          if (bellRef.current && rigRef.current) strike(rigRef.current);
+        }
         setElapsed(acc.current);
       }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [status, total, bell, reduce]);
+  }, [status, total]);
 
   useEffect(() => {
-    if (status === 'done') {
-      chime();
-      setDrone(false);
-    }
+    if (status !== 'done') return;
+    const rig = rigRef.current;
+    if (!rig) return;
+    if (bellRef.current) strike(rig);
+    stopBed(rig);
   }, [status]);
 
+  useEffect(() => {
+    if (rigRef.current) rigRef.current.master.gain.value = volume;
+  }, [volume]);
+
   useEffect(() => () => {
-    drone.current?.osc.stop();
-    void audio.current?.close();
+    const rig = rigRef.current;
+    stopBed(rig);
+    void rig?.ctx.close();
+    rigRef.current = null;
+    delete window.__kuixiangQuiet;
   }, []);
 
   const phase = status === 'idle' || status === 'done' ? '准备' : cueOf(elapsed);
   const left = Math.max(0, total - elapsed);
   const ring = reduce || status !== 'run' ? 'is-still' : phase === '吸气' ? 'is-in' : phase === '屏息' ? 'is-hold' : 'is-out';
 
-  function begin() {
+  async function begin() {
+    const rig = await ensure();
     acc.current = 0;
     cue.current = '吸气';
     setElapsed(0);
     setStatus('run');
-    if (ambient) setDrone(true);
+    if (bellRef.current) strike(rig);
+    if (ambientRef.current) startBed(rig);
+  }
+
+  async function toggleBell() {
+    const next = !bell;
+    setBell(next);
+    if (next) {
+      const rig = await ensure();
+      strike(rig);
+    }
+  }
+
+  async function toggleAmbient() {
+    const next = !ambient;
+    setAmbient(next);
+    if (status !== 'run' && status !== 'pause') return;
+    const rig = await ensure();
+    if (next && status === 'run') startBed(rig);
+    else stopBed(rig);
   }
 
   return (
@@ -161,26 +268,25 @@ export function QuietPage() {
         ))}
       </div>
       <div className="zen-toggles">
-        <button type="button" className={`btn line ${bell ? 'on' : ''}`} aria-pressed={bell} onClick={() => setBell((value) => !value)}>
+        <button type="button" className={`btn line ${bell ? 'on' : ''}`} aria-pressed={bell} onClick={() => void toggleBell()}>
           {bell ? '钟声开' : '钟声关'}
         </button>
         <button
           type="button"
           className={`btn line ${ambient ? 'on' : ''}`}
           aria-pressed={ambient}
-          onClick={() => {
-            const next = !ambient;
-            setAmbient(next);
-            if (status === 'run') setDrone(next);
-          }}
+          onClick={() => void toggleAmbient()}
         >
           {ambient ? '环境音开' : '环境音关'}
         </button>
       </div>
+      <label className="field zen-volume">音量 {Math.round(volume * 100)}
+        <input type="range" min={0} max={1} step={0.01} value={volume} aria-label="音量" onChange={(event) => setVolume(Number(event.target.value))} />
+      </label>
       <div className="zen-actions">
-        {status !== 'run' && status !== 'pause' && <button className="btn gold" type="button" onClick={begin}>开始</button>}
-        {status === 'run' && <button className="btn line" type="button" onClick={() => { setStatus('pause'); setDrone(false); }}>暂停</button>}
-        {status === 'pause' && <button className="btn gold" type="button" onClick={() => { setStatus('run'); if (ambient) setDrone(true); }}>继续</button>}
+        {status !== 'run' && status !== 'pause' && <button className="btn gold" type="button" onClick={() => void begin()}>开始</button>}
+        {status === 'run' && <button className="btn line" type="button" onClick={() => { setStatus('pause'); stopBed(rigRef.current); }}>暂停</button>}
+        {status === 'pause' && <button className="btn gold" type="button" onClick={() => { setStatus('run'); if (ambientRef.current && rigRef.current) startBed(rigRef.current); }}>继续</button>}
         {(status === 'run' || status === 'pause') && <button className="btn line" type="button" onClick={() => setStatus('done')}>结束</button>}
       </div>
       <ol className="zen-guide">
