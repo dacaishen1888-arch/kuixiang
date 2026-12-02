@@ -124,14 +124,16 @@ function mix(seed: number) {
 function LotTube({ shaking }: { shaking: boolean }) {
   const mouth = 168;
   const rand = mix(20261202);
-  const labels = ['一', '二', '三', '五', '七', '九', '十一', '十三', '十五', '十八', '二十一', '二十四', '二十七', '三十一', '三十六', '四十二', '四十七', '五十三', '五十八'];
-  const sticks = labels.map((label) => {
-    const shown = 42 + Math.pow(rand(), 1.35) * 78;
-    const width = 8.2 + rand() * 3.6;
+  const labels = ['一', '二', '三', '四', '五', '七', '九', '十一', '十三', '十五', '十八', '二十一', '二十四', '二十七', '三十一', '三十六', '四十二', '四十七', '五十三', '五十八'];
+  const sticks = labels.map((label, index) => {
+    const span = labels.length - 1;
+    const shown = 52 + (index % 3) * 28 + (index % 2) * 12;
+    const width = 7.4 + (index % 4) * 0.7;
+    rand();
     return {
       label,
-      angle: -14 + rand() * 28,
-      x: 112 + rand() * 56,
+      angle: -40 + (index / span) * 80,
+      x: 140,
       top: mouth - shown,
       width,
       depth: rand(),

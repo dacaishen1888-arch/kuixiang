@@ -2748,20 +2748,40 @@ html, body { overflow-x: hidden; }
 .almanac-page .daybtn .n { font-size: clamp(13px, 1.5vw, 16px); }
 .almanac-page .month { gap: clamp(2px, 0.4vw, 6px) !important; }
 
-@media (max-height: 760px) {
-  .frame:has(.pray-page) .page-banner { height: 96px !important; min-height: 96px !important; max-height: 96px !important; }
-  .pray-page .pray-title { display: none !important; }
-  .pray-page .lamp-themes > button .wish-lantern,
-  .pray-page .lamp-themes svg.wish-lantern { width: min(100%, calc(16vh * 100 / 228)) !important; }
+@media (min-width: 1024px) and (max-width: 1060px) {
+  .pray-page .lamp-themes { padding-right: 84px !important; box-sizing: border-box; }
 }
-@media (max-width: 900px) {
+@media (min-width: 1024px) {
+  .pray-page .lamp-themes { flex-wrap: nowrap !important; justify-content: center !important; }
+  .pray-page .lamp-themes > button {
+    flex: 0 0 126px !important;
+    width: 126px !important;
+    max-width: 126px !important;
+  }
+  .pray-page .lamp-themes > button .wish-lantern,
+  .pray-page .lamp-themes svg.wish-lantern {
+    width: 118px !important;
+    height: auto !important;
+    aspect-ratio: 100 / 228;
+    max-height: none !important;
+  }
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .brand.plaque .lockup-words { display: flex !important; }
+  .brand.plaque .lockup-words em { display: none !important; }
+  .glassbar .today-copy b { display: block !important; white-space: nowrap; overflow: visible; }
+  .glassbar .today-copy .today-solar,
+  .glassbar .today-copy .today-lunar,
+  .glassbar .today-copy small:last-child { display: none !important; }
+  .edge-frame, .today-mini { max-width: none !important; overflow: visible !important; }
   .glassbar .nav-tile { min-width: 0 !important; width: auto !important; padding: 0 4px !important; font-size: 12px !important; }
-  .brand.plaque .lockup-words, .brand.plaque .seal { display: none !important; }
   .bar-left, .bar-right, .glassbar .tile-row { gap: 2px !important; }
 }
-@media (max-height: 640px) {
-  .pray-page .pray-kicker { display: none !important; }
-  .pray-page .field input, .pray-page .field select, .pray-page .field textarea { height: 30px !important; min-height: 30px !important; }
-  .pray-page .lamp-themes > button .wish-lantern,
-  .pray-page .lamp-themes svg.wish-lantern { width: min(100%, calc(14vh * 100 / 228)) !important; }
+.invite-fab { right: 16px; bottom: 16px; }
+.archive-narrow .btn { width: calc(100% - 96px) !important; margin-right: 96px; }
+@media (max-width: 820px) {
+  .glassbar .nav-tile { padding: 0 1px !important; letter-spacing: 0 !important; }
+  .glass-right { gap: 4px !important; }
+  .glassbar .account-chip { min-width: 52px !important; padding: 0 8px !important; }
 }
+.content, .content-home { padding-bottom: 88px !important; }
