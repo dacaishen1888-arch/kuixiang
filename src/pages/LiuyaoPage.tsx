@@ -187,21 +187,18 @@ export function LiuyaoPage() {
           name={chart?.original.name ?? '待起'}
           sub={chart ? `${chart.palace}宫 · 日干${chart.dayStem}` : '六神 · 爻象 · 六亲 · 纳甲 · 世应'}
           annotated={Boolean(chart)}
-          ghost={!chart}
           lines={originalLines}
         />
         <HexColumn
           role="变卦"
           name={chart?.changed.name ?? '待起'}
           sub={chart ? `上${chart.changed.upper} 下${chart.changed.lower}` : '动爻变化之后'}
-          ghost={!chart}
           lines={chart ? plainLines(chart.changed) : blankLines()}
         />
         <HexColumn
           role="互卦"
           name={chart?.mutual.name ?? '待起'}
           sub={chart ? `上${chart.mutual.upper} 下${chart.mutual.lower}` : '二三四与三四五爻'}
-          ghost={!chart}
           lines={chart ? plainLines(chart.mutual) : blankLines()}
         />
       </div>

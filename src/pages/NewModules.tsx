@@ -347,9 +347,63 @@ function StatBars({ title, rows, max }: { title: string; rows: ReadonlyArray<rea
     <section className="stat-bars panel">
       <h3 className="serif">{title}</h3>
       {rows.map(([name, count]) => (
-        <div key={name}><span>{name}</span><div className="track"><i style={{ width: `${(count / max) * 100}%` }} /></div><em>{count}</em></div>
+        <div key={name} className={`tone-${name}`}><span>{name}</span><div className="track"><i style={{ width: `${max ? (count / max) * 100 : 0}%` }} /></div><em>{count}</em></div>
       ))}
     </section>
+  );
+}
+
+function YearChart({ rows, yearNow, yuns, hover, onPick }: {
+  rows: Array<{ year: number; ganZhi: string; open: number; close: number; high: number; low: number; reason: string }>;
+  yearNow: number;
+  yuns: Array<{ ganZhi: string; startYear: number; endYear: number }>;
+  hover: number;
+  onPick: (index: number) => void;
+}) {
+  const slot = 18;
+  const left = 56;
+  const vbW = Math.max(640, left + rows.length * slot + 20);
+  const yOf = (n: number) => 248 - ((n - 8) / 84) * 200;
+  const tone = (close: number) => (close >= 60 ? '#e7c98a' : close <= 48 ? '#8a3a32' : '#8a74b0');
+  const current = rows[hover];
+  return (
+    <div className="kline-chart">
+      {current && <p className="kline-tip">{current.year} {current.ganZhi} · {current.close >= 60 ? '吉' : current.close <= 48 ? '凶' : '平'} · {current.reason.slice(0, 42)}</p>}
+      <svg viewBox={`0 0 ${vbW} 320`} className="kline" role="img" aria-label="人生走势">
+        {[20, 40, 60, 80].map((mark) => (
+          <g key={mark}>
+            <line x1={left} x2={vbW - 12} y1={yOf(mark)} y2={yOf(mark)} stroke="rgba(246,239,226,.28)" />
+            <text x={left - 8} y={yOf(mark) + 4} textAnchor="end" fill="#e7c98a" fontSize="12">{mark}</text>
+          </g>
+        ))}
+        {yuns.map((yun, index) => {
+          const from = rows.findIndex((row) => row.year >= yun.startYear);
+          const to = rows.findIndex((row) => row.year > yun.endYear);
+          if (from < 0) return null;
+          const end = to < 0 ? rows.length : to;
+          const x = left + from * slot;
+          const w = Math.max(slot, (end - from) * slot);
+          return <rect key={`${yun.ganZhi}${yun.startYear}`} x={x} y="268" width={w - 2} height="14" fill={index % 2 ? 'rgba(90,56,120,.45)' : 'rgba(196,161,90,.28)'} />;
+        })}
+        {rows.map((row, index) => {
+          const x = left + index * slot + 3;
+          const hi = yOf(row.high);
+          const lo = yOf(row.low);
+          const top = yOf(Math.max(row.open, row.close));
+          const bot = yOf(Math.min(row.open, row.close));
+          const on = index === hover || row.year === yearNow;
+          return (
+            <g key={row.year} onMouseEnter={() => onPick(index)} onClick={() => onPick(index)}>
+              <rect x={x - 6} y="20" width="24" height="250" fill="transparent" />
+              <line x1={x + 5} x2={x + 5} y1={hi} y2={lo} stroke={tone(row.close)} strokeWidth={on ? 2 : 1} />
+              <rect x={x} y={top} width="11" height={Math.max(10, bot - top)} rx="2" fill={tone(row.close)} opacity={on ? 1 : 0.9} />
+              {index % 5 === 0 && <text x={x + 5} y="306" textAnchor="middle" fill="#f4ead2" fontSize="12">{row.year}</text>}
+              {row.year === yearNow && <line x1={x + 5} x2={x + 5} y1="16" y2="264" stroke="#f0dca0" strokeDasharray="3 3" />}
+            </g>
+          );
+        })}
+      </svg>
+    </div>
   );
 }
 
@@ -611,22 +665,7 @@ export function KlinePage() {
         </div>
       )}
       <p className="note">点或悬停某一根，看当年理由与化解。导出图片含盘面和当前这一年。</p>
-      <div className="chart-scroll">
-      <svg viewBox={`0 0 ${Math.max(rows.length * 28 + 48, 720)} 300`} className="kline" role="img" aria-label="人生走势">
-        {rows.map((row, index) => {
-          const x = 36 + index * 28;
-          const y = (n: number) => 250 - n * 2;
-          const up = row.close >= row.open;
-          return (
-            <g key={row.year} onMouseEnter={() => setHover(index)} onClick={() => setHover(index)}>
-              {index % 5 === 0 && <text x={x} y="286" textAnchor="middle" fill="#e4d2a8" fontSize="11">{row.year}</text>}
-              <line x1={x} x2={x} y1={y(row.high)} y2={y(row.low)} stroke="#e4d2a8" />
-              <rect x={x - 6} y={y(Math.max(row.open, row.close))} width="12" height={Math.max(3, Math.abs(y(row.open) - y(row.close)))} fill={up ? '#c4453c' : '#e4d2a8'} />
-            </g>
-          );
-        })}
-      </svg>
-      </div>
+      <YearChart rows={rows} yearNow={yearNow} yuns={birth?.daYun ?? []} hover={hover} onPick={setHover} />
       {current && (
         <article className="panel">
           <h2 className="serif">{current.year} · {current.ganZhi}</h2>

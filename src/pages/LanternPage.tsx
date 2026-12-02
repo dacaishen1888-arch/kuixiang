@@ -219,7 +219,7 @@ function SkyField() {
 function WishLantern({ color, glyph }: { color: string; glyph: string }) {
   const id = `wish-${glyph}`;
   return (
-    <svg className="wish-lantern" viewBox="0 0 120 168" aria-hidden="true">
+    <svg className="wish-lantern" viewBox="0 0 168 110" aria-hidden="true">
       <defs>
         <linearGradient id={id} x1="0" x2="1">
           <stop offset="0" stopColor="#2a140c" />
@@ -233,16 +233,14 @@ function WishLantern({ color, glyph }: { color: string; glyph: string }) {
           <stop offset="1" stopColor={color} stopOpacity="0" />
         </radialGradient>
       </defs>
-      <path d="M60 2v12" stroke="#d4b06a" strokeWidth="1.6" />
-      <path d="M16 16h88l-4 8H20z" fill="#e7c98a" />
-      <path d="M18 24h84c4 16 8 72 0 100H18c-8-28-4-84 0-100z" fill={`url(#${id})`} />
-      <path d="M36 24v100M60 24v100M84 24v100" stroke="rgba(240,220,160,.45)" />
-      <ellipse className="flame" cx="60" cy="78" rx="16" ry="22" fill={`url(#${id}-fire)`} />
-      <text x="60" y="86" textAnchor="middle" fill="#f6e7c4" fontSize="22" fontFamily="KX Serif, serif">{glyph}</text>
-      <path d="M16 124h88l-4 8H20z" fill="#c4a36a" />
-      <path d="M60 128v10" stroke="#d4b06a" />
-      <path d="M52 140c4 10 12 10 16 0" fill="none" stroke="#c0392b" strokeWidth="1.4" />
-      <path d="M60 138v14" stroke="#c0392b" />
+      <path d="M84 2v8" stroke="#d4b06a" strokeWidth="1.6" />
+      <path d="M24 14h120l-6 8H30z" fill="#e7c98a" />
+      <path d="M28 22h112c8 14 12 36 0 52H28c-12-16-8-38 0-52z" fill={`url(#${id})`} />
+      <path d="M48 22v52M84 22v52M120 22v52" stroke="rgba(240,220,160,.45)" />
+      <ellipse className="flame" cx="84" cy="48" rx="22" ry="14" fill={`url(#${id}-fire)`} />
+      <text x="84" y="54" textAnchor="middle" fill="#f6e7c4" fontSize="18" fontFamily="KX Serif, serif">{glyph}</text>
+      <path d="M24 74h120l-6 8H30z" fill="#c4a36a" />
+      <path d="M84 82v8" stroke="#c0392b" />
     </svg>
   );
 }

@@ -1238,3 +1238,225 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
 .scene-group-zhanbu { background: linear-gradient(#2a2014, #16120c); }
 .scene-group-qianpai { background: linear-gradient(#321816, #160e0c); }
 .scene-group-tangwu { background: linear-gradient(#163028, #101816); }
+
+:root { --content-w: 1120px; }
+.content, .content-home {
+  width: min(var(--content-w), 100%);
+  padding-left: 16px;
+  padding-right: 16px;
+  box-sizing: border-box;
+}
+.frame, .frame > .page-hero, .frame > * {
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+  box-sizing: border-box;
+}
+.dream-page, .lots-stage, .pray-page, .match-page, .naming-studio, .zen, .zen-center, .group-page, .fs-page, .astro-studio, .astro-studio.workbench, .liuyao-page, .palm-page, .tarot-sheet, .member, .recharge-page, .offering-page {
+  width: 100%;
+  max-width: 100%;
+}
+
+.shell[data-bg="lantern"] { --scene: radial-gradient(ellipse at 50% 80%, rgba(224, 154, 69, 0.55), transparent 42%), linear-gradient(#3a2418, #24140e); }
+.shell[data-bg="lots"] { --scene: radial-gradient(ellipse at 50% 70%, rgba(196, 140, 70, 0.42), transparent 40%), linear-gradient(#4a2820, #241410); }
+.shell[data-bg="bazi"] { --scene: linear-gradient(180deg, #2a3a4c, #1c2430 55%, #182028); }
+.shell[data-bg="dreams"] { --scene: radial-gradient(circle at 72% 18%, rgba(230, 234, 246, 0.45), transparent 22%), linear-gradient(#2c3850, #1e2838); }
+.shell[data-bg="quiet"] { --scene: radial-gradient(ellipse at 50% 80%, rgba(160, 190, 186, 0.4), transparent 40%), linear-gradient(#243038, #182024); }
+.shell[data-bg="astro"] { --scene: linear-gradient(200deg, #1a3a58, #1c2840 60%, #182030); }
+.shell[data-bg="kline"] { --scene: radial-gradient(circle at 50% 40%, rgba(232, 196, 120, 0.28), transparent 36%), linear-gradient(#2a2634, #1c1a24); }
+.shell[data-bg="tarot"] { --scene: linear-gradient(180deg, #322450, #241838 50%, #2a1c38); }
+.shell[data-bg="match"] { --scene: radial-gradient(circle at 30% 20%, rgba(200, 120, 128, 0.35), transparent 30%), linear-gradient(#3a2430, #24141c); }
+.shell[data-bg="naming"] { --scene: linear-gradient(180deg, #24382c, #18241c); }
+.shell[data-bg="palm"] { --scene: radial-gradient(circle at 80% 24%, rgba(200, 150, 110, 0.35), transparent 28%), linear-gradient(#3a2c24, #241c16); }
+.shell[data-bg="fengshui"] { --scene: radial-gradient(circle at 50% 40%, rgba(232, 196, 120, 0.42), transparent 22%), linear-gradient(180deg, #2c4448, #1c3030 50%, #142420); }
+.shell[data-bg="liuyao"] { --scene: radial-gradient(circle at 50% 70%, rgba(232, 196, 120, 0.32), transparent 32%), linear-gradient(#3a3024, #241c14); }
+.shell[data-bg="shushu"] { --scene: radial-gradient(circle at 50% 36%, rgba(180, 160, 220, 0.35), transparent 34%), linear-gradient(#2a2440, #1c1830); }
+
+.track, .energy-legend .track, .bar-row .track, .axis-bars i {
+  height: 11px;
+  border-radius: 999px;
+  background: rgba(246, 239, 226, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(231, 201, 138, 0.35);
+  overflow: hidden;
+}
+.track > i, .track > span, .energy-legend .track i, .bar-row .track i, .axis-bars i > em {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e7c98a, #7a4e9a);
+  box-shadow: 0 0 8px rgba(231, 201, 138, 0.45);
+}
+.stat-bars em, .axis-bars strong { font-style: normal; color: #e7c98a; text-align: right; font-weight: 600; }
+.tone-火 .track > i { background: linear-gradient(90deg, #f0b0a0, #b85a4c); }
+.tone-土 .track > i { background: linear-gradient(90deg, #f0d7a0, #c4a15a); }
+.tone-风 .track > i { background: linear-gradient(90deg, #b7ddd4, #5f9a90); }
+.tone-水 .track > i { background: linear-gradient(90deg, #b7cce4, #5d7ea3); }
+.astro-tri { align-items: stretch; }
+.astro-tri > .panel, .astro-tri > .stat-bars { height: 100%; justify-content: center; }
+
+.kline-chart { width: 100%; height: 320px; position: relative; overflow-x: auto; }
+.kline-chart .kline { width: 100%; min-width: 100%; height: 320px; max-width: none; display: block; }
+.kline-tip { margin: 0 0 6px; color: #f4ead2; font-size: 13px; text-align: center; }
+@media (max-width: 800px) {
+  .kline-chart, .kline-chart .kline { height: 240px; }
+}
+
+.lots-stage .lot-tube { width: min(420px, 92%); background: none; }
+
+.tarot-slots .tarot-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  gap: 12px;
+  margin-inline: auto;
+}
+.tarot-slots .tarot-grid article {
+  flex: 0 0 160px;
+  width: 160px;
+  min-height: 0;
+  box-sizing: border-box;
+  justify-self: center;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 8px 8px 12px;
+  gap: 4px;
+}
+.tarot-slots .tarot-grid .card-art,
+.tarot-slots .tarot-grid .card-back { width: 96px; height: auto; display: block; margin: 0 auto; }
+.tarot-slots .spread-five,
+.tarot-slots .spread-horse,
+.tarot-slots .spread-cross,
+.tarot-slots .spread-moon {
+  display: grid;
+  width: max-content;
+  max-width: 100%;
+  justify-content: center;
+}
+.tarot-slots .spread-five {
+  grid-template-columns: repeat(3, 160px);
+  grid-template-areas: ". a ." "b c d" ". e .";
+}
+.tarot-slots .spread-five article:nth-child(1) { grid-area: a; }
+.tarot-slots .spread-five article:nth-child(2) { grid-area: b; }
+.tarot-slots .spread-five article:nth-child(3) { grid-area: c; }
+.tarot-slots .spread-five article:nth-child(4) { grid-area: d; }
+.tarot-slots .spread-five article:nth-child(5) { grid-area: e; }
+.tarot-slots .spread-horse {
+  grid-template-columns: repeat(4, 160px);
+  grid-template-areas: ". a b ." "c . . d" "e . . f" ". g g .";
+}
+.tarot-slots .spread-horse article:nth-child(1) { grid-area: e; }
+.tarot-slots .spread-horse article:nth-child(2) { grid-area: c; }
+.tarot-slots .spread-horse article:nth-child(3) { grid-area: a; }
+.tarot-slots .spread-horse article:nth-child(4) { grid-area: b; }
+.tarot-slots .spread-horse article:nth-child(5) { grid-area: d; }
+.tarot-slots .spread-horse article:nth-child(6) { grid-area: f; }
+.tarot-slots .spread-horse article:nth-child(7) { grid-area: g; }
+.tarot-slots .spread-cross {
+  grid-template-columns: 140px 140px 140px 16px 140px;
+  grid-template-areas: ". crown . . self" "past mid near . env" ". root . . hope" ". . . . end";
+}
+.tarot-slots .spread-cross article:nth-child(1),
+.tarot-slots .spread-cross article:nth-child(2) { grid-area: mid; }
+.tarot-slots .spread-cross article:nth-child(2) { transform: rotate(78deg); z-index: 1; }
+.tarot-slots .spread-cross article:nth-child(3) { grid-area: root; }
+.tarot-slots .spread-cross article:nth-child(4) { grid-area: past; }
+.tarot-slots .spread-cross article:nth-child(5) { grid-area: crown; }
+.tarot-slots .spread-cross article:nth-child(6) { grid-area: near; }
+.tarot-slots .spread-cross article:nth-child(7) { grid-area: self; }
+.tarot-slots .spread-cross article:nth-child(8) { grid-area: env; }
+.tarot-slots .spread-cross article:nth-child(9) { grid-area: hope; }
+.tarot-slots .spread-cross article:nth-child(10) { grid-area: end; }
+.tarot-slots .spread-moon {
+  grid-template-columns: repeat(4, 140px);
+  grid-template-areas: ". a b ." "c . . d" "e . . f";
+}
+.tarot-slots .spread-moon article:nth-child(1) { grid-area: a; }
+.tarot-slots .spread-moon article:nth-child(2) { grid-area: b; }
+.tarot-slots .spread-moon article:nth-child(3) { grid-area: c; }
+.tarot-slots .spread-moon article:nth-child(4) { grid-area: d; }
+.tarot-slots .spread-moon article:nth-child(5) { grid-area: e; }
+.tarot-slots .spread-moon article:nth-child(6) { grid-area: f; }
+.tarot-act { justify-content: center; }
+@media (max-width: 800px) {
+  .tarot-slots .tarot-grid article,
+  .tarot-slots .spread-five,
+  .tarot-slots .spread-horse,
+  .tarot-slots .spread-cross,
+  .tarot-slots .spread-moon { }
+  .tarot-slots .tarot-grid article { flex-basis: 120px; width: 120px; }
+  .tarot-slots .spread-five { grid-template-columns: repeat(3, 120px); }
+  .tarot-slots .spread-horse { grid-template-columns: repeat(4, 88px); }
+  .tarot-slots .spread-cross { grid-template-columns: 88px 88px 88px 8px 88px; }
+  .tarot-slots .spread-moon { grid-template-columns: repeat(4, 88px); }
+}
+
+.liuyao-split { width: 100%; align-items: stretch; }
+.liuyao-split > * { height: 100%; min-width: 0; }
+.hex-board { width: 100%; }
+.liuyao-page .hex-col {
+  min-height: 0;
+  padding: 10px 12px 12px;
+  display: block;
+}
+.liuyao-page .hex-col header { margin: 0 0 6px; text-align: center; }
+.liuyao-page .hex-col header b { font-size: 18px; letter-spacing: 0.08em; margin-top: 0; }
+.liuyao-page .hex-col header span,
+.liuyao-page .hex-col header em { font-size: 13px; }
+.liuyao-page .yao-stack { gap: 9px; align-items: center; }
+.liuyao-page .yao-row { min-height: 0; font-size: 13px; justify-items: center; }
+.liuyao-page .yao-mark { width: 180px; max-width: 180px; height: 13px; padding: 0; }
+.liuyao-page .yao-mark i { height: 13px; background: linear-gradient(180deg, #e7c98a, #6a3a86); }
+.liuyao-page .yao-mark.is-ghost i { background: transparent; box-shadow: inset 0 0 0 1.5px #c4a36a; }
+.sign-layout, .slip { min-height: 0; }
+.slip-wait { min-height: 0; }
+
+.pray-page .pray-top { margin-bottom: 6px; }
+.pray-page .pray-card { gap: 6px; padding: 10px 12px; }
+.pray-page .section-title { margin-bottom: 0; }
+.lamp-themes { gap: 8px; }
+.lamp-themes > button {
+  flex: 0 0 calc((100% - 16px) / 3);
+  max-width: calc((100% - 16px) / 3);
+  min-width: 0;
+  height: 108px;
+  min-height: 0;
+  padding: 4px 4px 6px;
+}
+.lamp-themes .wish-lantern { width: 86px; height: 62px; }
+.pray-page .lamp-themes svg { width: 86px; height: 62px; }
+
+.frame:has(.zen) .page-hero { display: none; }
+.zen.zen-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(880px, 100%);
+  margin: 0 auto;
+  text-align: center;
+}
+.zen-intro { margin: 0; }
+.zen-intro h2 { margin: 0; font-size: 28px; }
+.zen-intro p { margin: 4px 0 0; }
+.zen-note { display: none; }
+.zen-stage { width: 280px; height: 280px; margin: 0 auto; }
+.zen-clock { margin: 0; font-size: 28px; }
+.zen-hint, .zen-guide { margin: 0; max-width: 40rem; }
+.zen-guide { display: none; }
+.zen-durs, .zen-toggles, .zen-actions { display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 8px; }
+.zen-volume { width: min(360px, 100%); margin: 0 auto; }
+.closing { margin: 0; }
+.content:has(.zen) { padding-top: 4px; padding-bottom: 8px; }
+@media (max-height: 760px) {
+  .zen.zen-center { gap: 4px; }
+  .zen-stage { width: 260px; height: 260px; }
+  .zen-clock { font-size: 22px; }
+  .zen-intro p, .zen-hint, .closing { display: none; }
+}
