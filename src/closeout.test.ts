@@ -68,7 +68,7 @@ describe('收口检查', () => {
               });
             }
             cards.forEach((node) => {
-              if (getComputedStyle(node).transform !== 'none') return;
+              if (node.classList.contains('is-cross') || getComputedStyle(node).transform !== 'none') return;
               const art = node.querySelector('svg')?.getBoundingClientRect();
               const text = node.querySelector('b')?.getBoundingClientRect();
               if (!art || !text) return;

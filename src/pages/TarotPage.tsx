@@ -7,6 +7,7 @@ import { formatYuan, PRODUCTS } from '../lib/account-model.ts';
 import { readTarot } from '../lib/read-advice.ts';
 import { readingText } from '../lib/reading.ts';
 import { DECK, SPREADS, drawTarot, type Drawn } from '../lib/tarot.ts';
+import { TAROT_LAYOUT, type SpreadId } from '../lib/tarot-layout.ts';
 import { playTone } from '../lib/sound.ts';
 
 const PRICE = PRODUCTS.find((item) => item.id === 'tarot-key');
@@ -37,8 +38,6 @@ export function TarotPage() {
     setDrawn([]);
     setFlash(true);
     window.setTimeout(() => setFlash(false), 1200);
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    slotRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   }
 
   useEffect(() => {
@@ -109,68 +108,67 @@ export function TarotPage() {
 
   const pair = hotAt % 2;
 
+  const layout = TAROT_LAYOUT[current.id];
+
   return (
     <div className="tarot-sheet">
-      <section className="panel stack">
-        <div className="section-title">
+      <section className="panel tarot-ask">
+        <div className="tarot-ask-row">
           <h2 className="serif">1 要问的事</h2>
+          <input maxLength={300} value={question} placeholder="写成一句具体的事" onChange={(event) => setQuestion(event.target.value.slice(0, 300))} />
           <span className="note">{question.length}/300</span>
-        </div>
-        <label className="field">问题
-          <textarea rows={4} maxLength={300} value={question} placeholder="写成一句具体的事" onChange={(event) => setQuestion(event.target.value.slice(0, 300))} />
-        </label>
-        <div className="section-title">
-          <h3 className="serif">热门问题</h3>
+          <details className="tarot-hot">
+            <summary>热门问题</summary>
           <button className="btn line" type="button" onClick={() => setHotAt((value) => value + 4)}>换一换</button>
-        </div>
-        <div className="hot-cards">
-          {HOT_CATS.map((item) => (
-            <article key={item.title}>
-              <h3 className="serif">{item.title}</h3>
-              {item.qs.slice(pair * 2, pair * 2 + 2).map((line) => (
-                <button key={line} type="button" onClick={() => setQuestion(line)}>{line}</button>
-              ))}
-            </article>
-          ))}
+          <div className="hot-cards">
+            {HOT_CATS.map((item) => (
+              <article key={item.title}>
+                <h3 className="serif">{item.title}</h3>
+                {item.qs.slice(pair * 2, pair * 2 + 2).map((line) => (
+                  <button key={line} type="button" onClick={() => setQuestion(line)}>{line}</button>
+                ))}
+              </article>
+            ))}
+          </div>
+          </details>
         </div>
       </section>
-      <section className="panel stack">
-        <div className="section-title">
-          <h2 className="serif">2 选择牌阵</h2>
-          <span className="note">解惑之钥 {keys} 枚 · 牌组 {DECK.length} 张</span>
-        </div>
+      <section className="panel tarot-pick">
+        <h2 className="serif">2 选择牌阵 <span className="note">解惑之钥 {keys} 枚 · 牌组 {DECK.length} 张</span></h2>
         <div className="spread-pick" role="tablist" aria-label="牌阵">
           {SPREADS.map((item) => (
             <button key={item.id} type="button" className={spread === item.id ? 'on' : ''} onClick={() => pickSpread(item.id)}>
               <SpreadMark id={item.id} />
               <b>{item.name}</b>
-              <small>{item.count} 张</small>
             </button>
           ))}
         </div>
       </section>
-      <section ref={slotRef} className={`panel stack tarot-slots${flash ? ' is-focus' : ''}`} aria-busy={shuffling}>
+      <section ref={slotRef} className={`panel tarot-slots${flash ? ' is-focus' : ''}`} aria-busy={shuffling}>
         <h2 className="serif">3 {current.name}</h2>
+        {current.id === 'moon' && <p className="tarot-blurb">对称新月：顶端恐惧，左为潜意识与显意识，右为直觉与遮蔽，顶端正下是显化。牌下是这一位的含义。</p>}
         {shuffling && <p className="note">正在洗牌。牌序用这一次的随机数，不重复上一阵。</p>}
-        <div className={`tarot-grid spread-${current.id}`}>
+        <div
+          className={`tarot-grid tarot-board spread-${current.id}`}
+          data-spread={current.id}
+          style={{ width: layout.w, height: layout.h }}
+        >
           {current.slots.map((slot, index) => {
+            const point = layout.slots[index];
             const item = drawn[index];
-            if (!item) {
-              return (
-                <article key={slot} className="tarot-empty">
-                  <CardBack />
-                  <span className="muted">{slot}</span>
-                  <b className="serif">待翻</b>
-                </article>
-              );
-            }
+            const state = item ? (item.reversed ? '逆位' : '正位') : '待翻';
             return (
-              <article key={`${item.card.id}-${index}`} className={item.reversed ? 'reversed' : ''}>
-                <CardBack />
-                <b className="serif">{item.card.name}</b>
-                <span className="muted">{slot} · {item.reversed ? '逆位' : '正位'}</span>
-                <p><b>位置</b> {current.mean[index]}</p>
-                <p><b>牌义</b> {item.reversed ? item.card.reversed : item.card.upright}</p>
+              <article
+                key={slot}
+                className={`${item?.reversed ? 'reversed' : ''} ${point.turn ? 'is-cross' : ''} ${item ? '' : 'tarot-empty'}`}
+                data-i={index}
+                data-x={point.x}
+                data-y={point.y}
+                style={{ left: point.x, top: point.y, width: layout.cardW, height: layout.cardH }}
+              >
+                <CardBack faceW={layout.faceW} faceH={layout.faceH} />
+                <b className="serif slot-name">{slot}</b>
+                <span className="slot-state">{state}</span>
               </article>
             );
           })}
@@ -201,31 +199,38 @@ export function TarotPage() {
   );
 }
 
-function SpreadMark({ id }: { id: string }) {
-  const cards: Record<string, Array<[number, number]>> = {
-    one: [[86, 40]],
-    three: [[28, 44], [86, 44], [144, 44]],
-    five: [[86, 8], [40, 48], [86, 48], [132, 48], [86, 88]],
-    moon: [[18, 70], [52, 36], [86, 16], [120, 36], [154, 70], [86, 78]],
-    horse: [[16, 78], [46, 48], [76, 24], [110, 24], [140, 48], [170, 78], [93, 88]],
-    cross: [[78, 52], [62, 36], [78, 4], [28, 52], [118, 52], [78, 96], [162, 2], [162, 40], [162, 78], [162, 116]],
-  };
+function SpreadMark({ id }: { id: SpreadId }) {
+  const layout = TAROT_LAYOUT[id];
   return (
-    <svg className="spread-fig" viewBox="0 0 210 160" aria-hidden="true">
-      {(cards[id] ?? cards.three).map(([x, y]) => (
-        <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
-          <rect width="26" height="38" rx="3" fill="#241428" stroke="#d4b06a" />
-          <rect x="4" y="4" width="18" height="30" rx="2" fill="none" stroke="#8a6a30" />
-          <path d="M13 14l1.4 3h3l-2.4 1.8.9 3-2.9-1.8-2.9 1.8.9-3L9 17h3z" fill="#f0dca0" />
-        </g>
-      ))}
+    <svg className="spread-fig" viewBox={`0 0 ${layout.w} ${layout.h}`} data-layout={id} aria-hidden="true">
+      {layout.slots.map((slot, index) => {
+        const width = slot.turn ? layout.cardH * 0.72 : layout.cardW;
+        const height = slot.turn ? layout.cardW * 0.62 : layout.cardH;
+        const x = slot.turn ? slot.x + (layout.cardW - width) / 2 : slot.x;
+        const y = slot.turn ? slot.y + layout.faceH * 0.15 : slot.y;
+        return (
+          <rect
+            key={index}
+            data-i={index}
+            data-x={slot.x}
+            data-y={slot.y}
+            x={x}
+            y={y}
+            width={width}
+            height={height}
+            rx="4"
+            fill="#241428"
+            stroke="#d4b06a"
+          />
+        );
+      })}
     </svg>
   );
 }
 
-function CardBack() {
+function CardBack({ faceW, faceH }: { faceW: number; faceH: number }) {
   return (
-    <svg viewBox="0 0 80 120" className="card-art card-back" aria-hidden="true">
+    <svg viewBox="0 0 80 120" className="card-art card-back" width={faceW} height={faceH} aria-hidden="true">
       <rect x="4" y="4" width="72" height="112" rx="6" fill="#1a1020" stroke="#d4b06a" />
       <rect x="10" y="10" width="60" height="100" rx="4" fill="none" stroke="#8a6a30" />
       <path d="M40 36l3 8h8l-6 5 2 8-7-4-7 4 2-8-6-5h8z" fill="none" stroke="#f0dca0" />

@@ -60,20 +60,20 @@ export function DreamsPage() {
   return (
     <div className="page stack dream-page">
       <form className="dream-ask panel" onSubmit={(event) => { event.preventDefault(); const first = rows[0]; if (first) openEntry(first); }}>
-        <div className="section-title">
+        <div className="dream-head">
           <h2 className="serif">梦里看见什么</h2>
-          <span className="note">{query.length}/80</span>
-        </div>
-        <textarea value={query} maxLength={80} placeholder="写成你看见的物象，例如水、桥、蛇" onChange={(event) => { setQuery(event.target.value.slice(0, 80)); setOpened(null); }} />
-        <p className="dream-meta">词条 {DREAMS.length} 条 · {freeLeft ? '今日还可免费解梦 1 次' : `今日免费已用，下次 ${PRICE ? formatYuan(PRICE.amountCents) : ''}`}。文化意象，不是诊断。</p>
-        <div className="dream-foot">
           <div className="dream-samples">
             {SAMPLES.map((word) => (
               <button key={word} type="button" className={query === word ? 'on' : ''} onClick={() => { setQuery(word); setOpened(null); }}>{word}</button>
             ))}
           </div>
+          <span className="dream-count">{query.length}/80</span>
+        </div>
+        <div className="dream-row">
+          <textarea value={query} maxLength={80} rows={2} placeholder="写成你看见的物象，例如水、桥、蛇" onChange={(event) => { setQuery(event.target.value.slice(0, 80)); setOpened(null); }} />
           <button className="btn gold" type="submit">立即解梦</button>
         </div>
+        <p className="dream-meta">词条 {DREAMS.length} 条 · {freeLeft ? '今日还可免费解梦 1 次' : `今日免费已用，下次 ${PRICE ? formatYuan(PRICE.amountCents) : ''}`}。文化意象，不是诊断。</p>
       </form>
       <h2 className="serif">按类查梦</h2>
       <div className="dream-cats">
