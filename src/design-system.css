@@ -2331,4 +2331,91 @@ details[open] > .note, details[open] .note { display: block; }
   background: rgba(132, 108, 168, 0.46);
 }
 .home .hero.gate > :not(.scene-slot) { position: relative; z-index: 2; }
+
+.home .hero.gate {
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  height: calc(100vh - 88px);
+  min-height: calc(100vh - 88px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+}
+.home .hero-seal .logo-mark { width: 88px; height: 88px; }
+.home .hero-title { font-size: clamp(54px, 7vw, 90px); line-height: 1.05; letter-spacing: 0.14em; margin: 8px 0; }
+.home .hero-sub { font-size: 18px; line-height: 2; max-width: 660px; }
+.home .gate-cards { width: min(720px, 100%); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.home .gate-cards article { min-height: 68px; }
+.home .gate-actions { width: min(620px, 100%); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.home .gate-actions .btn { min-height: 54px; border-radius: 7px; }
+
+@media (min-width: 1100px) {
+  .glassbar .nav-tile { min-height: 42px; height: 42px; font-size: 14px; }
+  .glassbar .quiet-btn {
+    width: auto !important;
+    min-width: 72px !important;
+    height: 40px !important;
+    padding: 0 10px !important;
+    gap: 6px;
+  }
+  .quiet-label { display: inline; font-size: 14px; color: #f4ead2; }
+}
+.quiet-label { display: none; }
+
+.tarot-deck-stage { height: 260px; width: min(650px, 100%); margin: 8px auto 0; position: relative; overflow: hidden; }
+.tarot-deck-stage .tarot-board { height: 260px !important; padding-bottom: 0 !important; width: 100%; }
+.tarot-deck-stage .spread-three .card-back { width: 96px !important; height: 158px !important; }
+
+.liuyao-page .ritual-stage { min-height: 480px; display: flex; align-items: center; justify-content: center; }
+.liuyao-page .cash-coin { width: 120px !important; height: 120px !important; }
+.liuyao-page .coin-stage { display: flex; gap: clamp(18px, 4vw, 46px); justify-content: center; }
+.liuyao-page .hex-board { grid-template-columns: repeat(3, minmax(0, 352px)); justify-content: center; }
+.liuyao-page .hex-col { max-width: 352px; }
+
+.palm-layout { display: grid !important; grid-template-columns: minmax(0, 700px) 280px !important; gap: 28px; justify-content: center; width: 100%; }
+.palm-page .drop-well { min-height: 160px; }
+.palm-page .choice-cards > button { min-height: 100px; }
+
+.naming-stage {
+  display: grid !important;
+  grid-template-columns: minmax(0, 700px) 280px;
+  gap: 16px;
+  min-height: 0 !important;
+  width: 100%;
+  align-items: start;
+}
+.naming-stage .scroll-pane { min-height: 0 !important; width: 100%; height: auto; flex: none; }
+.naming-stage .scroll-pane.is-open { grid-column: 1; grid-row: 1 / span 4; }
+.naming-stage .scroll-pane:not(.is-open) { grid-column: 2; }
+.naming-stage .scroll-edge {
+  writing-mode: horizontal-tb !important;
+  width: 100%;
+  min-height: 48px;
+  height: auto;
+  flex-direction: row;
+  padding: 8px 12px;
+}
+
+#result.stack:has(.kline-chart) { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; }
+#result.stack:has(.kline-chart) .birth-layout { display: contents; }
+#result.stack:has(.kline-chart) .kline-chart { grid-column: 1; grid-row: 1; height: 420px !important; max-height: 480px; }
+#result.stack:has(.kline-chart) .archive-narrow { grid-column: 2; grid-row: 1; }
+
+.match-page { display: flex; flex-direction: column; }
+.match-grid { order: -1; display: grid !important; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+.fs-ridges { display: none; }
+.fs-steps .btn { height: 44px; min-height: 44px; }
+.frame:has(.fs-page) .page-banner,
+.frame:has(.palm-page) .page-banner { display: none !important; }
+.fs-page .section-title, .fs-page .caption, .palm-banner { display: none; }
+.fs-board { width: 640px !important; margin-top: 0; }
+.fs-compass, .fs-compass svg { width: 440px !important; height: 440px !important; }
+
+form.dream-ask.panel { max-width: 900px; margin-inline: auto; padding: 22px; }
+form.dream-ask.panel .dream-row textarea { height: 50px !important; min-height: 50px !important; }
+form.dream-ask.panel .dream-row .btn.gold { min-width: 160px; width: 160px; height: 50px !important; min-height: 50px !important; flex: 0 0 160px; }
 html, body { overflow-x: hidden; }

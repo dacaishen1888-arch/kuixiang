@@ -56,7 +56,7 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
     <div className="home">
       <section className="hero gate">
         <SceneSlot id="desk" />
-        <div className="hero-seal" aria-hidden="true"><LogoMark size={34} /></div>
+        <div className="hero-seal" aria-hidden="true"><LogoMark size={88} /></div>
         <p className="eyebrow">历法 · 星盘 · 笔画</p>
         <h2 className="hero-title serif">揆象</h2>
         <p className="hero-sub">把出生时间排成可以核对的盘。</p>

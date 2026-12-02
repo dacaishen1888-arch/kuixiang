@@ -118,7 +118,7 @@ export function LiuyaoPage() {
   return (
     <div className="liuyao-page stack">
       <div className="liuyao-split">
-      <section className="panel cast-panel">
+      <section className="panel cast-panel ritual-stage">
         <div className="cast-bar">
           <div className={`coin-stage ${busy ? 'is-live' : ''}`} aria-label="三枚铜钱">
             {[0, 1, 2].map((index) => {

@@ -154,6 +154,7 @@ export function TarotPage() {
         <h2 className="serif">{current.name}</h2>
         {current.id === 'moon' && <p className="tarot-blurb">对称新月：顶端恐惧，左为潜意识与显意识，右为直觉与遮蔽，顶端正下是显化。牌下是这一位的含义。</p>}
         {shuffling && <p className="note">正在洗牌。牌序用这一次的随机数，不重复上一阵。</p>}
+        <div className="tarot-deck-stage">
         <div
           className={`tarot-grid tarot-board spread-${current.id}`}
           data-spread={current.id}
@@ -183,6 +184,7 @@ export function TarotPage() {
               </article>
             );
           })}
+        </div>
         </div>
         {drawn.length > 0 && (
           <>
