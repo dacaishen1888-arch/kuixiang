@@ -9,6 +9,18 @@ import { profileToBirth } from '../lib/profile.ts';
 import { useProfiles } from '../state.tsx';
 import { readCheckinDays, todayKey } from '../lib/checkin.ts';
 
+function MiniCompass({ label }: { label: string }) {
+  const bearings: Record<string, number> = { 正北: 0, 东北: 45, 正东: 90, 东南: 135, 正南: 180, 西南: 225, 正西: 270, 西北: 315 };
+  const name = Object.keys(bearings).find((item) => label.includes(item)) ?? '正北';
+  return (
+    <svg className="mini-compass" viewBox="0 0 72 72" aria-hidden="true">
+      <circle cx="36" cy="36" r="28" fill="none" stroke="#c4a15a" strokeWidth="1.6" />
+      <circle cx="36" cy="36" r="3" fill="#e7c98a" />
+      <path d="M36 12l4 22-4-4-4 4z" fill="#e7c98a" transform={`rotate(${bearings[name]} 36 36)`} />
+    </svg>
+  );
+}
+
 function shiftMonth(year: number, month: number, delta: number) {
   const date = new Date(Date.UTC(year, month - 1 + delta, 1));
   return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1 };
@@ -98,9 +110,7 @@ export function AlmanacPage() {
           />
         </div>
       </div>
-      <div ref={ref}>
-      <div className="cal-layout">
-        <div>
+      <div ref={ref} className="almanac-body">
           <BrandCaption kicker="黄历" detail="宜忌按节气月柱" />
           <div className="month">
             {['日', '一', '二', '三', '四', '五', '六'].map((dow) => <div key={dow} className="dow">{dow}</div>)}
@@ -120,23 +130,22 @@ export function AlmanacPage() {
               );
             })}
           </div>
-        </div>
-        <aside className="panel">
-          <h2 className="serif">{page.lunarText}</h2>
-          <p>{page.yearGz}年 {page.monthGz}月 {page.dayGz}日 · 星期{page.week} · {page.zodiac}</p>
-          <p>建除 {page.zhiXing} · {page.tianShenLuck} · 冲 {page.chong} · 煞 {page.sha}</p>
-          <p>彭祖 {page.pengZuGan}；{page.pengZuZhi}</p>
-          <p className="note">吉神 {page.jiShen.join('、') || '无'}</p>
-          <p className="note">凶煞 {page.xiongSha.join('、') || '无'}</p>
-          <p>财神 {page.cai}<br />喜神 {page.xi}<br />福神 {page.fu}</p>
-          <p className="note">上一节气 {page.prevJie}<br />下一节气 {page.nextJie}{page.jieqi ? ` · 本日${page.jieqi}` : ''}</p>
-          <div className="cols">
-            <div><b>今日所宜</b><div className="chips">{page.yi.map((item) => <span key={item} className="chip">{item}</span>)}</div></div>
-            <div><b>今日所忌</b><div className="chips">{page.ji.map((item) => <span key={item} className="chip bad">{item}</span>)}</div></div>
+          <div className="almanac-tri">
+            <article>
+              <h3 className="serif">宜</h3>
+              <div className="chips">{page.yi.map((item) => <span key={item} className="chip">{item}</span>)}</div>
+            </article>
+            <article>
+              <h3 className="serif">忌</h3>
+              <div className="chips">{page.ji.map((item) => <span key={item} className="chip bad">{item}</span>)}</div>
+            </article>
+            <article className="dir-card">
+              <h3 className="serif">方位</h3>
+              <MiniCompass label={page.cai} />
+              <b className="serif">{page.cai.split('（')[0]}</b>
+              <p>财神 {page.cai}<br />喜神 {page.xi}<br />福神 {page.fu}</p>
+            </article>
           </div>
-          <p className="compass-card">财神方位 <b>{page.cai}</b></p>
-        </aside>
-      </div>
       <section className="panel">
         <h2 className="serif">十二时辰</h2>
         <div className="times">
@@ -170,6 +179,7 @@ export function AlmanacPage() {
             避开冲命主年支{branch ? `（${branch}）` : ''}
           </label>
         </div>
+        <div className="table-scroll">
         <table className="table">
           <thead><tr><th>公历</th><th>农历</th><th>干支</th><th>冲煞</th></tr></thead>
           <tbody>
@@ -183,6 +193,7 @@ export function AlmanacPage() {
             ))}
           </tbody>
         </table>
+        </div>
         {chosen.days.length === 0 && <p className="note">这段日子里没有同时写入宜、且不在忌中的日期。可以放宽范围，或取消冲年支。</p>}
       </section>
     </div>

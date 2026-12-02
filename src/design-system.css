@@ -1818,6 +1818,36 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
   --rhythm-aux: 12px;
   --rhythm-line: 1.6px;
 }
+.frame:has(.almanac-page) .page-hero { display: none; }
+.almanac-page { width: 100%; display: flex; flex-direction: column; gap: 16px; }
+.almanac-banner { max-height: 150px; margin: 0; padding: 12px 16px; }
+.almanac-page .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: 100%; margin: 0; }
+.almanac-page .fact { height: 56px; margin: 0; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(212, 176, 106, 0.4); border-radius: 12px; }
+.almanac-page .month { width: 100%; }
+.almanac-page .daybtn .n { font-size: 16px; }
+.almanac-page .daybtn .l { font-size: 12px; }
+.almanac-tri { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; }
+.almanac-tri > article { height: 190px; overflow: auto; padding: 12px 14px; border: 1px solid rgba(212, 176, 106, 0.45); border-radius: 12px; background: rgba(28, 18, 36, 0.78); }
+.almanac-tri h3 { margin: 0 0 8px; font-size: 18px; }
+.almanac-tri .chip { font-size: 13px; }
+.dir-card { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: 8px; align-content: start; }
+.dir-card h3 { grid-column: 1 / -1; }
+.mini-compass { width: 64px; height: 64px; grid-row: 2 / span 2; }
+.dir-card > b { font-size: 28px; line-height: 1.1; color: #f4ead2; }
+.dir-card p { margin: 4px 0 0; font-size: 13px; line-height: 1.45; }
+.almanac-page .times { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; gap: 8px; }
+.almanac-page .time-card { width: auto; max-width: none; min-height: 0; height: 64px; flex: none; }
+.almanac-page .zheri-form { width: 100%; grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 12px; }
+.almanac-page .date-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
+.almanac-page .table-scroll { max-height: 220px; overflow: auto; }
+.almanac-page .table { font-size: 13px; }
+.almanac-page .table th, .almanac-page .table td { height: 32px; padding: 4px 8px; font-size: 13px; line-height: 20px; }
+.almanac-page .table thead th { color: #e7c98a; }
+@media (max-width: 800px) {
+  .almanac-tri, .almanac-page .facts, .almanac-page .times { grid-template-columns: 1fr 1fr; }
+  .almanac-page .zheri-form { grid-template-columns: 1fr; }
+}
+
 .frame:has(.shu-grid) .page-hero {
   min-height: 120px;
   max-height: 140px;
