@@ -2442,3 +2442,162 @@ form.dream-ask.panel { max-width: 900px; margin-inline: auto; padding: 22px; }
 form.dream-ask.panel .dream-row textarea { height: 50px !important; min-height: 50px !important; }
 form.dream-ask.panel .dream-row .btn.gold { min-width: 160px; width: 160px; height: 50px !important; min-height: 50px !important; flex: 0 0 160px; }
 html, body { overflow-x: hidden; }
+
+.frame:has(.almanac-page) .page-banner {
+  display: flex !important;
+  height: 140px !important;
+  min-height: 140px !important;
+  max-height: 140px !important;
+  position: relative !important;
+  margin: 0 0 16px !important;
+}
+.almanac-page {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  margin: 0 !important;
+  position: static !important;
+}
+.almanac-banner,
+.almanac-page .facts,
+.almanac-page .section-title,
+.almanac-body,
+.almanac-page .month,
+.almanac-tri,
+.almanac-page .times,
+.almanac-page .panel {
+  position: static !important;
+  top: auto !important;
+  margin-top: 0 !important;
+  z-index: auto;
+}
+.almanac-banner {
+  display: flex !important;
+  align-items: center;
+  gap: 16px;
+  height: auto !important;
+  max-height: none !important;
+  padding: 14px 16px !important;
+}
+.almanac-page .facts {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px;
+}
+.almanac-page .fact { height: 56px !important; overflow: hidden; }
+.almanac-body { display: flex !important; flex-direction: column !important; gap: 16px !important; }
+.almanac-page .month {
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  width: 100%;
+}
+.almanac-page .daybtn {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  height: auto !important;
+  min-height: 64px !important;
+  max-height: none !important;
+  padding: 6px !important;
+  overflow: hidden;
+  line-height: 1.1;
+}
+.almanac-page .daybtn .n { display: block; font-size: 16px; line-height: 18px; }
+.almanac-page .daybtn .l { display: block; font-size: 11px; line-height: 13px; white-space: nowrap; }
+.almanac-tri {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  margin-top: 16px !important;
+  align-items: stretch;
+}
+.almanac-tri > article {
+  height: auto !important;
+  min-height: 168px !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.almanac-page .times { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+
+.pray-page .lamp-themes { flex-wrap: nowrap !important; justify-content: center; gap: 8px !important; margin-bottom: 12px !important; }
+.pray-page .lamp-themes > button {
+  flex: 0 0 136px !important;
+  width: 136px !important;
+  max-width: 136px !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+.pray-page .lamp-themes > button .wish-lantern,
+.pray-page .lamp-themes svg {
+  width: 132px !important;
+  height: 148px !important;
+  max-width: none !important;
+  max-height: none !important;
+}
+.pray-submit.btn.gold {
+  opacity: 1 !important;
+  min-width: 240px;
+  height: 48px !important;
+  margin: 8px auto 0 !important;
+  background: linear-gradient(135deg, #5a3878 0%, #7a5a34 46%, #e7c98a 100%) !important;
+  color: #f6efe2 !important;
+  filter: none !important;
+}
+@media (max-height: 760px) {
+  .shell:has(.pray-page) .content { padding-top: 4px !important; }
+  .frame:has(.pray-page) .page-banner { height: 128px !important; min-height: 128px !important; max-height: 128px !important; margin-bottom: 4px !important; }
+  .pray-page .pray-kicker, .pray-page .pray-title { display: none !important; }
+  .pray-card { padding-left: 4px !important; padding-right: 4px !important; }
+  .pray-page .lamp-themes { margin: 0 0 10px !important; gap: 2px !important; }
+  .pray-page .lamp-themes > button.on { transform: none !important; }
+  .pray-page .lamp-themes svg,
+  .pray-page .lamp-themes > button .wish-lantern { width: 138px !important; height: 104px !important; }
+  .pray-page .lamp-themes > button { flex: 0 0 140px !important; width: 140px !important; max-width: 140px !important; }
+  .pray-page .lamp-line { margin-top: 0 !important; line-height: 14px; }
+  .pray-fields { margin-top: 0 !important; }
+  .pray-fields .field input, .pray-fields .field select, .pray-page .wish-field textarea { height: 28px !important; min-height: 28px !important; }
+  .pray-page .wish-field { gap: 0 !important; }
+  .pray-page .duration-cards { margin-bottom: 4px !important; }
+  .pray-page .duration-cards > button { height: 40px !important; max-height: 40px !important; }
+  .pray-card { gap: 4px !important; }
+  .pray-submit.btn.gold { height: 42px !important; margin-top: 2px !important; }
+}
+
+.lots-stage { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.lots-stage .lot-tube, .lots-stage .bamboo-tube {
+  width: 276px !important;
+  height: 286px !important;
+  max-height: 286px !important;
+  overflow: visible !important;
+}
+.lots-head { margin: 0; text-align: center; }
+.lots-head h2 { margin: 0 !important; }
+.lots-ask { margin: 0 auto !important; width: min(420px, 100%); }
+
+.shell[data-bg="naming"] { --scene: linear-gradient(180deg, #b08cc8 0%, #e7c98a 100%) !important; }
+.shell[data-bg="shushu"] { --scene: linear-gradient(180deg, #c4a0dc 0%, #f0d7a0 100%) !important; }
+.shell[data-bg="naming"]::before,
+.shell[data-bg="shushu"]::before { background: var(--scene) !important; }
+.shell[data-bg="naming"] .panel,
+.shell[data-bg="naming"] .naming-form,
+.naming-stage .scroll-pane,
+.shu-card {
+  background: linear-gradient(165deg, #7a58a0 0%, #c4a15a 100%) !important;
+  border: 1px solid #f6e7c4 !important;
+  color: #fff6e4;
+}
+
+@media (max-width: 420px) {
+  .bar-wrap { width: 100% !important; max-width: 100% !important; padding: 0 4px !important; }
+  .edge-frame .sign-edge, .edge-frame .edge-rule, .today-copy, .brand.plaque .lockup-words, .brand.plaque .seal { display: none !important; }
+  .glassbar .head-btn.icon-sq { width: 28px !important; min-width: 28px !important; padding: 0 !important; }
+  .glass-right .quiet-label { display: none !important; }
+  .account-chip { padding: 0 6px !important; font-size: 12px !important; min-width: 0 !important; }
+  .bar-left, .bar-right, .glassbar .tile-row { gap: 4px !important; }
+  .nav-more { padding: 0 6px; height: 32px; }
+  .brand.plaque { height: 36px; padding: 0 4px; }
+}

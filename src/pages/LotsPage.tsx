@@ -124,14 +124,14 @@ function mix(seed: number) {
 function LotTube({ shaking }: { shaking: boolean }) {
   const mouth = 168;
   const rand = mix(20261202);
-  const labels = ['一', '三', '五', '七', '九', '十二', '十五', '十八', '二十一', '二十四', '二十八', '三十二', '三十六', '四十二', '四十七', '五十八'];
+  const labels = ['一', '二', '三', '五', '七', '九', '十一', '十三', '十五', '十八', '二十一', '二十四', '二十七', '三十一', '三十六', '四十二', '四十七', '五十三', '五十八'];
   const sticks = labels.map((label) => {
-    const shown = 18 + rand() * rand() * 128;
-    const width = 4.6 + rand() * 2.6;
+    const shown = 14 + Math.pow(rand(), 1.4) * 132;
+    const width = 8.5 + rand() * 4.2;
     return {
       label,
-      angle: -22 + rand() * 44,
-      x: 58 + rand() * 164,
+      angle: -26 + rand() * 52,
+      x: 46 + rand() * 188,
       top: mouth - shown,
       width,
       depth: rand(),
@@ -164,8 +164,8 @@ function LotTube({ shaking }: { shaking: boolean }) {
         const chars = [...stick.label];
         return (
           <g key={stick.label} className="lot-stick" style={{ animationDelay: stick.delay }} transform={`rotate(${stick.angle.toFixed(2)} ${stick.x.toFixed(1)} ${mouth})`}>
-            <path d={`M${(stick.x - stick.width).toFixed(1)} ${stick.top} c${(-stick.width * 0.4).toFixed(1)} -10 ${(stick.width * 0.3).toFixed(1)} -16 ${stick.width.toFixed(1)} -8 c${(stick.width * 0.5).toFixed(1)} -8 ${(stick.width * 1.3).toFixed(1)} -2 ${stick.width.toFixed(1)} 8z`} fill={dark} />
-            <path d={`M${(stick.x - stick.width * 0.55).toFixed(1)} ${(stick.top - 7).toFixed(1)} c${(stick.width * 0.4).toFixed(1)} -3 ${(stick.width * 0.7).toFixed(1)} -3 ${(stick.width * 1.1).toFixed(1)} 0`} fill="none" stroke="#f6e7c4" strokeWidth="0.55" />
+            <path d={`M${stick.x.toFixed(1)} ${(stick.top - 18).toFixed(1)} l${(stick.width * 0.85).toFixed(1)} 12 l-${(stick.width * 0.4).toFixed(1)} 6 h-${(stick.width * 0.9).toFixed(1)} l-${(stick.width * 0.4).toFixed(1)} -6 z`} fill={dark} />
+            <path d={`M${(stick.x - stick.width * 0.35).toFixed(1)} ${(stick.top - 4).toFixed(1)} h${(stick.width * 0.7).toFixed(1)}`} stroke="#f8edd4" strokeWidth="0.8" />
             <rect x={stick.x - stick.width / 2} y={stick.top} width={stick.width} height={mouth - stick.top + 86} rx={stick.width / 2} fill={light} />
             <rect x={stick.x - 0.4} y={stick.top + 8} width="0.7" height={mouth - stick.top - 16} fill={dark} opacity="0.35" />
             <text x={stick.x} y={stick.top + 14} textAnchor="middle" fill="#4a2c14" fontSize="7" fontFamily="KX Serif, serif">
