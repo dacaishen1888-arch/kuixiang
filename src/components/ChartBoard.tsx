@@ -77,10 +77,12 @@ export function ChartBoard({
   chart,
   year,
   trend,
+  slot = 'all',
 }: {
   chart: BaziChart;
   year: number;
   trend?: Array<{ year: number; close: number }>;
+  slot?: 'all' | 'energy' | 'rest';
 }) {
   const scores = Object.entries(chart.strength.scores) as Array<[string, number]>;
   const total = scores.reduce((sum, [, value]) => sum + value, 0) || 1;
@@ -97,8 +99,7 @@ export function ChartBoard({
   const low = closes.length ? Math.min(...closes.map((item) => item.close)) : 0;
   const high = closes.length ? Math.max(...closes.map((item) => item.close)) : 1;
   const span = Math.max(1, high - low);
-  return (
-    <div className="bazi-board stack">
+  const energy = (
       <section className="panel energy-card">
         <header className="energy-head">
           <h2 className="serif">五行能量流转</h2>
@@ -129,6 +130,11 @@ export function ChartBoard({
           </div>
         </div>
       </section>
+  );
+  if (slot === 'energy') return energy;
+  return (
+    <div className="bazi-board stack">
+      {slot === 'all' && energy}
       <section className="panel">
         <h2 className="serif">专业四柱排盘</h2>
         <table className="table bazi-table">

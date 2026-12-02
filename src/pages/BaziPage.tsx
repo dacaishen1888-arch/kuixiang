@@ -104,9 +104,10 @@ export function BaziPage() {
         <article className="panel archive-guide">
           <h2 className="serif">个人档案</h2>
           <p>{draft.name || '未署名'} · {draft.gender === 'male' ? '男' : '女'} · {draft.year}-{draft.month}-{draft.day} {draft.hour}:{String(draft.minute).padStart(2, '0')}</p>
-          {chart && <BaziFigures chart={chart} />}
           <button className="btn line" type="button" onClick={() => { window.history.pushState(null, '', '/records'); window.dispatchEvent(new PopStateEvent('popstate')); }}>去档案改生辰</button>
         </article>
+        {chart && !ritual && <ChartBoard chart={chart} year={year} slot="energy" />}
+        {chart && <BaziFigures chart={chart} />}
       </div>
       </section>
       <div className="stack chart-shell" id="result">
@@ -114,7 +115,7 @@ export function BaziPage() {
         {problems.length > 0 && <div className="empty-state"><p>命例还没填完整，盘面先不画。{problems.join('；')}</p></div>}
         {result.error && <div className="error">{result.error}</div>}
         {chart && ritual && <ChartSkeleton />}
-        {chart && !ritual && <ChartBoard chart={chart} year={year} />}
+        {chart && !ritual && <ChartBoard chart={chart} year={year} slot="rest" />}
         <div className="side-notes">
           <article className="panel"><h2 className="serif">解读会包含</h2><p>四柱信息与口轻确认。五行十神结构。大运流年。你选的「{focus}」落在盘上。</p></article>
           <article className="panel"><h2 className="serif">隐私保护</h2><p>出生时间只在这台浏览器里排盘，不会在页面公开。</p></article>

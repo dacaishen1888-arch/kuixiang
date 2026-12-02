@@ -2259,17 +2259,26 @@ details[open] > .note, details[open] .note { display: block; }
 @media (min-width: 1024px) {
   .glassbar, .bar-left, .bar-right { height: 88px !important; min-height: 88px !important; }
 }
-.today-mini { flex-direction: column; align-items: center; gap: 2px; padding: 4px 6px; max-width: 76px; }
-.today-copy { align-items: center; max-width: 72px; }
-.today-copy b, .today-copy .today-lunar, .today-copy small:last-child { display: none; }
-.today-solar { display: block !important; font-size: 12px; line-height: 14px; white-space: nowrap; }
-.glassbar .test-badge { position: static; }
+.today-mini { flex-direction: row; align-items: center; gap: 6px; padding: 4px 8px; max-width: 168px; }
+.today-copy { align-items: flex-start; max-width: 120px; gap: 1px; }
+.today-copy b { display: block !important; font-size: 13px; line-height: 16px; white-space: nowrap; }
+.today-copy .today-solar, .today-copy .today-lunar { display: none !important; }
+.today-copy small:last-child { display: block !important; font-size: 11px; line-height: 14px; white-space: nowrap; max-width: 116px; overflow: hidden; text-overflow: ellipsis; }
+.glassbar .nav-tile { position: relative; overflow: visible; }
+.glassbar .test-badge {
+  position: absolute;
+  top: -7px;
+  right: -4px;
+  margin: 0;
+  padding: 1px 3px;
+  font-size: 9px;
+  line-height: 12px;
+  pointer-events: none;
+}
 .bar-left, .bar-right { overflow: hidden; min-width: 0; }
 .lots-stage .lot-tube, .lots-stage .bamboo-tube { width: 240px !important; height: 270px !important; max-height: 270px !important; }
 .frame:has(.almanac-page) .page-banner,
-.frame:has(.pray-page) .page-banner,
-.frame:has(.lots-stage) .page-banner,
-.frame:has(.bazi-page) .page-banner { display: none !important; }
+.frame:has(.lots-stage) .page-banner { display: none !important; }
 .bazi-page .reading, .bazi-page .side-notes, .bazi-page .facts, .bazi-page .chips, .bazi-page .pillars, .bazi-page .score-card, .bazi-page .panel.mt, .bazi-page .section-title, .bazi-page .bazi-board > section:not(.energy-card) { display: none !important; }
 .bazi-form-card .field input, .bazi-form-card .field select { height: 36px; min-height: 36px; }
 .lantern-board { grid-template-columns: 1fr !important; }
@@ -2282,9 +2291,14 @@ details[open] > .note, details[open] .note { display: block; }
 .pray-title { font-size: 22px; line-height: 1.1; }
 .pray-page .lamp-themes svg { height: 108px !important; }
 .pray-page .wish-field textarea { height: 40px !important; min-height: 40px !important; }
-.pray-page .duration-cards > button { height: 48px !important; max-height: 56px !important; }
+.pray-page .duration-cards { margin-bottom: 14px; }
+.pray-page .duration-cards > button { height: 64px !important; max-height: 72px !important; }
+.pray-submit { display: flex; align-items: center; justify-content: center; margin: 4px auto 0; min-width: 240px; height: 48px; }
+.pray-page .pray-title { position: static; display: block; text-align: center; margin: 0 0 10px; }
+.pray-page .lamp-themes { flex-wrap: nowrap !important; gap: 10px; }
+.pray-page .lamp-themes > button { flex: 0 0 124px !important; width: 124px !important; min-height: 0 !important; }
 .pray-page .lamp-themes > button .wish-lantern,
-.pray-page .lamp-themes svg { width: 120px !important; height: 100px !important; }
+.pray-page .lamp-themes svg { width: 120px !important; height: 163px !important; }
 .pray-page .wish-field textarea { min-height: 48px; height: 48px; }
 .almanac-page .daybtn { height: 36px !important; min-height: 36px !important; padding: 2px; }
 .almanac-banner { max-height: 72px; padding: 8px 12px; }
@@ -2298,25 +2312,21 @@ details[open] > .note, details[open] .note { display: block; }
 .zen-intro h2 { margin: 0; font-size: 20px; }
 .zen-stage { width: 150px !important; height: 150px !important; }
 .zen-actions .btn { height: 44px; min-height: 44px; }
-.bazi-page { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr); align-items: start; gap: 16px; }
-.bazi-studio, .bazi-page > .chart-shell, .bazi-page .bazi-board { display: contents !important; }
-.bazi-form-card { grid-column: 1; grid-row: 1; }
-.bazi-side { grid-column: 2; grid-row: 1; }
-.bazi-side .fig-grid > article:not(.god-card) { display: none; }
-.bazi-page .energy-card {
-  position: absolute;
-  top: 104px;
-  right: max(16px, calc((100vw - 1120px) / 2));
-  width: min(420px, 42vw);
-  max-height: 280px;
-  z-index: 3;
-  grid-column: auto;
-  grid-row: auto;
+.bazi-page { display: flex; flex-direction: column; gap: 16px; position: static; }
+.bazi-studio {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr) !important;
+  gap: 16px;
+  align-items: start;
+  position: static;
 }
-.bazi-page .bazi-board > :not(.energy-card),
-.bazi-page > .chart-shell > :not(.bazi-board) { grid-column: 1 / -1; }
-.bazi-side .energy-card, .bazi-page .energy-card { max-height: 300px; }
-.bazi-page .energy-ring { width: 180px; height: 180px; }
+.bazi-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; position: static; }
+.bazi-page .energy-card { position: static !important; top: auto; right: auto; width: auto; max-height: none !important; overflow: visible; }
+.bazi-page .energy-split { grid-template-columns: 148px minmax(0, 1fr) !important; gap: 8px; }
+.bazi-page .energy-ring { width: 140px !important; height: 140px !important; }
+.bazi-side .fig-grid { display: block; }
+.bazi-side .fig-grid > article:not(.god-card) { display: none; }
+.bazi-side .god-card { width: 100%; }
 .bazi-page .chart-shell { gap: 12px; }
 .shell[data-bg="shushu"] { --scene: linear-gradient(180deg, #6a5a88, #524868) !important; }
 .shell[data-bg="almanac"], .shell[data-bg="zheri"] { --scene: linear-gradient(180deg, #7a6848, #5a4834) !important; }
@@ -2365,9 +2375,21 @@ details[open] > .note, details[open] .note { display: block; }
 }
 .quiet-label { display: none; }
 
-.tarot-deck-stage { height: 260px; width: min(650px, 100%); margin: 8px auto 0; position: relative; overflow: hidden; }
-.tarot-deck-stage .tarot-board { height: 260px !important; padding-bottom: 0 !important; width: 100%; }
-.tarot-deck-stage .spread-three .card-back { width: 96px !important; height: 158px !important; }
+.tarot-deck-stage { width: min(720px, 100%); margin: 8px auto 0; }
+.tarot-deck-stage .tarot-board {
+  position: relative;
+  width: 100%;
+  height: 0;
+  padding-bottom: calc(var(--bh) / var(--bw) * 100%) !important;
+  margin-inline: auto;
+}
+.tarot-deck-stage .tarot-grid article {
+  left: calc(var(--x) / var(--bw) * 100%);
+  top: calc(var(--y) / var(--bh) * 100%);
+  width: calc(var(--cw) / var(--bw) * 100%);
+  height: calc(var(--ch) / var(--bh) * 100%);
+}
+.tarot-deck-stage .card-back { width: 68% !important; height: 62% !important; }
 
 .liuyao-page .ritual-stage { min-height: 480px; display: flex; align-items: center; justify-content: center; }
 .liuyao-page .cash-coin { width: 120px !important; height: 120px !important; }

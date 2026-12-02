@@ -61,12 +61,21 @@ describe('对照清单', () => {
         await page.goto(`http://127.0.0.1:${port}/tarot`, { waitUntil: 'networkidle0' });
         const tarot = await page.evaluate(() => {
           const stage = document.querySelector('.tarot-deck-stage')!.getBoundingClientRect();
-          const card = document.querySelector('.spread-three .card-back')!.getBoundingClientRect();
-          return { h: Math.round(stage.height), w: Math.round(stage.width), cw: Math.round(card.width), ch: Math.round(card.height) };
+          const cards = [...document.querySelectorAll('.spread-three article')].map((el) => el.getBoundingClientRect());
+          const names = [...document.querySelectorAll('.spread-three .slot-name')].map((el) => el.textContent?.trim());
+          const clipped = getComputedStyle(document.querySelector('.tarot-deck-stage')!).overflow === 'hidden';
+          return {
+            h: Math.round(stage.height),
+            w: Math.round(stage.width),
+            n: cards.length,
+            names: names.join('/'),
+            clipped,
+            sameRow: cards.length > 0 && cards.every((card) => Math.abs(card.top - cards[0].top) < 8),
+            inside: cards.every((card) => card.left >= stage.left - 1 && card.right <= stage.right + 1 && card.top >= stage.top - 1 && card.bottom <= stage.bottom + 1),
+          };
         });
-        table.push({ item: '塔罗牌桌', value: `台${tarot.w}×${tarot.h} 牌${tarot.cw}×${tarot.ch}` });
-        fail('塔罗台高', tarot.h === 260 && tarot.w >= 620 && tarot.w <= 680);
-        fail('塔罗牌面', tarot.cw === 96 && tarot.ch === 158);
+        table.push({ item: '塔罗牌桌', value: `台${tarot.w}×${tarot.h} ${tarot.names} 同行${tarot.sameRow} 裁切${tarot.clipped}` });
+        fail('三牌阵', tarot.n === 3 && tarot.sameRow && tarot.inside && !tarot.clipped && tarot.names === '过去/现在/未来');
 
         await page.goto(`http://127.0.0.1:${port}/liuyao`, { waitUntil: 'networkidle0' });
         const yao = await page.evaluate(() => {
