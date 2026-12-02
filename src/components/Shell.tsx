@@ -17,6 +17,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
   const fileRef = useRef<HTMLInputElement>(null);
   const menuRef = useRef<HTMLElement>(null);
   const [cases, setCases] = useState(false);
+  const [sound, setSound] = useState(() => localStorage.getItem('kuixiang-sound') === 'on');
   const today = useMemo(() => {
     const now = new Date();
     return dayPage(now.getFullYear(), now.getMonth() + 1, now.getDate());
@@ -85,29 +86,48 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
         <nav className="center-nav" aria-label="分组">
           <div className="groups">
             {GROUPS.slice(0, 2).map((group) => (
-              <button
-                key={group.id}
-                className={`group-btn ${current?.id === group.id ? 'on' : ''}`}
-                aria-current={current?.id === group.id ? 'page' : undefined}
-                onClick={() => openGroup(group.id)}
-              >
-                {group.label}
-              </button>
+              <div className="nav-slot" key={group.id}>
+                <button
+                  className={`group-btn ${current?.id === group.id ? 'on' : ''}`}
+                  aria-current={current?.id === group.id ? 'page' : undefined}
+                  aria-expanded={undefined}
+                  onClick={() => openGroup(group.id)}
+                >
+                  {group.label}
+                </button>
+                <div className="flyout" role="group" aria-label={group.label}>
+                  {group.items.map((item) => (
+                    <button key={item.id} type="button" onClick={() => go(item.id)}>
+                      <b>{item.label}</b>
+                      <span>{item.blurb}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
           <button className="brand plaque" onClick={() => go('desk')} aria-label="揆象，回到首页">
             <LogoLockup mark={40} />
           </button>
-          <div className="groups">
+          <div className="groups groups-end">
             {GROUPS.slice(2).map((group) => (
-              <button
-                key={group.id}
-                className={`group-btn ${current?.id === group.id ? 'on' : ''}`}
-                aria-current={current?.id === group.id ? 'page' : undefined}
-                onClick={() => openGroup(group.id)}
-              >
-                {group.label}
-              </button>
+              <div className="nav-slot" key={group.id}>
+                <button
+                  className={`group-btn ${current?.id === group.id ? 'on' : ''}`}
+                  aria-current={current?.id === group.id ? 'page' : undefined}
+                  onClick={() => openGroup(group.id)}
+                >
+                  {group.label}
+                </button>
+                <div className="flyout" role="group" aria-label={group.label}>
+                  {group.items.map((item) => (
+                    <button key={item.id} type="button" onClick={() => go(item.id)}>
+                      <b>{item.label}</b>
+                      <span>{item.blurb}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </nav>
@@ -137,6 +157,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
             <button className="btn line case-mobile" onClick={() => dialogRef.current?.showModal()}>命例</button>
         </div>
       </header>
+      <button className="invite-fab" type="button" onClick={() => go('invite')}>邀</button>
       <nav className="tabbar" aria-label="分组">
         <button className={page === 'almanac' ? 'on' : ''} aria-current={page === 'almanac' ? 'page' : undefined} onClick={() => go('almanac')}>黄历</button>
         {GROUPS.map((group) => (
@@ -151,6 +172,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
         ))}
       </nav>
       <main id="main" className={page === 'desk' ? 'content content-home' : 'content'}>
+        <div key={page} className="page-enter">
         {page === 'desk' ? children : (
           <div className="frame">
             {current && featureTitle && (
@@ -163,6 +185,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
             {children}
           </div>
         )}
+        </div>
         <footer className="site-foot">
           <button type="button" className="foot-brand" onClick={() => go('desk')} aria-label="揆象，回到首页">
             <LogoLockup mark={28} />
@@ -176,17 +199,29 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
               ['about', '关于'],
               ['guide', '指南'],
               ['faq', '问答'],
-              ['method', '口径'],
               ['sitemap', '地图'],
               ['contact', '联系'],
-              ['terms', '协议'],
-              ['privacy', '隐私'],
+              ['terms', '用户协议'],
+              ['privacy', '隐私说明'],
+              ['method', '算法说明'],
             ] as const).map(([id, label]) => (
               <button key={id} type="button" onClick={() => go(id)}>{label}</button>
             ))}
           </nav>
           <p>本地推算 · 数据不上传</p>
-          <p>内容仅供文化参考，不构成医疗、法律或投资建议。</p>
+          <p>内容仅供文化参考，不制造焦虑，也不构成医疗、法律或投资建议。</p>
+          <button
+            className="btn line sound-toggle"
+            type="button"
+            aria-pressed={sound}
+            onClick={() => {
+              const next = !sound;
+              setSound(next);
+              localStorage.setItem('kuixiang-sound', next ? 'on' : 'off');
+            }}
+          >
+            {sound ? '仪式音效开' : '仪式音效关'}
+          </button>
           <p>© {new Date().getFullYear()} 揆象{ICP_NUMBER ? ` · ${ICP_NUMBER}` : ''}</p>
         </footer>
       </main>

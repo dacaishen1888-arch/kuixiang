@@ -422,7 +422,15 @@ button:disabled:active { transform: none; }
   color: inherit;
 }
 .service-grid button:hover { transform: translateY(-2px); border-color: var(--gold); }
+.service-grid em { font-style: normal; font-size: 12px; letter-spacing: 0.16em; color: var(--gold); }
 .service-grid strong { font-size: 20px; letter-spacing: 0.08em; }
+.daily-scene { position: relative; overflow: hidden; padding: 28px 16px; border: 1px solid rgba(201, 164, 100, 0.28); border-radius: 18px; }
+.daily-art { width: min(640px, 100%); height: auto; margin: 0 auto 8px; display: block; }
+.steps { width: min(760px, 100%); margin: 36px auto 0; }
+.steps h2 { text-align: center; letter-spacing: 0.12em; }
+.steps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.steps li { padding: 14px 16px; border-left: 2px solid var(--gold); background: rgba(22, 8, 20, 0.35); }
+.steps p { margin: 6px 0 0; color: var(--text-dim); }
 .service-grid span { color: var(--muted); font-size: 14px; line-height: 1.5; }
 .why h2, .quiet h2 { text-align: center; font-size: 32px; margin: 0 0 16px; }
 .why-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -479,7 +487,7 @@ button:disabled:active { transform: none; }
   .daily-line { font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .zen-stage i { animation: none; }
+  .zen-stage i, .page-enter, .service-grid button::after { animation: none; }
   .service-grid button:hover { transform: none; }
 }
 .home .quick { margin-top: 8px; }
@@ -1314,6 +1322,71 @@ fieldset.panel { border: 1px solid var(--line); }
   box-shadow: none;
 }
 .groups { position: relative; display: flex; justify-content: center; gap: 4px; min-width: 0; }
+.nav-slot { position: relative; }
+.flyout {
+  display: none;
+  position: absolute;
+  top: calc(100% - 4px);
+  left: 0;
+  z-index: 50;
+  width: 280px;
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: rgba(16, 6, 18, 0.94);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+.groups-end .flyout { left: auto; right: 0; }
+.nav-slot:hover .flyout, .nav-slot:focus-within .flyout { display: grid; gap: 4px; }
+.flyout button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+.flyout button:hover { background: rgba(201, 164, 100, 0.1); }
+.flyout b { letter-spacing: 0.08em; color: var(--gold-2); }
+.flyout span { color: var(--muted); font-size: 12px; }
+.invite-fab {
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  z-index: 45;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  background: linear-gradient(180deg, #f3e4bc, #c9a464);
+  color: #2a160c;
+  font-family: "KX Serif", serif;
+  font-size: 20px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.page-enter { animation: page-enter 0.4s ease; }
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.service-grid button { position: relative; overflow: hidden; }
+.service-grid button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(243, 228, 188, 0.28) 50%, transparent 65%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+.service-grid button:hover::after { animation: sheen 0.7s ease; }
+@keyframes sheen { to { transform: translateX(130%); } }
+.sound-toggle { margin-top: 8px; }
 .group { position: relative; }
 .group-btn {
   position: relative;
@@ -1548,6 +1621,7 @@ fieldset.panel { border: 1px solid var(--line); }
   .plaque-copy em, .brand.plaque .lockup-words em { display: none; }
   .brand.plaque .logo-mark { width: 28px; height: 28px; }
   .brand.plaque { height: 44px; }
+  .invite-fab { bottom: calc(76px + env(safe-area-inset-bottom)); }
   .tabbar {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -1659,6 +1733,11 @@ fieldset.panel { border: 1px solid var(--line); }
   .hero-cards, .house-grid { grid-template-columns: 1fr; }
   .astro-wheel, img, .plan-stage img { max-width: 100%; height: auto; }
   .page-title { font-size: 22px; }
+  .combo > input, .field input, .field select, .birthbar input, .birthbar select {
+    font-size: 16px !important;
+    min-height: 44px !important;
+    height: 44px !important;
+  }
 }
 
 .account-chip {

@@ -1,25 +1,38 @@
 import { useMemo } from 'react';
 import { NavGlyph } from '../components/NavGlyph.tsx';
-import { GROUPS, type PageId, type RouteId } from '../components/nav-data.ts';
+import { type PageId, type RouteId } from '../components/nav-data.ts';
 import { sayingFor } from '../lib/daily.ts';
 import { Dipper } from '../components/Dipper.tsx';
 import { LogoMark } from '../components/Logo.tsx';
 import { markChartScroll } from '../lib/viewport.ts';
 
-const SERVICE_ORDER: PageId[] = [
-  'almanac', 'bazi', 'ziwei', 'qimen', 'liuyao', 'lots', 'meihua', 'tarot', 'astro',
-  'dreams', 'match', 'naming', 'fengshui', 'liuren', 'xiaoliuren', 'lenormand', 'zheri', 'kline', 'lantern', 'quiet',
+const HOME_CARDS: Array<{ id: PageId; tag: string; title: string; line: string }> = [
+  { id: 'lantern', tag: '祈福', title: '为家人点一盏', line: '写下给谁、点多久。未支付的灯不会亮。' },
+  { id: 'lots', tag: '灵签', title: '摇一支签', line: '签诗在页上，不把所问的事送出去。' },
+  { id: 'bazi', tag: '八字', title: '四柱可以核对', line: '强弱、格局和流年写明依据。' },
+  { id: 'dreams', tag: '解梦', title: '把梦记下来', line: '按物象检索传统说法，当作备忘。' },
+  { id: 'palm', tag: '相术', title: '手相与面相', line: '没有接通图像接口时，页面会如实说明。' },
+  { id: 'naming', tag: '起名', title: '笔画与喜用', line: '康熙笔画可逐项核对，不是断语。' },
+  { id: 'ziwei', tag: '生辰', title: '紫微十二宫', line: '按农历安星，夜子时可以自选。' },
+  { id: 'match', tag: '姻缘', title: '两个人对照', line: '同一套八字看五行与年支。' },
+  { id: 'liuyao', tag: '占卜', title: '三钱六爻', line: '世应六亲在盘上，宜进还是宜等。' },
+  { id: 'tarot', tag: '塔罗', title: '当页抽牌', line: '随机只用于这一次牌阵。' },
+  { id: 'astro', tag: '星座', title: '行星落在哪一宫', line: '黄经来自天文库，宫位是简化的。' },
+  { id: 'fengshui', tag: '风水', title: '坐向八宅', line: '先看坐山，再谈方位。' },
+  { id: 'qimen', tag: '奇门', title: '时家转盘', line: '拆补定局，中宫寄坤，不是阴盘。' },
+  { id: 'meihua', tag: '梅花', title: '体用谁占上风', line: '时间、数字或一字都可以起。' },
+];
+
+const STEPS = [
+  ['写下时间', '公历或农历都行。23 点到 24 点可以选日柱算当天或次日。'],
+  ['选出生地', '搜城市、拼音或首字母。选中后带上经纬度，也可以手填经度。'],
+  ['看盘面', '四柱、宫位或卦象先摆出来，再读旁边的说明。'],
+  ['核对依据', '每一项写了怎么来的。和别的站不一样时，先看口径。'],
+  ['自己留档', '命例存在这台浏览器。需要带走时，再导出档案。'],
 ];
 
 export function DeskPage({ go }: { go: (id: RouteId) => void }) {
   const saying = useMemo(() => sayingFor(new Date()), []);
-  const services = useMemo(() => {
-    const items = GROUPS.flatMap((group) => group.items);
-    return SERVICE_ORDER.flatMap((id) => {
-      const item = items.find((entry) => entry.id === id);
-      return item ? [item] : [];
-    });
-  }, []);
 
   return (
     <div className="home">
@@ -47,32 +60,52 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
             </svg>
             为家人祈福
           </button>
-          <button className="btn line" onClick={() => { markChartScroll(); go('bazi'); }}>八字排盘</button>
+          <button className="btn line" onClick={() => { markChartScroll(); go('bazi'); }}>八字精批</button>
         </div>
         <button className="more-hint" onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}>
           向下滚动 · 看更多服务
         </button>
       </section>
-      <section className="daily" aria-label="每日一悟">
+      <section className="daily daily-scene" aria-label="每日一悟">
+        <svg className="daily-art" viewBox="0 0 640 180" aria-hidden="true">
+          <circle cx="520" cy="70" r="36" fill="none" stroke="#e3c98d" strokeWidth="1" />
+          <circle cx="508" cy="64" r="2" fill="#f6e7c1" />
+          <path d="M80 120 L140 90 L190 110 L250 70 L320 100 L390 60 L460 96" fill="none" stroke="rgba(227,201,141,0.7)" />
+          <circle cx="80" cy="120" r="2.2" fill="#f6e7c1" />
+          <circle cx="250" cy="70" r="2.2" fill="#f6e7c1" />
+          <circle cx="460" cy="96" r="2.2" fill="#f6e7c1" />
+        </svg>
         <p className="eyebrow">每日一悟 · {saying.source}</p>
         <p className="serif daily-line">{saying.line}</p>
         <p>{saying.gloss}</p>
       </section>
       <div id="services">
         <header className="section-head">
-          <h2 className="serif">可以做的事</h2>
-          <p>黄历放在第一格。其余按命理、占卜、签牌和堂务排开，点进去就是那一盘。</p>
+          <h2 className="serif">十四件事</h2>
+          <p>每张卡只做一件事。点进去就是那一页，计算仍在这台浏览器里。</p>
         </header>
         <nav className="service-grid" aria-label="服务">
-          {services.map((item) => (
+          {HOME_CARDS.map((item) => (
             <button key={item.id} type="button" onClick={() => { markChartScroll(); go(item.id); }}>
+              <em>{item.tag}</em>
               <NavGlyph id={item.id} />
-              <strong className="serif">{item.label}</strong>
-              <span>{item.blurb}</span>
+              <strong className="serif">{item.title}</strong>
+              <span>{item.line}</span>
             </button>
           ))}
         </nav>
       </div>
+      <section className="steps" aria-label="使用步骤">
+        <h2 className="serif">五步看完</h2>
+        <ol>
+          {STEPS.map(([title, line]) => (
+            <li key={title}>
+              <b className="serif">{title}</b>
+              <p>{line}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
       <section className="entry-row home-side" aria-label="献案与象筹">
         <article>
           <h2 className="serif">献案</h2>
