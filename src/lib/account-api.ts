@@ -7,6 +7,7 @@ import {
   MAX_INVITES_PER_USER,
   ORDER_TTL_MS,
   PRODUCTS,
+  REDEEM_CODES,
   SIGNUP_GIFT,
   WELCOME_COUPON_COUNT,
   WELCOME_COUPON_NAME,
@@ -270,6 +271,7 @@ export async function handleAccountRequest(request: Request, deps: AccountDeps):
     if (method === 'POST' && path === '/api/auth/logout') return logout(request, deps);
     if (method === 'GET' && path === '/api/account') return accountHome(request, deps);
     if (method === 'POST' && path === '/api/account/profile') return updateProfile(request, deps);
+    if (method === 'POST' && path === '/api/account/redeem') return redeemCode(request, deps);
     if (method === 'POST' && path === '/api/account/password') return setPassword(request, deps);
     if (method === 'POST' && path === '/api/checkin') return checkin(request, deps);
     if (method === 'POST' && path === '/api/entitlements/use') return usePass(request, deps);
@@ -727,10 +729,41 @@ async function updateProfile(request: Request, deps: AccountDeps): Promise<Respo
   const body = await readJson(request);
   if (!body.ok) return body.response;
   const displayName = cleanText(body.value.displayName, 5);
-  if (!displayName) return fail('invalid', '怎么称呼请写 1 到 16 个字。', 400);
-  await deps.store.updateUser(auth.user.id, { displayName });
-  auth.user.displayName = displayName;
+  if (body.value.displayName != null && !displayName) return fail('invalid', '怎么称呼请写 1 到 5 个字。', 400);
+  const email = body.value.email == null || body.value.email === '' ? null : normalizeEmail(body.value.email);
+  if (body.value.email && !email) return fail('invalid', '邮箱格式不对。', 400);
+  if (email) {
+    const other = await deps.store.findUserByEmail(email);
+    if (other && other.id !== auth.user.id) return fail('conflict', '这个邮箱已经有人使用。', 409);
+    await deps.store.updateUser(auth.user.id, { email });
+    auth.user.email = email;
+  }
+  if (displayName) {
+    await deps.store.updateUser(auth.user.id, { displayName });
+    auth.user.displayName = displayName;
+  }
   return json({ user: await publicUser(deps.store, auth.user) });
+}
+
+async function redeemCode(request: Request, deps: AccountDeps): Promise<Response> {
+  const auth = await requireUser(request, deps);
+  if (!auth.ok) return auth.response;
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+  const code = typeof body.value.code === 'string' ? body.value.code.trim().toUpperCase() : '';
+  const delta = REDEEM_CODES[code];
+  if (!delta) return fail('invalid', '没有这枚兑换码。', 400);
+  const entries = await deps.store.listLedger(auth.user.id, 200);
+  if (entries.some((entry) => entry.ref === `redeem:${code}`)) return fail('conflict', '这枚兑换码你已经用过。', 409);
+  await deps.store.postLedger({
+    id: crypto.randomUUID(),
+    userId: auth.user.id,
+    delta,
+    reason: 'signup',
+    ref: `redeem:${code}`,
+    createdAt: deps.now(),
+  }, null);
+  return json({ user: await publicUser(deps.store, auth.user), credited: delta });
 }
 
 async function setPassword(request: Request, deps: AccountDeps): Promise<Response> {

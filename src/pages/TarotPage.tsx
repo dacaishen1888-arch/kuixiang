@@ -5,6 +5,7 @@ import { accountRequest } from '../lib/account-client.ts';
 import { formatYuan, PRODUCTS } from '../lib/account-model.ts';
 import { readTarot } from '../lib/read-advice.ts';
 import { DECK, SPREADS, drawTarot, type Drawn } from '../lib/tarot.ts';
+import { playTone } from '../lib/sound.ts';
 
 const PRICE = PRODUCTS.find((item) => item.id === 'tarot-key');
 
@@ -21,6 +22,7 @@ export function TarotPage() {
     if (allowanceFree('tarot', Date.now()) && consumeAllowance('tarot', Date.now())) {
       const next = drawTarot(Date.now(), current.count);
       setDrawn(next);
+      playTone(440, 0.1);
       setHistory((prev) => [`试排 · ${current.name}`, ...prev].slice(0, 8));
       return;
     }
@@ -76,7 +78,7 @@ export function TarotPage() {
             );
           }
           return (
-            <article key={`${item.card.id}-${index}`} className={item.reversed ? 'reversed' : ''}>
+            <article key={`${item.card.id}-${index}`} className={`is-flip ${item.reversed ? 'reversed' : ''}`}>
               <CardArt id={item.card.id} />
               <b className="serif">{item.card.name}</b>
               <span className="muted">{slot} · {item.reversed ? '逆位' : '正位'}</span>

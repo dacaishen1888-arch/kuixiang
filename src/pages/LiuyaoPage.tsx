@@ -3,6 +3,7 @@ import { ResultActions } from '../components/ResultActions.tsx';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { exportNode } from '../lib/export-png.ts';
 import { castByTime, chartFromLines, coinsToValue, type Hexagram, type LiuYaoChart, type Yao } from '../lib/liuyao.ts';
+import { playTone } from '../lib/sound.ts';
 import { readLiuyao } from '../lib/read-liuyao.ts';
 import { readingText } from '../lib/reading.ts';
 import { accountRequest } from '../lib/account-client.ts';
@@ -82,6 +83,7 @@ export function LiuyaoPage() {
   function shake() {
     if (busy) return;
     setBusy(true);
+    playTone(330, 0.2);
     window.setTimeout(() => {
       const tossed: Face[][] = Array.from({ length: 6 }, () => [
         Math.random() < 0.5 ? 2 : 3,

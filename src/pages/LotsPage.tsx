@@ -4,6 +4,7 @@ import { allowanceFree, consumeAllowance } from '../lib/allowance.ts';
 import { accountRequest } from '../lib/account-client.ts';
 import { formatYuan, PRODUCTS } from '../lib/account-model.ts';
 import { LOTS, drawLot, lotById, type Lot } from '../lib/lots.ts';
+import { playTone } from '../lib/sound.ts';
 import { readLot } from '../lib/read-advice.ts';
 
 const PRICE = PRODUCTS.find((item) => item.id === 'lot-extra');
@@ -23,6 +24,8 @@ export function LotsPage() {
     setFreeLeft(false);
     setNote('');
     setShaking(true);
+    playTone(392, 0.08);
+    window.setTimeout(() => playTone(523, 0.16), 500);
     window.setTimeout(() => {
       setLot(drawLot(Date.now()));
       setShaking(false);
@@ -35,7 +38,7 @@ export function LotsPage() {
 
   return (
     <div className="lot-layout">
-      <section className="panel stack">
+      <section className={`panel stack ${shaking ? 'is-shake' : ''}`}>
         <h2 className="serif">求签</h2>
         <p className="note">共 {LOTS.length} 支签。摇签每天免费一次，要点下面的按钮才会用掉。按号查阅不占次数。</p>
         <p className="note">{freeLeft ? '今日还可免费摇 1 支。' : `今日免费已用。下一支 ${PRICE ? formatYuan(PRICE.amountCents) : ''}。`}</p>

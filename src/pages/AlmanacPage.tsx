@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChineseDateField } from '../components/ChineseDate.tsx';
 import { BrandCaption } from '../components/Logo.tsx';
 import { ResultActions } from '../components/ResultActions.tsx';
@@ -7,6 +7,7 @@ import { chartBazi } from '../lib/bazi.ts';
 import { exportNode } from '../lib/export-png.ts';
 import { profileToBirth } from '../lib/profile.ts';
 import { useProfiles } from '../state.tsx';
+import { accountRequest } from '../lib/account-client.ts';
 
 function shiftMonth(year: number, month: number, delta: number) {
   const date = new Date(Date.UTC(year, month - 1 + delta, 1));
@@ -33,6 +34,12 @@ export function AlmanacPage() {
     later.setDate(later.getDate() + 45);
     return iso(later.getFullYear(), later.getMonth() + 1, later.getDate());
   });
+  const [clock, setClock] = useState(() => new Date());
+  const [checkinNote, setCheckinNote] = useState('');
+  useEffect(() => {
+    const id = window.setInterval(() => setClock(new Date()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
   const grid = useMemo(() => monthGrid(cursor.year, cursor.month), [cursor]);
   const page = useMemo(() => dayPage(selected.year, selected.month, selected.day), [selected]);
   const branch = useMemo(() => {
@@ -89,6 +96,9 @@ export function AlmanacPage() {
         </div>
         <aside className="panel">
           <h2 className="serif">{page.lunarText}</h2>
+          <p className="note">{clock.toLocaleTimeString('zh-CN', { hour12: false })}</p>
+          <button className="btn line" type="button" onClick={() => void accountRequest('/api/checkin', { method: 'POST', body: '{}' }).then((result) => setCheckinNote(result.ok ? '今日已签到。' : result.message))}>今日签到</button>
+          {checkinNote && <p className="note">{checkinNote}</p>}
           <p>{page.yearGz}年 {page.monthGz}月 {page.dayGz}日 · 星期{page.week} · {page.zodiac}</p>
           <p>建除 {page.zhiXing} · {page.tianShenLuck} · 冲 {page.chong} · 煞 {page.sha}</p>
           <p>彭祖 {page.pengZuGan}；{page.pengZuZhi}</p>

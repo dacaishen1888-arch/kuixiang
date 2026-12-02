@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useAccount } from '../account.tsx';
 import { copyText } from '../lib/clipboard.ts';
+import QRCode from 'qrcode';
 import { accountRequest, type AccountUser } from '../lib/account-client.ts';
 import { CREDIT_PACKS, formatChineseDateTime, formatYuan, OFFERING_SPENDS, PRODUCTS, type OfferingSpend } from '../lib/account-model.ts';
 import type { RouteId } from '../components/nav-data.ts';
@@ -45,6 +46,62 @@ function PasswordForm({ label, needsCurrent }: { label: string; needsCurrent: bo
       <button className="btn line" type="submit">{label}</button>
       {text && <p className="note">{text}</p>}
     </form>
+  );
+}
+
+function ProfileTools() {
+  const { refresh, user } = useAccount();
+  const [name, setName] = useState(user?.displayName ?? '');
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [advice, setAdvice] = useState('');
+  const [text, setText] = useState('');
+  return (
+    <div className="stack">
+      <form className="stack" onSubmit={(event) => {
+        event.preventDefault();
+        void accountRequest('/api/account/profile', { method: 'POST', body: JSON.stringify({ displayName: name, email }) }).then(async (result) => {
+          setText(result.ok ? '资料已更新。' : result.message);
+          if (result.ok) await refresh();
+        });
+      }}>
+        <h3 className="serif">资料</h3>
+        <label className="field">称号下的称呼
+          <input value={name} maxLength={5} onChange={(event) => setName(event.target.value.slice(0, 5))} />
+        </label>
+        <label className="field">换绑邮箱
+          <input value={email} onChange={(event) => setEmail(event.target.value)} placeholder="留空则不改" />
+        </label>
+        <button className="btn line" type="submit">保存资料</button>
+      </form>
+      <form className="stack" onSubmit={(event) => {
+        event.preventDefault();
+        void accountRequest<{ credited: number }>('/api/account/redeem', { method: 'POST', body: JSON.stringify({ code }) }).then(async (result) => {
+          setText(result.ok ? `兑换成功，+${result.data.credited}` : result.message);
+          if (result.ok) await refresh();
+        });
+      }}>
+        <h3 className="serif">仙缘兑换码</h3>
+        <label className="field">兑换码
+          <input value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} />
+        </label>
+        <button className="btn line" type="submit">兑换</button>
+      </form>
+      <form className="stack" onSubmit={(event) => {
+        event.preventDefault();
+        const prev = JSON.parse(localStorage.getItem('kuixiang-advice') ?? '[]') as string[];
+        localStorage.setItem('kuixiang-advice', JSON.stringify([advice, ...prev].slice(0, 20)));
+        setAdvice('');
+        setText('建议已留在这台浏览器。邮件未接通时不会寄出。');
+      }}>
+        <h3 className="serif">售后与建议</h3>
+        <label className="field">想说的话
+          <textarea value={advice} maxLength={200} onChange={(event) => setAdvice(event.target.value)} />
+        </label>
+        <button className="btn line" type="submit">记下</button>
+      </form>
+      {text && <p className="note">{text}</p>}
+    </div>
   );
 }
 
@@ -151,7 +208,8 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
   }
 
   return (
-    <div className={dialog ? 'member auth-dialog' : 'member'}>
+    <div className={dialog ? 'member auth-dialog' : 'member realm-page'}>
+      {!dialog && <button className="btn line" type="button" onClick={() => go('desk')}>返回</button>}
       {dialog && <button className="btn ghost" type="button" onClick={onClose}>关闭</button>}
       <p className="lede">排盘仍在这台浏览器里完成。账户只保存登录名、象筹流水和献词，不接收出生时间。</p>
       {phase === 'unconfigured' && <Callout>{message || '账户服务还没有接通。排盘不受影响。'}</Callout>}
@@ -181,6 +239,7 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
               <button className="btn line" type="button" onClick={() => go('recharge')}>象筹</button>
               <button className="btn ghost" type="button" onClick={() => void logout()}>登出</button>
             </div>
+            <ProfileTools />
             <AccountDesk />
           </div>
         </section>
@@ -298,25 +357,27 @@ export function InvitePage() {
     setCopied(code);
   }
 
-  function poster(code: string) {
+  async function poster(code: string) {
     const canvas = document.createElement('canvas');
     canvas.width = 720;
     canvas.height = 1080;
     const pen = canvas.getContext('2d');
     if (!pen) return;
+    const linkText = `${window.location.origin}/account?invite=${code}`;
+    const qr = document.createElement('canvas');
+    await QRCode.toCanvas(qr, linkText, { width: 360, margin: 1, color: { dark: '#160a16', light: '#f6e7c4' } });
     pen.fillStyle = '#160a16';
     pen.fillRect(0, 0, 720, 1080);
     pen.strokeStyle = '#e4d2a8';
     pen.strokeRect(36, 36, 648, 1008);
     pen.fillStyle = '#f6e7c4';
     pen.font = '64px serif';
-    pen.fillText('揆象', 80, 180);
+    pen.fillText('揆象', 80, 160);
     pen.font = '28px sans-serif';
-    pen.fillText('把这枚引介码带给朋友', 80, 260);
-    pen.font = '54px sans-serif';
-    pen.fillText(code, 80, 420);
-    pen.font = '24px sans-serif';
-    pen.fillText(`${window.location.origin}/account?invite=${code}`, 80, 500);
+    pen.fillText(code, 80, 230);
+    pen.drawImage(qr, 180, 300, 360, 360);
+    pen.font = '22px sans-serif';
+    pen.fillText(linkText, 80, 740);
     const link = document.createElement('a');
     link.href = canvas.toDataURL('image/png');
     link.download = `揆象-邀请-${code}.png`;
@@ -346,7 +407,7 @@ export function InvitePage() {
                 <b className="serif">{item.code}</b>
                 <span>还可用 {item.usesLeft} 次</span>
                 <button className="btn line" type="button" onClick={() => void copy(item.code)}>{copied === item.code ? '已复制' : '复制链接'}</button>
-                <button className="btn line" type="button" onClick={() => poster(item.code)}>保存海报</button>
+                <button className="btn line" type="button" onClick={() => void poster(item.code)}>保存海报</button>
               </li>
             ))}
           </ul>
@@ -557,6 +618,9 @@ export function OfferingPage() {
   return (
     <div className="member offering-page">
       <p className="lede">献案按这一条花掉的象筹排列。名字打码，称号看累计花费。不寄物品，也不提供符咒。</p>
+      <div className="danmaku" aria-hidden="true">
+        {(rows ?? []).slice(0, 8).map((row) => <span key={row.id}>{row.offeringTitle} · {row.title}</span>)}
+      </div>
       {(phase === 'unconfigured' || offline) && <Callout>{offline || message || '榜单还读不到。排盘不受影响。'}</Callout>}
       <div className="offering-layout">
         <form className="panel" onSubmit={(event) => void submit(event)}>

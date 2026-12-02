@@ -92,4 +92,7 @@ export const SPREADS = [
   { id: 'one', name: '单张', count: 1, slots: ['此刻'] },
   { id: 'three', name: '三张', count: 3, slots: ['过去', '现在', '走向'] },
   { id: 'cross', name: '凯尔特十字', count: 10, slots: ['现状', '交叉', '根由', '过去', '可能', '近未来', '自我', '环境', '希望', '结果'] },
+  { id: 'rel', name: '关系', count: 5, slots: ['你', '对方', '之间', '阻碍', '走向'] },
+  { id: 'choice', name: '抉择', count: 5, slots: ['问题', '甲', '乙', '甲的结果', '乙的结果'] },
+  { id: 'year', name: '一年', count: 6, slots: ['主题', '春', '夏', '秋', '冬', '收束'] },
 ] as const;

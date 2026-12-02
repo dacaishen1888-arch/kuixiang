@@ -54,8 +54,16 @@ export function FengshuiPage() {
     return diff < bestDiff ? dir : best;
   }).direction;
 
+  const [step, setStep] = useState(0);
+  const steps = ['坐向', '命卦', '流年', '宫位', '说明'];
   return (
     <div className="stack">
+      <div className="actions">
+        {steps.map((label, index) => (
+          <button key={label} className={`btn ${step === index ? '' : 'line'}`} type="button" onClick={() => setStep(index)}>{index + 1} {label}</button>
+        ))}
+      </div>
+      <p className="note">第 {step + 1} 步：{steps[step]}。罗盘可以随时转，五步只是阅读顺序。</p>
       <div className="split-layout">
         <div className="panel">
           <Compass mountain={mountain} onChange={(name) => { setMountain(name); if (follow) setManualTop(chartHouse(name).mountain.bearing); }} />

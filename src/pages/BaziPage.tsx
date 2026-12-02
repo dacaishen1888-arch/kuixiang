@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useChartScroll } from '../lib/viewport.ts';
 import { BirthForm } from '../components/BirthForm.tsx';
 import { ResultActions } from '../components/ResultActions.tsx';
@@ -13,6 +13,7 @@ import { exportNode } from '../lib/export-png.ts';
 import { lifePalaceBranch, minorLimit } from '../lib/life-pace.ts';
 import { profileProblems, profileToBirth } from '../lib/profile.ts';
 import { useProfiles } from '../state.tsx';
+import { BaziFigures } from '../components/BaziFigures.tsx';
 
 const GAN: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };
 const ZHI: Record<string, string> = { 子: '水', 丑: '土', 寅: '木', 卯: '木', 辰: '土', 巳: '火', 午: '火', 未: '土', 申: '金', 酉: '金', 戌: '土', 亥: '水' };
@@ -46,6 +47,12 @@ export function BaziPage() {
   const { draft, patchDraft } = useProfiles();
   useChartScroll();
   const ref = useRef<HTMLDivElement>(null);
+  const [ritual, setRitual] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    if (!ritual) return;
+    const id = window.setTimeout(() => setRitual(false), 1200);
+    return () => window.clearTimeout(id);
+  }, [ritual]);
   const [picked, setPicked] = useState<number | null>(null);
   const problems = profileProblems(draft);
   const result = useMemo(() => {
@@ -79,7 +86,8 @@ export function BaziPage() {
         {draft.id === 'sample-1990' && problems.length === 0 && <p className="note">这是校验示例，不是你的命盘。改成自己的时间后，盘会跟着变。</p>}
         {problems.length > 0 && <div className="empty-state"><p>命例还没填完整，盘面先不画。{problems.join('；')}</p></div>}
         {result.error && <div className="error">{result.error}</div>}
-        {chart && (
+        {chart && ritual && <p className="testing-seal">正在按节气排四柱…</p>}
+        {chart && !ritual && (
           <>
             <div className="section-title">
               <h2 className="serif">{draft.name} · {chart.lunarText}</h2>
@@ -98,6 +106,11 @@ export function BaziPage() {
               <div className="pillars">
                 {chart.pillars.map((pillar) => <PillarCard key={pillar.key} pillar={pillar} />)}
               </div>
+              <div className="panel score-card">
+                <h2 className="serif">{chart.strength.score}</h2>
+                <p>{chart.strength.dayMaster}{chart.strength.dayElement} · {chart.strength.label}</p>
+              </div>
+              <BaziFigures chart={chart} />
               <div className="panel mt">
                 <div className="section-title">
                   <h2 className="serif">{chart.strength.dayMaster}{chart.strength.dayElement} · {chart.strength.label} · {chart.strength.score}分</h2>

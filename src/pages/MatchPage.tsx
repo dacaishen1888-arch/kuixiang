@@ -45,7 +45,20 @@ export function MatchPage() {
   return (
     <div className="workbench">
       <div className="stack">
-      <p className="note">两边都用同一套八字。分数只比较年支、日干、五行与纳音，供对照，不作婚断。可以从已有命例里选，也可以把乙方另存成一份命例。</p>
+      <p className="note">两边都用同一套八字。分数比较年支、日干、五行与纳音，供对照，不作婚断。可以从已有命例里选，也可以把乙方另存成一份命例。</p>
+      <svg className="radar" viewBox="0 0 200 200" role="img" aria-label="合婚分轴">
+        <polygon points="100,20 170,60 170,140 100,180 30,140 30,60" fill="none" stroke="rgba(228,210,168,.4)" />
+        <polygon
+          fill="rgba(226,61,120,.25)"
+          stroke="#f6e7c4"
+          points={result.parts.map((part, index) => {
+            const angle = (-90 + index * (360 / result.parts.length)) * Math.PI / 180;
+            const radius = 20 + (part.score / 25) * 60;
+            return `${100 + Math.cos(angle) * radius},${100 + Math.sin(angle) * radius}`;
+          }).join(' ')}
+        />
+      </svg>
+      <p className="note">{result.parts.map((part) => `${part.name}${part.score}`).join(' · ')} · {spouse}</p>
       <div className="row">
         <label className="field">甲方命例
           <select value={profiles.some((item) => item.id === left.id) ? left.id : ''} onChange={(event) => {

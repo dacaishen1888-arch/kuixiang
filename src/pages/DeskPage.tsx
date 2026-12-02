@@ -66,7 +66,7 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
           向下滚动 · 看更多服务
         </button>
       </section>
-      <section className="daily daily-scene" aria-label="每日一悟">
+      <section className="daily daily-scene reveal" aria-label="每日一悟">
         <svg className="daily-art" viewBox="0 0 640 180" aria-hidden="true">
           <circle cx="520" cy="70" r="36" fill="none" stroke="#e3c98d" strokeWidth="1" />
           <circle cx="508" cy="64" r="2" fill="#f6e7c1" />
@@ -79,7 +79,7 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
         <p className="serif daily-line">{saying.line}</p>
         <p>{saying.gloss}</p>
       </section>
-      <div id="services">
+      <div id="services" className="reveal">
         <header className="section-head">
           <h2 className="serif">十四件事</h2>
           <p>每张卡只做一件事。点进去就是那一页，计算仍在这台浏览器里。</p>
@@ -118,7 +118,7 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
           <button className="btn line" type="button" onClick={() => go('account')}>登录或注册</button>
         </article>
       </section>
-      <section className="why" aria-label="为何选择揆象">
+      <section className="why reveal" aria-label="为何选择揆象">
         <h2 className="serif">为何选择揆象</h2>
         <div className="why-grid">
           <article>

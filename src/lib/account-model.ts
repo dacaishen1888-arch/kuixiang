@@ -126,14 +126,19 @@ export function maskName(name: string): string {
   return `${chars[0]}*${chars[chars.length - 1]}`;
 }
 
-/** 称号只看这个人在献案上花掉的象筹，不看充值额，也不看点赞。 */
+/** 称号只看献案花掉的象筹。名称是本站自拟，不沿用别家榜号。 */
 export function titleForSpend(spend: number): string {
-  if (spend >= 200) return '夜案';
-  if (spend >= 88) return '持筹';
-  if (spend >= 36) return '案前';
-  if (spend >= 8) return '留字';
-  return '过客';
+  if (spend >= 200) return '太极玄尊';
+  if (spend >= 88) return '司衡';
+  if (spend >= 36) return '承灯';
+  if (spend >= 8) return '初照';
+  return '路人';
 }
+
+export const REDEEM_CODES: Record<string, number> = {
+  KXLIGHT: 200,
+  KXQUIET: 100,
+};
 
 export function isOfferingSpend(value: number): value is OfferingSpend {
   return (OFFERING_SPENDS as readonly number[]).includes(value);

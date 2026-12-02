@@ -59,6 +59,11 @@ export function DreamsPage() {
         </label>
       </div>
       <p className="note">{freeLeft ? '今日还可免费看 1 条。' : `今日免费已用。下一次 ${PRICE ? formatYuan(PRICE.amountCents) : ''}。`}</p>
+      <div className="row">
+        {DREAMS.slice(0, 12).map((item) => (
+          <button key={`${item.category}-${item.word}`} className="btn line" type="button" onClick={() => openEntry(item)}>{item.word}</button>
+        ))}
+      </div>
       {note && <p className="callout">{note}</p>}
       {rows.length === 0 && <p className="note">没有对上的词条，换一个更常见的物象。</p>}
       <ul className="dream-list">

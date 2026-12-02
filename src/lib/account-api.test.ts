@@ -39,10 +39,10 @@ describe('象筹规则', () => {
     expect(maskName('张三丰')).toBe('张*丰');
     expect(maskName('李四')).toBe('李*');
     expect(maskName('A')).toBe('A*');
-    expect(titleForSpend(0)).toBe('过客');
-    expect(titleForSpend(8)).toBe('留字');
-    expect(titleForSpend(88)).toBe('持筹');
-    expect(titleForSpend(200)).toBe('夜案');
+    expect(titleForSpend(0)).toBe('路人');
+    expect(titleForSpend(8)).toBe('初照');
+    expect(titleForSpend(88)).toBe('司衡');
+    expect(titleForSpend(200)).toBe('太极玄尊');
     expect(canSettlePayment({ secretConfigured: false, proof: { orderId: 'o', providerRef: 'p' }, orderStatus: 'pending' })).toBe(false);
     expect(canSettlePayment({ secretConfigured: true, proof: null, orderStatus: 'pending' })).toBe(false);
     expect(canSettlePayment({ secretConfigured: true, proof: { orderId: 'o', providerRef: ' ' }, orderStatus: 'pending' })).toBe(false);
@@ -163,7 +163,7 @@ describe('账户接口', () => {
     const board = await handleAccountRequest(new Request('https://kuixiang.test/api/leaderboard'), env);
     const rows = (await read<{ offerings: { id: string; name: string; title: string; spend: number }[] }>(board)).offerings;
     expect(rows[0]?.name).toBe('张*丰');
-    expect(rows[0]?.title).toBe('留字');
+    expect(rows[0]?.title).toBe('初照');
     expect(rows[0]?.spend).toBe(8);
     const liked = await handleAccountRequest(post(`/api/offerings/${rows[0]?.id}/like`, {}, { cookie, ip: '203.0.113.21' }), env);
     expect(await read<{ likes: number; liked: boolean }>(liked)).toEqual({ likes: 1, liked: true });
