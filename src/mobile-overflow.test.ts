@@ -62,13 +62,13 @@ describe('390 像素没有横向溢出', () => {
         const firstTab = await page.$eval('.tabbar button', (el) => el.textContent);
         expect(firstTab).toBe('黄历');
         await page.evaluate(() => {
-          const button = [...document.querySelectorAll('.tabbar button')].find((el) => el.textContent === '命理');
+          const button = [...document.querySelectorAll('.tabbar button')].find((el) => el.textContent === '术数');
           if (button instanceof HTMLElement) button.click();
         });
-        await page.waitForFunction(() => location.pathname === '/group/mingli');
+        await page.waitForFunction(() => location.pathname === '/shushu');
         const grouped = await page.evaluate(() => ({
           cards: document.querySelectorAll('.group-grid button').length,
-          mega: Boolean(document.querySelector('.mega')),
+          mega: Boolean(document.querySelector('.mega, .flyout, .case-menu, .modal-back')),
           drawer: Boolean(document.querySelector('.drawer')),
           foot: document.querySelectorAll('.site-foot').length,
           heroSlogan: document.querySelector('.hero')?.textContent?.includes('数据不上传') ?? false,
@@ -103,12 +103,14 @@ describe('390 像素没有横向溢出', () => {
         expect(desk.foot).toContain('本地推算 · 数据不上传');
         expect(desk.hero.includes('数据不上传')).toBe(false);
         await page.evaluate(() => {
-          const button = [...document.querySelectorAll('.center-nav .group-btn')].find((el) => el.textContent === '命理');
+          const button = [...document.querySelectorAll('.nav-tile')].find((el) => el.textContent?.includes('八字'));
           if (button instanceof HTMLElement) button.click();
         });
-        await page.waitForFunction(() => location.pathname === '/group/mingli');
-        const crumb = await page.evaluate(() => document.body.innerText.includes('八字') && document.body.innerText.includes('看旺衰'));
+        await page.waitForFunction(() => location.pathname === '/bazi');
+        const crumb = await page.evaluate(() => document.body.innerText.includes('八字'));
         expect(crumb).toBe(true);
+        const floats = await page.evaluate(() => document.querySelectorAll('.flyout, .mega, .case-menu, .modal-back').length);
+        expect(floats).toBe(0);
         expect(problems).toEqual([]);
       } finally {
         await browser.close();

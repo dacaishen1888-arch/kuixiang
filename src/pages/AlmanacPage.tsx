@@ -7,7 +7,7 @@ import { chartBazi } from '../lib/bazi.ts';
 import { exportNode } from '../lib/export-png.ts';
 import { profileToBirth } from '../lib/profile.ts';
 import { useProfiles } from '../state.tsx';
-import { accountRequest } from '../lib/account-client.ts';
+import { readCheckinDays, todayKey } from '../lib/checkin.ts';
 
 function shiftMonth(year: number, month: number, delta: number) {
   const date = new Date(Date.UTC(year, month - 1 + delta, 1));
@@ -35,10 +35,15 @@ export function AlmanacPage() {
     return iso(later.getFullYear(), later.getMonth() + 1, later.getDate());
   });
   const [clock, setClock] = useState(() => new Date());
-  const [checkinNote, setCheckinNote] = useState('');
+  const [checkins, setCheckins] = useState(() => new Set(readCheckinDays()));
   useEffect(() => {
     const id = window.setInterval(() => setClock(new Date()), 1000);
-    return () => window.clearInterval(id);
+    const sync = () => setCheckins(new Set(readCheckinDays()));
+    window.addEventListener('kuixiang-checkin', sync);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener('kuixiang-checkin', sync);
+    };
   }, []);
   const grid = useMemo(() => monthGrid(cursor.year, cursor.month), [cursor]);
   const page = useMemo(() => dayPage(selected.year, selected.month, selected.day), [selected]);
@@ -57,9 +62,29 @@ export function AlmanacPage() {
     return { ...all, days: avoid ? all.days.filter((day) => !day.clash) : all.days };
   }, [activity, start, end, avoid, branch]);
   const marked = useMemo(() => new Set(chosen.days.map((day) => iso(day.year, day.month, day.day))), [chosen.days]);
+  const todayStamp = todayKey(clock.getTime());
+  const todayParts = parseDate(todayStamp);
+  const todayPage = useMemo(() => (todayParts ? dayPage(todayParts.year, todayParts.month, todayParts.day) : page), [todayParts, page]);
 
   return (
-    <div className="stack">
+    <div className="stack almanac-page">
+      <section className="almanac-banner">
+        <div className="date-block">
+          <b>{String(todayParts?.day ?? selected.day).padStart(2, '0')}</b>
+          <span>星期{todayPage.week}</span>
+        </div>
+        <div>
+          <h2 className="serif">{todayPage.lunarText.replace(/^.*年/, '')}</h2>
+          <p>{todayPage.yearGz}年 {todayPage.monthGz}月 {todayPage.dayGz}日</p>
+          <p className="note">{todayPage.jieqi || `上一节气 ${todayPage.prevJie}`} · {clock.toLocaleTimeString('zh-CN', { hour12: false })}</p>
+        </div>
+      </section>
+      <div className="facts">
+        <span className="fact">公历 <b>{todayStamp}</b></span>
+        <span className="fact">农历 <b>{todayPage.lunarText}</b></span>
+        <span className="fact">干支 <b>{todayPage.dayGz}</b></span>
+        <span className="fact">节气 <b>{todayPage.jieqi || todayPage.nextJie}</b></span>
+      </div>
       <div className="section-title">
         <h2 className="serif">{cursor.year}年{cursor.month}月</h2>
         <div className="actions">
@@ -83,7 +108,7 @@ export function AlmanacPage() {
               return (
                 <button
                   key={key}
-                  className={`daybtn ${cell.inMonth ? '' : 'off'} ${on ? 'on' : ''}`}
+                  className={`daybtn ${cell.inMonth ? '' : 'off'} ${on ? 'on' : ''} ${key === todayStamp ? 'is-today' : ''} ${checkins.has(key) ? 'signed' : ''}`}
                   onClick={() => setSelected({ year: cell.year, month: cell.month, day: cell.day })}
                 >
                   <span className="n">{cell.day}</span>
@@ -96,9 +121,6 @@ export function AlmanacPage() {
         </div>
         <aside className="panel">
           <h2 className="serif">{page.lunarText}</h2>
-          <p className="note">{clock.toLocaleTimeString('zh-CN', { hour12: false })}</p>
-          <button className="btn line" type="button" onClick={() => void accountRequest('/api/checkin', { method: 'POST', body: '{}' }).then((result) => setCheckinNote(result.ok ? '今日已签到。' : result.message))}>今日签到</button>
-          {checkinNote && <p className="note">{checkinNote}</p>}
           <p>{page.yearGz}年 {page.monthGz}月 {page.dayGz}日 · 星期{page.week} · {page.zodiac}</p>
           <p>建除 {page.zhiXing} · {page.tianShenLuck} · 冲 {page.chong} · 煞 {page.sha}</p>
           <p>彭祖 {page.pengZuGan}；{page.pengZuZhi}</p>
@@ -107,9 +129,10 @@ export function AlmanacPage() {
           <p>财神 {page.cai}<br />喜神 {page.xi}<br />福神 {page.fu}</p>
           <p className="note">上一节气 {page.prevJie}<br />下一节气 {page.nextJie}{page.jieqi ? ` · 本日${page.jieqi}` : ''}</p>
           <div className="cols">
-            <div><b>宜</b><div className="chips">{page.yi.map((item) => <span key={item} className="chip">{item}</span>)}</div></div>
-            <div><b>忌</b><div className="chips">{page.ji.map((item) => <span key={item} className="chip bad">{item}</span>)}</div></div>
+            <div><b>今日所宜</b><div className="chips">{page.yi.map((item) => <span key={item} className="chip">{item}</span>)}</div></div>
+            <div><b>今日所忌</b><div className="chips">{page.ji.map((item) => <span key={item} className="chip bad">{item}</span>)}</div></div>
           </div>
+          <p className="compass-card">财神方位 <b>{page.cai}</b></p>
         </aside>
       </div>
       <section className="panel">

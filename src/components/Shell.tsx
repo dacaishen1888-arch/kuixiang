@@ -1,165 +1,139 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { dayPage } from '../lib/almanac.ts';
-import type { Profile } from '../lib/profile.ts';
-import { useProfiles } from '../state.tsx';
+import { useState, type ReactNode } from 'react';
 import { Backdrop } from './Backdrop.tsx';
 import { LogoLockup } from './Logo.tsx';
 import { useAccount } from '../account.tsx';
 import { AccountPage } from '../pages/MemberPages.tsx';
+import { accountRequest } from '../lib/account-client.ts';
+import { checkedToday, rememberCheckin, todayKey } from '../lib/checkin.ts';
 import { ICP_NUMBER } from '../lib/site.ts';
-import { GROUPS, PAGE_TITLE, activeGroup, isGroupRoute, type RouteId } from './nav-data.ts';
+import { PAGE_TITLE, SHUSHU_IDS, activeGroup, isGroupRoute, type PageId, type RouteId } from './nav-data.ts';
 
 export type { PageId } from './nav-data.ts';
 
+const LEFT_TILES: Array<{ id: PageId; label: string; testing?: boolean }> = [
+  { id: 'lantern', label: '祈福' },
+  { id: 'lots', label: '灵签' },
+  { id: 'bazi', label: '八字' },
+  { id: 'dreams', label: '解梦' },
+  { id: 'palm', label: '相术', testing: true },
+  { id: 'naming', label: '起名' },
+];
+
+const RIGHT_TILES: Array<{ id: PageId; label: string; testing?: boolean }> = [
+  { id: 'kline', label: '生辰' },
+  { id: 'match', label: '姻缘' },
+  { id: 'shushu', label: '术数' },
+  { id: 'tarot', label: '塔罗' },
+  { id: 'astro', label: '星座' },
+  { id: 'fengshui', label: '风水' },
+];
+
+const SHUSHU_ON = new Set<string>(['shushu', ...SHUSHU_IDS]);
+
+function maskEmail(email: string | null): string {
+  if (!email || !email.includes('@')) return '账号';
+  const [name, host] = email.split('@');
+  return `${name.slice(0, 1)}***@${host}`;
+}
+
 export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId) => void; children: ReactNode }) {
-  const { profiles, draft, dirty, selectProfile, saveDraft, saveAsNew, removeProfile, importProfiles, patchDraft } = useProfiles();
-  const { user } = useAccount();
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const menuRef = useRef<HTMLElement>(null);
-  const [cases, setCases] = useState(false);
+  const { user, refresh } = useAccount();
   const [sound, setSound] = useState(() => localStorage.getItem('kuixiang-sound') === 'on');
+  const [signed, setSigned] = useState(() => checkedToday());
+  const [toast, setToast] = useState('');
   const [authOpen, setAuthOpen] = useState(false);
-  const today = useMemo(() => {
-    const now = new Date();
-    return dayPage(now.getFullYear(), now.getMonth() + 1, now.getDate());
-  }, []);
+
+  async function signDay() {
+    if (!user) {
+      setAuthOpen(true);
+      return;
+    }
+    const result = await accountRequest<{ day?: string }>('/api/checkin', { method: 'POST', body: '{}' });
+    if (result.ok) {
+      rememberCheckin(result.data.day ?? todayKey());
+      setSigned(true);
+      setToast('签到成功，赠送 100 灵力值');
+      await refresh();
+      return;
+    }
+    if (result.status === 409) {
+      rememberCheckin(todayKey());
+      setSigned(true);
+      setToast('今日已签');
+      return;
+    }
+    setToast(result.message);
+  }
   const current = activeGroup(page);
   const featureTitle = page === 'unknown' ? '未找到这一页' : page === 'desk' || isGroupRoute(page) ? '' : PAGE_TITLE[page];
 
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') setCases(false);
-    }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
-  useEffect(() => {
-    setCases(false);
-  }, [page]);
-
-  useEffect(() => {
-    if (!cases) return;
-    function onPointer(event: PointerEvent) {
-      const target = event.target;
-      if (!(target instanceof Node) || menuRef.current?.contains(target)) return;
-      setCases(false);
-    }
-    document.addEventListener('pointerdown', onPointer);
-    return () => document.removeEventListener('pointerdown', onPointer);
-  }, [cases]);
-
-  function downloadProfiles() {
-    const blob = new Blob([JSON.stringify(profiles, null, 2)], { type: 'application/json' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = '揆象命主.json';
-    link.click();
-    URL.revokeObjectURL(link.href);
-  }
-
-  async function onImport(file: File) {
-    const text = await file.text();
-    const parsed = JSON.parse(text) as Partial<Profile>[] | { profiles?: Partial<Profile>[] };
-    const list = Array.isArray(parsed) ? parsed : parsed.profiles;
-    if (!Array.isArray(list)) throw new Error('文件里没有命主列表');
-    importProfiles(list as Profile[]);
-  }
-
-  function openGroup(id: string) {
-    const slug = GROUPS.find((group) => group.id === id)?.slug;
-    if (slug) go(`group-${slug}`);
+  function tileOn(id: PageId) {
+    if (id === 'shushu') return SHUSHU_ON.has(page);
+    return page === id;
   }
 
   return (
     <div className="shell">
       <a className="skip" href="#main">跳到正文</a>
       <Backdrop prominent={page === 'desk'} />
-      <header className="glassbar" ref={menuRef}>
-        <div className="edge-pair">
+      <header className="glassbar">
+        <div className="edge-frame">
           <button className={`today-mini ${page === 'almanac' ? 'on' : ''}`} aria-current={page === 'almanac' ? 'page' : undefined} onClick={() => go('almanac')}>
-            <small>今日黄历</small>
-            <b className="serif">{today.lunarText.replace(/^.*年/, '')}</b>
-            <span>宜 {today.yi.slice(0, 2).join(' · ') || '—'}<i className="today-ji"> · 忌 {today.ji.slice(0, 1).join('') || '—'}</i></span>
+            <svg className="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1.5" /><path d="M8 3.5v3M16 3.5v3M4 9.5h16" /></svg>
+            <span className="today-copy">
+              <b>今日黄历</b>
+              <small>每日宜忌 · 十二时辰</small>
+            </span>
           </button>
-          <button className={`lot-edge ${page === 'lots' ? 'on' : ''}`} aria-current={page === 'lots' ? 'page' : undefined} onClick={() => go('lots')}>签</button>
+          <i className="edge-rule" aria-hidden="true" />
+          <button className={`lot-edge sign-edge ${signed ? 'done' : ''}`} type="button" onClick={() => void signDay()}>{signed ? '今日已签' : '签'}</button>
         </div>
-        <nav className="center-nav" aria-label="分组">
-          <div className="groups">
-            {GROUPS.slice(0, 2).map((group) => (
-              <div className="nav-slot" key={group.id}>
-                <button
-                  className={`group-btn ${current?.id === group.id ? 'on' : ''}`}
-                  aria-current={current?.id === group.id ? 'page' : undefined}
-                  aria-expanded={undefined}
-                  onClick={() => openGroup(group.id)}
-                >
-                  {group.label}
-                </button>
-                <div className="flyout" role="group" aria-label={group.label}>
-                  {group.items.map((item) => (
-                    <button key={item.id} type="button" onClick={() => go(item.id)}>
-                      <b>{item.label}</b>
-                      <span>{item.blurb}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-          <button className="brand plaque" onClick={() => go('desk')} aria-label="揆象，回到首页">
-            <LogoLockup mark={40} />
-          </button>
-          <div className="groups groups-end">
-            {GROUPS.slice(2).map((group) => (
-              <div className="nav-slot" key={group.id}>
-                <button
-                  className={`group-btn ${current?.id === group.id ? 'on' : ''}`}
-                  aria-current={current?.id === group.id ? 'page' : undefined}
-                  onClick={() => openGroup(group.id)}
-                >
-                  {group.label}
-                </button>
-                <div className="flyout" role="group" aria-label={group.label}>
-                  {group.items.map((item) => (
-                    <button key={item.id} type="button" onClick={() => go(item.id)}>
-                      <b>{item.label}</b>
-                      <span>{item.blurb}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </nav>
-        <div className="glass-right">
-            <button className={`btn line account-chip ${page === 'account' ? 'on' : ''}`} onClick={() => user ? go('account') : setAuthOpen(true)}>
-              {user ? user.displayName : '登录'}
-            </button>
-            <div className="cases">
-              <button className="btn line" aria-expanded={cases} onClick={() => setCases((value) => !value)}>
-                我的命例{dirty ? ' · 未保存' : ''}
+        <div className="tile-band">
+          <nav className="tile-row" aria-label="左侧">
+            {LEFT_TILES.map((item) => (
+              <button key={item.id} type="button" className={`nav-tile ${tileOn(item.id) ? 'on' : ''}`} aria-current={tileOn(item.id) ? 'page' : undefined} onClick={() => go(item.id)}>
+                {item.label}
+                {item.testing && <i className="test-badge">测试中</i>}
               </button>
-              {cases && (
-                <div className="case-menu" role="menu">
-                  <button className="btn" onClick={() => { saveDraft(); setCases(false); }}>保存</button>
-                  {profiles.map((item) => (
-                    <button key={item.id} className="case-row" onClick={() => { selectProfile(item.id); setCases(false); }}>
-                      <b>{item.name || '未命名'}</b>
-                      <span className="muted">{item.year}-{item.month}-{item.day}</span>
-                    </button>
-                  ))}
-                  <button className="case-row" onClick={() => { downloadProfiles(); setCases(false); }}>导出档案</button>
-                  <button className="case-row" onClick={() => fileRef.current?.click()}>导入档案</button>
-                  <button className="case-row" onClick={() => { setCases(false); dialogRef.current?.showModal(); }}>整理命例</button>
-                </div>
-              )}
-            </div>
-            <button className="btn line case-mobile" onClick={() => dialogRef.current?.showModal()}>命例</button>
+            ))}
+          </nav>
+          <nav className="tile-row" aria-label="右侧">
+            {RIGHT_TILES.map((item) => (
+              <button key={item.id} type="button" className={`nav-tile ${tileOn(item.id) ? 'on' : ''}`} aria-current={tileOn(item.id) ? 'page' : undefined} onClick={() => go(item.id)}>
+                {item.label}
+                {item.testing && <i className="test-badge">测试中</i>}
+              </button>
+            ))}
+          </nav>
+        </div>
+        <div className="brand-wrap">
+          <i className="brand-link" aria-hidden="true" />
+          <button className="brand plaque" type="button" onClick={() => go('desk')} aria-label="揆象，回到首页">
+            <LogoLockup mark={36} />
+            <span className="seal" aria-hidden="true">揆</span>
+          </button>
+          <i className="brand-link" aria-hidden="true" />
+        </div>
+        <div className="glass-right">
+          <button className={`quiet-btn ${page === 'quiet' ? 'on' : ''}`} type="button" onClick={() => go('quiet')}>
+            <svg className="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" /><path d="M12 8v4l2.5 1.5" /></svg>
+            心斋
+          </button>
+          <button className={`icon-btn ${page === 'records' ? 'on' : ''}`} type="button" aria-label="个人档案" onClick={() => go('records')}>
+            <svg className="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3" /><path d="M6 18c1.2-2.4 3.2-3.5 6-3.5S16.8 15.6 18 18" /></svg>
+          </button>
+          <button className={`btn line account-chip ${page === 'account' ? 'on' : ''}`} type="button" onClick={() => go('account')}>
+            {user?.email ? maskEmail(user.email) : user ? '账号' : '登录'}
+          </button>
         </div>
       </header>
       <button className="invite-fab" type="button" onClick={() => go('invite')}>邀</button>
+      {toast && (
+        <p className="checkin-toast" role="status">
+          {toast}
+          <button type="button" onClick={() => setToast('')}>知道了</button>
+        </p>
+      )}
       {authOpen && (
         <div className="modal-back" role="presentation" onClick={() => setAuthOpen(false)}>
           <div role="dialog" aria-label="登录或注册" onClick={(event) => event.stopPropagation()}>
@@ -169,16 +143,10 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
       )}
       <nav className="tabbar" aria-label="分组">
         <button className={page === 'almanac' ? 'on' : ''} aria-current={page === 'almanac' ? 'page' : undefined} onClick={() => go('almanac')}>黄历</button>
-        {GROUPS.map((group) => (
-          <button
-            key={group.id}
-            className={current?.id === group.id ? 'on' : ''}
-            aria-current={current?.id === group.id ? 'page' : undefined}
-            onClick={() => openGroup(group.id)}
-          >
-            {group.label}
-          </button>
-        ))}
+        <button className={page === 'lantern' ? 'on' : ''} onClick={() => go('lantern')}>祈福</button>
+        <button className={page === 'bazi' ? 'on' : ''} onClick={() => go('bazi')}>八字</button>
+        <button className={SHUSHU_ON.has(page) ? 'on' : ''} onClick={() => go('shushu')}>术数</button>
+        <button className={page === 'records' ? 'on' : ''} onClick={() => go('records')}>档案</button>
       </nav>
       <main id="main" className={page === 'desk' ? 'content content-home' : 'content'}>
         <div key={page} className="page-enter">
@@ -204,18 +172,21 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
             {([
               ['palm', '相手'],
               ['offering', '献案'],
+              ['records', '档案'],
               ['account', '账户'],
               ['about', '关于'],
               ['guide', '指南'],
               ['faq', '问答'],
               ['sitemap', '地图'],
               ['contact', '联系'],
-              ['terms', '用户协议'],
-              ['privacy', '隐私说明'],
-              ['method', '算法说明'],
             ] as const).map(([id, label]) => (
               <button key={id} type="button" onClick={() => go(id)}>{label}</button>
             ))}
+          </nav>
+          <nav className="foot-agreements" aria-label="协议">
+            <button type="button" onClick={() => go('terms')}>用户协议</button>
+            <button type="button" onClick={() => go('privacy')}>隐私说明</button>
+            <button type="button" onClick={() => go('method')}>算法说明</button>
           </nav>
           <p>本地推算 · 数据不上传</p>
           <p>内容仅供文化参考，不制造焦虑，也不构成医疗、法律或投资建议。</p>
@@ -234,49 +205,6 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           <p>© {new Date().getFullYear()} 揆象{ICP_NUMBER ? ` · ${ICP_NUMBER}` : ''}</p>
         </footer>
       </main>
-      <dialog className="sheet" ref={dialogRef}>
-        <header>
-          <strong className="serif">命例</strong>
-          <button className="btn ghost" onClick={() => dialogRef.current?.close()}>关闭</button>
-        </header>
-        <div className="body">
-          <p className="note">各页共用同一份命例，可以导出档案带走。</p>
-          <div className="plist">
-            {profiles.map((item) => (
-              <div key={item.id} className="plist-row">
-                <button className="row grow" onClick={() => { selectProfile(item.id); dialogRef.current?.close(); }}>
-                  <span>{item.name} · {item.gender === 'male' ? '男' : '女'}</span>
-                  <span className="muted">{item.year}-{item.month}-{item.day} {item.hour}:{String(item.minute).padStart(2, '0')}</span>
-                </button>
-                <button className="btn ghost" onClick={() => removeProfile(item.id)}>删除</button>
-              </div>
-            ))}
-          </div>
-          <div className="form-grid mt">
-            <label className="field wide">
-              备注
-              <textarea value={draft.note} onChange={(e) => patchDraft({ note: e.target.value })} />
-            </label>
-          </div>
-        </div>
-        <footer>
-          <button className="btn line" onClick={saveAsNew}>另存为新命例</button>
-          <button className="btn ghost" onClick={downloadProfiles}>导出档案</button>
-          <input
-            ref={fileRef}
-            hidden
-            type="file"
-            accept="application/json"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) void onImport(file).catch((err: unknown) => {
-                window.alert(err instanceof Error ? err.message : '导入失败');
-              });
-              e.target.value = '';
-            }}
-          />
-        </footer>
-      </dialog>
     </div>
   );
 }

@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Shell } from './components/Shell.tsx';
 import { DeskPage } from './pages/DeskPage.tsx';
 import { GroupPage } from './pages/GroupPage.tsx';
+import { RecordsPage } from './pages/RecordsPage.tsx';
+import { ShushuPage } from './pages/ShushuPage.tsx';
 import { ContactPage, FaqPage, NotFoundPage, ProsePage, SitemapPage } from './pages/InfoPages.tsx';
 import { readRoute, routePath, type RouteId } from './components/nav-data.ts';
 import { applySeo } from './lib/seo.ts';
@@ -76,6 +78,8 @@ export default function App() {
         <Suspense fallback={<p className="note">正在打开这一页…</p>}>
           {page === 'desk' && <DeskPage go={go} />}
           {page.startsWith('group-') && <GroupPage slug={page.slice('group-'.length) as 'mingli' | 'zhanbu' | 'qianpai' | 'tangwu'} go={go} />}
+          {feature === 'shushu' && <ShushuPage go={go} />}
+          {feature === 'records' && <RecordsPage />}
           {feature === 'bazi' && <BaziPage />}
           {feature === 'ziwei' && <ZiweiPage />}
           {feature === 'qimen' && <QimenPage />}

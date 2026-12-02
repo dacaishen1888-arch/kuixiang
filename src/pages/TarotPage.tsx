@@ -49,7 +49,7 @@ export function TarotPage() {
       <div className="row">
         {SPREADS.map((item) => (
           <button key={item.id} className={`btn ${spread === item.id ? '' : 'line'}`} onClick={() => { setSpread(item.id); setDrawn([]); }}>
-            {item.name}
+            {item.name} · {item.count}张
           </button>
         ))}
         <button className="btn" onClick={() => void draw()}>抽牌</button>

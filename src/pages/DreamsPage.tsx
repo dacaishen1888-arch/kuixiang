@@ -45,20 +45,23 @@ export function DreamsPage() {
     <div className="page stack">
       <p className="note">词条 {DREAMS.length} 条。分类和搜索只是筛选，不会用掉今天的免费次数。要看一条，请点「看这条」。</p>
       <p className="note">以下内容是文化意象和心理备忘，不是医疗诊断，也不能代替咨询。</p>
-      <div className="row">
+      <div className="dream-ask">
         <label className="field grow">
-          关键词
-          <input value={query} placeholder="例如 水 桥" onChange={(event) => { setQuery(event.target.value); setOpened(null); }} />
+          梦里看见什么
+          <textarea value={query} rows={3} placeholder="例如 水 桥" onChange={(event) => { setQuery(event.target.value); setOpened(null); }} />
         </label>
-        <label className="field">
-          分类
-          <select value={category} onChange={(event) => chooseCategory(event.target.value as DreamCategory | '')}>
-            <option value="">全部</option>
-            {DREAM_CATEGORIES.map((item) => <option key={item} value={item}>{item}</option>)}
-          </select>
-        </label>
+        <button className="btn cinnabar" type="button" onClick={() => {
+          const first = rows[0];
+          if (first) openEntry(first);
+        }}>立即解梦</button>
       </div>
-      <p className="note">{freeLeft ? '今日还可免费看 1 条。' : `今日免费已用。下一次 ${PRICE ? formatYuan(PRICE.amountCents) : ''}。`}</p>
+      <p className="note">{freeLeft ? '今日还可免费解梦 1 次。' : `今日免费已用。下一次 ${PRICE ? formatYuan(PRICE.amountCents) : ''}。`}</p>
+      <div className="dream-cats">
+        {DREAM_CATEGORIES.map((item) => (
+          <button key={item} type="button" className={category === item ? 'on' : ''} onClick={() => chooseCategory(category === item ? '' : item)}>{item}</button>
+        ))}
+      </div>
+      <h2 className="serif">热门梦境</h2>
       <div className="row">
         {DREAMS.slice(0, 12).map((item) => (
           <button key={`${item.category}-${item.word}`} className="btn line" type="button" onClick={() => openEntry(item)}>{item.word}</button>

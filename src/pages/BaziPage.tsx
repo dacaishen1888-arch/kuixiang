@@ -80,6 +80,11 @@ export function BaziPage() {
   return (
     <div className="workbench">
       <aside className="panel no-print">
+        <div className="stack">
+          <h2 className="serif">填写信息</h2>
+          <p>{draft.name || '未命名'} · {draft.gender === 'male' ? '男' : '女'} · {draft.year}-{draft.month}-{draft.day}</p>
+          <p className="note">{draft.cityId ? '出生地已选，可在个人档案里改。' : '出生地未选。'}</p>
+        </div>
         <BirthForm value={draft} onChange={patchDraft} />
       </aside>
       <div className="stack chart-shell" id="result">

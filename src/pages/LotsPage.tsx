@@ -15,6 +15,7 @@ export function LotsPage() {
   const [number, setNumber] = useState('1');
   const [freeLeft, setFreeLeft] = useState(() => allowanceFree('lot', Date.now()));
   const [note, setNote] = useState('');
+  const [question, setQuestion] = useState('');
 
   function shake() {
     if (!consumeAllowance('lot', Date.now())) {
@@ -37,13 +38,20 @@ export function LotsPage() {
   }
 
   return (
-    <div className="lot-layout">
+    <div className="lot-layout lot-stage">
+      <p className="lot-watermark" aria-hidden="true">签</p>
+      <p className="lot-vert">灵心诚则签有所指。所问只留在这一页。</p>
       <section className={`panel stack ${shaking ? 'is-shake' : ''}`}>
+        <p className="lot-pill">{freeLeft ? '每日免费摇签 1/1' : '今日免费已用'} · 解签 {PRICE ? formatYuan(PRICE.amountCents) : ''}</p>
         <h2 className="serif">求签</h2>
+        <label className="field">心中所问
+          <input value={question} maxLength={80} placeholder="请输入您心中所问之事" onChange={(event) => setQuestion(event.target.value)} />
+        </label>
+        <div className="lot-tube" aria-hidden="true"><b>签</b><small>有求必应</small></div>
         <p className="note">共 {LOTS.length} 支签。摇签每天免费一次，要点下面的按钮才会用掉。按号查阅不占次数。</p>
         <p className="note">{freeLeft ? '今日还可免费摇 1 支。' : `今日免费已用。下一支 ${PRICE ? formatYuan(PRICE.amountCents) : ''}。`}</p>
         {note && <p className="callout">{note}</p>}
-        <button className={`btn ${shaking ? 'shake' : ''}`} onClick={shake} disabled={shaking}>{shaking ? '摇动中' : freeLeft ? '确认摇今日这一支' : '再摇需要下单'}</button>
+        <button className={`btn gold ${shaking ? 'shake' : ''}`} onClick={shake} disabled={shaking}>{shaking ? '摇动中' : '开始摇签'}</button>
         {!freeLeft && <button className="btn line" type="button" onClick={() => void accountRequest('/api/recharge/orders', { method: 'POST', body: JSON.stringify({ productId: 'lot-extra' }) }).then((result) => setNote(result.ok ? '再求一签的订单已记下，待支付。不会因此多摇一支。' : result.message))}>记下再求订单</button>}
         <label className="field">
           签号

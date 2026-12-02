@@ -42,7 +42,7 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
         <p className="eyebrow">历法 · 星盘 · 笔画</p>
         <h2 className="hero-title serif">揆象</h2>
         <p className="hero-sub">把出生时间排成可以核对的盘。</p>
-        <p className="hero-dots">命理 · 占卜 · 签牌 · 堂务</p>
+        <p className="hero-dots">祈福 · 灵签 · 八字 · 术数</p>
         <div className="gate-cards">
           <article>
             <b className="serif">推算留在这一页</b>

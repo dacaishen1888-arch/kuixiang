@@ -4,6 +4,15 @@ import { formatYuan, PRODUCTS } from '../lib/account-model.ts';
 
 const LAMPS = PRODUCTS.filter((item) => item.id.startsWith('lamp-'));
 const RELATIONS = ['自己', '父母', '伴侣', '子女', '友人', '其他'];
+const THEMES = [
+  ['平安', '愿人平安'],
+  ['长寿', '愿身安康'],
+  ['智慧', '愿心清明'],
+  ['姻缘', '愿缘相守'],
+  ['财运', '愿用度有余'],
+  ['家宅', '愿宅院安宁'],
+  ['事业', '愿所做有成'],
+] as const;
 
 type Draft = { id: string; text: string; status: string };
 
@@ -14,12 +23,13 @@ export function LanternPage() {
   const [donor, setDonor] = useState('');
   const [anonymous, setAnonymous] = useState(false);
   const [wish, setWish] = useState('');
+  const [theme, setTheme] = useState<(typeof THEMES)[number][0]>('平安');
   const [records, setRecords] = useState<Draft[]>([]);
   const [note, setNote] = useState('');
   const chosen = LAMPS.find((item) => item.id === lamp) ?? LAMPS[0];
 
   async function submit() {
-    const meta = `${anonymous ? '匿名' : donor || '未留名'}为${relation}${beneficiary || '亲人'} · ${wish}`.slice(0, 80);
+    const meta = `${anonymous ? '匿名' : donor || '未留名'}为${relation}${beneficiary || '亲人'}祈${theme} · ${wish}`.slice(0, 80);
     const result = await accountRequest<{ order: { id: string; status: string } }>('/api/recharge/orders', {
       method: 'POST',
       body: JSON.stringify({ productId: lamp, meta }),
@@ -36,11 +46,20 @@ export function LanternPage() {
   return (
     <div className="offering-layout">
       <form className="panel stack" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
+        <h2 className="serif">为家人祈福</h2>
         <p className="note">为某人点一盏灯。这不是法事，也不寄出物品。未支付的单会过期。</p>
-        <label className="field">为谁
+        <label className="field">给谁祈福
           <input value={beneficiary} maxLength={16} onChange={(event) => setBeneficiary(event.target.value)} />
         </label>
-        <label className="field">关系
+        <div className="lamp-themes">
+          {THEMES.map(([name, line]) => (
+            <button key={name} type="button" className={theme === name ? 'on' : ''} onClick={() => setTheme(name)}>
+              <b className="serif">{name}</b>
+              <small>{line}</small>
+            </button>
+          ))}
+        </div>
+        <label className="field">与您的关系
           <select value={relation} onChange={(event) => setRelation(event.target.value)}>
             {RELATIONS.map((item) => <option key={item}>{item}</option>)}
           </select>

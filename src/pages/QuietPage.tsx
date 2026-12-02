@@ -131,6 +131,15 @@ export function QuietPage({ go }: { go: (id: RouteId) => void }) {
 
   return (
     <div className="zen">
+      <header className="zen-intro">
+        <h2 className="serif">给自己的心，做一次大扫除</h2>
+        <p className="note">《庄子·人间世》有「心斋」之说。这里只借这个名字，做一段呼吸，不做法事。</p>
+        <button className="btn line" type="button" onClick={() => go('desk')}>返回首页</button>
+      </header>
+      <aside className="panel">
+        <h2 className="serif">什么是心斋</h2>
+        <p>把耳朵里的事放下，跟着自己的呼吸坐一会儿。圆圈只提醒节奏，跟不上就按自己的来。</p>
+      </aside>
       <button className="btn line zen-back" type="button" onClick={() => go('desk')}>返回首页</button>
       <div className={`zen-stage ${ring}`} aria-hidden="true">
         <i /><i /><i />
