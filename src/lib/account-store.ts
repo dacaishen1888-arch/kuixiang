@@ -92,6 +92,7 @@ export type CouponRow = {
   userId: string;
   name: string;
   offCents: number;
+  expiresAt?: number | null;
   status: 'open' | 'held' | 'used';
   orderId: string | null;
 };
@@ -120,7 +121,7 @@ export interface AccountStore {
   settleOrder(input: { orderId: string; providerRef: string; ledgerId: string; now: number }): Promise<'settled' | 'missing' | 'not_pending'>;
   rateLimit(key: string, limit: number, windowMs: number, now: number): Promise<boolean>;
   postLedger(entry: LedgerRow, minBalance: number | null): Promise<boolean>;
-  ensureCoupon(userId: string, name: string, offCents: number): Promise<void>;
+  ensureCoupon(userId: string, name: string, offCents: number, expiresAt?: number): Promise<void>;
   listCoupons(userId: string): Promise<CouponRow[]>;
   holdCoupon(userId: string, couponId: string, orderId: string): Promise<boolean>;
   releaseOrderCoupon(orderId: string): Promise<void>;
@@ -352,10 +353,10 @@ export function createMemoryStore(): AccountStore {
       ledger.push(entry);
       return true;
     },
-    async ensureCoupon(userId, name, offCents) {
+    async ensureCoupon(userId, name, offCents, expiresAt) {
       if ([...coupons.values()].some((item) => item.userId === userId && item.name === name)) return;
       const id = crypto.randomUUID();
-      coupons.set(id, { id, userId, name, offCents, status: 'open', orderId: null });
+      coupons.set(id, { id, userId, name, offCents, status: 'open', orderId: null, expiresAt: expiresAt ?? null });
     },
     async listCoupons(userId) {
       return [...coupons.values()].filter((item) => item.userId === userId).map((item) => ({ ...item }));

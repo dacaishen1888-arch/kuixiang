@@ -5,6 +5,7 @@ import { useProfiles } from '../state.tsx';
 import { Backdrop } from './Backdrop.tsx';
 import { LogoLockup } from './Logo.tsx';
 import { useAccount } from '../account.tsx';
+import { AccountPage } from '../pages/MemberPages.tsx';
 import { ICP_NUMBER } from '../lib/site.ts';
 import { GROUPS, PAGE_TITLE, activeGroup, isGroupRoute, type RouteId } from './nav-data.ts';
 
@@ -18,6 +19,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
   const menuRef = useRef<HTMLElement>(null);
   const [cases, setCases] = useState(false);
   const [sound, setSound] = useState(() => localStorage.getItem('kuixiang-sound') === 'on');
+  const [authOpen, setAuthOpen] = useState(false);
   const today = useMemo(() => {
     const now = new Date();
     return dayPage(now.getFullYear(), now.getMonth() + 1, now.getDate());
@@ -132,7 +134,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           </div>
         </nav>
         <div className="glass-right">
-            <button className={`btn line account-chip ${page === 'account' ? 'on' : ''}`} onClick={() => go('account')}>
+            <button className={`btn line account-chip ${page === 'account' ? 'on' : ''}`} onClick={() => user ? go('account') : setAuthOpen(true)}>
               {user ? user.displayName : '登录'}
             </button>
             <div className="cases">
@@ -158,6 +160,13 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
         </div>
       </header>
       <button className="invite-fab" type="button" onClick={() => go('invite')}>邀</button>
+      {authOpen && (
+        <div className="modal-back" role="presentation" onClick={() => setAuthOpen(false)}>
+          <div role="dialog" aria-label="登录或注册" onClick={(event) => event.stopPropagation()}>
+            <AccountPage go={go} dialog onClose={() => setAuthOpen(false)} />
+          </div>
+        </div>
+      )}
       <nav className="tabbar" aria-label="分组">
         <button className={page === 'almanac' ? 'on' : ''} aria-current={page === 'almanac' ? 'page' : undefined} onClick={() => go('almanac')}>黄历</button>
         {GROUPS.map((group) => (

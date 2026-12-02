@@ -85,7 +85,7 @@ describe('账户接口', () => {
     expect(created.status).toBe(201);
     const cookie = sessionOf(created);
     const body = await read<{ user: { balance: number; email: string; hasPassword: boolean } }>(created);
-    expect(body.user.balance).toBe(20);
+    expect(body.user.balance).toBe(1000);
     expect(body.user.hasPassword).toBe(true);
     expect(body.user.email).toBe('ming@kuixiang.test');
     const session = await handleAccountRequest(new Request('https://kuixiang.test/api/auth/session', {
@@ -117,17 +117,17 @@ describe('账户接口', () => {
     expect(guest.status).toBe(201);
     const guestBody = await read<{ user: { balance: number }; invite: string }>(guest);
     expect(guestBody.invite).toBe('ok');
-    expect(guestBody.user.balance).toBe(50);
+    expect(guestBody.user.balance).toBe(1030);
     const hostSession = await handleAccountRequest(new Request('https://kuixiang.test/api/auth/session', {
       headers: { cookie: `kx_session=${hostCookie}` },
     }), env);
-    expect((await read<{ user: { balance: number } }>(hostSession)).user.balance).toBe(35);
+    expect((await read<{ user: { balance: number } }>(hostSession)).user.balance).toBe(1015);
     const bad = await handleAccountRequest(post('/api/auth/register', {
       email: 'bad@kuixiang.test', password: 'correct-horse', displayName: '王五', invite: 'NOPE9999',
     }, { ip: '203.0.113.12' }), env);
     const badBody = await read<{ invite: string; user: { balance: number } }>(bad);
     expect(badBody.invite).toBe('rejected');
-    expect(badBody.user.balance).toBe(20);
+    expect(badBody.user.balance).toBe(1000);
   });
 
   it('献案不够筹就不落字，够了才上榜并可以点赞', async () => {
@@ -136,6 +136,8 @@ describe('账户接口', () => {
       email: 'desk@kuixiang.test', password: 'correct-horse', displayName: '张三丰', invite: 'MISSING1',
     }, { ip: '203.0.113.20' }), env);
     const cookie = sessionOf(created);
+    const poor = await env.store.findUserByEmail('desk@kuixiang.test');
+    await env.store.postLedger({ id: 'drain-signup', userId: poor!.id, delta: -1000, reason: 'offering', ref: 'test', createdAt: 1 }, null);
     const blocked = await handleAccountRequest(post('/api/offerings', {
       title: '一路平安', body: '出门先看黄历，不另求符。', spend: 36,
     }, { cookie, ip: '203.0.113.20' }), env);
@@ -157,7 +159,7 @@ describe('账户接口', () => {
       title: '一路平安', body: '出门先看黄历，不另求符。', spend: 8,
     }, { cookie, ip: '203.0.113.20' }), env);
     expect(wrote.status).toBe(201);
-    expect((await read<{ user: { balance: number } }>(wrote)).user.balance).toBe(42);
+    expect((await read<{ user: { balance: number } }>(wrote)).user.balance).toBe(22);
     const board = await handleAccountRequest(new Request('https://kuixiang.test/api/leaderboard'), env);
     const rows = (await read<{ offerings: { id: string; name: string; title: string; spend: number }[] }>(board)).offerings;
     expect(rows[0]?.name).toBe('张*丰');
@@ -180,7 +182,7 @@ describe('账户接口', () => {
     const orderBody = await read<{ order: { id: string; status: string }; checkout: { mode: string }; user: { balance: number }; message: string }>(orderRes);
     expect(orderBody.order.status).toBe('pending');
     expect(orderBody.checkout.mode).toBe('unconfigured');
-    expect(orderBody.user.balance).toBe(20);
+    expect(orderBody.user.balance).toBe(1000);
     expect(orderBody.message).toContain('待支付');
     const raw = JSON.stringify({ orderId: orderBody.order.id, providerRef: 'pay_1', points: 999999 });
     const unsigned = await handleAccountRequest(new Request('https://kuixiang.test/api/recharge/webhook', {
@@ -189,7 +191,7 @@ describe('账户接口', () => {
       body: raw,
     }), env);
     expect(unsigned.status).toBe(501);
-    expect((await env.store.balanceOf((await env.store.findUserByEmail('pay@kuixiang.test'))!.id))).toBe(20);
+    expect((await env.store.balanceOf((await env.store.findUserByEmail('pay@kuixiang.test'))!.id))).toBe(1000);
 
     const secretEnv = { ...env, paymentSecret: 'webhook-secret' };
     const signature = await signWebhook('webhook-secret', raw);
@@ -200,7 +202,7 @@ describe('账户接口', () => {
     }), secretEnv);
     expect(await read<{ credited: boolean; settled: boolean }>(paid)).toEqual({ status: 'paid', credited: false, settled: true });
     const user = (await env.store.findUserByEmail('pay@kuixiang.test'))!;
-    expect(await env.store.balanceOf(user.id)).toBe(20);
+    expect(await env.store.balanceOf(user.id)).toBe(1000);
     expect(await env.store.entitlement(user.id, 'tarot')).toBe(1);
     const again = await handleAccountRequest(new Request('https://kuixiang.test/api/recharge/webhook', {
       method: 'POST',
@@ -208,19 +210,19 @@ describe('账户接口', () => {
       body: raw,
     }), secretEnv);
     expect((await read<{ credited: boolean }>(again)).credited).toBe(false);
-    expect(await env.store.balanceOf(user.id)).toBe(20);
+    expect(await env.store.balanceOf(user.id)).toBe(1000);
     expect(await env.store.entitlement(user.id, 'tarot')).toBe(1);
     const pack = await handleAccountRequest(post('/api/recharge/orders', { productId: 'pack-note', provider: 'alipay' }, { cookie, ip: '203.0.113.31' }), secretEnv);
     expect(pack.status).toBe(201);
     const packBody = await read<{ order: { id: string; status: string }; checkout: { mode: string }; user: { balance: number } }>(pack);
     expect(packBody.order.status).toBe('pending');
     expect(packBody.checkout.mode).toBe('unconfigured');
-    expect(packBody.user.balance).toBe(20);
+    expect(packBody.user.balance).toBe(1000);
     const cashier = await handleAccountRequest(post('/api/recharge/cashier', {
       orderId: packBody.order.id, provider: 'wechat',
     }, { cookie, ip: '203.0.113.31' }), secretEnv);
     expect(cashier.status).toBe(501);
-    expect(await env.store.balanceOf(user.id)).toBe(20);
+    expect(await env.store.balanceOf(user.id)).toBe(1000);
     const packRaw = JSON.stringify({ orderId: packBody.order.id, providerRef: 'pay_pack', points: 1 });
     const packSig = await signWebhook('webhook-secret', packRaw);
     const packPaid = await handleAccountRequest(new Request('https://kuixiang.test/api/recharge/webhook', {
@@ -229,14 +231,14 @@ describe('账户接口', () => {
       body: packRaw,
     }), secretEnv);
     expect((await read<{ credited: boolean }>(packPaid)).credited).toBe(true);
-    expect(await env.store.balanceOf(user.id)).toBe(620);
+    expect(await env.store.balanceOf(user.id)).toBe(1600);
     const packAgain = await handleAccountRequest(new Request('https://kuixiang.test/api/recharge/webhook', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-kuixiang-signature': packSig },
       body: packRaw,
     }), secretEnv);
     expect((await read<{ credited: boolean }>(packAgain)).credited).toBe(false);
-    expect(await env.store.balanceOf(user.id)).toBe(620);
+    expect(await env.store.balanceOf(user.id)).toBe(1600);
     const lateOrder = await handleAccountRequest(post('/api/recharge/orders', { productId: 'pack-letter' }, { cookie, ip: '203.0.113.32' }), secretEnv);
     const lateBody = await read<{ order: { id: string } }>(lateOrder);
     await env.store.expireOrders(env.now() + 31 * 60 * 1000);
@@ -249,7 +251,7 @@ describe('账户接口', () => {
       body: lateRaw,
     }), secretEnv);
     expect((await read<{ settled: boolean }>(latePaid)).settled).toBe(false);
-    expect(await env.store.balanceOf(user.id)).toBe(620);
+    expect(await env.store.balanceOf(user.id)).toBe(1600);
   });
 
   it('跨站、错误格式和未知路径都被拒绝', async () => {
@@ -287,7 +289,7 @@ describe('账户接口', () => {
     }, { ip: '203.0.113.41' }), env);
     const body = await read<{ user: { hasPassword: boolean; balance: number } }>(verified);
     expect(body.user.hasPassword).toBe(false);
-    expect(body.user.balance).toBe(20);
+    expect(body.user.balance).toBe(1000);
     const cookie = sessionOf(verified);
     const passwordLogin = await handleAccountRequest(post('/api/auth/login', {
       login: 'otp@kuixiang.test', password: 'correct-horse',
@@ -302,6 +304,6 @@ describe('账户接口', () => {
     expect(await read<{ ready: boolean }>(report)).toEqual({ ready: false, message: expect.any(String) });
     const home = await handleAccountRequest(new Request('https://kuixiang.test/api/account', { headers: { cookie: `kx_session=${cookie}` } }), env);
     const coupons = (await read<{ coupons: { name: string }[] }>(home)).coupons;
-    expect(coupons.filter((item) => item.name === '新户券')).toHaveLength(1);
+    expect(coupons.filter((item) => item.name.startsWith('新户八折'))).toHaveLength(3);
   });
 });

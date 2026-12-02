@@ -6,14 +6,17 @@ export const INVITE_USES = 5;
 export const MAX_INVITES_PER_USER = 3;
 /** 好友实付金额的一成，换成象筹。券和象筹抵扣的部分不算。 */
 export const INVITE_SPEND_SHARE = 0.1;
-export const SIGNUP_GIFT = 20;
-export const CHECKIN_CREDITS = 10;
+export const SIGNUP_GIFT = 1000;
+export const CHECKIN_CREDITS = 100;
 /** 100 象筹 = 1 元。象筹只能抵扣，不能提现或转让。 */
 export const CREDITS_PER_YUAN = 100;
 export const MAX_CREDIT_RATIO = 0.6;
 export const ORDER_TTL_MS = 30 * 60 * 1000;
-export const WELCOME_COUPON_NAME = '新户券';
-export const WELCOME_COUPON_OFF = 200;
+export const WELCOME_COUPON_NAME = '新户八折';
+/** 负数表示折扣百分比，-20 即八折。 */
+export const WELCOME_COUPON_OFF = -20;
+export const WELCOME_COUPON_COUNT = 3;
+export const WELCOME_COUPON_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const OFFERING_SPENDS = [8, 18, 36, 88] as const;
 export type OfferingSpend = (typeof OFFERING_SPENDS)[number];
 
@@ -66,8 +69,10 @@ export type Quote = {
 /** 券和象筹二选一。象筹最多抵订单的六成，且按整元抵。 */
 export function quoteOrder(input: { amountCents: number; credits: number; useCredits: boolean; couponOffCents: number }): Quote {
   const amount = Math.max(0, Math.floor(input.amountCents));
-  if (input.couponOffCents > 0) {
-    const off = Math.min(amount, Math.floor(input.couponOffCents));
+  if (input.couponOffCents !== 0) {
+    const off = input.couponOffCents < 0
+      ? Math.min(amount, Math.floor(amount * Math.min(90, -input.couponOffCents) / 100))
+      : Math.min(amount, Math.floor(input.couponOffCents));
     return { cashCents: amount - off, creditUsed: 0, couponOffCents: off };
   }
   if (!input.useCredits || input.credits < CREDITS_PER_YUAN) {

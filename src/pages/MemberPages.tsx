@@ -53,7 +53,7 @@ function useInviteParam(): string {
   return code;
 }
 
-export function AccountPage({ go }: { go: (id: RouteId) => void }) {
+export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId) => void; dialog?: boolean; onClose?: () => void }) {
   const { phase, user, message, refresh } = useAccount();
   const invite = useInviteParam();
   const [mode, setMode] = useState<'login' | 'register' | 'otp'>(invite ? 'register' : 'login');
@@ -68,10 +68,15 @@ export function AccountPage({ go }: { go: (id: RouteId) => void }) {
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [waitOpen, setWaitOpen] = useState(false);
   const blocked = phase === 'unconfigured' || phase === 'loading';
 
-  async function submit(event: FormEvent) {
+  async function submit(event: FormEvent, force = false) {
     event.preventDefault();
+    if ((mode === 'register' || mode === 'otp') && !inviteCode.trim() && !force) {
+      setWaitOpen(true);
+      return;
+    }
     setError('');
     setNote('');
     setBusy(true);
@@ -100,6 +105,7 @@ export function AccountPage({ go }: { go: (id: RouteId) => void }) {
       setNote('账户已建好。引介码没有兑上，象筹没有增加。');
     }
     await refresh();
+    onClose?.();
   }
 
   async function logout() {
@@ -108,7 +114,8 @@ export function AccountPage({ go }: { go: (id: RouteId) => void }) {
   }
 
   return (
-    <div className="member">
+    <div className={dialog ? 'member auth-dialog' : 'member'}>
+      {dialog && <button className="btn ghost" type="button" onClick={onClose}>关闭</button>}
       <p className="lede">排盘仍在这台浏览器里完成。账户只保存登录名、象筹流水和献词，不接收出生时间。</p>
       {phase === 'unconfigured' && <Callout>{message || '账户服务还没有接通。排盘不受影响。'}</Callout>}
       {user ? (
@@ -153,7 +160,7 @@ export function AccountPage({ go }: { go: (id: RouteId) => void }) {
           ) : (
             <>
               <label className="field">怎么称呼
-                <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} autoComplete="nickname" maxLength={16} />
+                <input value={displayName} onChange={(event) => setDisplayName(event.target.value.slice(0, 5))} autoComplete="nickname" maxLength={5} placeholder="最多五个字，可不填" />
               </label>
               <label className="field">邮箱
                 <input value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" inputMode="email" />
@@ -203,8 +210,18 @@ export function AccountPage({ go }: { go: (id: RouteId) => void }) {
           <button className="btn" type="submit" disabled={blocked || busy || (mode !== 'otp' && password.length < 8) || (mode === 'otp' && code.length < 6)}>
             {phase === 'unconfigured' ? '服务未接通' : busy ? '正在提交' : mode === 'login' ? '登录' : mode === 'otp' ? '用验证码进入' : '注册'}
           </button>
-          <p className="note">密码注册至少 8 位，并送 20 象筹和一张新户券。验证码账户不必设密码。验证码不会显示在页面上。</p>
+          <p className="note">密码至少 8 位。新账户送 1000 灵力值，和 3 张七天内有效的八折券。100 灵力值抵 1 元，最多抵一单的六成，不能和券一起用。验证码不会显示在页面上。</p>
         </form>
+      )}
+      {waitOpen && (
+        <div className="panel" role="alertdialog" aria-label="等一下">
+          <h2 className="serif">等一下</h2>
+          <p>没有邀请码也可以继续。新人仍领 1000 灵力值和 3 张八折券。</p>
+          <div className="actions">
+            <button className="btn" type="button" onClick={(event) => void submit(event, true)}>继续，领取新人福报</button>
+            <button className="btn line" type="button" onClick={() => setWaitOpen(false)}>回去填邀请码</button>
+          </div>
+        </div>
       )}
     </div>
   );

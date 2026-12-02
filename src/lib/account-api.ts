@@ -8,8 +8,10 @@ import {
   ORDER_TTL_MS,
   PRODUCTS,
   SIGNUP_GIFT,
+  WELCOME_COUPON_COUNT,
   WELCOME_COUPON_NAME,
   WELCOME_COUPON_OFF,
+  WELCOME_COUPON_TTL_MS,
   canSettlePayment,
   cleanPassword,
   cleanText,
@@ -305,7 +307,7 @@ async function register(request: Request, deps: AccountDeps): Promise<Response> 
   if (!email && !phone) return fail('invalid', '请填写邮箱或手机号。', 400);
   const password = cleanPassword(body.value.password);
   if (!password) return fail('invalid', '密码需要 8 到 72 位。', 400);
-  const displayName = cleanText(body.value.displayName, 16);
+  const displayName = cleanText(body.value.displayName, 5);
   if (!displayName) return fail('invalid', '怎么称呼请写 1 到 16 个字。', 400);
   const invite = typeof body.value.invite === 'string' ? body.value.invite.trim().toUpperCase() : '';
   if (invite && !/^[A-Z0-9]{8}$/.test(invite)) return fail('invalid', '引介码是 8 位。', 400);
@@ -641,7 +643,9 @@ async function grantStarter(deps: AccountDeps, userId: string) {
     ref: 'signup',
     createdAt: deps.now(),
   }, null);
-  await deps.store.ensureCoupon(userId, WELCOME_COUPON_NAME, WELCOME_COUPON_OFF);
+  for (let index = 1; index <= WELCOME_COUPON_COUNT; index += 1) {
+    await deps.store.ensureCoupon(userId, `${WELCOME_COUPON_NAME}·${index}`, WELCOME_COUPON_OFF, deps.now() + WELCOME_COUPON_TTL_MS);
+  }
 }
 
 async function requestOtp(request: Request, deps: AccountDeps): Promise<Response> {
@@ -672,7 +676,7 @@ async function verifyOtp(request: Request, deps: AccountDeps): Promise<Response>
   let user = await deps.store.findUserByEmail(email);
   let created = false;
   if (!user) {
-    const displayName = cleanText(body.value.displayName, 16) ?? '新读者';
+    const displayName = cleanText(body.value.displayName, 5) ?? '新读者';
     user = {
       id: crypto.randomUUID(),
       email,
@@ -722,7 +726,7 @@ async function updateProfile(request: Request, deps: AccountDeps): Promise<Respo
   if (!auth.ok) return auth.response;
   const body = await readJson(request);
   if (!body.ok) return body.response;
-  const displayName = cleanText(body.value.displayName, 16);
+  const displayName = cleanText(body.value.displayName, 5);
   if (!displayName) return fail('invalid', '怎么称呼请写 1 到 16 个字。', 400);
   await deps.store.updateUser(auth.user.id, { displayName });
   auth.user.displayName = displayName;
@@ -807,7 +811,7 @@ async function verifySms(request: Request, deps: AccountDeps): Promise<Response>
       email: null,
       phone,
       passwordHash: '',
-      displayName: cleanText(body.value.displayName, 16) ?? '新读者',
+      displayName: cleanText(body.value.displayName, 5) ?? '新读者',
       createdAt: deps.now(),
       invitedBy: null,
     };
