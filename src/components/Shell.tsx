@@ -308,7 +308,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
         {page === 'desk' ? children : (
           <div className="frame">
             <header className="page-hero">
-              <SceneSlot id={page.startsWith('group-') ? 'shushu' : page === 'unknown' ? 'desk' : page} />
+              <SceneSlot id={page === 'unknown' ? 'miss' : page} />
               <div className="hero-copy">
               {!page.startsWith('group-') && page !== 'unknown' && (
                 <div className="mast-mark" aria-hidden="true"><NavGlyph id={page} /></div>

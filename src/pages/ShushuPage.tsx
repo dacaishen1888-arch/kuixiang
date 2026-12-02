@@ -15,7 +15,9 @@ export function ShushuPage({ go }: { go: (id: PageId) => void }) {
             <NavGlyph id={item.id} size={64} />
             <strong className="serif">{item.label}</strong>
             <span>{item.blurb}</span>
+            <span className="ask-label">适合问什么</span>
             <em>{item.answers}</em>
+            <span className="enter-arrow" aria-hidden="true">进入 →</span>
           </button>
         ))}
       </div>

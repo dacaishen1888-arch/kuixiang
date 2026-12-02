@@ -20,8 +20,8 @@ export function Compass({ mountain, onChange }: { mountain: string; onChange: (n
   const c = size / 2;
   const selected = MOUNTAINS.find((item) => item.name === mountain) ?? MOUNTAINS[0];
   const facing = MOUNTAINS[(MOUNTAINS.indexOf(selected) + 12) % 24];
-  const [nx, ny] = point(c, c, 150, facing.bearing);
-  const [sx, sy] = point(c, c, 78, selected.bearing);
+  const [nx, ny] = point(c, c, 148, facing.bearing);
+  const [sx, sy] = point(c, c, 148, selected.bearing);
 
   return (
     <div className="compass-wrap">
@@ -58,13 +58,12 @@ export function Compass({ mountain, onChange }: { mountain: string; onChange: (n
           const [x, y] = point(c, c, 132, index * 45);
           return <text key={name} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fill="#9a8f82" fontSize="13">{name}</text>;
         })}
-        <line x1={c} y1={c} x2={nx} y2={ny} stroke="#c4492c" strokeWidth="2" />
-        <line x1={c} y1={c} x2={sx} y2={sy} stroke="#e6d3a8" strokeWidth="2" />
+        <line className="sit-axis" x1={sx} y1={sy} x2={nx} y2={ny} stroke="#c4492c" strokeWidth="2.6" />
         <circle cx={c} cy={c} r="46" fill="#1a1612" stroke="#c4a46a" />
         <text x={c} y={c - 8} textAnchor="middle" fill="#f4efe6" fontSize="14" fontFamily="KX Serif, serif">坐{selected.name}</text>
         <text x={c} y={c + 14} textAnchor="middle" fill="#d4654a" fontSize="14" fontFamily="KX Serif, serif">向{facing.name}</text>
       </svg>
-      <p className="note">点外圈山名。红针为向，浅针为坐。每山 15°。</p>
+      <p className="note">点外圈二十四山。红线标出坐向，每山 15°。</p>
     </div>
   );
 }

@@ -126,8 +126,17 @@ function Glyph({ id, stroke, fill }: { id: string; stroke: string; fill: string 
       </>
     );
   }
-  if (id === 'palm') {
-    return <path d="M24 40V24a3 3 0 0 1 6 0v10M30 34V20a3 3 0 0 1 6 0v14M36 34v-8a3 3 0 0 1 6 0v12c0 8-6 14-14 14s-12-4-12-10v-8a3 3 0 0 1 6 0v6" fill={fill} {...pen} />;
+  if (id === 'palm' || id === 'palm-left' || id === 'palm-right') {
+    const flip = id === 'palm-right';
+    const badge = id === 'palm-left' ? '先天' : id === 'palm-right' ? '后天' : '';
+    return (
+      <>
+        <g transform={flip ? 'translate(64 0) scale(-1 1)' : undefined}>
+          <path d="M24 40V24a3 3 0 0 1 6 0v10M30 34V20a3 3 0 0 1 6 0v14M36 34v-8a3 3 0 0 1 6 0v12c0 8-6 14-14 14s-12-4-12-10v-8a3 3 0 0 1 6 0v6" fill={fill} {...pen} />
+        </g>
+        {badge && <text x="32" y="60" textAnchor="middle" fill="#e7c98a" fontSize="8">{badge}</text>}
+      </>
+    );
   }
   if (id === 'face') {
     return (

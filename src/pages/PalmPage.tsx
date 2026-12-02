@@ -89,7 +89,7 @@ export function PalmPage() {
               <legend>看哪只手</legend>
               {(['左', '右'] as const).map((item) => (
                 <button key={item} type="button" className={hand === item ? 'on' : ''} onClick={() => setHand(item)}>
-                  <Mark id="palm" size={64} />
+                  <Mark id={item === '左' ? 'palm-left' : 'palm-right'} size={64} />
                   <b className="serif">{item}手</b>
                   <small>{item === '左' ? '先天' : '后天'}</small>
                 </button>

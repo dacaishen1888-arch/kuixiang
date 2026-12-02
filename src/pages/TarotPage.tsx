@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { allowanceFree, consumeAllowance } from '../lib/allowance.ts';
 import { accountRequest } from '../lib/account-client.ts';
@@ -29,6 +29,17 @@ export function TarotPage() {
   const [keys, setKeys] = useState(0);
   const [saved, setSaved] = useState<string[]>([]);
   const current = SPREADS.find((item) => item.id === spread) ?? SPREADS[1];
+  const slotRef = useRef<HTMLElement>(null);
+  const [flash, setFlash] = useState(false);
+
+  function pickSpread(id: (typeof SPREADS)[number]['id']) {
+    setSpread(id);
+    setDrawn([]);
+    setFlash(true);
+    window.setTimeout(() => setFlash(false), 1200);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    slotRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
 
   useEffect(() => {
     void accountRequest<{ passes?: { tarot?: number } }>('/api/account').then((result) => {
@@ -102,22 +113,7 @@ export function TarotPage() {
     <div className="tarot-sheet">
       <section className="panel stack">
         <div className="section-title">
-          <h2 className="serif">选择牌阵</h2>
-          <span className="note">解惑之钥 {keys} 枚 · 牌组 {DECK.length} 张</span>
-        </div>
-        <div className="spread-pick" role="tablist" aria-label="牌阵">
-          {SPREADS.map((item) => (
-            <button key={item.id} type="button" className={spread === item.id ? 'on' : ''} onClick={() => { setSpread(item.id); setDrawn([]); }}>
-              <SpreadMark id={item.id} />
-              <b>{item.name}</b>
-              <small>{item.count} 张</small>
-            </button>
-          ))}
-        </div>
-      </section>
-      <section className="panel stack">
-        <div className="section-title">
-          <h2 className="serif">要问的事</h2>
+          <h2 className="serif">1 要问的事</h2>
           <span className="note">{question.length}/300</span>
         </div>
         <label className="field">问题
@@ -137,15 +133,24 @@ export function TarotPage() {
             </article>
           ))}
         </div>
-        <button className="btn gold" type="button" disabled={shuffling || question.trim().length < 1} onClick={() => void draw()}>{shuffling ? '洗牌中' : '开始占卜'}</button>
-        <div className="actions">
-          <button className="btn line" type="button" onClick={() => void buyKey()}>购买解惑之钥{PRICE ? ` ${formatYuan(PRICE.amountCents)}` : ''}</button>
-        </div>
-        {note && <p className="callout">{note}</p>}
-        {buying && <p className="note">订单只在登录后记下，状态保持待支付，牌不会提前算成已抽的付费牌。</p>}
       </section>
-      <section className="panel stack" aria-busy={shuffling}>
-        <h2 className="serif">{current.name}</h2>
+      <section className="panel stack">
+        <div className="section-title">
+          <h2 className="serif">2 选择牌阵</h2>
+          <span className="note">解惑之钥 {keys} 枚 · 牌组 {DECK.length} 张</span>
+        </div>
+        <div className="spread-pick" role="tablist" aria-label="牌阵">
+          {SPREADS.map((item) => (
+            <button key={item.id} type="button" className={spread === item.id ? 'on' : ''} onClick={() => pickSpread(item.id)}>
+              <SpreadMark id={item.id} />
+              <b>{item.name}</b>
+              <small>{item.count} 张</small>
+            </button>
+          ))}
+        </div>
+      </section>
+      <section ref={slotRef} className={`panel stack tarot-slots${flash ? ' is-focus' : ''}`} aria-busy={shuffling}>
+        <h2 className="serif">3 {current.name}</h2>
         {shuffling && <p className="note">正在洗牌。牌序用这一次的随机数，不重复上一阵。</p>}
         <div className={`tarot-grid spread-${current.id}`}>
           {current.slots.map((slot, index) => {
@@ -170,6 +175,12 @@ export function TarotPage() {
             );
           })}
         </div>
+        <div className="tarot-act">
+          <button className="btn gold" type="button" disabled={shuffling || question.trim().length < 1} onClick={() => void draw()}>{shuffling ? '洗牌中' : '开始占卜'}</button>
+          <button className="btn line" type="button" onClick={() => void buyKey()}>购买解惑之钥{PRICE ? ` ${formatYuan(PRICE.amountCents)}` : ''}</button>
+        </div>
+        {note && <p className="callout">{note}</p>}
+        {buying && <p className="note">订单只在登录后记下，状态保持待支付，牌不会提前算成已抽的付费牌。</p>}
         {drawn.length > 0 && (
           <>
             <ReadingPanel reading={readTarot(drawn)} />

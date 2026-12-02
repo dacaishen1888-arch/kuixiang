@@ -225,8 +225,72 @@ export function AstroPage() {
     ['本周', transit(3)],
     ['本月', transit(15)],
   ] as const;
+  const sheetRef = useRef<HTMLDivElement>(null);
   return (
-    <div className="astro-studio">
+    <div className="astro-studio workbench">
+        <aside className="panel stack astro-birth">
+          <div className="section-title">
+            <h2 className="serif">出生信息</h2>
+            <ResultActions text={readingText(reading)} onExport={() => sheetRef.current && void exportNode(sheetRef.current, '揆象-星盘.png')} />
+          </div>
+          <p className="note">{draft.name || '未署名'} · {draft.year}-{draft.month}-{draft.day} {String(draft.hour).padStart(2, '0')}:{String(draft.minute).padStart(2, '0')}</p>
+          <label className="field">城市
+            <CityField cityId={draft.cityId} onPick={(place) => {
+              patchDraft(place ? { cityId: place.id, longitude: place.longitude } : { cityId: null });
+              if (place) { setLat(place.latitude); setLon(place.longitude); }
+              else { const next = placeLongitude(draft.cityId); if (next != null) setLon(next); }
+            }} />
+          </label>
+          <p className="coord">纬度 {lat.toFixed(2)} · 经度 {lon.toFixed(2)}</p>
+          <details className="advanced">
+            <summary>经度与宫制</summary>
+            <label className="field">纬度<input type="number" value={lat} onChange={(e) => setLat(Number(e.target.value))} /></label>
+            <label className="field">经度<input type="number" value={lon} onChange={(e) => setLon(Number(e.target.value))} /></label>
+            <label className="field">宫位
+              <select value={system} onChange={(e) => setSystem(e.target.value as HouseSystem)}>
+                <option value="whole">整宫</option>
+                <option value="placidus">普拉西德</option>
+              </select>
+            </label>
+          </details>
+        </aside>
+        <ChartWheel chart={chart} />
+        <section className="panel luminary astro-lights">
+          <article><small>太阳</small><b className="serif">{sun?.sign ?? '—'}</b><span>第 {sun?.house ?? '—'} 宫</span></article>
+          <article><small>月亮</small><b className="serif">{moon?.sign ?? '—'}</b><span>第 {moon?.house ?? '—'} 宫</span></article>
+          <article><small>上升</small><b className="serif">{rising}</b><span>{Math.round(chart.asc)}°</span></article>
+        </section>
+      <div className="astro-tri" id="result" ref={sheetRef}>
+        <StatBars title="四元素" rows={elements} max={maxStat} />
+        <StatBars title="三方位" rows={modes} max={maxStat} />
+        <section className="panel stat-bars">
+          <h3 className="serif">相位</h3>
+          {chart.aspects.length === 0 ? <p className="note">主要相位容许度 6° 内没有成相。</p> : (
+            <ul className="aspect-list">
+              {chart.aspects.slice(0, 6).map((item) => (
+                <li key={`${item.a}${item.b}${item.name}`} className={item.name === '合' || item.name === '冲' || item.name === '刑' ? 'major' : 'soft'}>
+                  <b>{item.a}</b><em>{item.name}</em><b>{item.b}</b><span>{item.orb}°</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+      <section className="panel">
+        <h2 className="serif">落座落宫</h2>
+        <table className="table">
+          <thead><tr><th>行星</th><th>星座</th><th>宫</th></tr></thead>
+          <tbody>
+            {chart.planets.map((item) => (
+              <tr key={item.name}><td>{item.name}</td><td>{item.sign}</td><td>第 {item.house} 宫</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+      <details className="panel">
+        <summary>解读</summary>
+        <ReadingPanel reading={reading} />
+      </details>
       <div className="zodiac-grid">
         {SIGNS.map((item) => (
           <button key={item.name} type="button" className={item.name === picked ? 'on' : ''} onClick={() => {
@@ -252,62 +316,6 @@ export function AstroPage() {
         ))}
       </div>
       <p className="note">运势分只比较所选太阳星座和该时段太阳星座的元素，不是另造的幸运指数。</p>
-    <div className="workbench astro-page">
-      <aside className="panel stack">
-        <p className="note">{draft.name || '未署名'} · {draft.year}-{draft.month}-{draft.day} {String(draft.hour).padStart(2, '0')}:{String(draft.minute).padStart(2, '0')}</p>
-        <p className="note">生辰用个人档案。城市选中后，经纬度会跟着改。</p>
-        <label className="field">城市
-          <CityField cityId={draft.cityId} onPick={(place) => {
-            patchDraft(place ? { cityId: place.id, longitude: place.longitude } : { cityId: null });
-            if (place) { setLat(place.latitude); setLon(place.longitude); }
-            else { const next = placeLongitude(draft.cityId); if (next != null) setLon(next); }
-          }} />
-        </label>
-        <p className="coord">纬度 {lat.toFixed(2)} · 经度 {lon.toFixed(2)}</p>
-        <details className="advanced">
-          <summary>调整经纬度与宫制</summary>
-          <label className="field">纬度<input type="number" value={lat} onChange={(e) => setLat(Number(e.target.value))} /></label>
-          <label className="field">经度<input type="number" value={lon} onChange={(e) => setLon(Number(e.target.value))} /></label>
-          <label className="field">宫位
-            <select value={system} onChange={(e) => setSystem(e.target.value as HouseSystem)}>
-              <option value="whole">整宫</option>
-              <option value="placidus">普拉西德</option>
-            </select>
-          </label>
-        </details>
-      </aside>
-      <Pane text={readingText(reading)} file="揆象-星盘.png">
-        <ChartWheel chart={chart} />
-        <div className="stat-split">
-          <StatBars title="四元素" rows={elements} max={maxStat} />
-          <StatBars title="三方位" rows={modes} max={maxStat} />
-        </div>
-        <div className="luminary">
-          <article><small>太阳</small><b className="serif">{sun?.sign ?? '—'}</b><span>第 {sun?.house ?? '—'} 宫</span></article>
-          <article><small>月亮</small><b className="serif">{moon?.sign ?? '—'}</b><span>第 {moon?.house ?? '—'} 宫</span></article>
-          <article><small>上升</small><b className="serif">{rising}</b><span>{Math.round(chart.asc)}°</span></article>
-        </div>
-        <section className="panel">
-          <h2 className="serif">落座落宫</h2>
-          <ul className="place-list">
-            {chart.planets.map((item) => <li key={item.name}><b>{item.name}</b><span>{item.sign}</span><em>第 {item.house} 宫</em></li>)}
-          </ul>
-        </section>
-        <section className="panel">
-          <h2 className="serif">相位</h2>
-          {chart.aspects.length === 0 ? <p className="note">主要相位容许度 6° 内没有成相。</p> : (
-            <ul className="aspect-list">
-              {chart.aspects.map((item) => (
-                <li key={`${item.a}${item.b}${item.name}`} className={item.name === '合' || item.name === '冲' || item.name === '刑' ? 'major' : 'soft'}>
-                  <b>{item.a}</b><em>{item.name}</em><b>{item.b}</b><span>{item.orb}°</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-        <ReadingPanel reading={reading} />
-      </Pane>
-    </div>
     </div>
   );
 }
@@ -336,7 +344,7 @@ function SignLine({ name }: { name: string }) {
 
 function StatBars({ title, rows, max }: { title: string; rows: ReadonlyArray<readonly [string, number]>; max: number }) {
   return (
-    <section className="stat-bars">
+    <section className="stat-bars panel">
       <h3 className="serif">{title}</h3>
       {rows.map(([name, count]) => (
         <div key={name}><span>{name}</span><div className="track"><i style={{ width: `${(count / max) * 100}%` }} /></div><em>{count}</em></div>

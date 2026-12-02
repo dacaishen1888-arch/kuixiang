@@ -8,9 +8,7 @@ import {
   houseGroup,
   lunarYearOf,
   mingGua,
-  PALACE_GRID,
   yearFlyingStars,
-  directionTrigram,
 } from '../lib/fengshui.ts';
 import { resolveMoment } from '../lib/birth.ts';
 import { profileToBirth } from '../lib/profile.ts';
@@ -20,6 +18,12 @@ import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { readHouse } from '../lib/read-extra.ts';
 import { readingText } from '../lib/reading.ts';
 
+const PALACE_OF: Record<string, number> = {
+  北: 1, 西南: 2, 东: 3, 东南: 4, 西北: 6, 西: 7, 东北: 8, 南: 9,
+};
+
+const FLY_TINT = ['', '#e8e4dc', '#2c2c2c', '#3d8a6a', '#6f9a4a', '#d4b06a', '#f4efe6', '#a84838', '#f6efe2', '#7a4e86'];
+
 function polar(cx: number, cy: number, radius: number, bearing: number, shift: number): [number, number] {
   const rad = ((bearing - shift) * Math.PI) / 180;
   return [cx + radius * Math.sin(rad), cy - radius * Math.cos(rad)];
@@ -28,6 +32,7 @@ function polar(cx: number, cy: number, radius: number, bearing: number, shift: n
 export function FengshuiPage() {
   const { draft } = useProfiles();
   const ref = useRef<HTMLDivElement>(null);
+  const readRef = useRef<HTMLElement>(null);
   const [mountain, setMountain] = useState('子');
   const [follow, setFollow] = useState(true);
   const [manualTop, setManualTop] = useState(0);
@@ -35,6 +40,7 @@ export function FengshuiPage() {
   const [image, setImage] = useState<string | null>(null);
   const [opacity, setOpacity] = useState(0.55);
   const [overlay, setOverlay] = useState<'compass' | 'grid'>('compass');
+  const [picked, setPicked] = useState('南');
   const house = useMemo(() => chartHouse(mountain), [mountain]);
   const top = follow ? house.mountain.bearing : manualTop;
   const person = useMemo(() => {
@@ -53,67 +59,91 @@ export function FengshuiPage() {
     const bestDiff = Math.min(Math.abs(best.bearing - top), 360 - Math.abs(best.bearing - top));
     return diff < bestDiff ? dir : best;
   }).direction;
+  const focus = house.directions.find((item) => item.direction === picked) ?? null;
+  const focusFly = focus ? stars.byPalace[PALACE_OF[focus.direction] ?? 5] : stars.byPalace[5];
+  const good = house.directions.filter((item) => item.luck === '吉');
 
-  const [step, setStep] = useState(0);
+  function choose(direction: string) {
+    setPicked(direction);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    readRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
+
   const steps = ['坐向', '命卦', '流年', '宫位', '说明'];
+  const [step, setStep] = useState(0);
+
   return (
-    <div className="stack">
-      <div className="actions">
+    <div className="fs-page">
+      <svg className="fs-ridges" viewBox="0 0 1200 320" aria-hidden="true">
+        <path d="M0 150 C140 70 260 120 400 60 C540 8 680 90 820 40 C960 0 1080 70 1200 36 L1200 320 L0 320 Z" fill="rgba(70,110,100,.28)" />
+        <path d="M0 190 C180 130 340 170 520 120 C700 70 860 140 1200 100 L1200 320 L0 320 Z" fill="rgba(28,58,52,.45)" />
+        <path d="M0 240 C220 190 420 220 640 180 C860 140 1000 190 1200 160 L1200 320 L0 320 Z" fill="rgba(12,24,22,.55)" />
+      </svg>
+      <div className="fs-steps actions" role="tablist" aria-label="阅读顺序">
         {steps.map((label, index) => (
           <button key={label} className={`btn ${step === index ? '' : 'line'}`} type="button" onClick={() => setStep(index)}>{index + 1} {label}</button>
         ))}
       </div>
-      <p className="note">第 {step + 1} 步：{steps[step]}。罗盘可以随时转，五步只是阅读顺序。</p>
-      <div className="split-layout">
-        <div className="panel">
-          <Compass mountain={mountain} onChange={(name) => { setMountain(name); if (follow) setManualTop(chartHouse(name).mountain.bearing); }} />
+      <p className="note">第 {step + 1} 步：{steps[step]}。罗盘居中，九宫按上南下北摆开。</p>
+      <div ref={ref} className="fs-sheet">
+        <BrandCaption kicker="八宅" detail={`坐${house.mountain.name}向${house.facing.name}`} />
+        <div className="section-title">
+          <h2 className="serif">坐{house.mountain.name}向{house.facing.name} · {house.trigram}宅 · {house.group}宅</h2>
+          <ResultActions
+            text={`揆象户型 坐${house.mountain.name}向${house.facing.name} ${house.trigram}宅 ${house.group}\n${house.directions.map((item) => `${item.direction}${item.star}${item.luck}`).join(' ')}\n\n${readingText(readHouse(house, person.gua))}`}
+            onExport={() => ref.current && void exportNode(ref.current, `揆象-户型-${house.mountain.name}.png`)}
+          />
         </div>
-        <div>
-          <div className="section-title">
-            <h2 className="serif">坐{house.mountain.name}向{house.facing.name} · {house.trigram}宅 · {house.group}宅</h2>
-            <ResultActions
-              text={`揆象户型 坐${house.mountain.name}向${house.facing.name} ${house.trigram}宅 ${house.group}\n${house.directions.map((item) => `${item.direction}${item.star}${item.luck}`).join(' ')}\n\n${readingText(readHouse(house, person.gua))}`}
-              onExport={() => ref.current && void exportNode(ref.current, `揆象-户型-${house.mountain.name}.png`)}
-            />
-          </div>
-          <div ref={ref}>
-            <BrandCaption kicker="八宅" detail={`坐${house.mountain.name}向${house.facing.name}`} />
-            <div className="facts">
-              {person.gua && (
-                <span className="fact">
-                  命卦 <b>{person.gua.year} {person.gua.trigram}{person.gua.hosted ? '（五数寄宫）' : ''} · {person.gua.group}命</b>
-                  {matched ? ' · 与宅同组' : ' · 与宅不同组'}
-                </span>
-              )}
-              <span className="fact">{starYear} 流年 <b>{stars.centerName}入中</b></span>
-            </div>
-            {person.error && <div className="error">{person.error}</div>}
-            <div className="house-grid">
-              {PALACE_GRID.map((palace) => {
-                const tri = directionTrigram(palace);
-                const dir = house.directions.find((item) => item.trigram === tri);
-                const fly = stars.byPalace[palace];
-                if (!dir || palace === 5) {
-                  return (
-                    <article key={palace} className="hcell">
-                      <div className="where">中宫</div>
-                      <b>{stars.centerName}</b>
-                    </article>
-                  );
-                }
-                return (
-                  <article key={palace} className={`hcell ${dir.luck === '吉' ? 'good' : 'bad'}`}>
-                    <div className="where">{dir.direction} · {dir.trigram}</div>
-                    <b className="serif">{dir.star}</b>
-                    <div className="note">{dir.alias} · {dir.level} · {fly?.name}</div>
-                  </article>
-                );
-              })}
-            </div>
-            <p className="note">八宅由坐山卦的爻变推出：变上爻生气，变初爻祸害，变中爻绝命，初中为天医，中上为五鬼，初上为六煞，三爻全变为延年。吉方落在与宅同组的四宫。命卦按农历年，五数男寄坤、女寄艮。流年飞星以年份各位数字相加定中宫，再顺飞。</p>
-            <ReadingPanel reading={readHouse(house, person.gua)} />
+        <div className="fs-board" aria-label="罗盘与九宫">
+          {house.directions.map((dir) => {
+            const fly = stars.byPalace[PALACE_OF[dir.direction] ?? 0];
+            return (
+              <button
+                key={dir.trigram}
+                type="button"
+                data-palace={dir.trigram}
+                data-dir={dir.direction}
+                className={`fs-palace ${dir.luck === '吉' ? 'is-good' : 'is-bad'}${picked === dir.direction ? ' is-on' : ''}`}
+                onClick={() => choose(dir.direction)}
+              >
+                <b className="serif">{dir.trigram}</b>
+                <span>{dir.direction}</span>
+                <em>{dir.star}</em>
+                <small style={{ color: FLY_TINT[fly?.star ?? 0] }}>{fly?.name}</small>
+              </button>
+            );
+          })}
+          <div className={`fs-compass${picked === '中' ? ' on' : ''}`}>
+            <Compass mountain={mountain} onChange={(name) => { setMountain(name); if (follow) setManualTop(chartHouse(name).mountain.bearing); }} />
+            <button type="button" className="fs-center-hit" data-palace="中" onClick={() => choose('中')}>
+              中宫 · {stars.centerName}
+            </button>
           </div>
         </div>
+        <div className="fs-sides">
+          <article className="panel">
+            <h3 className="serif">坐向 / 命卦</h3>
+            <p>坐{house.mountain.name}向{house.facing.name}，{house.trigram}宅，{house.group}宅。</p>
+            {person.gua && (
+              <p>命卦 {person.gua.year} {person.gua.trigram}{person.gua.hosted ? '（五数寄宫）' : ''} · {person.gua.group}命{matched ? '，与宅同组' : '，与宅不同组'}。</p>
+            )}
+            {person.error && <p className="error">{person.error}</p>}
+          </article>
+          <article className="panel">
+            <h3 className="serif">流年飞星 / 吉方</h3>
+            <p>{starYear} 年 {stars.centerName}入中，顺飞九宫。</p>
+            <p>吉方：{good.map((item) => `${item.direction}${item.star}`).join('、')}。</p>
+          </article>
+        </div>
+        <section ref={readRef} className="panel fs-focus" id="fs-read">
+          <h2 className="serif">{focus ? `${focus.direction} · ${focus.trigram}` : '中宫'}</h2>
+          {focus ? (
+            <p>{focus.star}（{focus.alias}）· {focus.level} · {focus.luck === '吉' ? '吉位' : '凶位'} · 流年{focusFly?.name ?? ''}</p>
+          ) : (
+            <p>中宫 {stars.centerName}。流年从这里顺飞到八方。</p>
+          )}
+          <ReadingPanel reading={readHouse(house, person.gua)} />
+        </section>
       </div>
       <section className="panel">
         <div className="section-title">

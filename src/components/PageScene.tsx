@@ -163,13 +163,12 @@ function motif(id: string) {
   if (id === 'fengshui') {
     return (
       <>
-        <circle cx="180" cy="140" r="88" fill="none" stroke="#d4b06a" />
-        <circle cx="180" cy="140" r="64" fill="none" stroke="#8a6a30" />
-        <circle cx="180" cy="140" r="36" fill="none" stroke="#f0dca0" />
-        <path d="M180 58l8 70-8 10-8-10z" fill="#c0392b" />
-        {Array.from({ length: 8 }, (_, i) => (
-          <line key={i} x1="180" y1="140" x2={180 + Math.sin(i * 0.785) * 88} y2={140 - Math.cos(i * 0.785) * 88} stroke="rgba(212,176,106,.45)" />
-        ))}
+        <path d="M0 168 C50 120 90 140 140 96 C180 64 220 110 280 78 C320 58 340 80 360 70 L360 220 L0 220 Z" fill="rgba(90,120,110,.28)" />
+        <path d="M0 190 C70 150 130 170 200 140 C260 116 300 150 360 128 L360 240 L0 240 Z" fill="rgba(40,70,62,.4)" />
+        <circle cx="180" cy="150" r="72" fill="none" stroke="#d4b06a" />
+        <circle cx="180" cy="150" r="48" fill="none" stroke="#8a6a30" />
+        <circle cx="180" cy="150" r="22" fill="rgba(212,176,106,.16)" stroke="#f0dca0" />
+        <path d="M180 86l6 52-6 8-6-8z" fill="#c0392b" />
       </>
     );
   }
