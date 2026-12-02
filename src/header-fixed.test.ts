@@ -142,8 +142,10 @@ describe('顶栏滚动后仍贴住视口', () => {
             const tiles = [...document.querySelectorAll('.glassbar .nav-tile')].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0);
             const edge = box('.edge-frame');
             const seal = box('.brand.plaque > .seal');
-            const badge = box('.test-badge');
-            const palm = badge ? badge && document.querySelector('.test-badge')?.parentElement?.getBoundingClientRect() : null;
+            const badgeEl = document.querySelector('.glassbar .nav-tile .test-badge');
+            const badge = badgeEl?.getBoundingClientRect();
+            const palm = badgeEl?.parentElement?.getBoundingClientRect() ?? null;
+            const siblings = [...document.querySelectorAll('.bar-left .nav-tile')].map((el) => el.getBoundingClientRect().width);
             const barBox = box('.glassbar');
             return {
               plaque,
@@ -152,7 +154,11 @@ describe('顶栏滚动后仍贴住视口', () => {
               edgeOff: edge && edge.width > 0 ? Math.abs(mid(edge) - mid(plaque!)) : null,
               tileCenters: tiles.map((r) => Math.abs(mid(r) - mid(plaque!))),
               sealIn: seal ? seal.top >= plaque!.top - 0.5 && seal.bottom <= plaque!.bottom + 0.5 && seal.left >= plaque!.left - 0.5 && seal.right <= plaque!.right + 0.5 : false,
-              badgeIn: badge && palm ? badge.top >= palm.top - 0.5 && badge.bottom <= palm.bottom + 0.5 && badge.left >= palm.left - 0.5 && badge.right <= palm.right + 0.5 : true,
+              badgeIn: badge && palm
+                ? badge.top < palm.top && badge.bottom > palm.top && badge.right > palm.right - 2 && badge.left < palm.right
+                  && badge.top >= -1 && badge.right <= window.innerWidth + 1
+                  && Math.max(...siblings) - Math.min(...siblings) <= 2
+                : true,
               links: document.querySelectorAll('.brand-link').length,
             };
           });
@@ -167,7 +173,7 @@ describe('顶栏滚动后仍贴住视口', () => {
             bar.tileCenters.forEach((delta, index) => {
               if (delta > 1) problems.push(`${width} tile ${index} off ${delta}`);
             });
-            if (!bar.badgeIn) problems.push(`${width} badge outside tile`);
+            if (!bar.badgeIn) problems.push(`${width} badge not on the tile corner`);
           } else if (bar.tileCenters.length > 0) {
             problems.push(`${width} still showing ${bar.tileCenters.length} tiles`);
           }

@@ -155,14 +155,16 @@ export function AlmanacPage() {
           <h2 className="serif">择日</h2>
           <span className="note">{chosen.truncated ? '范围已截到 366 天。' : `找到 ${chosen.days.length} 日`}</span>
         </div>
-        <div className="form-grid">
-          <label className="field">事项
+        <div className="zheri-form">
+          <label className="field matter">事项
             <select value={activity} onChange={(e) => setActivity(e.target.value)}>
               {ACTIVITIES.map((item) => <option key={item.id} value={item.id}>{item.label}（{item.term}）</option>)}
             </select>
           </label>
-          <ChineseDateField label="起" value={start} onChange={setStart} />
-          <ChineseDateField label="止" value={end} onChange={setEnd} />
+          <div className="date-pair">
+            <ChineseDateField label="起始日期" value={start} onChange={setStart} />
+            <ChineseDateField label="截止日期" value={end} onChange={setEnd} />
+          </div>
           <label className="check">
             <input type="checkbox" checked={avoid} onChange={(e) => setAvoid(e.target.checked)} />
             避开冲命主年支{branch ? `（${branch}）` : ''}

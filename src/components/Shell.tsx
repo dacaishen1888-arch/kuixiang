@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Backdrop } from './Backdrop.tsx';
 import { LogoLockup } from './Logo.tsx';
+import { Mark } from './Icon.tsx';
 import { NavGlyph } from './NavGlyph.tsx';
 import { SceneSlot } from './PageScene.tsx';
 import { useAccount } from '../account.tsx';
@@ -35,6 +36,18 @@ const RIGHT_TILES: Array<{ id: PageId; label: string; testing?: boolean }> = [
 ];
 
 const SHUSHU_ON = new Set<string>(['shushu', ...SHUSHU_IDS]);
+
+function sealOf(page: string): string {
+  const map: Record<string, string> = {
+    bazi: '命', ziwei: '星', astro: '星', match: '缘', kline: '生',
+    liuyao: '卦', meihua: '梅', qimen: '门', liuren: '壬', xiaoliuren: '课',
+    lots: '签', tarot: '牌', lenormand: '牌', dreams: '梦', almanac: '历', zheri: '日',
+    fengshui: '宅', naming: '名', lantern: '灯', palm: '相', quiet: '斋', shushu: '术',
+    records: '档', account: '户', invite: '引', recharge: '筹', offering: '案',
+    'group-mingli': '命', 'group-zhanbu': '卜', 'group-qianpai': '签', 'group-tangwu': '堂',
+  };
+  return map[page] ?? '象';
+}
 
 function pageLead(page: RouteId): string {
   if (page === 'palm') return '手相 / 面相';
@@ -253,8 +266,14 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
             ))}
           </nav>
           <div className="glass-right">
-            <button className={`head-btn quiet-btn ${page === 'quiet' ? 'on' : ''}`} type="button" title="心斋：跟着圆圈做一段计时呼吸，不排盘" aria-label="心斋，静下心跟着呼吸" onClick={() => go('quiet')}>心斋</button>
-            <button className={`head-btn icon-btn ${page === 'records' ? 'on' : ''}`} type="button" aria-label="个人档案" onClick={() => go('records')}>档案</button>
+            <button className={`head-btn icon-sq quiet-btn ${page === 'quiet' ? 'on' : ''}`} type="button" title="心斋" aria-label="心斋" onClick={() => go('quiet')}>
+              <Mark id="quiet" size={26} />
+              <span className="tip">心斋</span>
+            </button>
+            <button className={`head-btn icon-sq icon-btn ${page === 'records' ? 'on' : ''}`} type="button" title="档案" aria-label="档案" onClick={() => go('records')}>
+              <Mark id="records" size={26} />
+              <span className="tip">档案</span>
+            </button>
             <button className={`head-btn account-chip ${page === 'account' ? 'on' : ''}`} type="button" onClick={() => { if (!user) setAuthOpen(true); else go('account'); }}>
               {user?.email ? maskEmail(user.email) : user ? '账号' : '登录'}
             </button>
@@ -275,7 +294,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
               <section key={group.id}>
                 <h2>{group.label}</h2>
                 {group.items.map((item) => (
-                  <button key={item.id} type="button" className={page === item.id ? 'on' : ''} onClick={() => go(item.id)}>{item.label}<small>{item.blurb}</small></button>
+                  <button key={item.id} type="button" className={page === item.id ? 'on' : ''} onClick={() => go(item.id)}>{item.label}{item.id === 'palm' && <i className="test-badge">测试中</i>}<small>{item.blurb}</small></button>
                 ))}
               </section>
             ))}
@@ -320,6 +339,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
                   <span>{featureTitle}</span>
                 </p>
               )}
+              <span className="title-seal" aria-hidden="true">{sealOf(page)}</span>
               <h1 className="page-title serif">{page.startsWith('group-') ? current?.label : featureTitle}{page === 'palm' && <i className="test-badge title-badge">测试中</i>}</h1>
               <p className="mast-lead">{pageLead(page)}</p>
               </div>

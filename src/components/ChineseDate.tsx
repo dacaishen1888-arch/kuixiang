@@ -13,7 +13,7 @@ export function ChineseDateField({ label, value, onChange }: { label: string; va
   }
   return (
     <fieldset className="ymd">
-      <legend>{label}</legend>
+      <span className="ymd-name">{label}</span>
       <label className="field">年
         <input type="number" inputMode="numeric" value={parsed.year} onChange={(event) => commit({ year: Number(event.target.value) })} />
       </label>

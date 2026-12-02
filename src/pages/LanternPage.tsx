@@ -143,7 +143,7 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
             <span>不落姓名</span>
           </label>
           <label className="field">愿望
-            <textarea rows={3} value={wish} maxLength={40} onChange={(event) => setWish(event.target.value)} />
+            <textarea rows={2} value={wish} maxLength={40} placeholder="写下这一愿" onChange={(event) => setWish(event.target.value)} />
           </label>
           <button className="btn gold" type="submit" disabled={wish.trim().length < 2 || beneficiary.trim().length < 1} onClick={(event) => {
             const id = Date.now();

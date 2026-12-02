@@ -64,18 +64,14 @@ export function DreamsPage() {
           <h2 className="serif">梦里看见什么</h2>
           <span className="note">{query.length}/80</span>
         </div>
-        <p className="note">词条 {DREAMS.length} 条。分类和搜索不扣次数。以下是文化意象，不是医疗诊断。</p>
-        <label className="field">
-          梦境
-          <textarea value={query} maxLength={80} placeholder="写成你看见的物象" onChange={(event) => { setQuery(event.target.value.slice(0, 80)); setOpened(null); }} />
-        </label>
-        <div className="dream-samples">
-          {SAMPLES.map((word) => (
-            <button key={word} type="button" className={query === word ? 'on' : ''} onClick={() => { setQuery(word); setOpened(null); }}>{word}</button>
-          ))}
-        </div>
-        <div className="dream-bar">
-          <p>{freeLeft ? '今日还可免费解梦 1 次。' : `今日免费已用，下次 ${PRICE ? formatYuan(PRICE.amountCents) : ''}`}</p>
+        <textarea value={query} maxLength={80} placeholder="写成你看见的物象，例如水、桥、蛇" onChange={(event) => { setQuery(event.target.value.slice(0, 80)); setOpened(null); }} />
+        <p className="dream-meta">词条 {DREAMS.length} 条 · {freeLeft ? '今日还可免费解梦 1 次' : `今日免费已用，下次 ${PRICE ? formatYuan(PRICE.amountCents) : ''}`}。文化意象，不是诊断。</p>
+        <div className="dream-foot">
+          <div className="dream-samples">
+            {SAMPLES.map((word) => (
+              <button key={word} type="button" className={query === word ? 'on' : ''} onClick={() => { setQuery(word); setOpened(null); }}>{word}</button>
+            ))}
+          </div>
           <button className="btn gold" type="submit">立即解梦</button>
         </div>
       </form>

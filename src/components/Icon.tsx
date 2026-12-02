@@ -100,9 +100,19 @@ function Glyph({ id, stroke, fill }: { id: string; stroke: string; fill: string 
   if (id === 'quiet') {
     return (
       <>
-        <path d="M32 14c6 8 6 14 0 22-6-8-6-14 0-22z" fill={fill} {...pen} />
-        <path d="M20 36c4-8 8-10 12-10s8 2 12 10" {...pen} />
-        <path d="M32 36v12" {...pen} />
+        <path d="M32 16c4 6 4 10 0 16-4-6-4-10 0-16z" fill={fill} {...pen} />
+        <path d="M22 34c3-7 7-9 10-9s7 2 10 9c-4 2-8 2-10 0-2 2-6 2-10 0z" fill={fill} {...pen} />
+        <path d="M18 40c5-4 9-4 14 0s9 4 14 0" {...pen} />
+        <path d="M32 40v10" {...pen} />
+      </>
+    );
+  }
+  if (id === 'records') {
+    return (
+      <>
+        <path d="M18 14h24c2 10 2 22 0 34H18c2-12 2-22 0-34z" fill={fill} {...pen} />
+        <path d="M24 24h12M24 32h10M24 40h12" {...pen} />
+        <path d="M42 18c6 8 6 18 0 28" {...pen} />
       </>
     );
   }
