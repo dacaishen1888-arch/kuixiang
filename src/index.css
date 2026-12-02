@@ -48,8 +48,19 @@
   --earth: #e2a24a;
   --metal: #f4efe8;
   --water: #8ec4ea;
-  --r: 12px;
-  --r-sm: 8px;
+  --r: 16px;
+  --r-sm: 10px;
+  --r-lg: 22px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
+  --shadow-card: 0 18px 48px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(246, 231, 196, 0.14);
+  --shadow-float: 0 22px 56px rgba(0, 0, 0, 0.46);
+  --dur: 180ms;
+  --glow: 0 0 48px rgba(154, 62, 196, 0.22);
   --fs-title: 24px;
   --fs-h: 18px;
   --fs-body: 16px;
@@ -65,7 +76,9 @@
 html, body, #root { min-height: 100%; }
 body {
   margin: 0;
-  background: #0c0610;
+  background:
+    radial-gradient(880px 420px at 50% -12%, rgba(154, 62, 196, 0.2), transparent 62%),
+    #0c0610;
   color: var(--text);
   font-family: "KX Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   font-size: var(--fs-body);
@@ -282,10 +295,22 @@ button:disabled:active { transform: none; }
   background: var(--panel);
 }
 .panel {
-  padding: 20px;
+  padding: var(--space-5);
   background: rgba(28, 10, 26, 0.62);
   backdrop-filter: blur(16px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+  box-shadow: var(--shadow-card);
+  border-radius: var(--r);
+}
+.chart-shell { gap: var(--space-5); }
+.chart-shell .pillars { gap: var(--space-3); }
+.testing-seal {
+  margin: 0 0 var(--space-3);
+  padding: 12px 14px;
+  border: 1px dashed var(--gold);
+  border-radius: var(--r);
+  letter-spacing: 0.14em;
+  text-align: center;
+  color: var(--gold-2);
 }
 .panel h2, .section-title h2 { margin: 0; font-size: var(--fs-h); letter-spacing: 0.12em; font-weight: 600; color: var(--gold-2); }
 .section-title { display: flex; justify-content: space-between; gap: 12px; align-items: flex-end; margin-bottom: 16px; }
@@ -1307,6 +1332,7 @@ fieldset.panel { border: 1px solid var(--line); }
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--line);
   overflow: visible;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
 }
 .edge-pair { grid-column: 1; justify-self: start; display: flex; align-items: stretch; gap: 8px; min-width: 0; }
 .center-nav { grid-column: 2; display: flex; align-items: center; justify-self: center; gap: 2px; min-width: 0; }

@@ -75,7 +75,7 @@ export function BaziPage() {
       <aside className="panel no-print">
         <BirthForm value={draft} onChange={patchDraft} />
       </aside>
-      <div className="stack" id="result">
+      <div className="stack chart-shell" id="result">
         {draft.id === 'sample-1990' && problems.length === 0 && <p className="note">这是校验示例，不是你的命盘。改成自己的时间后，盘会跟着变。</p>}
         {problems.length > 0 && <div className="empty-state"><p>命例还没填完整，盘面先不画。{problems.join('；')}</p></div>}
         {result.error && <div className="error">{result.error}</div>}

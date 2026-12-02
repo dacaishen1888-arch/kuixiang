@@ -39,6 +39,7 @@ describe('390 像素没有横向溢出', () => {
           await page.goto(`http://127.0.0.1:${port}/#${hash}`, { waitUntil: 'networkidle0' });
           await page.waitForFunction(() => !document.body.innerText.includes('正在打开这一页') && document.querySelector('.shell'), { timeout: 15000 });
           const audit = await page.evaluate(() => {
+            document.getAnimations().forEach((item) => item.finish());
             const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
             const fields = [...document.querySelectorAll('input, select, textarea')].filter((el) => {
               if (el instanceof HTMLInputElement && ['checkbox', 'radio', 'range', 'file', 'hidden'].includes(el.type)) return false;

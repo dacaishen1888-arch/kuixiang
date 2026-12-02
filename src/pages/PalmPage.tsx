@@ -36,6 +36,7 @@ export function PalmPage() {
   return (
     <form className="panel stack member" onSubmit={(event) => void submit(event)}>
       <p className="lede">看手纹或面容的传统说法，只作文化参考，不是医学诊断，也不判断健康或性格定论。</p>
+      <p className="testing-seal">测试中 · 图像解读尚未接通，这里不会写出报告。</p>
       <div className="segmented" role="tablist" aria-label="手相或面相">
         <button type="button" className={mode === 'palm' ? 'on' : ''} onClick={() => setMode('palm')}>手相</button>
         <button type="button" className={mode === 'face' ? 'on' : ''} onClick={() => setMode('face')}>面相</button>
