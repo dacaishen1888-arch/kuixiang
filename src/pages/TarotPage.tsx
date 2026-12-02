@@ -2,109 +2,206 @@ import { useEffect, useState } from 'react';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { allowanceFree, consumeAllowance } from '../lib/allowance.ts';
 import { accountRequest } from '../lib/account-client.ts';
+import { copyText } from '../lib/clipboard.ts';
 import { formatYuan, PRODUCTS } from '../lib/account-model.ts';
 import { readTarot } from '../lib/read-advice.ts';
+import { readingText } from '../lib/reading.ts';
 import { DECK, SPREADS, drawTarot, type Drawn } from '../lib/tarot.ts';
 import { playTone } from '../lib/sound.ts';
 
 const PRICE = PRODUCTS.find((item) => item.id === 'tarot-key');
+const LOG = 'kuixiang-tarot-log';
+const HOT = [
+  '这段关系还要不要继续',
+  '这份工作该不该留下',
+  '眼前的选择哪一边更稳',
+  '我想开始的事时机到了吗',
+  '和家里的矛盾怎么收场',
+  '这笔钱现在动合适吗',
+  '我是不是想太多了',
+  '接下来一个月先做什么',
+];
 
 export function TarotPage() {
   const [spread, setSpread] = useState<(typeof SPREADS)[number]['id']>('three');
+  const [question, setQuestion] = useState('');
   const [drawn, setDrawn] = useState<Drawn[]>([]);
-  const [history, setHistory] = useState<string[]>([]);
+  const [shuffling, setShuffling] = useState(false);
+  const [hotAt, setHotAt] = useState(0);
   const [buying, setBuying] = useState(false);
   const [note, setNote] = useState('');
   const [keys, setKeys] = useState(0);
-  const [showLog, setShowLog] = useState(false);
+  const [saved, setSaved] = useState<string[]>([]);
+  const current = SPREADS.find((item) => item.id === spread) ?? SPREADS[1];
+
   useEffect(() => {
     void accountRequest<{ passes?: { tarot?: number } }>('/api/account').then((result) => {
       if (result.ok) setKeys(result.data.passes?.tarot ?? 0);
     });
+    try {
+      const rows = JSON.parse(localStorage.getItem(LOG) ?? '[]') as string[];
+      if (Array.isArray(rows)) setSaved(rows);
+    } catch { /* 空记录 */ }
   }, [drawn]);
-  const current = SPREADS.find((item) => item.id === spread) ?? SPREADS[1];
+
+  function reveal(next: Drawn[]) {
+    setShuffling(true);
+    setDrawn([]);
+    window.setTimeout(() => {
+      setDrawn(next);
+      setShuffling(false);
+      playTone(440, 0.1);
+    }, 700);
+  }
 
   async function draw() {
+    if (question.trim().length < 1) {
+      setNote('先写下要问的事。');
+      return;
+    }
     setNote('');
+    const seed = crypto.getRandomValues(new Uint32Array(1))[0] || Date.now();
     if (allowanceFree('tarot', Date.now()) && consumeAllowance('tarot', Date.now())) {
-      const next = drawTarot(Date.now(), current.count);
-      setDrawn(next);
-      playTone(440, 0.1);
-      setHistory((prev) => [`试排 · ${current.name}`, ...prev].slice(0, 8));
+      reveal(drawTarot(seed, current.count));
       return;
     }
     const pass = await accountRequest<{ left: number }>('/api/entitlements/use', { method: 'POST', body: JSON.stringify({ kind: 'tarot' }) });
     if (!pass.ok) {
+      if (pass.message.includes('登录')) window.dispatchEvent(new Event('kuixiang-open-login'));
       setBuying(true);
-      setNote('今日试排已用。完整再抽需要一枚牌钥。支付完成前，这里不会假装已经抽过付费牌。');
+      setNote(pass.message.includes('登录') ? '请先登录，再购买解惑之钥。未登录不会记订单。' : '今日试排已用。完整再抽需要一枚牌钥。支付完成前，这里不会假装已经抽过付费牌。');
       return;
     }
-    const next = drawTarot(Date.now(), current.count);
-    setDrawn(next);
-    setHistory((prev) => [`牌钥 · ${current.name}`, ...prev].slice(0, 8));
+    reveal(drawTarot(seed, current.count));
   }
 
   async function buyKey() {
-    const result = await accountRequest('/api/recharge/orders', { method: 'POST', body: JSON.stringify({ productId: 'tarot-key', meta: current.name }) });
-    setNote(result.ok ? `牌钥订单已记下，${PRICE ? formatYuan(PRICE.amountCents) : ''}，待支付。` : result.message);
+    const who = await accountRequest('/api/account');
+    if (!who.ok) {
+      window.dispatchEvent(new Event('kuixiang-open-login'));
+      setNote('请先登录，再购买解惑之钥。');
+      return;
+    }
+    const result = await accountRequest('/api/recharge/orders', { method: 'POST', body: JSON.stringify({ productId: 'tarot-key', meta: `${current.name} · ${question.slice(0, 40)}` }) });
+    setNote(result.ok ? `解惑之钥已记下订单，${PRICE ? formatYuan(PRICE.amountCents) : ''}，待支付。付清之前不会增加牌钥。` : result.message);
     setBuying(false);
   }
 
+  function shareText() {
+    const lines = drawn.map((item, index) => `${current.slots[index]} · ${item.card.name}${item.reversed ? '逆位' : '正位'} · ${item.reversed ? item.card.reversed : item.card.upright}`);
+    return [`问题：${question}`, `牌阵：${current.name}`, ...lines, readingText(readTarot(drawn))].join('\n');
+  }
+
+  function save() {
+    if (!drawn.length) return;
+    const next = [shareText(), ...saved].slice(0, 12);
+    localStorage.setItem(LOG, JSON.stringify(next));
+    setSaved(next);
+    setNote('这次占卜已留在这台浏览器的记录里。');
+  }
+
+  const shownHot = [0, 1, 2, 3].map((offset) => HOT[(hotAt + offset) % HOT.length]);
+
   return (
-    <div className="page stack">
-      <div className="section-title">
-        <h2 className="serif">把困惑交给牌面</h2>
+    <div className="tarot-sheet">
+      <section className="panel stack">
+        <div className="section-title">
+          <h2 className="serif">选择牌阵</h2>
+          <span className="note">解惑之钥 {keys} 枚 · 牌组 {DECK.length} 张</span>
+        </div>
+        <div className="spread-pick" role="tablist" aria-label="牌阵">
+          {SPREADS.map((item) => (
+            <button key={item.id} type="button" className={spread === item.id ? 'on' : ''} onClick={() => { setSpread(item.id); setDrawn([]); }}>
+              <SpreadMark id={item.id} />
+              <b>{item.name}</b>
+              <small>{item.count} 张</small>
+            </button>
+          ))}
+        </div>
+      </section>
+      <section className="panel stack">
+        <div className="section-title">
+          <h2 className="serif">要问的事</h2>
+          <span className="note">{question.length}/300</span>
+        </div>
+        <label className="field">问题
+          <textarea rows={4} maxLength={300} value={question} placeholder="写成一句具体的事" onChange={(event) => setQuestion(event.target.value.slice(0, 300))} />
+        </label>
+        <div className="section-title">
+          <h3 className="serif">热门问题</h3>
+          <button className="btn line" type="button" onClick={() => setHotAt((value) => value + 4)}>换一换</button>
+        </div>
+        <div className="hot-qs">
+          {shownHot.map((item) => (
+            <button key={item} className="btn line" type="button" onClick={() => setQuestion(item)}>{item}</button>
+          ))}
+        </div>
+        <button className="btn gold" type="button" disabled={shuffling || question.trim().length < 1} onClick={() => void draw()}>{shuffling ? '洗牌中' : '开始占卜'}</button>
         <div className="actions">
-          <button className="btn line" type="button" onClick={() => setShowLog((value) => !value)}>记录 {history.length}</button>
-          <span className="note">解惑之钥 {keys} 枚</span>
+          <button className="btn line" type="button" onClick={() => void buyKey()}>购买解惑之钥{PRICE ? ` ${formatYuan(PRICE.amountCents)}` : ''}</button>
         </div>
-      </div>
-      {showLog && <p className="note">{history.length ? history.join('、') : '这次还没有抽过。'}</p>}
-      <p className="note">牌组 {DECK.length} 张，线稿为本页所绘。正位与逆位随抽取变化，过一会儿再抽会换一组。</p>
-      <div className="row">
-        {SPREADS.map((item) => (
-          <button key={item.id} className={`btn ${spread === item.id ? '' : 'line'}`} onClick={() => { setSpread(item.id); setDrawn([]); }}>
-            {item.name} · {item.count}张
-          </button>
-        ))}
-        <button className="btn" onClick={() => void draw()}>抽牌</button>
-      </div>
-      {note && <p className="callout">{note}</p>}
-      {buying && (
-        <div className="panel stack">
-          <h2 className="serif">购买牌钥</h2>
-          <p>一枚牌钥用于一次完整牌阵，{PRICE ? formatYuan(PRICE.amountCents) : ''}。换牌阵本身不消耗。</p>
-          <div className="actions">
-            <button className="btn" type="button" onClick={() => void buyKey()}>记下订单</button>
-            <button className="btn line" type="button" onClick={() => setBuying(false)}>先不买</button>
-          </div>
-        </div>
-      )}
-      {history.length > 0 && <p className="note">这次打开过的记录：{history.join('、')}</p>}
-      <div className={`tarot-grid spread-${current.id}`}>
-        {current.slots.map((slot, index) => {
-          const item = drawn[index];
-          if (!item) {
+        {note && <p className="callout">{note}</p>}
+        {buying && <p className="note">订单只在登录后记下，状态保持待支付，牌不会提前算成已抽的付费牌。</p>}
+      </section>
+      <section className="panel stack" aria-busy={shuffling}>
+        <h2 className="serif">{current.name}</h2>
+        {shuffling && <p className="note">正在洗牌。牌序用这一次的随机数，不重复上一阵。</p>}
+        <div className={`tarot-grid spread-${current.id}`}>
+          {current.slots.map((slot, index) => {
+            const item = drawn[index];
+            if (!item) {
+              return (
+                <article key={slot} className="tarot-empty">
+                  <CardBack />
+                  <span className="muted">{slot}</span>
+                  <b className="serif">待翻</b>
+                </article>
+              );
+            }
             return (
-              <article key={slot} className="tarot-empty">
+              <article key={`${item.card.id}-${index}`} className={item.reversed ? 'reversed' : ''}>
                 <CardBack />
-                <span className="muted">{slot}</span>
-                <b className="serif">待抽</b>
+                <b className="serif">{item.card.name}</b>
+                <span className="muted">{slot} · {item.reversed ? '逆位' : '正位'}</span>
+                <p><b>位置</b> {current.mean[index]}</p>
+                <p><b>牌义</b> {item.reversed ? item.card.reversed : item.card.upright}</p>
               </article>
             );
-          }
-          return (
-            <article key={`${item.card.id}-${index}`} className={`is-flip ${item.reversed ? 'reversed' : ''}`}>
-              <CardArt id={item.card.id} />
-              <b className="serif">{item.card.name}</b>
-              <span className="muted">{slot} · {item.reversed ? '逆位' : '正位'}</span>
-              <p>{item.reversed ? item.card.reversed : item.card.upright}</p>
-            </article>
-          );
-        })}
-      </div>
-      {drawn.length > 0 && <ReadingPanel reading={readTarot(drawn)} />}
+          })}
+        </div>
+        {drawn.length > 0 && (
+          <>
+            <ReadingPanel reading={readTarot(drawn)} />
+            <div className="actions">
+              <button className="btn line" type="button" onClick={save}>保存到记录</button>
+              <button className="btn line" type="button" onClick={() => void copyText(shareText()).then(() => setNote('解读已复制，可以分享。'))}>复制分享</button>
+            </div>
+          </>
+        )}
+        {saved.length > 0 && (
+          <details>
+            <summary>这台浏览器里的占卜记录</summary>
+            {saved.slice(0, 4).map((item) => <p key={item.slice(0, 24)} className="note">{item.split('\n')[0]}</p>)}
+          </details>
+        )}
+      </section>
     </div>
+  );
+}
+
+function SpreadMark({ id }: { id: string }) {
+  const dots: Record<string, Array<[number, number]>> = {
+    one: [[48, 28]],
+    three: [[20, 28], [48, 28], [76, 28]],
+    five: [[48, 12], [24, 28], [48, 28], [72, 28], [48, 44]],
+    moon: [[18, 36], [34, 22], [48, 14], [62, 22], [78, 36], [48, 40]],
+    horse: [[16, 40], [30, 28], [44, 18], [58, 18], [72, 28], [86, 40], [48, 44]],
+    cross: [[48, 10], [48, 26], [32, 26], [64, 26], [48, 42], [78, 14], [78, 26], [78, 38], [78, 50]],
+  };
+  return (
+    <svg className="spread-fig" viewBox="0 0 96 56" aria-hidden="true">
+      {(dots[id] ?? dots.three).map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="4" fill="none" stroke="currentColor" />)}
+    </svg>
   );
 }
 
@@ -115,26 +212,6 @@ function CardBack() {
       <rect x="10" y="10" width="60" height="100" rx="4" fill="none" stroke="#8a6a30" />
       <path d="M40 36l3 8h8l-6 5 2 8-7-4-7 4 2-8-6-5h8z" fill="none" stroke="#f0dca0" />
       <path d="M40 78c8 0 12 6 12 6s-4 8-12 8-12-8-12-8 4-6 12-6z" fill="none" stroke="#f0dca0" />
-      <circle cx="40" cy="86" r="2" fill="#f0dca0" />
     </svg>
   );
-}
-
-function CardArt({ id }: { id: number }) {
-  const suit = Math.floor(Math.max(0, id - 22) / 14);
-  const major = id < 22;
-  return (
-    <svg viewBox="0 0 80 120" className="card-art" aria-hidden="true">
-      <rect x="4" y="4" width="72" height="112" rx="6" fill="none" stroke="#c9a464" />
-      {major ? <circle cx="40" cy="48" r={10 + (id % 5)} fill="none" stroke="#e3c98d" /> : <path d={suitPath(suit)} fill="none" stroke="#e3c98d" />}
-      <text x="40" y="96" textAnchor="middle" fill="#f4efe4" fontSize="10">{id}</text>
-    </svg>
-  );
-}
-
-function suitPath(suit: number): string {
-  if (suit === 0) return 'M40 28 L48 58 L32 58 Z';
-  if (suit === 1) return 'M40 30 C52 46 52 62 40 70 C28 62 28 46 40 30';
-  if (suit === 2) return 'M40 26 L40 72 M30 40 L50 40';
-  return 'M28 36 H52 V64 H28 Z';
 }

@@ -2,7 +2,6 @@ import { useEffect, useMemo } from 'react';
 import { NavGlyph } from '../components/NavGlyph.tsx';
 import { type PageId, type RouteId } from '../components/nav-data.ts';
 import { sayingFor } from '../lib/daily.ts';
-import { Dipper } from '../components/Dipper.tsx';
 import { LogoMark } from '../components/Logo.tsx';
 import { SceneSlot } from '../components/PageScene.tsx';
 import { markChartScroll } from '../lib/viewport.ts';
@@ -57,7 +56,6 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
     <div className="home">
       <section className="hero gate">
         <SceneSlot id="desk" />
-        <Dipper />
         <div className="hero-seal" aria-hidden="true"><LogoMark size={34} /></div>
         <p className="eyebrow">历法 · 星盘 · 笔画</p>
         <h2 className="hero-title serif">揆象</h2>

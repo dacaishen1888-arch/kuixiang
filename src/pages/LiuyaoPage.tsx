@@ -110,7 +110,7 @@ export function LiuyaoPage() {
   const originalLines: Yao[] | { yang: boolean }[] = chart?.lines ?? blankLines();
 
   return (
-    <div className="workbench">
+    <div className="liuyao-page stack">
       <section className="panel cast-panel">
         <div className="cast-bar">
           <div className={`coin-stage ${busy ? 'is-live' : ''}`} aria-hidden="true">
@@ -123,12 +123,14 @@ export function LiuyaoPage() {
           </div>
           <div className="cast-copy">
             <h2 className="serif">铜钱</h2>
-            <ol className="note">
-              <li>择问：先把事情写成一句。</li>
-              <li>投钱：三枚一起摇，字为二，背为三。</li>
-              <li>解读：世应和动爻写在卦下。</li>
-            </ol>
-            <p className="note">三枚一起摇，这一步不收费。字为二，背为三。三字为老阴，三背为老阳，皆动。也可以按此刻的月日时辰起一卦。</p>
+            <details>
+              <summary>分步说明</summary>
+              <ol className="note">
+                <li>择问：先把事情写成一句。</li>
+                <li>投钱：三枚一起摇，字为二，背为三。</li>
+                <li>解读：世应和动爻写在卦下。三字为老阴，三背为老阳，皆动。</li>
+              </ol>
+            </details>
             <label className="field">所问
               <input value={question} maxLength={40} placeholder="例如 这周要不要换工作" onChange={(event) => setQuestion(event.target.value)} />
             </label>

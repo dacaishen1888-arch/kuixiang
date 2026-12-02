@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { accountRequest } from '../lib/account-client.ts';
 import { formatYuan, PRODUCTS } from '../lib/account-model.ts';
+import type { RouteId } from '../components/nav-data.ts';
 
 const LAMPS = PRODUCTS.filter((item) => ['lamp-month', 'lamp-hundred', 'lamp-year', 'lamp-life'].includes(item.id));
 const RELATIONS = ['自己', '父母', '伴侣', '子女', '友人', '其他'];
@@ -9,11 +10,10 @@ const THEMES = [
   ['长寿', '愿身安康'],
   ['智慧', '愿心清明'],
   ['姻缘', '愿缘相守'],
-  ['财运', '愿用度有余'],
+  ['财福', '愿用度有余'],
   ['家宅', '愿宅院安宁'],
   ['事业', '愿所做有成'],
 ] as const;
-const AMBIENT = ['诚心祈愿', '愿灯火长明', '愿家人安稳', '月白风清'];
 const LAMP_COLORS = ['#c0392b', '#d4b06a', '#7f9a90', '#e7c2b8', '#f0dca0', '#8a6a30', '#c46a4a'];
 
 type Draft = { id: string; text: string; status: string };
@@ -22,7 +22,7 @@ type SavedOrder = { id: string; productId?: string; status: string; meta?: strin
 
 const ORDER_STATUS: Record<string, string> = { pending: '待支付', paid: '已支付', cancelled: '已取消', expired: '已过期' };
 
-export function LanternPage() {
+export function LanternPage({ go }: { go: (id: RouteId) => void }) {
   const [beneficiary, setBeneficiary] = useState('');
   const [relation, setRelation] = useState(RELATIONS[0]);
   const [lamp, setLamp] = useState<(typeof LAMPS)[number]['id']>('lamp-month');
@@ -81,19 +81,24 @@ export function LanternPage() {
   const records = [...fresh, ...saved.filter((item) => !fresh.some((row) => row.id === item.id))];
 
   return (
-    <div className="lantern-page">
-      <div className="danmaku" aria-label={rows.length ? '已写下的祈愿' : '氛围文字，不是访客留下的祈愿'}>
-        {(rows.length ? rows.slice(0, 8).map((row) => row.body) : AMBIENT).map((line, index) => (
-          <span key={`${line}-${index}`}>{line}</span>
-        ))}
+    <div className="pray-page">
+      {rows.length > 0 && (
+        <div className="danmaku" aria-label="已写下的祈愿">
+          {rows.slice(0, 8).map((row) => (
+            <span key={row.id}>{row.name} 为家人点亮{row.offeringTitle || '心灯'}</span>
+          ))}
+        </div>
+      )}
+      <div className="pray-top">
+        <button className="btn line" type="button" onClick={() => go('desk')}>返回灵境</button>
+        <button className="btn line" type="button" onClick={() => setShowRecords((value) => !value)}>祈福记录 {records.length}</button>
       </div>
-      {!rows.length && <p className="note">弹幕里的「诚心祈愿」是页面气氛，不是某位访客写下的。</p>}
       <div className="lantern-board">
-        <form className="panel stack" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
+        <form className="panel stack pray-card" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
           <div className="section-title">
             <h2 className="serif">为家人祈福</h2>
-            <button className="btn line" type="button" onClick={() => setShowRecords((value) => !value)}>祈福记录 {records.length}</button>
           </div>
+          <p className="note">一盏心灯 · 一份牵挂。写下给谁、点多久。未支付的灯不会出现在神龛上。</p>
           <label className="field">给谁祈福
             <input value={beneficiary} maxLength={16} onChange={(event) => setBeneficiary(event.target.value)} />
           </label>
@@ -130,7 +135,7 @@ export function LanternPage() {
           <label className="field">愿望
             <textarea rows={3} value={wish} maxLength={40} onChange={(event) => setWish(event.target.value)} />
           </label>
-          <button className="btn" type="submit" disabled={wish.trim().length < 2 || beneficiary.trim().length < 1}>记下这一盏</button>
+          <button className="btn gold" type="submit" disabled={wish.trim().length < 2 || beneficiary.trim().length < 1}>记下这一盏 · {formatYuan(chosen.amountCents)}</button>
           {note && <p className="callout">{note}</p>}
           {showRecords && (
             <section id="lamp-records">
@@ -153,7 +158,7 @@ export function LanternPage() {
           ) : (
             <ol className="shrine-list">
               {rows.slice(0, 8).map((row) => (
-                <li key={row.id} className={row.rank <= 3 ? 'top' : ''}>
+                <li key={row.id} className={row.rank <= 3 ? `top medal-${row.rank}` : ''}>
                   <b>{row.rank}</b>
                   <span>{row.name}<small>{row.offeringTitle}</small></span>
                   <em>{row.title}</em>

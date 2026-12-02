@@ -225,7 +225,7 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
   }
 
   return (
-    <div className={dialog ? 'member auth-dialog' : 'member realm-page cream-realm'}>
+    <div className={dialog ? 'member auth-dialog' : 'member realm-page'}>
       {!dialog && <button className="btn line" type="button" onClick={() => go('desk')}>返回</button>}
       {dialog && <button className="dialog-x" type="button" onClick={onClose} aria-label="关闭">×</button>}
       <p className="lede">排盘仍在这台浏览器里完成。账户只保存登录名、象筹流水和献词，不接收出生时间。</p>

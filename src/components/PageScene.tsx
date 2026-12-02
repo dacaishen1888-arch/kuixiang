@@ -1,19 +1,12 @@
 
 const PHOTO: Record<string, string> = {
-  desk: '/scenes/lantern.webp',
+  desk: '/scenes/celestial.webp',
   lantern: '/scenes/lantern.webp',
   bazi: '/scenes/mountains.webp',
   dreams: '/scenes/mountains.webp',
   quiet: '/scenes/mountains.webp',
   astro: '/scenes/stars.webp',
-  tarot: '/scenes/stars.webp',
   liuyao: '/scenes/stars.webp',
-  meihua: '/scenes/stars.webp',
-  qimen: '/scenes/stars.webp',
-  liuren: '/scenes/stars.webp',
-  xiaoliuren: '/scenes/stars.webp',
-  lenormand: '/scenes/stars.webp',
-  shushu: '/scenes/stars.webp',
 };
 
 export function SceneSlot({ id }: { id: string }) {
@@ -48,7 +41,7 @@ function SceneArt({ id }: { id: string }) {
 }
 
 function motif(id: string) {
-  if (id === 'lantern' || id === 'desk') {
+  if (id === 'lantern') {
     return (
       <>
         <Lantern x={120} y={70} />

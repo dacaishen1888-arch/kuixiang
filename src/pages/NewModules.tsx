@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { ResultActions } from '../components/ResultActions.tsx';
 import { natalChart, readNatal, cityLatitude, type HouseSystem } from '../lib/astrochart.ts';
+import { SIGNS, pairSigns, sunSign } from '../lib/zodiac.ts';
 import { candlesOf } from '../lib/kline.ts';
 import { castLiuren, readLiuren } from '../lib/liuren.ts';
 import { LENO, drawLeno, lenoArt, readLeno } from '../lib/lenormand.ts';
@@ -212,7 +213,44 @@ export function AstroPage() {
   const elements = ['火', '土', '风', '水'].map((name) => [name, chart.planets.filter((item) => ELEMENT_OF[item.sign] === name).length] as const);
   const modes = ['本位', '固定', '变动'].map((name) => [name, chart.planets.filter((item) => MODE_OF[item.sign] === name).length] as const);
   const maxStat = Math.max(1, ...elements.map((item) => item[1]), ...modes.map((item) => item[1]));
+  const picked = sun?.sign ?? sunSign(new Date().getMonth() + 1, new Date().getDate()).name;
+  const transit = (days: number) => {
+    const when = new Date();
+    when.setDate(when.getDate() + days);
+    return pairSigns(picked, sunSign(when.getMonth() + 1, when.getDate()).name);
+  };
+  const fortunes = [
+    ['今日', transit(0)],
+    ['本周', transit(3)],
+    ['本月', transit(15)],
+  ] as const;
   return (
+    <div className="astro-studio">
+      <div className="zodiac-grid">
+        {SIGNS.map((item) => (
+          <button key={item.name} type="button" className={item.name === picked ? 'on' : ''} onClick={() => {
+            const sample: Record<string, [number, number]> = { 白羊: [3, 21], 金牛: [4, 20], 双子: [5, 21], 巨蟹: [6, 22], 狮子: [7, 23], 处女: [8, 23], 天秤: [9, 23], 天蝎: [10, 24], 射手: [11, 23], 摩羯: [12, 22], 水瓶: [1, 20], 双鱼: [2, 19] };
+            const hit = sample[item.name];
+            if (!hit) return;
+            patchDraft({ month: hit[0], day: hit[1] });
+          }}>
+            <SignLine name={item.name} />
+            <b className="serif">{item.name}</b>
+            <small>{item.element} · {item.mode}</small>
+          </button>
+        ))}
+      </div>
+      <div className="fortune-row">
+        {fortunes.map(([label, item]) => (
+          <article key={label} className="panel">
+            <h3 className="serif">{label}</h3>
+            <b>{item.score} / 100</b>
+            <div className="track"><i style={{ width: `${item.score}%` }} /></div>
+            <p>{item.text}</p>
+          </article>
+        ))}
+      </div>
+      <p className="note">运势分只比较所选太阳星座和该时段太阳星座的元素，不是另造的幸运指数。</p>
     <div className="workbench astro-page">
       <aside className="panel stack">
         <p className="note">{draft.name || '未署名'} · {draft.year}-{draft.month}-{draft.day} {String(draft.hour).padStart(2, '0')}:{String(draft.minute).padStart(2, '0')}</p>
@@ -269,6 +307,29 @@ export function AstroPage() {
         <ReadingPanel reading={reading} />
       </Pane>
     </div>
+    </div>
+  );
+}
+
+function SignLine({ name }: { name: string }) {
+  const paths: Record<string, string> = {
+    白羊: 'M6 20c6-8 14-8 20 0M10 12c4 6 8 6 12 0',
+    金牛: 'M8 14c0 8 16 8 16 0M12 18v8M20 18v8',
+    双子: 'M10 8v16M22 8v16M8 10h16M8 22h16',
+    巨蟹: 'M8 12c6 0 6 8 12 8M24 20c-6 0-6-8-12-8',
+    狮子: 'M8 20c4-10 12-10 16 0M18 12a4 4 0 1 0 .1 0',
+    处女: 'M8 8v12M14 8v12M20 8v12M8 20h14M22 16v8',
+    天秤: 'M8 18h16M12 18V10M20 18V10M8 22h16',
+    天蝎: 'M8 10v8M14 10v8M20 10v12l4-4',
+    射手: 'M8 22L22 8M14 8h8v8M10 20l4 4',
+    摩羯: 'M8 10v8c4 4 8 0 8 4M18 14c4 0 6 6 4 8',
+    水瓶: 'M6 12c3 3 5 3 8 0s5-3 8 0 5 3 8 0M6 20c3 3 5 3 8 0s5-3 8 0 5 3 8 0',
+    双鱼: 'M10 8v16M22 8v16M8 16c8-6 8 6 16 0',
+  };
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d={paths[name] ?? 'M8 16h16'} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
   );
 }
 

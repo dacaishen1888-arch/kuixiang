@@ -43,7 +43,7 @@ export async function accountRequest<T>(path: string, init?: RequestInit): Promi
 export async function fetchSession(): Promise<{ phase: Exclude<ServicePhase, 'loading'>; user: AccountUser | null; message: string }> {
   const result = await accountRequest<{ user: AccountUser | null }>('/api/auth/session');
   if (!result.ok) {
-    if (result.status === 401) return { phase: 'guest', user: null, message: '' };
+    if (result.status === 401 || result.status !== 503) return { phase: 'guest', user: null, message: '' };
     return { phase: 'unconfigured', user: null, message: result.message };
   }
   return result.data.user

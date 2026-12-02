@@ -91,7 +91,7 @@ export default function App() {
           {feature === 'match' && <MatchPage />}
           {feature === 'liuyao' && <LiuyaoPage />}
           {feature === 'tarot' && <TarotPage />}
-          {feature === 'lantern' && <LanternPage />}
+          {feature === 'lantern' && <LanternPage go={go} />}
           {feature === 'quiet' && <QuietPage />}
           {feature === 'meihua' && <MeihuaPage />}
           {feature === 'liuren' && <LiurenPage />}

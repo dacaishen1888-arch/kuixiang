@@ -137,6 +137,7 @@ export function readRoute(raw: string): RouteId {
   if (id === '' || id === 'index.html') return 'desk';
   if (id === '404') return 'unknown';
   if (id === 'zodiac' || id === 'chart') return 'astro';
+  if (id === 'pray') return 'lantern';
   if (id === 'zen') return 'quiet';
   const slug = /^group\/(mingli|zhanbu|qianpai|tangwu)$/.exec(id)?.[1];
   if (slug) return `group-${slug}` as GroupRoute;

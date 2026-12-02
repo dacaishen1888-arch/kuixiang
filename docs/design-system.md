@@ -36,7 +36,7 @@
 
 非首页的页头是至少 280px 高的横幅：左侧是小标签、面包屑、大标题和一句说明；右侧是该页主视觉。主视觉是原创 SVG，并留一个 `<picture>` 槽位：
 
-- 现用文件：`public/scenes/lantern.webp`（首页、祈福）、`mountains.webp`（八字、解梦、心斋）、`stars.webp`（星座、塔罗、占卜）、`paper.webp`（卡片纹理）。每张不超过 150KB。
+- 现用文件：`celestial.webp` 首页，`lantern.webp` 祈福，`mountains.webp` 八字/解梦/心斋，`stars.webp` 星座与六爻，`paper.webp` 卡片纹理。每张不超过 150KB。其余页用 SVG 氛围，不重复这几张照片。
 - 没有文件时显示 SVG，有文件时只换图，不改结构
 
 各页主视觉：

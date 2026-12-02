@@ -70,6 +70,22 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
   const [signed, setSigned] = useState(() => checkedToday());
   const [toast, setToast] = useState('');
   const [authOpen, setAuthOpen] = useState(false);
+  useEffect(() => {
+    const open = () => setAuthOpen(true);
+    window.addEventListener('kuixiang-open-login', open);
+    return () => window.removeEventListener('kuixiang-open-login', open);
+  }, []);
+  useEffect(() => {
+    if (!authOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setAuthOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [authOpen]);
 
   async function signDay() {
     if (!user) {
@@ -150,7 +166,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           <button className={`icon-btn ${page === 'records' ? 'on' : ''}`} type="button" aria-label="个人档案" onClick={() => go('records')}>
             <svg className="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3" /><path d="M6 18c1.2-2.4 3.2-3.5 6-3.5S16.8 15.6 18 18" /></svg>
           </button>
-          <button className={`btn line account-chip ${page === 'account' ? 'on' : ''}`} type="button" onClick={() => go('account')}>
+          <button className={`btn line account-chip ${page === 'account' ? 'on' : ''}`} type="button" onClick={() => { if (!user) setAuthOpen(true); else go('account'); }}>
             {user?.email ? maskEmail(user.email) : user ? '账号' : '登录'}
           </button>
         </div>

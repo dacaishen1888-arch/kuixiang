@@ -87,7 +87,7 @@ describe('顶栏滚动后仍贴住视口', () => {
           }
         }
         const clearWidths = [390, 768, 1024, 1280, 1440, 1920];
-        const clearRoutes = ['/', '/bazi', '/lots'];
+        const clearRoutes = ['/', '/bazi', '/lots', '/fengshui', '/astro', '/liuyao'];
         for (const route of clearRoutes) {
           for (const width of clearWidths) {
             await page.setViewport({ width, height: 900 });
@@ -98,23 +98,77 @@ describe('顶栏滚动后仍贴住视口', () => {
               const edge = plaque?.bottom ?? document.querySelector('.glassbar')?.getBoundingClientRect().bottom ?? 0;
               const seal = document.querySelector('.hero-seal')?.getBoundingClientRect();
               const title = document.querySelector('.hero-title, .page-title')?.getBoundingClientRect();
-              const hero = document.querySelector('.hero.gate, .page-hero')?.getBoundingClientRect();
+              const scene = document.querySelector('.scene-slot')?.getBoundingClientRect();
+              const main = document.querySelector('.content')?.getBoundingClientRect();
+              const hit = (a: DOMRect, b: DOMRect) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+              const hex = [...document.querySelectorAll('.hex-board > *, .hex-notes > *')].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+              let piled = false;
+              for (let i = 0; i < hex.length; i += 1) for (let j = i + 1; j < hex.length; j += 1) if (hit(hex[i], hex[j])) piled = true;
+              const cast = document.querySelector('.cast-panel')?.getBoundingClientRect();
+              const board = document.querySelector('.hex-board')?.getBoundingClientRect();
               return {
                 edge,
                 sealTop: seal && seal.width > 0 ? seal.top : null,
                 titleTop: title?.top ?? null,
-                heroWidth: hero?.width ?? 0,
-                heroLeft: hero?.left ?? 99,
+                sceneLeft: scene?.left ?? 0,
+                sceneRight: scene ? window.innerWidth - scene.right : 0,
+                leftGap: main?.left ?? 0,
+                rightGap: main ? window.innerWidth - main.right : 0,
                 vw: window.innerWidth,
                 overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                piled,
+                castHits: Boolean(cast && board && cast.width > 0 && board.width > 0 && hit(cast, board)),
               };
             });
-            if (gap.heroWidth < gap.vw - 2) problems.push(`${route} ${width} hero ${gap.heroWidth} < ${gap.vw}`);
-            if (gap.heroLeft > 1) problems.push(`${route} ${width} hero left ${gap.heroLeft}`);
+            if (Math.abs(gap.leftGap - gap.rightGap) > 8) problems.push(`${route} ${width} margin ${gap.leftGap} / ${gap.rightGap}`);
+            if (gap.sceneLeft < -16 || gap.sceneRight < -16) problems.push(`${route} ${width} scene ${gap.sceneLeft},${gap.sceneRight}`);
             if (gap.sealTop != null && gap.sealTop < gap.edge - 1) problems.push(`${route} ${width} seal ${gap.sealTop} under ${gap.edge}`);
             if (gap.titleTop != null && gap.titleTop < gap.edge - 1) problems.push(`${route} ${width} title ${gap.titleTop} under ${gap.edge}`);
             if (gap.overflow > 1) problems.push(`${route} ${width} bleed ${gap.overflow}`);
+            if (gap.piled) problems.push(`${route} ${width} cards overlap`);
+            if (gap.castHits) problems.push(`${route} ${width} coins overlap hex`);
           }
+        }
+        const barWidths = [390, 900, 1024, 1280, 1440, 1920];
+        for (const width of barWidths) {
+          await page.setViewport({ width, height: 900 });
+          await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'networkidle0' });
+          await page.waitForSelector('.brand.plaque', { timeout: 15000 });
+          const bar = await page.evaluate(() => {
+            const box = (sel: string) => document.querySelector(sel)?.getBoundingClientRect();
+            const plaque = box('.brand.plaque');
+            const mid = (r: DOMRect) => (r.top + r.bottom) / 2;
+            const hit = (a: DOMRect, b: DOMRect) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+            const buttons = ['.quiet-btn', '.icon-btn', '.account-chip'].map(box).filter((r): r is DOMRect => !!r && r.width > 0);
+            const lines = [...document.querySelectorAll('.brand-link')].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+            const tiles = [...document.querySelectorAll('.nav-tile')].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0);
+            const seal = box('.brand.plaque > .seal');
+            return {
+              plaque,
+              centers: buttons.map((r) => Math.abs(mid(r) - mid(plaque!))),
+              lineCenters: lines.map((r) => Math.abs(mid(r) - mid(plaque!))),
+              gaps: lines.map((r) => r.right <= plaque!.left ? plaque!.left - r.right : r.left - plaque!.right),
+              lineHits: lines.some((line) => buttons.some((btn) => hit(line, btn))),
+              tileCenters: tiles.map((r) => Math.abs(mid(r) - mid(plaque!))),
+              sealIn: seal ? seal.top >= plaque!.top + 1 && seal.bottom <= plaque!.bottom - 1 && seal.left >= plaque!.left + 1 && seal.right <= plaque!.right - 1 : false,
+            };
+          });
+          bar.centers.forEach((delta, index) => {
+            if (delta > 2) problems.push(`${width} button ${index} off ${delta}`);
+          });
+          if (bar.lineHits) problems.push(`${width} gold line crosses a button`);
+          bar.lineCenters.forEach((delta) => {
+            if (delta > 2) problems.push(`${width} line off ${delta}`);
+          });
+          bar.gaps.forEach((gap) => {
+            if (gap < 8 || gap > 12) problems.push(`${width} line gap ${gap}`);
+          });
+          if (width >= 1440) {
+            bar.tileCenters.forEach((delta, index) => {
+              if (delta > 2) problems.push(`${width} tile ${index} off ${delta}`);
+            });
+          }
+          if (!bar.sealIn) problems.push(`${width} seal outside plaque`);
         }
         expect(problems).toEqual([]);
       } finally {
