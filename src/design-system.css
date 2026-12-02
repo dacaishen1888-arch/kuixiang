@@ -1432,6 +1432,46 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
 .lamp-themes .wish-lantern { width: 86px; height: 62px; }
 .pray-page .lamp-themes svg { width: 86px; height: 62px; }
 
+.fig-card { max-height: 260px; padding: 10px 12px 8px; overflow: hidden; }
+.fig-card h3 { text-align: center; margin: 0 0 4px; font-size: 16px; }
+.col-chart { display: block; width: auto; max-width: 100%; height: 168px; margin: 0 auto; }
+.fig-grid { align-items: start; }
+
+.frame:has(.bazi-studio) .page-hero { display: none; }
+.bazi-studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  width: 100%;
+  max-height: 560px;
+  border: 1px solid rgba(231, 201, 138, 0.75);
+  border-radius: 16px;
+  overflow: auto;
+  background: rgba(16, 10, 20, 0.55);
+}
+.bazi-form, .bazi-side { min-width: 0; padding: 10px 12px; }
+.bazi-form { border-right: 1px solid rgba(231, 201, 138, 0.45); display: flex; flex-direction: column; gap: 6px; }
+.bazi-side { display: flex; flex-direction: column; gap: 8px; }
+.bazi-archive { border-bottom: 1px solid rgba(231, 201, 138, 0.35); padding-bottom: 8px; }
+.bazi-archive h2, .bazi-form h2, .bazi-energy h2 { margin: 0 0 4px; font-size: 18px; text-align: center; }
+.bazi-archive p { margin: 0 0 6px; text-align: center; }
+.bazi-form .birth-compact { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; }
+.bazi-form .birth-compact .solar-when { display: flex; flex: 1 1 100%; gap: 6px; }
+.bazi-form .birth-compact .field { flex: 1 1 72px; min-width: 0; gap: 2px; }
+.bazi-form .birth-compact .name-field { flex: 1 1 58%; }
+.bazi-form .birth-compact .sex-field { flex: 0 1 28%; }
+.bazi-form .birth-compact .place-field { flex: 1 1 60%; }
+.bazi-form .birth-compact .field input,
+.bazi-form .birth-compact .field select { height: 36px; min-height: 36px; max-height: 36px; }
+.bazi-form .birth-compact .check { flex: 1 1 42%; margin: 0; }
+.bazi-form .checks { display: flex; flex-wrap: wrap; gap: 8px; }
+.bazi-energy .energy-ring { width: 140px; height: 140px; }
+.bazi-energy .energy-split { grid-template-columns: 148px minmax(0, 1fr); gap: 8px; }
+.bazi-energy .energy-legend { gap: 4px; }
+@media (max-width: 900px) {
+  .bazi-studio { grid-template-columns: 1fr; max-height: none; }
+  .bazi-form { border-right: 0; border-bottom: 1px solid rgba(231, 201, 138, 0.45); }
+}
+
 .frame:has(.zen) .page-hero { display: none; }
 .zen.zen-center {
   display: flex;
@@ -1460,3 +1500,51 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
   .zen-clock { font-size: 22px; }
   .zen-intro p, .zen-hint, .closing { display: none; }
 }
+
+.note, .mast-lead, .dream-meta, .zen-hint, .reading-foot { font-size: 12px; line-height: 1.45; }
+.page-hero { min-height: 200px; padding: 16px 16px 20px; }
+.page-title { font-size: 36px; }
+.btn.gold { min-height: 48px; font-size: 16px; }
+.lots-stage .lot-tube { width: min(480px, 100%); }
+.kline-chart, .kline-chart .kline { height: 340px; }
+.chip, .dream-samples button { font-size: 12px; }
+
+.pray-shell { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.pray-page .duration-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+}
+.pray-page .duration-cards > button {
+  flex: none;
+  width: auto;
+  max-width: none;
+  height: 80px;
+  min-height: 0;
+  max-height: 88px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border: 1px solid rgba(212, 176, 106, 0.45);
+  border-radius: 12px;
+  background: rgba(20, 12, 24, 0.55);
+  color: var(--gold-2);
+}
+.pray-page .duration-cards > button b { font-size: 16px; }
+.pray-page .duration-cards > button strong { font-size: 18px; color: #f4ead2; }
+.pray-page .duration-cards > button.on {
+  border-color: #e7c98a;
+  background: rgba(231, 201, 138, 0.16);
+  box-shadow: inset 0 0 0 1px #e7c98a;
+}
+@media (max-width: 700px) {
+  .pray-page .duration-cards { grid-template-columns: 1fr 1fr; }
+}
+.sku-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.sku-grid > button { min-height: 72px; text-align: center; }

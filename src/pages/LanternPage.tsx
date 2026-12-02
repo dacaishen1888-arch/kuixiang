@@ -104,8 +104,9 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
         <button className="btn line" type="button" onClick={() => go('desk')}>返回首页</button>
         <button className="btn line" type="button" onClick={() => setShowRecords((value) => !value)}>祈福记录 {records.length}</button>
       </div>
+      <form className="pray-shell" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
       <div className="lantern-board">
-        <form className="panel stack pray-card" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
+        <div className="panel stack pray-card">
           <div className="section-title">
             <h2 className="serif">为家人祈福</h2>
           </div>
@@ -124,14 +125,6 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
                 <WishLantern color={LAMP_FACE[index][0]} glyph={LAMP_FACE[index][1]} />
                 <b className="serif">{name}</b>
                 <small>{line}</small>
-              </button>
-            ))}
-          </div>
-          <div className="duration-cards" role="radiogroup" aria-label="供奉时长">
-            {LAMPS.map((item) => (
-              <button key={item.id} type="button" role="radio" aria-checked={lamp === item.id} className={lamp === item.id ? 'on' : ''} onClick={() => setLamp(item.id)}>
-                <b className="serif">{item.name.replace('祈福灯·', '')}</b>
-                <strong>{formatYuan(item.amountCents)}</strong>
               </button>
             ))}
           </div>
@@ -159,7 +152,7 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
               )}
             </section>
           )}
-        </form>
+        </div>
         <aside className="panel stack shrine">
           <h2 className="serif">万华神龛</h2>
           <p className="note">按献案花费排列。名字按各自的展示设置。未支付的灯不上榜。</p>
@@ -184,6 +177,15 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
           )}
         </aside>
       </div>
+      <div className="duration-cards" role="radiogroup" aria-label="供奉时长">
+        {LAMPS.map((item) => (
+          <button key={item.id} type="button" role="radio" aria-checked={lamp === item.id} className={lamp === item.id ? 'on' : ''} onClick={() => setLamp(item.id)}>
+            <b className="serif">{item.name.replace('祈福灯·', '')}</b>
+            <strong>{formatYuan(item.amountCents)}</strong>
+          </button>
+        ))}
+      </div>
+      </form>
     </div>
   );
 }
