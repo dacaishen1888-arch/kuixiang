@@ -82,8 +82,8 @@ export function BaziPage() {
   }, [chart, draft, year]);
 
   return (
-    <div className="workbench">
-      <aside className="panel no-print">
+    <div className="workbench bazi-page">
+      <aside className="panel no-print bazi-form-card">
         <div className="stack">
           <h2 className="serif">填写信息</h2>
           <p>{draft.name || '未命名'} · {draft.gender === 'male' ? '男' : '女'} · {draft.year}-{draft.month}-{draft.day}</p>
@@ -97,6 +97,7 @@ export function BaziPage() {
           <label className="check"><input type="checkbox" checked={agreePrivate} onChange={(event) => setAgreePrivate(event.target.checked)} />出生时间只在这台浏览器里排盘。</label>
         </div>
         <BirthForm value={draft} onChange={patchDraft} />
+        <button className="btn gold bazi-go" type="button" onClick={() => document.getElementById('result')?.scrollIntoView({ block: 'start' })}>开始解读</button>
       </aside>
       <div className="stack chart-shell" id="result">
         <article className="panel archive-guide">

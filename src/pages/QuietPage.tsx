@@ -2,6 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 
 const CYCLE = 14000;
 const DURATIONS = [1, 3, 5, 10] as const;
+const STEPS = [
+  ['安坐', '先把脚踩实，肩松开。身子只要稳，不必摆成一个固定的样子。'],
+  ['收意', '这一小段只守着呼吸。要办的事，等计时结束再想。'],
+  ['听息', '听气息进来、出去。念头响了，不必把它按住。'],
+  ['任气', '呼吸自己走就好。不必拉长，也不必数得很齐。'],
+  ['留白', '坐席仍是空的。结束以后，先停一下再起身。'],
+] as const;
 const PARTIALS = [220, 329.63, 440, 554.37, 659.25];
 const PARTIAL_GAIN = [0.34, 0.2, 0.12, 0.07, 0.04];
 
@@ -204,6 +211,7 @@ export function QuietPage() {
   }, []);
 
   const phase = status === 'idle' || status === 'done' ? '准备' : cueOf(elapsed);
+  const stepOn = status === 'done' ? 4 : status === 'idle' ? 0 : Math.min(4, Math.floor((elapsed / Math.max(total, 1)) * 5));
   const left = Math.max(0, total - elapsed);
   const ring = reduce || status !== 'run' ? 'is-still' : phase === '吸气' ? 'is-in' : phase === '屏息' ? 'is-hold' : 'is-out';
 
@@ -289,12 +297,24 @@ export function QuietPage() {
         {status === 'pause' && <button className="btn gold" type="button" onClick={() => { setStatus('run'); if (ambientRef.current && rigRef.current) startBed(rigRef.current); }}>继续</button>}
         {(status === 'run' || status === 'pause') && <button className="btn line" type="button" onClick={() => setStatus('done')}>结束</button>}
       </div>
-      <ol className="zen-guide">
-        <li><b>坐姿</b>坐下，脚踩实。背不必挺得很直，肩膀松开。</li>
-        <li><b>呼吸</b>用鼻子。吸气四拍，停四拍，呼气六拍。圆圈只是提醒，跟不上就按自己的节奏。</li>
-        <li><b>心愿</b>不必想盘。若想起谁，让那一句停在呼气里就好。</li>
-      </ol>
-      <p className="closing serif">看完可以先合上。不必立刻做决定。</p>
+      <section className="zen-steps" aria-label="心斋五步">
+        <h2 className="serif">心斋五步</h2>
+        <ol>
+          {STEPS.map(([title, line], index) => (
+            <li key={title} className={index === stepOn ? 'is-on' : index < stepOn ? 'is-past' : ''}>
+              <b>{index + 1}</b>
+              <div>
+                <strong className="serif">{title}</strong>
+                <p>{line}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <aside className="zen-remind">
+        <h3 className="serif">练习提醒</h3>
+        <p>坐下来是为了把肩松开，不是为了把自己逼成一片静。念头来了就由它去，不必追，也不必赶。圆圈只是节拍，跟不上就按自己的呼吸来。</p>
+      </aside>
     </div>
   );
 }

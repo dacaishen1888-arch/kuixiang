@@ -1,4 +1,4 @@
-import { NavGlyph } from '../components/NavGlyph.tsx';
+import { ShushuMark } from '../components/Icon.tsx';
 import { GROUPS, SHUSHU_IDS, type PageId } from '../components/nav-data.ts';
 
 const items = GROUPS.flatMap((group) => group.items).filter((item) =>
@@ -8,16 +8,17 @@ const items = GROUPS.flatMap((group) => group.items).filter((item) =>
 export function ShushuPage({ go }: { go: (id: PageId) => void }) {
   return (
     <div className="group-page">
-      <p className="lede">紫微、奇门、梅花、六爻、大六壬、小六壬。点卡片进入，没有浮层。</p>
-      <div className="entry-grid group-grid">
+      <p className="lede shu-lede">六门术数，点卡片进入。</p>
+      <div className="shu-grid">
         {items.map((item) => (
-          <button key={item.id} type="button" onClick={() => go(item.id)}>
-            <NavGlyph id={item.id} size={64} />
-            <strong className="serif">{item.label}</strong>
-            <span>{item.blurb}</span>
-            <span className="ask-label">适合问什么</span>
-            <em>{item.answers}</em>
-            <span className="enter-arrow" aria-hidden="true">进入 →</span>
+          <button key={item.id} type="button" className="shu-card" onClick={() => go(item.id)}>
+            <ShushuMark id={item.id} />
+            <span className="shu-copy">
+              <strong className="serif">{item.label}</strong>
+              <span className="shu-blurb">{item.blurb}</span>
+              <span className="shu-ask"><i>适合问</i><em>{item.answers}</em></span>
+            </span>
+            <span className="shu-enter">进入 →</span>
           </button>
         ))}
       </div>

@@ -1,6 +1,34 @@
 import { useId } from 'react';
 
 /** 全站金线图标。size 56–72 用于入口卡，24–32 用于导航和按钮。 */
+const SHU_PEN = { stroke: '#e7c98a', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' as const };
+
+/** 术数六卡专用，各不相同，40 视口、1.6px 金线。 */
+export function ShushuMark({ id }: { id: string }) {
+  return (
+    <svg className="shu-mark" width={40} height={40} viewBox="0 0 40 40" aria-hidden="true">
+      {id === 'ziwei' && <path d="M20 6l3.2 8.2H32l-7 5.2 2.6 8.4L20 23.6 12.4 27.8 15 19.4 8 14.2h8.8z" {...SHU_PEN} />}
+      {id === 'liuyao' && (
+        <>
+          <circle cx="10" cy="20" r="6" {...SHU_PEN} />
+          <circle cx="20" cy="20" r="6" {...SHU_PEN} />
+          <circle cx="30" cy="20" r="6" {...SHU_PEN} />
+        </>
+      )}
+      {id === 'meihua' && <path d="M8 30c6-2 10-8 8-16M16 16c2 3 6 4 8 2M22 14c1 3 5 5 7 3M14 22c2 2 6 2 8 0" {...SHU_PEN} />}
+      {id === 'qimen' && <path d="M8 8h24v24H8zM16 8v24M24 8v24M8 16h24M8 24h24" {...SHU_PEN} />}
+      {id === 'liuren' && (
+        <>
+          <circle cx="20" cy="20" r="13" {...SHU_PEN} />
+          <circle cx="20" cy="20" r="6" {...SHU_PEN} />
+          <path d="M20 7v6M20 27v6M7 20h6M27 20h6" {...SHU_PEN} />
+        </>
+      )}
+      {id === 'xiaoliuren' && <path d="M12 32V16c0-3 2-5 4-5s4 2 4 5v6M20 18c0-3 2-5 4-5s4 2 4 5v14M14 32h16" {...SHU_PEN} />}
+    </svg>
+  );
+}
+
 export function Mark({ id, size = 64 }: { id: string; size?: number }) {
   const uid = useId().replace(/:/g, '');
   const stroke = '#e7c98a';
@@ -30,30 +58,23 @@ export function Mark({ id, size = 64 }: { id: string; size?: number }) {
 }
 
 function QuietGlyph() {
-  const pen = { stroke: '#e7c98a', strokeWidth: 1.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  const pen = { stroke: '#e7c98a', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <>
-      <path d="M16.6 3.4a4.7 4.7 0 1 0 .1 9.2 3.4 3.4 0 1 1-.1-9.2z" {...pen} fill="#6d4e96" fillOpacity="0.9" />
-      <path d="M14 13.4c-1.4 2.4-1.2 4.8.1 6.4 1.3-1.8 1.1-4.2-.1-6.4z" {...pen} fill="#6d4e96" fillOpacity="0.55" />
-      <path d="M14.1 18.6c-2.4-.6-5.4-1.5-6.6-3.4 2.4.4 4.6 1.6 6.6 3.4z" {...pen} fill="#6d4e96" fillOpacity="0.4" />
-      <path d="M13.9 18.6c2.4-.6 5.4-1.5 6.6-3.4-2.4.4-4.6 1.6-6.6 3.4z" {...pen} fill="#6d4e96" fillOpacity="0.4" />
-      <path d="M14 19.6c-3.2.4-6.2 1.8-7.2 3.6 2.8-.4 5.2-1.2 7.2-2.6 2 1.4 4.4 2.2 7.2 2.6-1-1.8-4-3.2-7.2-3.6z" {...pen} fill="#6d4e96" fillOpacity="0.28" />
-      <path d="M5.6 24.6c2.4-1.1 4.8-1.1 8.4 0s6 1.1 8.4 0" {...pen} fill="none" />
+      <path d="M18.2 3.1a5 5 0 1 0 .15 9.7 3.6 3.6 0 1 1-.15-9.7z" {...pen} fill="#6d4e96" fillOpacity="0.8" />
+      <path d="M9.2 19.4c.4-3.6 2-5.8 4.2-5.8s3.8 2.2 4.2 5.8" {...pen} fill="none" />
+      <ellipse cx="13.4" cy="22.6" rx="6.8" ry="2.35" {...pen} fill="#6d4e96" fillOpacity="0.45" />
     </>
   );
 }
 
 function RecordsGlyph() {
-  const pen = { stroke: '#e7c98a', strokeWidth: 1.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  const pen = { stroke: '#e7c98a', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <>
-      <path d="M8.2 6.4c0 1.2 1.1 2 2.4 1.6 1-.3 1.6-1.4 1.6-2.6" {...pen} fill="none" />
-      <path d="M10.6 7.2v14.2" {...pen} fill="none" />
-      <path d="M10.6 8.2h10.2c1.3 0 2.2.7 2.2 1.8v8.4c0 1.1-.9 1.8-2.2 1.8H10.6" {...pen} fill="#6d4e96" fillOpacity="0.34" />
-      <path d="M8.2 22.2c0-1.2 1.1-2 2.4-1.6 1 .3 1.6 1.4 1.6 2.6" {...pen} fill="none" />
-      <path d="M13.4 11.6h6.4M13.4 14.4h4.8" {...pen} fill="none" />
-      <circle cx="19.4" cy="17.2" r="2.35" {...pen} fill="#6d4e96" fillOpacity="0.72" />
-      <path d="M19.4 15.8v2.8M18.1 17.2h2.6" {...pen} fill="none" strokeWidth="1.1" />
+      <path d="M6.4 5.2h13.4a1.8 1.8 0 0 1 1.8 1.8V20.2H8.6a2.2 2.2 0 0 0-2.2 2.2V5.2z" {...pen} fill="#6d4e96" fillOpacity="0.38" />
+      <path d="M9.1 9v1.7M9.1 13.2v1.7M9.1 17.4v1.7" {...pen} fill="none" />
+      <circle cx="17.2" cy="16.4" r="2.7" {...pen} fill="#6d4e96" fillOpacity="0.72" />
     </>
   );
 }

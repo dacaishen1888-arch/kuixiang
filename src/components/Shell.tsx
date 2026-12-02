@@ -177,8 +177,9 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
   const [toast, setToast] = useState('');
   const [authOpen, setAuthOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
-  useEffect(() => { setMenuOpen(false); }, [page]);
+  useEffect(() => { setMenuOpen(false); setMoreOpen(false); }, [page]);
   useEffect(() => {
     const open = () => setAuthOpen(true);
     window.addEventListener('kuixiang-open-login', open);
@@ -230,6 +231,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
       <a className="skip" href="#main">跳到正文</a>
       {page === 'desk' && <Backdrop prominent />}
       <header className="glassbar">
+        <div className="bar-wrap">
         <div className="bar-left">
           <div className="edge-frame">
             <button className={`today-mini ${page === 'almanac' ? 'on' : ''}`} aria-current={page === 'almanac' ? 'page' : undefined} onClick={() => go('almanac')}>
@@ -251,6 +253,16 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
               </button>
             ))}
           </nav>
+          <div className="nav-more-wrap">
+            <button className="nav-more" type="button" aria-expanded={moreOpen} aria-haspopup="true" onClick={() => setMoreOpen((value) => !value)}>更多</button>
+            {moreOpen && (
+              <div className="nav-more-pop" role="menu">
+                {[...LEFT_TILES, ...RIGHT_TILES].map((item) => (
+                  <button key={item.id} type="button" role="menuitem" className={tileOn(item.id) ? 'on' : ''} onClick={() => go(item.id)}>{item.label}</button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
         <button className="brand plaque" type="button" onClick={() => go('desk')} aria-label="揆象，回到首页">
           <LogoLockup mark={28} />
@@ -267,11 +279,11 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           </nav>
           <div className="glass-right">
             <button className={`head-btn icon-sq quiet-btn ${page === 'quiet' ? 'on' : ''}`} type="button" title="心斋" aria-label="心斋" onClick={() => go('quiet')}>
-              <Mark id="quiet" size={26} />
+              <Mark id="quiet" size={28} />
               <span className="tip">心斋</span>
             </button>
             <button className={`head-btn icon-sq icon-btn ${page === 'records' ? 'on' : ''}`} type="button" title="档案" aria-label="档案" onClick={() => go('records')}>
-              <Mark id="records" size={26} />
+              <Mark id="records" size={28} />
               <span className="tip">档案</span>
             </button>
             <button className={`head-btn account-chip ${page === 'account' ? 'on' : ''}`} type="button" onClick={() => { if (!user) setAuthOpen(true); else go('account'); }}>
@@ -281,6 +293,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-label={menuOpen ? '关闭导航' : '打开导航'} onClick={() => setMenuOpen((value) => !value)}>
             <i className="burger" />
           </button>
+        </div>
         </div>
       </header>
       {menuOpen && (

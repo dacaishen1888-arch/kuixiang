@@ -59,8 +59,8 @@ export function MeihuaPage() {
       </aside>
       {chart && reading && (
         <Pane text={readingText(reading)} file="揆象-梅花.png">
-          <article className="panel">
-            <div className="tri-pair" aria-hidden="true">
+          <article className="panel hex-card">
+            <div className="tri-pair">
               <Tri name={chart.lower} label="下卦" />
               <Tri name={chart.upper} label="上卦" />
             </div>
@@ -498,7 +498,7 @@ function Tri({ name, label }: { name: string; label: string }) {
   const line = bits[name] ?? '000';
   return (
     <figure>
-      <svg viewBox="0 0 48 36" aria-hidden="true">
+      <svg className="yao-fig" width="96" height="72" viewBox="0 0 48 36" aria-hidden="true">
         {[...line].map((bit, index) => (
           <g key={index}>
             {bit === '1'
