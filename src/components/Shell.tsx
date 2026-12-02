@@ -72,11 +72,14 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
       <a className="skip" href="#main">跳到正文</a>
       <Backdrop prominent={page === 'desk'} />
       <header className="glassbar" ref={menuRef}>
-        <button className={`today-mini ${page === 'almanac' ? 'on' : ''}`} aria-current={page === 'almanac' ? 'page' : undefined} onClick={() => go('almanac')}>
-          <small>今日黄历</small>
-          <b className="serif">{today.lunarText.replace(/^.*年/, '')}</b>
-          <span>宜 {today.yi.slice(0, 2).join(' · ') || '—'}<i className="today-ji"> · 忌 {today.ji.slice(0, 1).join('') || '—'}</i></span>
-        </button>
+        <div className="edge-pair">
+          <button className={`today-mini ${page === 'almanac' ? 'on' : ''}`} aria-current={page === 'almanac' ? 'page' : undefined} onClick={() => go('almanac')}>
+            <small>今日黄历</small>
+            <b className="serif">{today.lunarText.replace(/^.*年/, '')}</b>
+            <span>宜 {today.yi.slice(0, 2).join(' · ') || '—'}<i className="today-ji"> · 忌 {today.ji.slice(0, 1).join('') || '—'}</i></span>
+          </button>
+          <button className={`lot-edge ${page === 'lots' ? 'on' : ''}`} aria-current={page === 'lots' ? 'page' : undefined} onClick={() => go('lots')}>签</button>
+        </div>
         <nav className="center-nav" aria-label="分组">
           <div className="groups">
             {GROUPS.slice(0, 2).map((group) => (
