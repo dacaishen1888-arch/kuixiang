@@ -18,6 +18,7 @@ export function Backdrop({ prominent = false }: { prominent?: boolean }) {
       y: ((i * 57) % 1000) / 1000,
       r: 0.4 + (i % 5) * 0.28,
       p: (i % 9) / 9,
+      depth: i % 3 === 0 ? 0.012 : 0.04,
     }));
     type Meteor = { x: number; y: number; vx: number; vy: number; life: number; max: number; width: number };
     let frame = 0;
@@ -50,8 +51,8 @@ export function Backdrop({ prominent = false }: { prominent?: boolean }) {
       pen.fillRect(0, 0, width, height);
       for (const star of stars) {
         const tw = reduce || narrow ? 0.7 : 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(time / 900 + star.p * 8));
-        const x = (star.x + px * 0.015 * shift) * width;
-        const y = (star.y + py * 0.01 * shift) * height;
+        const x = (star.x + px * star.depth * shift) * width;
+        const y = (star.y + py * star.depth * 0.62 * shift) * height;
         pen.beginPath();
         pen.fillStyle = `rgba(244, 220, 230, ${tw})`;
         pen.arc(x, y, star.r, 0, Math.PI * 2);

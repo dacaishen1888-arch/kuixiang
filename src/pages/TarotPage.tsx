@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { allowanceFree, consumeAllowance } from '../lib/allowance.ts';
 import { accountRequest } from '../lib/account-client.ts';
@@ -15,6 +15,13 @@ export function TarotPage() {
   const [history, setHistory] = useState<string[]>([]);
   const [buying, setBuying] = useState(false);
   const [note, setNote] = useState('');
+  const [keys, setKeys] = useState(0);
+  const [showLog, setShowLog] = useState(false);
+  useEffect(() => {
+    void accountRequest<{ passes?: { tarot?: number } }>('/api/account').then((result) => {
+      if (result.ok) setKeys(result.data.passes?.tarot ?? 0);
+    });
+  }, [drawn]);
   const current = SPREADS.find((item) => item.id === spread) ?? SPREADS[1];
 
   async function draw() {
@@ -45,6 +52,14 @@ export function TarotPage() {
 
   return (
     <div className="page stack">
+      <div className="section-title">
+        <h2 className="serif">把困惑交给牌面</h2>
+        <div className="actions">
+          <button className="btn line" type="button" onClick={() => setShowLog((value) => !value)}>记录 {history.length}</button>
+          <span className="note">解惑之钥 {keys} 枚</span>
+        </div>
+      </div>
+      {showLog && <p className="note">{history.length ? history.join('、') : '这次还没有抽过。'}</p>}
       <p className="note">牌组 {DECK.length} 张，线稿为本页所绘。正位与逆位随抽取变化，过一会儿再抽会换一组。</p>
       <div className="row">
         {SPREADS.map((item) => (

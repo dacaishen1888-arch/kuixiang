@@ -72,6 +72,19 @@ function ProfileTools() {
         <label className="field">换绑邮箱
           <input value={email} onChange={(event) => setEmail(event.target.value)} placeholder="留空则不改" />
         </label>
+        <label className="field">榜上怎么显示
+          <select value={user?.boardName === 'nick' ? 'nick' : 'mask'} onChange={(event) => {
+            const boardName = event.target.value === 'nick' ? 'nick' : 'mask';
+            void accountRequest('/api/account/profile', { method: 'POST', body: JSON.stringify({ boardName }) }).then(async (result) => {
+              setText(result.ok ? (boardName === 'nick' ? '榜上会显示称呼。' : '榜上仍打码。') : result.message);
+              if (result.ok) await refresh();
+            });
+          }}>
+            <option value="mask">打码</option>
+            <option value="nick">称呼</option>
+          </select>
+        </label>
+        <p className="note">预览：{user?.boardName === 'nick' ? (user?.displayName || '称呼') : `${(user?.displayName || '名').slice(0, 1)}*`}</p>
         <button className="btn line" type="submit">保存资料</button>
       </form>
       <form className="stack" onSubmit={(event) => {
@@ -107,13 +120,13 @@ function ProfileTools() {
 
 function AccountDesk() {
   const [rows, setRows] = useState<Array<{ id: string; delta: number; reason: string }>>([]);
-  const [coupons, setCoupons] = useState<Array<{ id: string; name: string; status: string }>>([]);
+  const [coupons, setCoupons] = useState<Array<{ id: string; name: string; status: string; expiresAt?: number | null }>>([]);
   const [orders, setOrders] = useState<Array<{ id: string; productId?: string; status: string }>>([]);
   useEffect(() => {
     void accountRequest<{ entries: Array<{ id: string; delta: number; reason: string }> }>('/api/ledger').then((result) => {
       if (result.ok) setRows(result.data.entries ?? []);
     });
-    void accountRequest<{ coupons: Array<{ id: string; name: string; status: string }>; orders: Array<{ id: string; productId?: string; status: string }> }>('/api/account').then((result) => {
+    void accountRequest<{ coupons: Array<{ id: string; name: string; status: string; expiresAt?: number | null }>; orders: Array<{ id: string; productId?: string; status: string }> }>('/api/account').then((result) => {
       if (!result.ok) return;
       setCoupons(result.data.coupons ?? []);
       setOrders(result.data.orders ?? []);
@@ -130,7 +143,11 @@ function AccountDesk() {
       <section>
         <h3 className="serif">优惠券</h3>
         <p className="note">{coupons.filter((item) => item.status === 'open').length} 张可用</p>
-        <ul className="board">{coupons.map((item) => <li key={item.id}>{item.name} · {item.status}</li>)}</ul>
+        {coupons.length === 0 && <p className="note">卡包是空的。</p>}
+        <ul className="coupon-pack">{coupons.map((item) => {
+          const days = item.expiresAt ? Math.max(0, Math.ceil((item.expiresAt - Date.now()) / 86400000)) : null;
+          return <li key={item.id}><b className="serif">{item.name}</b><span>{item.status === 'open' ? '可用' : item.status}</span>{days != null && <em>剩 {days} 天</em>}</li>;
+        })}</ul>
       </section>
       <section>
         <h3 className="serif">购买记录</h3>
@@ -239,6 +256,11 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
               <button className="btn line" type="button" onClick={() => go('recharge')}>象筹</button>
               <button className="btn ghost" type="button" onClick={() => void logout()}>登出</button>
             </div>
+            <section className="panel stack">
+              <h3 className="serif">邀请好友</h3>
+              <p className="note">新账户得 1000 灵力值助力。好友实付再按一成记成灵力值，没有累计上限。</p>
+              <button className="btn line" type="button" onClick={() => go('invite')}>复制邀请码与链接</button>
+            </section>
             <ProfileTools />
             <AccountDesk />
           </div>

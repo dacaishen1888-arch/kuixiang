@@ -50,6 +50,12 @@ export function NamingPage() {
   const [results, setResults] = useState<NameScore[]>([]);
   const [overrides, setOverrides] = useState<number[]>([]);
   const [favs, setFavs] = useState<{ surname: string; given: string }[]>([]);
+  const [generation, setGeneration] = useState('');
+  const [taboo, setTaboo] = useState('');
+  const [brand, setBrand] = useState('');
+  const [industry, setIndustry] = useState('');
+  const [keep, setKeep] = useState('');
+  const [embed, setEmbed] = useState('');
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(FAV_KEY) ?? '[]') as { surname: string; given: string }[];
@@ -82,19 +88,47 @@ export function NamingPage() {
     <div className="workbench">
       <aside className="panel stack no-print">
         <BirthForm value={draft} onChange={patchDraft} />
-        <label className="field">
-          用途
-          <select value={mode} onChange={(event) => {
-            const next = event.target.value as 'newborn' | 'adult' | 'shop' | 'handle';
-            setMode(next);
-            setLength(next === 'adult' ? 1 : 2);
-          }}>
-            <option value="newborn">新生儿</option>
-            <option value="adult">成人改名</option>
-            <option value="shop">商号</option>
-            <option value="handle">网名</option>
-          </select>
-        </label>
+        <div className="name-scrolls" role="tablist" aria-label="起名分类">
+          {([
+            ['newborn', '新生儿起名'],
+            ['adult', '成人改名'],
+            ['shop', '企业起名'],
+            ['handle', '星运网名'],
+          ] as const).map(([id, label]) => (
+            <button key={id} type="button" className={mode === id ? 'on' : ''} onClick={() => { setMode(id); setLength(id === 'adult' ? 1 : 2); }}>{label}</button>
+          ))}
+        </div>
+        {mode === 'newborn' && (
+          <fieldset className="stack name-form">
+            <legend className="serif">新生儿起名</legend>
+            <label className="field">辈分字<input value={generation} maxLength={1} onChange={(event) => setGeneration(event.target.value)} /></label>
+            <label className="field">忌用字<input value={taboo} maxLength={4} onChange={(event) => setTaboo(event.target.value)} /></label>
+            <p className="note">姓、性别和生辰用上面的命例。候选必须带上辈分字，并避开忌用字。</p>
+          </fieldset>
+        )}
+        {mode === 'adult' && (
+          <fieldset className="stack name-form">
+            <legend className="serif">成人改名</legend>
+            <label className="field">现在的名字<input value={given} maxLength={4} onChange={(event) => setGiven(event.target.value)} /></label>
+            <label className="field">想留下的字<input value={keep} maxLength={1} onChange={(event) => setKeep(event.target.value)} /></label>
+            <label className="field">忌用字<input value={taboo} maxLength={4} onChange={(event) => setTaboo(event.target.value)} /></label>
+          </fieldset>
+        )}
+        {mode === 'shop' && (
+          <fieldset className="stack name-form">
+            <legend className="serif">企业起名</legend>
+            <label className="field">行业<input value={industry} maxLength={8} onChange={(event) => setIndustry(event.target.value)} /></label>
+            <label className="field">字号或商标<input value={brand} maxLength={4} onChange={(event) => setBrand(event.target.value)} /></label>
+            <p className="note">{industry ? `${industry}的字号仍按笔画和喜用五行打分。` : '商号看笔画和五行，不另做一套数理。'}</p>
+          </fieldset>
+        )}
+        {mode === 'handle' && (
+          <fieldset className="stack name-form">
+            <legend className="serif">星运网名</legend>
+            <label className="field">想嵌入的字<input value={embed} maxLength={1} onChange={(event) => setEmbed(event.target.value)} /></label>
+            <p className="note">网名沿用同一套音律和五格。对照时可以把姓拿掉。</p>
+          </fieldset>
+        )}
         <label className="field">
           名字字数
           <select value={length} onChange={(e) => setLength(Number(e.target.value) as 1 | 2)}>
@@ -107,7 +141,19 @@ export function NamingPage() {
           disabled={!draft.surname}
           onClick={() => {
             if (!advice.data) return;
-            setResults(generateNames(draft.surname, draft.gender, length, advice.data.favored, advice.data.avoid));
+            const generated = generateNames(draft.surname || brand.slice(0, 1) || '名', draft.gender, length, advice.data.favored, advice.data.avoid);
+            const blocked = [...taboo];
+            const must = mode === 'newborn' ? generation : mode === 'adult' ? keep : mode === 'handle' ? embed : '';
+            const next = generated.filter((item) => (
+              (!must || item.given.includes(must))
+              && blocked.every((char) => !item.full.includes(char))
+            ));
+            if (mode === 'shop' && brand.length >= 2) {
+              const custom = scoreName(brand.slice(0, 1), brand.slice(1), advice.data.favored, advice.data.avoid);
+              setResults([custom, ...next.filter((item) => item.full !== custom.full)]);
+            } else {
+              setResults(next);
+            }
             scrollToResult();
           }}
         >

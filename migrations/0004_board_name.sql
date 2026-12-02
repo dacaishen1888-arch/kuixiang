@@ -1,0 +1,1 @@
+ALTER TABLE users ADD COLUMN board_name TEXT NOT NULL DEFAULT 'mask';

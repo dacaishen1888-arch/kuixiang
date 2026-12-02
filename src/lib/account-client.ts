@@ -7,6 +7,7 @@ export type AccountUser = {
   offeringSpend: number;
   title: string;
   hasPassword: boolean;
+  boardName?: 'mask' | 'nick';
 };
 
 export type ServicePhase = 'loading' | 'guest' | 'user' | 'unconfigured';

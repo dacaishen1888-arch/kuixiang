@@ -44,6 +44,7 @@ export type PublicUser = {
   offeringSpend: number;
   title: string;
   hasPassword: boolean;
+  boardName: 'mask' | 'nick';
 };
 
 export type PaymentProof = { orderId: string; providerRef: string };
@@ -203,6 +204,7 @@ async function publicUser(store: AccountStore, user: UserRow): Promise<PublicUse
     offeringSpend,
     title: titleForSpend(offeringSpend),
     hasPassword: user.passwordHash.startsWith('pbkdf2$'),
+    boardName: user.boardName === 'nick' ? 'nick' : 'mask',
   };
 }
 
@@ -280,6 +282,7 @@ export async function handleAccountRequest(request: Request, deps: AccountDeps):
     if (method === 'POST' && path === '/api/invites') return createInvite(request, deps);
     if (method === 'GET' && path === '/api/ledger') return ledger(request, deps);
     if (method === 'GET' && path === '/api/leaderboard') return leaderboard(deps);
+    if (method === 'GET' && path === '/api/bonds') return bonds(deps);
     if (method === 'POST' && path === '/api/offerings') return createOffering(request, deps);
     if (method === 'GET' && path === '/api/recharge/catalog') return catalog(deps);
     if (method === 'POST' && path === '/api/recharge/orders') return createOrder(request, deps);
@@ -428,7 +431,7 @@ async function leaderboard(deps: AccountDeps): Promise<Response> {
     offerings: rows.map((row, index) => ({
       id: row.id,
       rank: index + 1,
-      name: maskName(row.displayName),
+      name: row.boardName === 'nick' ? row.displayName : maskName(row.displayName),
       title: titleForSpend(row.totalSpend),
       offeringTitle: row.title,
       body: row.body,
@@ -742,7 +745,16 @@ async function updateProfile(request: Request, deps: AccountDeps): Promise<Respo
     await deps.store.updateUser(auth.user.id, { displayName });
     auth.user.displayName = displayName;
   }
+  if (body.value.boardName === 'mask' || body.value.boardName === 'nick') {
+    await deps.store.updateUser(auth.user.id, { boardName: body.value.boardName });
+    auth.user.boardName = body.value.boardName;
+  }
   return json({ user: await publicUser(deps.store, auth.user) });
+}
+
+async function bonds(deps: AccountDeps): Promise<Response> {
+  const seats = await deps.store.listPublicHonors(12);
+  return json({ seats });
 }
 
 async function redeemCode(request: Request, deps: AccountDeps): Promise<Response> {

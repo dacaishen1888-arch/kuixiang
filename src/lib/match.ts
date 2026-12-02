@@ -15,15 +15,15 @@ function pair(a: string, b: string, table: string[]): boolean {
   return table.some((item) => item.includes(a) && item.includes(b));
 }
 
-function animalPart(yearA: string, yearB: string): MatchPart {
-  if (pair(yearA, yearB, HE6)) return { name: '年支', score: 25, detail: `${yearA}${yearB}六合` };
-  if (SAN.some((item) => item.includes(yearA) && item.includes(yearB))) return { name: '年支', score: 20, detail: `${yearA}${yearB}三合` };
-  if (pair(yearA, yearB, CHONG)) return { name: '年支', score: 6, detail: `${yearA}${yearB}相冲` };
-  if ('寅巳申'.includes(yearA) && '寅巳申'.includes(yearB) && yearA !== yearB) return { name: '年支', score: 8, detail: `${yearA}${yearB}相刑` };
-  if ('丑戌未'.includes(yearA) && '丑戌未'.includes(yearB) && yearA !== yearB) return { name: '年支', score: 8, detail: `${yearA}${yearB}相刑` };
-  if (pair(yearA, yearB, HAI)) return { name: '年支', score: 10, detail: `${yearA}${yearB}相害` };
-  if (yearA === yearB) return { name: '年支', score: 14, detail: `${yearA}${yearB}比和` };
-  return { name: '年支', score: 16, detail: `${yearA}${yearB}平` };
+function animalPart(yearA: string, yearB: string, name = '年支'): MatchPart {
+  if (pair(yearA, yearB, HE6)) return { name, score: 25, detail: `${yearA}${yearB}六合` };
+  if (SAN.some((item) => item.includes(yearA) && item.includes(yearB))) return { name, score: 20, detail: `${yearA}${yearB}三合` };
+  if (pair(yearA, yearB, CHONG)) return { name, score: 6, detail: `${yearA}${yearB}相冲` };
+  if ('寅巳申'.includes(yearA) && '寅巳申'.includes(yearB) && yearA !== yearB) return { name, score: 8, detail: `${yearA}${yearB}相刑` };
+  if ('丑戌未'.includes(yearA) && '丑戌未'.includes(yearB) && yearA !== yearB) return { name, score: 8, detail: `${yearA}${yearB}相刑` };
+  if (pair(yearA, yearB, HAI)) return { name, score: 10, detail: `${yearA}${yearB}相害` };
+  if (yearA === yearB) return { name, score: 14, detail: `${yearA}${yearB}比和` };
+  return { name, score: 16, detail: `${yearA}${yearB}平` };
 }
 
 function stemPart(dayA: string, dayB: string): MatchPart {
@@ -56,12 +56,14 @@ export function matchCharts(left: BirthInput, right: BirthInput): MatchResult {
   const a = chartBazi(left);
   const b = chartBazi(right);
   const parts = [
-    animalPart(a.pillars[0].zhi, b.pillars[0].zhi),
+    animalPart(a.pillars[0].zhi, b.pillars[0].zhi, '年支'),
+    animalPart(a.pillars[1].zhi, b.pillars[1].zhi, '月支'),
+    animalPart(a.pillars[3].zhi, b.pillars[3].zhi, '时支'),
     stemPart(a.pillars[2].gan, b.pillars[2].gan),
     elementPart(a.pillars, b.pillars),
     nayinPart(a.pillars[0].naYin, b.pillars[0].naYin),
   ];
   const total = parts.reduce((sum, item) => sum + item.score, 0);
-  const label = total >= 80 ? '较为相合' : total >= 65 ? '可以相处' : total >= 50 ? '需多磨合' : '冲突较多';
+  const label = total >= 120 ? '较为相合' : total >= 100 ? '可以相处' : total >= 80 ? '需多磨合' : '冲突较多';
   return { total, label, parts };
 }

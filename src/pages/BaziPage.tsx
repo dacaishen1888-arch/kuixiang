@@ -54,6 +54,9 @@ export function BaziPage() {
     return () => window.clearTimeout(id);
   }, [ritual]);
   const [picked, setPicked] = useState<number | null>(null);
+  const [focus, setFocus] = useState('事业');
+  const [agreeChart, setAgreeChart] = useState(false);
+  const [agreePrivate, setAgreePrivate] = useState(false);
   const problems = profileProblems(draft);
   const result = useMemo(() => {
     if (profileProblems(draft).length) return { chart: null, error: '' };
@@ -84,6 +87,13 @@ export function BaziPage() {
           <h2 className="serif">填写信息</h2>
           <p>{draft.name || '未命名'} · {draft.gender === 'male' ? '男' : '女'} · {draft.year}-{draft.month}-{draft.day}</p>
           <p className="note">{draft.cityId ? '出生地已选，可在个人档案里改。' : '出生地未选。'}</p>
+          <label className="field">本次关注方向
+            <select value={focus} onChange={(event) => setFocus(event.target.value)}>
+              {['事业', '感情', '健康', '学业', '财运'].map((item) => <option key={item}>{item}</option>)}
+            </select>
+          </label>
+          <label className="check"><input type="checkbox" checked={agreeChart} onChange={(event) => setAgreeChart(event.target.checked)} />我知道这是文化推演，不是诊断或决策。</label>
+          <label className="check"><input type="checkbox" checked={agreePrivate} onChange={(event) => setAgreePrivate(event.target.checked)} />出生时间只在这台浏览器里排盘。</label>
         </div>
         <BirthForm value={draft} onChange={patchDraft} />
       </aside>
@@ -91,11 +101,15 @@ export function BaziPage() {
         {draft.id === 'sample-1990' && problems.length === 0 && <p className="note">这是校验示例，不是你的命盘。改成自己的时间后，盘会跟着变。</p>}
         {problems.length > 0 && <div className="empty-state"><p>命例还没填完整，盘面先不画。{problems.join('；')}</p></div>}
         {result.error && <div className="error">{result.error}</div>}
+        <div className="side-notes">
+          <article className="panel"><h2 className="serif">解读会包含</h2><p>四柱、十神、喜用，以及你选的「{focus}」怎么落在盘上。</p></article>
+          <article className="panel"><h2 className="serif">隐私保护</h2><p>不上传出生时间。两处勾选之后，才展开文字解读。</p></article>
+        </div>
         {chart && ritual && <p className="testing-seal">正在按节气排四柱…</p>}
         {chart && !ritual && (
           <>
             <div className="section-title">
-              <h2 className="serif">{draft.name} · {chart.lunarText}</h2>
+              <h2 className="serif">{draft.name} · {chart.lunarText} · {focus}</h2>
               <ResultActions text={`${baziText(chart)}\n\n${readingText(readBazi(chart))}`} onExport={() => ref.current && void exportNode(ref.current, `揆象-八字-${draft.name}.png`)} />
             </div>
             <div ref={ref}>
@@ -168,7 +182,7 @@ export function BaziPage() {
                   ))}
                 </section>
               )}
-              <ReadingPanel reading={readBazi(chart)} />
+              {agreeChart && agreePrivate ? <ReadingPanel reading={readBazi(chart)} /> : <p className="note">勾选上面两处之后，再展开文字解读。</p>}
             </div>
           </>
         )}

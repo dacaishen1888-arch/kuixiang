@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { NavGlyph } from '../components/NavGlyph.tsx';
 import { type PageId, type RouteId } from '../components/nav-data.ts';
 import { sayingFor } from '../lib/daily.ts';
@@ -33,6 +33,24 @@ const STEPS = [
 
 export function DeskPage({ go }: { go: (id: RouteId) => void }) {
   const saying = useMemo(() => sayingFor(new Date()), []);
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const nodes = [...document.querySelectorAll('.reveal')];
+    if (reduce) return;
+    const watcher = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('in-view');
+        watcher.unobserve(entry.target);
+      }
+    }, { threshold: 0.16 });
+    for (const node of nodes) {
+      if (node.getBoundingClientRect().top < window.innerHeight * 0.92) continue;
+      node.classList.add('await-reveal');
+      watcher.observe(node);
+    }
+    return () => watcher.disconnect();
+  }, []);
 
   return (
     <div className="home">

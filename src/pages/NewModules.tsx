@@ -297,8 +297,122 @@ export function KlinePage() {
   const [hover, setHover] = useState(0);
   const current = rows[hover];
   const text = rows.map((row) => `${row.year} ${row.ganZhi} 收${row.close} ${row.reason}`).join('\n');
+  const birth = useMemo(() => {
+    try { return chartBazi(profileToBirth(draft)); } catch { return null; }
+  }, [draft]);
+  const lucky: Record<string, { color: string; direction: string; number: string }> = {
+    木: { color: '青', direction: '东', number: '三' },
+    火: { color: '赤', direction: '南', number: '二' },
+    土: { color: '黄', direction: '中', number: '五' },
+    金: { color: '白', direction: '西', number: '四' },
+    水: { color: '玄', direction: '北', number: '一' },
+  };
+  const favored = birth?.strength.favored[0] ?? '土';
+  const luck = lucky[favored] ?? lucky['土'];
+  function poster() {
+    if (!birth) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = 720;
+    canvas.height = 1080;
+    const pen = canvas.getContext('2d');
+    if (!pen) return;
+    pen.fillStyle = '#f6efe2';
+    pen.fillRect(0, 0, 720, 1080);
+    pen.strokeStyle = '#8c6a32';
+    pen.lineWidth = 3;
+    pen.strokeRect(36, 36, 648, 1008);
+    pen.strokeRect(52, 52, 616, 976);
+    pen.fillStyle = '#2a160c';
+    pen.font = '64px serif';
+    pen.fillText('揆象', 84, 150);
+    pen.font = '28px sans-serif';
+    pen.fillStyle = '#6b4a28';
+    pen.fillText('生辰', 230, 142);
+    pen.beginPath();
+    pen.arc(590, 132, 34, 0, Math.PI * 2);
+    pen.strokeStyle = '#c4453c';
+    pen.lineWidth = 2;
+    pen.stroke();
+    pen.fillStyle = '#c4453c';
+    pen.font = '28px serif';
+    pen.fillText('生', 576, 142);
+    pen.fillStyle = '#2a160c';
+    pen.font = '24px sans-serif';
+    pen.fillText(birth.lunarText, 84, 210);
+    pen.fillText(draft.name || '未署名', 84, 248);
+    birth.pillars.forEach((pillar, index) => {
+      const x = 84 + index * 140;
+      pen.strokeStyle = '#c4a15a';
+      pen.strokeRect(x, 290, 120, 150);
+      pen.fillStyle = '#6b4a28';
+      pen.font = '18px sans-serif';
+      pen.fillText(pillar.label, x + 36, 320);
+      pen.fillStyle = '#2a160c';
+      pen.font = '36px serif';
+      pen.fillText(pillar.ganZhi, x + 18, 390);
+    });
+    const cards = [
+      ['命局', birth.strength.label],
+      ['喜用神', birth.strength.favored.join('、')],
+      ['幸运色', luck.color],
+      ['方位', luck.direction],
+      ['数字', luck.number],
+    ];
+    cards.forEach(([label, value], index) => {
+      const x = 84 + (index % 3) * 180;
+      const y = 500 + Math.floor(index / 3) * 90;
+      pen.fillStyle = '#fffaf2';
+      pen.fillRect(x, y, 164, 72);
+      pen.strokeStyle = '#c4a15a';
+      pen.strokeRect(x, y, 164, 72);
+      pen.fillStyle = '#6b4a28';
+      pen.font = '16px sans-serif';
+      pen.fillText(label, x + 16, y + 28);
+      pen.fillStyle = '#2a160c';
+      pen.font = '24px serif';
+      pen.fillText(value, x + 16, y + 56);
+    });
+    pen.fillStyle = '#6b4a28';
+    pen.font = '16px sans-serif';
+    pen.fillText('五行来自这张盘的强弱，不是另造的幸运签。', 84, 760);
+    const link = document.createElement('a');
+    link.href = canvas.toDataURL('image/png');
+    link.download = `揆象-生辰-${draft.name}.png`;
+    link.click();
+  }
+  const scores = birth ? (Object.entries(birth.strength.scores) as Array<[string, number]>) : [];
+  const scoreTotal = scores.reduce((sum, [, value]) => sum + value, 0) || 1;
   return (
     <Pane text={text} file="揆象-人生K线.png">
+      {birth && (
+        <section className="birth-sheet">
+          <svg className="ring" viewBox="0 0 160 160" role="img" aria-label="五行占比">
+            {scores.map(([name, value], index) => {
+              const start = scores.slice(0, index).reduce((sum, [, item]) => sum + item, 0) / scoreTotal;
+              const end = start + value / scoreTotal;
+              const a0 = start * Math.PI * 2 - Math.PI / 2;
+              const a1 = end * Math.PI * 2 - Math.PI / 2;
+              const large = end - start > 0.5 ? 1 : 0;
+              const x0 = 80 + Math.cos(a0) * 58;
+              const y0 = 80 + Math.sin(a0) * 58;
+              const x1 = 80 + Math.cos(a1) * 58;
+              const y1 = 80 + Math.sin(a1) * 58;
+              const colors: Record<string, string> = { 木: '#6e8f62', 火: '#c45c48', 土: '#c4a15a', 金: '#d8d0c4', 水: '#6d8ea8' };
+              return <path key={name} d={`M80 80 L${x0} ${y0} A58 58 0 ${large} 1 ${x1} ${y1} Z`} fill={colors[name]} />;
+            })}
+            <circle cx="80" cy="80" r="28" fill="#f6efe2" />
+            <text x="80" y="84" textAnchor="middle" fontSize="14" fill="#2a160c">{birth.strength.dayMaster}</text>
+          </svg>
+          <div className="birth-cards">
+            <article><b>命局</b><p>{birth.strength.label}</p></article>
+            <article><b>喜用神</b><p>{birth.strength.favored.join('、')}</p></article>
+            <article><b>幸运色</b><p>{luck.color}</p></article>
+            <article><b>方位</b><p>{luck.direction}</p></article>
+            <article><b>数字</b><p>{luck.number}</p></article>
+          </div>
+          <button className="btn gold" type="button" onClick={poster}>生成生辰海报</button>
+        </section>
+      )}
       <p className="note">点或悬停某一根，看当年理由与化解。导出图片含盘面和当前这一年。</p>
       <div className="chart-scroll">
       <svg viewBox={`0 0 ${Math.max(rows.length * 14, 320)} 220`} className="kline" role="img" aria-label="人生K线">

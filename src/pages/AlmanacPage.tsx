@@ -88,8 +88,10 @@ export function AlmanacPage() {
       <div className="section-title">
         <h2 className="serif">{cursor.year}年{cursor.month}月</h2>
         <div className="actions">
+          <button className="btn-ghost" onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, -12))}>上年</button>
           <button className="btn-ghost" onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, -1))}>上月</button>
           <button className="btn-ghost" onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, 1))}>下月</button>
+          <button className="btn-ghost" onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, 12))}>下年</button>
           <ResultActions
             text={`揆象黄历 ${page.lunarText}\n宜 ${page.yi.join(' ')}\n忌 ${page.ji.join(' ')}\n彭祖 ${page.pengZuGan} ${page.pengZuZhi}\n吉神 ${page.jiShen.join(' ')}\n凶煞 ${page.xiongSha.join(' ')}`}
             onExport={() => ref.current && void exportNode(ref.current, `揆象-黄历-${iso(selected.year, selected.month, selected.day)}.png`)}

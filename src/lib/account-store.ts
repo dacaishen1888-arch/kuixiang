@@ -1,4 +1,4 @@
-import { productById, spendShareCredits } from './account-model.ts';
+import { maskName, productById, spendShareCredits } from './account-model.ts';
 
 export type UserRow = {
   id: string;
@@ -8,6 +8,7 @@ export type UserRow = {
   displayName: string;
   createdAt: number;
   invitedBy: string | null;
+  boardName?: 'mask' | 'nick';
 };
 
 export type SessionRow = {
@@ -45,6 +46,7 @@ export type OfferingRow = {
   likes: number;
   totalSpend: number;
   createdAt: number;
+  boardName?: 'mask' | 'nick';
 };
 
 export type OrderStatus = 'pending' | 'paid' | 'cancelled' | 'expired';
@@ -113,6 +115,7 @@ export interface AccountStore {
   grantInvite(input: GrantInviteInput): Promise<'ok' | 'rejected'>;
   createOffering(input: CreateOfferingInput): Promise<boolean>;
   listOfferings(limit: number): Promise<OfferingRow[]>;
+  listPublicHonors(limit: number): Promise<Array<{ id: string; name: string; amountCents: number }>>;
   totalOfferingSpend(userId: string): Promise<number>;
   toggleLike(offeringId: string, userId: string): Promise<{ likes: number; liked: boolean } | null>;
   insertOrder(row: OrderRow): Promise<void>;
@@ -132,7 +135,7 @@ export interface AccountStore {
   useEntitlement(userId: string, kind: string): Promise<boolean>;
   saveOtp(email: string, codeHash: string, expiresAt: number): Promise<void>;
   takeOtp(email: string, now: number): Promise<{ codeHash: string } | null>;
-  updateUser(id: string, patch: Partial<Pick<UserRow, 'displayName' | 'email' | 'passwordHash' | 'invitedBy'>>): Promise<void>;
+  updateUser(id: string, patch: Partial<Pick<UserRow, 'displayName' | 'email' | 'passwordHash' | 'invitedBy' | 'boardName'>>): Promise<void>;
   expireOrders(now: number): Promise<void>;
 }
 
@@ -177,6 +180,7 @@ export function createMemoryStore(): AccountStore {
       likes: likesOf(row.id),
       totalSpend,
       createdAt: row.createdAt,
+      boardName: user?.boardName === 'nick' ? 'nick' : 'mask',
     };
   }
 
@@ -275,6 +279,19 @@ export function createMemoryStore(): AccountStore {
         .map(toOffering)
         .sort((a, b) => b.spend - a.spend || b.likes - a.likes || a.createdAt - b.createdAt)
         .slice(0, limit);
+    },
+    async listPublicHonors(limit) {
+      return [...orders.values()]
+        .filter((row) => row.status === 'paid' && row.productId === 'honor-plaque')
+        .sort((a, b) => a.createdAt - b.createdAt)
+        .slice(0, limit)
+        .map((row) => ({
+          id: row.id,
+          name: users.get(row.userId)?.boardName === 'nick'
+            ? (users.get(row.userId)?.displayName ?? '匿名')
+            : maskName(users.get(row.userId)?.displayName ?? '匿名'),
+          amountCents: row.cashCents,
+        }));
     },
     async totalOfferingSpend(userId) {
       return offerings.filter((item) => item.userId === userId).reduce((sum, item) => sum + item.spend, 0);

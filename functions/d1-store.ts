@@ -1,4 +1,4 @@
-import { productById, spendShareCredits } from '../src/lib/account-model.ts';
+import { maskName, productById, spendShareCredits } from '../src/lib/account-model.ts';
 import {
   INVITE_DECREMENT_SQL,
   INVITE_INSERT_SQL,
@@ -45,6 +45,7 @@ type UserSql = {
   display_name: string;
   created_at: number;
   invited_by?: string | null;
+  board_name?: string | null;
 };
 
 type OrderSql = {
@@ -83,6 +84,7 @@ function mapUser(row: UserSql): UserRow {
     displayName: row.display_name,
     createdAt: row.created_at,
     invitedBy: row.invited_by ?? null,
+    boardName: row.board_name === 'nick' ? 'nick' : 'mask',
   };
 }
 
@@ -196,7 +198,7 @@ export function createD1Store(db: D1Database): AccountStore {
     },
     async listOfferings(limit) {
       const result = await db.prepare(`
-        SELECT o.id, o.user_id, u.display_name, o.title, o.body, o.spend, o.created_at,
+        SELECT o.id, o.user_id, u.display_name, u.board_name, o.title, o.body, o.spend, o.created_at,
           (SELECT COUNT(*) FROM offering_likes l WHERE l.offering_id = o.id) AS likes,
           (SELECT COALESCE(SUM(s.spend), 0) FROM offerings s WHERE s.user_id = o.user_id) AS total_spend
         FROM offerings o
@@ -204,7 +206,7 @@ export function createD1Store(db: D1Database): AccountStore {
         ORDER BY o.spend DESC, likes DESC, o.created_at ASC
         LIMIT ?
       `).bind(limit).all<{
-        id: string; user_id: string; display_name: string; title: string; body: string;
+        id: string; user_id: string; display_name: string; board_name?: string | null; title: string; body: string;
         spend: number; created_at: number; likes: number; total_spend: number;
       }>();
       return (result.results ?? []).map((row): OfferingRow => ({
@@ -217,6 +219,22 @@ export function createD1Store(db: D1Database): AccountStore {
         likes: row.likes,
         totalSpend: row.total_spend,
         createdAt: row.created_at,
+        boardName: row.board_name === 'nick' ? 'nick' : 'mask',
+      }));
+    },
+    async listPublicHonors(limit) {
+      const result = await db.prepare(`
+        SELECT o.id, u.display_name, u.board_name, o.cash_cents, o.amount_cents
+        FROM orders o
+        JOIN users u ON u.id = o.user_id
+        WHERE o.status = 'paid' AND o.product_id = 'honor-plaque'
+        ORDER BY o.created_at ASC
+        LIMIT ?
+      `).bind(limit).all<{ id: string; display_name: string; board_name?: string | null; cash_cents: number | null; amount_cents: number }>();
+      return (result.results ?? []).map((row) => ({
+        id: row.id,
+        name: row.board_name === 'nick' ? row.display_name : maskName(row.display_name),
+        amountCents: row.cash_cents ?? row.amount_cents,
       }));
     },
     async totalOfferingSpend(userId) {
@@ -388,6 +406,7 @@ export function createD1Store(db: D1Database): AccountStore {
       if (patch.email != null) await db.prepare(`UPDATE users SET email = ? WHERE id = ?`).bind(patch.email, id).run();
       if (patch.passwordHash != null) await db.prepare(`UPDATE users SET password_hash = ? WHERE id = ?`).bind(patch.passwordHash, id).run();
       if (patch.invitedBy != null) await db.prepare(`UPDATE users SET invited_by = ? WHERE id = ?`).bind(patch.invitedBy, id).run();
+      if (patch.boardName != null) await db.prepare(`UPDATE users SET board_name = ? WHERE id = ?`).bind(patch.boardName, id).run();
     },
     async expireOrders(now) {
       const due = await db.prepare(

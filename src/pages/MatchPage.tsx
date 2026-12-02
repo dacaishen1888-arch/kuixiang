@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ResultActions } from '../components/ResultActions.tsx';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { chartBazi, pillarLine } from '../lib/bazi.ts';
@@ -26,7 +26,15 @@ export function MatchPage() {
   const [left, setLeft] = useState<Profile>(() => person({ name: '甲', gender: 'male', year: 1990, month: 5, day: 15 }));
   const [right, setRight] = useState<Profile>(() => person({ name: '乙', gender: 'female', year: 1991, month: 6, day: 1 }));
   const [honorNote, setHonorNote] = useState('');
+  const [seats, setSeats] = useState<Array<{ id: string; name: string; amountCents: number }> | null>(null);
+  const [boardOpen, setBoardOpen] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    void accountRequest<{ seats: Array<{ id: string; name: string; amountCents: number }> }>('/api/bonds').then((result) => {
+      setSeats(result.ok ? result.data.seats : []);
+      if (!result.ok) setHonorNote(result.message);
+    });
+  }, []);
   const result = useMemo(() => matchCharts(profileToBirth(left), profileToBirth(right)), [left, right]);
   const reading = useMemo(() => readMatch(profileToBirth(left), profileToBirth(right)), [left, right]);
   const animals = `${ANIMAL[chartBazi(profileToBirth(left)).pillars[0]?.zhi ?? ''] ?? '—'} / ${ANIMAL[chartBazi(profileToBirth(right)).pillars[0]?.zhi ?? ''] ?? '—'}`;
@@ -45,18 +53,46 @@ export function MatchPage() {
   return (
     <div className="workbench">
       <div className="stack">
-      <p className="note">两边都用同一套八字。分数比较年支、日干、五行与纳音，供对照，不作婚断。可以从已有命例里选，也可以把乙方另存成一份命例。</p>
+      <div className="crown-row">
+        {[0, 1, 2].map((index) => {
+          const seat = seats?.[index];
+          return (
+            <article key={index} className="crown">
+              <b>冠 {index + 1}</b>
+              <p className="serif">{seats == null ? '…' : seat ? seat.name : '虚位以待'}</p>
+              <small>{seat ? `${seat.amountCents / 100} 元` : seats == null ? '正在读取已付清的题名' : '尚无已付清的题名'}</small>
+            </article>
+          );
+        })}
+      </div>
+      <button className="btn line" type="button" onClick={() => setBoardOpen((value) => !value)}>结缘金榜</button>
+      {boardOpen && (
+        <section className="panel stack">
+          <h2 className="serif">结缘金榜</h2>
+          {seats == null ? <p className="note">正在读取…</p> : seats.length === 0 ? (
+            <div className="empty-state"><p className="serif">虚位以待</p><p>只收录已付清的案上题名。未支付的名字不会出现在这里。</p></div>
+          ) : (
+            <ol className="shrine-list">{seats.map((seat, index) => <li key={seat.id}><b>{index + 1}</b><span>{seat.name}</span><em>{seat.amountCents / 100} 元</em></li>)}</ol>
+          )}
+          {honorNote && <p className="note">{honorNote}</p>}
+        </section>
+      )}
+      <p className="note">两边都用同一套八字。六轴是年支、月支、时支、日干、五行、纳音，供对照，不作婚断。</p>
       <svg className="radar" viewBox="0 0 200 200" role="img" aria-label="合婚分轴">
         <polygon points="100,20 170,60 170,140 100,180 30,140 30,60" fill="none" stroke="rgba(228,210,168,.4)" />
         <polygon
-          fill="rgba(226,61,120,.25)"
-          stroke="#f6e7c4"
+          fill="rgba(122,63,176,.28)"
+          stroke="#e4d2a8"
           points={result.parts.map((part, index) => {
             const angle = (-90 + index * (360 / result.parts.length)) * Math.PI / 180;
             const radius = 20 + (part.score / 25) * 60;
             return `${100 + Math.cos(angle) * radius},${100 + Math.sin(angle) * radius}`;
           }).join(' ')}
         />
+        {result.parts.map((part, index) => {
+          const angle = (-90 + index * (360 / result.parts.length)) * Math.PI / 180;
+          return <text key={part.name} x={100 + Math.cos(angle) * 92} y={100 + Math.sin(angle) * 92} textAnchor="middle" fill="#e4d2a8" fontSize="9">{part.name}</text>;
+        })}
       </svg>
       <p className="note">{result.parts.map((part) => `${part.name}${part.score}`).join(' · ')} · {spouse}</p>
       <div className="row">

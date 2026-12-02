@@ -26,7 +26,7 @@ describe('新模块', () => {
     const left = profileToBirth({ ...SAMPLE_PROFILE, year: 1990, month: 5, day: 15 });
     const right = profileToBirth({ ...SAMPLE_PROFILE, gender: 'female', year: 1991, month: 6, day: 1 });
     const result = matchCharts(left, right);
-    expect(result.parts).toHaveLength(4);
+    expect(result.parts).toHaveLength(6);
     expect(result.parts[0]?.detail).toContain('六合');
     expect(result.total).toBeGreaterThanOrEqual(result.parts[0].score);
   });
