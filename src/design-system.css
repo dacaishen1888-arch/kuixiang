@@ -2785,3 +2785,42 @@ html, body { overflow-x: hidden; }
   .glassbar .account-chip { min-width: 52px !important; padding: 0 8px !important; }
 }
 .content, .content-home { padding-bottom: 88px !important; }
+
+@media (max-width: 430px) {
+  .brand.plaque .lockup-words,
+  .brand.plaque .seal { display: none !important; }
+  .brand.plaque { height: 36px !important; padding: 0 6px !important; }
+  .brand.plaque .logo-mark { width: 26px !important; height: 26px !important; }
+  .glassbar .head-btn.icon-sq,
+  .glassbar .head-btn.icon-sq.on,
+  .glassbar .head-btn.icon-sq:hover,
+  .glassbar .quiet-btn {
+    width: 28px !important;
+    min-width: 28px !important;
+    max-width: 28px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: 28px !important;
+  }
+  .glassbar .head-btn.icon-sq .mark { width: 16px !important; height: 16px !important; }
+  .glassbar .account-chip {
+    min-width: 0 !important;
+    width: auto !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: 28px !important;
+    padding: 0 8px !important;
+    font-size: 12px !important;
+  }
+  .bar-right, .glass-right { gap: 2px !important; }
+  .menu-toggle { width: 28px !important; min-width: 28px !important; height: 28px !important; min-height: 28px !important; padding: 0 !important; flex: none; }
+  .nav-more { height: 28px !important; min-height: 28px !important; padding: 0 8px !important; }
+  .nav-more-pop {
+    top: calc(100% + 6px);
+    left: 0;
+    right: auto;
+    bottom: auto;
+    max-height: calc(100vh - 96px);
+    overflow: auto;
+  }
+}
