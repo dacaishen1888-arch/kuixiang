@@ -48,6 +48,43 @@ function PasswordForm({ label, needsCurrent }: { label: string; needsCurrent: bo
   );
 }
 
+function AccountDesk() {
+  const [rows, setRows] = useState<Array<{ id: string; delta: number; reason: string }>>([]);
+  const [coupons, setCoupons] = useState<Array<{ id: string; name: string; status: string }>>([]);
+  const [orders, setOrders] = useState<Array<{ id: string; productId?: string; status: string }>>([]);
+  useEffect(() => {
+    void accountRequest<{ entries: Array<{ id: string; delta: number; reason: string }> }>('/api/ledger').then((result) => {
+      if (result.ok) setRows(result.data.entries ?? []);
+    });
+    void accountRequest<{ coupons: Array<{ id: string; name: string; status: string }>; orders: Array<{ id: string; productId?: string; status: string }> }>('/api/account').then((result) => {
+      if (!result.ok) return;
+      setCoupons(result.data.coupons ?? []);
+      setOrders(result.data.orders ?? []);
+    });
+  }, []);
+  return (
+    <div className="stack">
+      <section>
+        <h3 className="serif">灵力值流水</h3>
+        {rows.length === 0 ? <p className="note">还没有流水。</p> : (
+          <ul className="board">{rows.slice(0, 8).map((row) => <li key={row.id}>{row.reason} {row.delta > 0 ? '+' : ''}{row.delta}</li>)}</ul>
+        )}
+      </section>
+      <section>
+        <h3 className="serif">优惠券</h3>
+        <p className="note">{coupons.filter((item) => item.status === 'open').length} 张可用</p>
+        <ul className="board">{coupons.map((item) => <li key={item.id}>{item.name} · {item.status}</li>)}</ul>
+      </section>
+      <section>
+        <h3 className="serif">购买记录</h3>
+        {orders.length === 0 ? <p className="note">还没有订单。</p> : (
+          <ul className="board">{orders.slice(0, 8).map((item) => <li key={item.id}>{item.productId || '订单'} · {item.status}</li>)}</ul>
+        )}
+      </section>
+    </div>
+  );
+}
+
 function useInviteParam(): string {
   const [code] = useState(() => new URLSearchParams(window.location.search).get('invite')?.toUpperCase() ?? '');
   return code;
@@ -142,8 +179,9 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
               <button className="btn" type="button" onClick={() => go('offering')}>去献案</button>
               <button className="btn line" type="button" onClick={() => go('invite')}>引介</button>
               <button className="btn line" type="button" onClick={() => go('recharge')}>象筹</button>
-              <button className="btn ghost" type="button" onClick={() => void logout()}>退出</button>
+              <button className="btn ghost" type="button" onClick={() => void logout()}>登出</button>
             </div>
+            <AccountDesk />
           </div>
         </section>
       ) : (
@@ -260,6 +298,31 @@ export function InvitePage() {
     setCopied(code);
   }
 
+  function poster(code: string) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 720;
+    canvas.height = 1080;
+    const pen = canvas.getContext('2d');
+    if (!pen) return;
+    pen.fillStyle = '#160a16';
+    pen.fillRect(0, 0, 720, 1080);
+    pen.strokeStyle = '#e4d2a8';
+    pen.strokeRect(36, 36, 648, 1008);
+    pen.fillStyle = '#f6e7c4';
+    pen.font = '64px serif';
+    pen.fillText('揆象', 80, 180);
+    pen.font = '28px sans-serif';
+    pen.fillText('把这枚引介码带给朋友', 80, 260);
+    pen.font = '54px sans-serif';
+    pen.fillText(code, 80, 420);
+    pen.font = '24px sans-serif';
+    pen.fillText(`${window.location.origin}/account?invite=${code}`, 80, 500);
+    const link = document.createElement('a');
+    link.href = canvas.toDataURL('image/png');
+    link.download = `揆象-邀请-${code}.png`;
+    link.click();
+  }
+
   return (
     <div className="member">
       <p className="lede">一枚引介码最多给 5 个新账户用。新账户另得 30 象筹，你得 15。好友以后实付的金额，再按一成记成象筹，券和象筹抵掉的部分不算。每人只能兑现一次，也不能用自己的码。</p>
@@ -283,6 +346,7 @@ export function InvitePage() {
                 <b className="serif">{item.code}</b>
                 <span>还可用 {item.usesLeft} 次</span>
                 <button className="btn line" type="button" onClick={() => void copy(item.code)}>{copied === item.code ? '已复制' : '复制链接'}</button>
+                <button className="btn line" type="button" onClick={() => poster(item.code)}>保存海报</button>
               </li>
             ))}
           </ul>
