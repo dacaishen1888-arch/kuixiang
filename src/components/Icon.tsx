@@ -5,6 +5,13 @@ export function Mark({ id, size = 64 }: { id: string; size?: number }) {
   const uid = useId().replace(/:/g, '');
   const stroke = '#e7c98a';
   const fill = '#5a3a78';
+  if (id === 'quiet' || id === 'records') {
+    return (
+      <svg className="mark" width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        {id === 'quiet' ? <QuietGlyph /> : <RecordsGlyph />}
+      </svg>
+    );
+  }
   return (
     <svg className="mark" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       <defs>
@@ -19,6 +26,35 @@ export function Mark({ id, size = 64 }: { id: string; size?: number }) {
       </defs>
       <Glyph id={id} stroke={stroke} fill={fill} />
     </svg>
+  );
+}
+
+function QuietGlyph() {
+  const pen = { stroke: '#e7c98a', strokeWidth: 1.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  return (
+    <>
+      <path d="M16.6 3.4a4.7 4.7 0 1 0 .1 9.2 3.4 3.4 0 1 1-.1-9.2z" {...pen} fill="#6d4e96" fillOpacity="0.9" />
+      <path d="M14 13.4c-1.4 2.4-1.2 4.8.1 6.4 1.3-1.8 1.1-4.2-.1-6.4z" {...pen} fill="#6d4e96" fillOpacity="0.55" />
+      <path d="M14.1 18.6c-2.4-.6-5.4-1.5-6.6-3.4 2.4.4 4.6 1.6 6.6 3.4z" {...pen} fill="#6d4e96" fillOpacity="0.4" />
+      <path d="M13.9 18.6c2.4-.6 5.4-1.5 6.6-3.4-2.4.4-4.6 1.6-6.6 3.4z" {...pen} fill="#6d4e96" fillOpacity="0.4" />
+      <path d="M14 19.6c-3.2.4-6.2 1.8-7.2 3.6 2.8-.4 5.2-1.2 7.2-2.6 2 1.4 4.4 2.2 7.2 2.6-1-1.8-4-3.2-7.2-3.6z" {...pen} fill="#6d4e96" fillOpacity="0.28" />
+      <path d="M5.6 24.6c2.4-1.1 4.8-1.1 8.4 0s6 1.1 8.4 0" {...pen} fill="none" />
+    </>
+  );
+}
+
+function RecordsGlyph() {
+  const pen = { stroke: '#e7c98a', strokeWidth: 1.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  return (
+    <>
+      <path d="M8.2 6.4c0 1.2 1.1 2 2.4 1.6 1-.3 1.6-1.4 1.6-2.6" {...pen} fill="none" />
+      <path d="M10.6 7.2v14.2" {...pen} fill="none" />
+      <path d="M10.6 8.2h10.2c1.3 0 2.2.7 2.2 1.8v8.4c0 1.1-.9 1.8-2.2 1.8H10.6" {...pen} fill="#6d4e96" fillOpacity="0.34" />
+      <path d="M8.2 22.2c0-1.2 1.1-2 2.4-1.6 1 .3 1.6 1.4 1.6 2.6" {...pen} fill="none" />
+      <path d="M13.4 11.6h6.4M13.4 14.4h4.8" {...pen} fill="none" />
+      <circle cx="19.4" cy="17.2" r="2.35" {...pen} fill="#6d4e96" fillOpacity="0.72" />
+      <path d="M19.4 15.8v2.8M18.1 17.2h2.6" {...pen} fill="none" strokeWidth="1.1" />
+    </>
   );
 }
 
@@ -94,25 +130,6 @@ function Glyph({ id, stroke, fill }: { id: string; stroke: string; fill: string 
         <circle cx="32" cy="32" r="18" fill={fill} {...pen} />
         <circle cx="32" cy="32" r="8" {...pen} />
         <path d="M32 16l3 14-3 4-3-4z" fill="#f6e7c4" />
-      </>
-    );
-  }
-  if (id === 'quiet') {
-    return (
-      <>
-        <path d="M32 16c4 6 4 10 0 16-4-6-4-10 0-16z" fill={fill} {...pen} />
-        <path d="M22 34c3-7 7-9 10-9s7 2 10 9c-4 2-8 2-10 0-2 2-6 2-10 0z" fill={fill} {...pen} />
-        <path d="M18 40c5-4 9-4 14 0s9 4 14 0" {...pen} />
-        <path d="M32 40v10" {...pen} />
-      </>
-    );
-  }
-  if (id === 'records') {
-    return (
-      <>
-        <path d="M18 14h24c2 10 2 22 0 34H18c2-12 2-22 0-34z" fill={fill} {...pen} />
-        <path d="M24 24h12M24 32h10M24 40h12" {...pen} />
-        <path d="M42 18c6 8 6 18 0 28" {...pen} />
       </>
     );
   }

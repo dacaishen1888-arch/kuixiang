@@ -15,13 +15,13 @@ const THEMES = [
   ['事业', '愿所做有成'],
 ] as const;
 const LAMP_FACE = [
-  ['#c0392b', '平'],
-  ['#d4b06a', '寿'],
-  ['#6f9a86', '慧'],
-  ['#a87898', '缘'],
-  ['#e09a45', '福'],
-  ['#a07848', '宅'],
-  ['#c46a4a', '业'],
+  { light: '#e07060', color: '#c0392b', dark: '#4a140e' },
+  { light: '#f0d7a0', color: '#c4a15a', dark: '#5a4018' },
+  { light: '#b7ddd4', color: '#5f9a90', dark: '#1a3834' },
+  { light: '#c48aa0', color: '#8a3a55', dark: '#3a1824' },
+  { light: '#f0c080', color: '#e09a45', dark: '#6a3810' },
+  { light: '#d4b48a', color: '#a07848', dark: '#3a2814' },
+  { light: '#e09878', color: '#b85a3c', dark: '#4a2416' },
 ] as const;
 
 type Draft = { id: string; text: string; status: string };
@@ -122,9 +122,8 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
           <div className="lamp-themes card-grid">
             {THEMES.map(([name, line], index) => (
               <button key={name} type="button" className={theme === name ? 'on' : ''} onClick={() => setTheme(name)}>
-                <WishLantern color={LAMP_FACE[index][0]} glyph={LAMP_FACE[index][1]} />
-                <b className="serif">{name}</b>
-                <small>{line}</small>
+                <WishLantern name={name} face={LAMP_FACE[index]} />
+                <small className="lamp-line">{line}</small>
               </button>
             ))}
           </div>
@@ -218,31 +217,50 @@ function SkyField() {
   );
 }
 
-function WishLantern({ color, glyph }: { color: string; glyph: string }) {
-  const id = `wish-${glyph}`;
+function WishLantern({ name, face }: { name: string; face: { light: string; color: string; dark: string } }) {
+  const id = `wish-${name}`;
   return (
-    <svg className="wish-lantern" viewBox="0 0 168 110" aria-hidden="true">
+    <svg className="wish-lantern" viewBox="0 0 100 132" aria-hidden="true">
       <defs>
-        <linearGradient id={id} x1="0" x2="1">
-          <stop offset="0" stopColor="#2a140c" />
-          <stop offset="0.35" stopColor={color} />
-          <stop offset="0.7" stopColor={color} stopOpacity="0.82" />
-          <stop offset="1" stopColor="#1a0c10" />
+        <linearGradient id={`${id}-body`} x1="0" x2="1">
+          <stop offset="0" stopColor={face.dark} />
+          <stop offset="0.22" stopColor={face.color} />
+          <stop offset="0.48" stopColor={face.light} />
+          <stop offset="0.72" stopColor={face.color} />
+          <stop offset="1" stopColor={face.dark} />
         </linearGradient>
-        <radialGradient id={`${id}-fire`} cx="50%" cy="60%">
-          <stop offset="0" stopColor="#fff6d0" />
-          <stop offset="0.45" stopColor="#e09a45" />
-          <stop offset="1" stopColor={color} stopOpacity="0" />
+        <linearGradient id={`${id}-cap`} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#f8ecc8" />
+          <stop offset="0.45" stopColor="#c4a15a" />
+          <stop offset="1" stopColor="#6a4a20" />
+        </linearGradient>
+        <radialGradient id={`${id}-glow`} cx="42%" cy="40%">
+          <stop offset="0" stopColor="#fff6d0" stopOpacity="0.95" />
+          <stop offset="0.42" stopColor={face.light} stopOpacity="0.45" />
+          <stop offset="1" stopColor={face.color} stopOpacity="0" />
         </radialGradient>
+        <filter id={`${id}-soft`} x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="0.7" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
       </defs>
-      <path d="M84 2v8" stroke="#d4b06a" strokeWidth="1.6" />
-      <path d="M24 14h120l-6 8H30z" fill="#e7c98a" />
-      <path d="M28 22h112c8 14 12 36 0 52H28c-12-16-8-38 0-52z" fill={`url(#${id})`} />
-      <path d="M48 22v52M84 22v52M120 22v52" stroke="rgba(240,220,160,.45)" />
-      <ellipse className="flame" cx="84" cy="48" rx="22" ry="14" fill={`url(#${id}-fire)`} />
-      <text x="84" y="54" textAnchor="middle" fill="#f6e7c4" fontSize="18" fontFamily="KX Serif, serif">{glyph}</text>
-      <path d="M24 74h120l-6 8H30z" fill="#c4a36a" />
-      <path d="M84 82v8" stroke="#c0392b" />
+      <path d="M50 1.5v8" stroke="#e7c98a" strokeWidth="1.4" />
+      <ellipse cx="50" cy="12" rx="16" ry="3.2" fill={`url(#${id}-cap)`} />
+      <path d="M34 12h32l-3 5H37z" fill={`url(#${id}-cap)`} />
+      <path d="M30 18c-2 16-1 38 6 52 8 6 20 6 28 0 7-14 8-36 6-52-8 6-20 8-40 0z" fill={`url(#${id}-body)`} />
+      <path d="M38 20c-1 16 0 36 4 48M50 18v52M62 20c1 16 0 36-4 48" fill="none" stroke="rgba(255,236,190,.55)" strokeWidth="1" />
+      <ellipse cx="46" cy="44" rx="14" ry="18" fill={`url(#${id}-glow)`} />
+      <ellipse cx="50" cy="70" rx="22" ry="4.2" fill={`url(#${id}-cap)`} />
+      <path d="M36 70h28l-2 4H38z" fill="#8a6230" />
+      <path d="M50 74v7" stroke="#c0392b" strokeWidth="1.2" />
+      <path d="M44 81c2 3 4 3 6 0M50 81c2 3 4 3 6 0" fill="none" stroke="#c0392b" strokeWidth="1" />
+      <text className="lamp-word" x="50" y="36" textAnchor="middle" fill="#fff6e4" fontSize="30" fontFamily="KX Serif, Songti SC, serif" stroke="#e7a84a" strokeWidth="0.7" paintOrder="stroke fill" filter={`url(#${id}-soft)`}>
+        <tspan x="50" dy="0">{name[0]}</tspan>
+        <tspan x="50" dy="30">{name[1]}</tspan>
+      </text>
     </svg>
   );
 }
