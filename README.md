@@ -49,7 +49,7 @@ bash scripts/pack-windows.sh
 
 `NODE_VERSION` 写在 Pages 项目的环境变量里，不要写进仓库。本地验证用的是 Node.js 22。
 
-产物在 `dist/`。站点放在域名根目录。页面地址是 `/bazi`、`/ziwei` 这样的路径；旧的 `/#bazi`、`/#zodiac` 打开后会换成对应路径。已知页面在 `public/_redirects` 里逐条改写到 `index.html`（状态仍是 200）。没有列出的地址不会再整站回退，构建时会写出 `dist/404.html`，由 Pages 以 404 返回。`public/_headers` 带上安全和缓存头：带指纹的 `/assets/*` 长期缓存，页面本身不缓存。Windows 安装包里的程序名仍是 `揆象.exe`。安装包没有账户接口，账户页会显示服务未接通。
+产物在 `dist/`。站点放在域名根目录。页面地址是 `/bazi`、`/ziwei` 这样的路径；旧的 `/#bazi`、`/#zodiac` 打开后会换成对应路径。已知页面在构建时写成各自目录下的 `index.html`（说明页是预渲染正文，其余页面是首页同一份外壳）。打开 `/bazi` 会到 `/bazi/`。不要在 `public/_redirects` 里把这些地址改写到 `.html` 文件，Pages 会把这类改写收成另一个地址。没有列出的地址不会再整站回退，构建时会写出 `dist/404.html`，由 Pages 以 404 返回。`public/_headers` 带上安全和缓存头：带指纹的 `/assets/*` 长期缓存，页面本身不缓存。Windows 安装包里的程序名仍是 `揆象.exe`。安装包没有账户接口，账户页会显示服务未接通。
 
 本地先构建再看产物：
 

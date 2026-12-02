@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { knownPaths } from '../src/components/nav-data.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
@@ -45,4 +46,13 @@ let notFound = index
   .replace(/<meta name="description" content="[^"]*"/, '<meta name="description" content="这个地址没有对应的页面。"')
   .replace('<div id="root">', '<noscript><article><h1>未找到这一页</h1><p>这个地址没有对应的页面。</p></article></noscript><div id="root">');
 fs.writeFileSync(path.join(dist, '404.html'), notFound);
-console.log(`prerendered ${Object.keys(extras).length} pages`);
+let shells = 0;
+for (const routePath of knownPaths()) {
+  const dir = path.join(dist, routePath.replace(/^\//, ''));
+  const file = path.join(dir, 'index.html');
+  if (fs.existsSync(file)) continue;
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(file, index);
+  shells += 1;
+}
+console.log(`prerendered ${Object.keys(extras).length} pages, ${shells} route shells`);
