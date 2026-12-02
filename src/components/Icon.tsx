@@ -58,23 +58,23 @@ export function Mark({ id, size = 64 }: { id: string; size?: number }) {
 }
 
 function QuietGlyph() {
-  const pen = { stroke: '#e7c98a', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  const pen = { stroke: '#e7c98a', strokeWidth: 1.6, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <>
-      <path d="M18.2 3.1a5 5 0 1 0 .15 9.7 3.6 3.6 0 1 1-.15-9.7z" {...pen} fill="#6d4e96" fillOpacity="0.8" />
-      <path d="M9.2 19.4c.4-3.6 2-5.8 4.2-5.8s3.8 2.2 4.2 5.8" {...pen} fill="none" />
-      <ellipse cx="13.4" cy="22.6" rx="6.8" ry="2.35" {...pen} fill="#6d4e96" fillOpacity="0.45" />
+      <path d="M18.2 3.1a5 5 0 1 0 .15 9.7 3.6 3.6 0 1 1-.15-9.7z" {...pen} />
+      <path d="M9.2 19.4c.4-3.6 2-5.8 4.2-5.8s3.8 2.2 4.2 5.8" {...pen} />
+      <ellipse cx="13.4" cy="22.6" rx="6.8" ry="2.35" {...pen} />
     </>
   );
 }
 
 function RecordsGlyph() {
-  const pen = { stroke: '#e7c98a', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  const pen = { stroke: '#e7c98a', strokeWidth: 1.6, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <>
-      <path d="M6.4 5.2h13.4a1.8 1.8 0 0 1 1.8 1.8V20.2H8.6a2.2 2.2 0 0 0-2.2 2.2V5.2z" {...pen} fill="#6d4e96" fillOpacity="0.38" />
-      <path d="M9.1 9v1.7M9.1 13.2v1.7M9.1 17.4v1.7" {...pen} fill="none" />
-      <circle cx="17.2" cy="16.4" r="2.7" {...pen} fill="#6d4e96" fillOpacity="0.72" />
+      <path d="M6.4 5.2h13.4a1.8 1.8 0 0 1 1.8 1.8V20.2H8.6a2.2 2.2 0 0 0-2.2 2.2V5.2z" {...pen} />
+      <path d="M9.4 9.2h6.2M9.4 12.6h6.2M9.4 16h4.4" {...pen} />
+      <circle cx="17.2" cy="16.4" r="2.7" {...pen} />
     </>
   );
 }

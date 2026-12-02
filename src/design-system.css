@@ -2422,10 +2422,33 @@ details[open] > .note, details[open] .note { display: block; }
   padding: 8px 12px;
 }
 
-#result.stack:has(.kline-chart) { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; }
+#result.stack:has(.kline-chart) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+  gap: clamp(12px, 1.6vw, 16px);
+  align-items: start;
+}
 #result.stack:has(.kline-chart) .birth-layout { display: contents; }
-#result.stack:has(.kline-chart) .kline-chart { grid-column: 1; grid-row: 1; height: 420px !important; max-height: 480px; }
-#result.stack:has(.kline-chart) .archive-narrow { grid-column: 2; grid-row: 1; }
+#result.stack:has(.kline-chart) .kline-chart {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100% !important;
+  height: auto !important;
+  max-height: none;
+  min-height: 0;
+}
+#result.stack:has(.kline-chart) .kline-chart .kline { width: 100%; height: auto; }
+#result.stack:has(.kline-chart) .archive-narrow { grid-column: 2; grid-row: 1; min-width: 0; }
+#result.stack:has(.kline-chart) .bazi-board,
+#result.stack:has(.kline-chart) .actions,
+#result.stack:has(.kline-chart) > .note,
+#result.stack:has(.kline-chart) > .panel,
+#result.stack:has(.kline-chart) .reading { grid-column: 1 / -1; width: 100%; min-width: 0; }
+@media (max-width: 800px) {
+  #result.stack:has(.kline-chart) { grid-template-columns: 1fr; }
+  #result.stack:has(.kline-chart) .archive-narrow,
+  #result.stack:has(.kline-chart) .kline-chart { grid-column: 1; }
+}
 
 .match-page { display: flex; flex-direction: column; }
 .match-grid { order: -1; display: grid !important; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -2540,17 +2563,19 @@ html, body { overflow-x: hidden; }
 .pray-page .pray-kicker-cn { display: none !important; }
 .pray-page .pray-title { margin: 0 !important; font-size: 20px !important; line-height: 22px !important; }
 .pray-page .lamp-themes {
+  container-type: inline-size;
   display: flex !important;
   flex-wrap: nowrap !important;
   justify-content: center !important;
-  gap: 4px !important;
+  gap: clamp(2px, 0.6cqi, 8px) !important;
   margin: 0 !important;
+  width: 100%;
 }
 .pray-page .lamp-themes > button {
-  flex: 0 0 122px !important;
-  width: 122px !important;
-  max-width: 122px !important;
-  min-height: 0 !important;
+  flex: 1 1 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
   height: auto !important;
   transform: none !important;
   overflow: visible !important;
@@ -2559,10 +2584,12 @@ html, body { overflow-x: hidden; }
 .pray-page .lamp-themes > button .wish-lantern,
 .pray-page .lamp-themes svg.wish-lantern {
   display: block !important;
-  width: 118px !important;
-  height: 269px !important;
+  width: min(100%, calc(min(30vh, 270px) * 100 / 228)) !important;
+  height: auto !important;
+  aspect-ratio: 100 / 228;
   max-width: none !important;
   max-height: none !important;
+  margin-inline: auto;
 }
 .pray-page .lamp-line { position: static !important; display: block; margin-top: 2px; line-height: 14px; font-size: 12px; white-space: nowrap; }
 .pray-page .field {
@@ -2607,11 +2634,13 @@ html, body { overflow-x: hidden; }
 
 .lots-stage { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .lots-stage .lot-tube, .lots-stage .bamboo-tube {
-  width: 276px !important;
-  height: 286px !important;
-  max-height: 286px !important;
+  width: clamp(200px, 34vw, 320px) !important;
+  height: auto !important;
+  aspect-ratio: 280 / 320;
+  max-height: none !important;
   overflow: visible !important;
 }
+@keyframes stick-bob { 50% { translate: 0 -3px; } }
 .lots-head { margin: 0; text-align: center; }
 .lots-head h2 { margin: 0 !important; }
 .lots-ask { margin: 0 auto !important; width: min(420px, 100%); }
@@ -2630,7 +2659,7 @@ html, body { overflow-x: hidden; }
 }
 
 @media (max-width: 420px) {
-  .bar-wrap { width: 100% !important; max-width: 100% !important; padding: 0 4px !important; }
+  .bar-wrap { width: min(1120px, calc(100% - 32px)) !important; max-width: 1120px !important; padding: 0 !important; }
   .edge-frame .sign-edge, .edge-frame .edge-rule, .today-copy, .brand.plaque .lockup-words, .brand.plaque .seal { display: none !important; }
   .glassbar .head-btn.icon-sq { width: 28px !important; min-width: 28px !important; padding: 0 !important; }
   .glass-right .quiet-label { display: none !important; }
@@ -2638,4 +2667,101 @@ html, body { overflow-x: hidden; }
   .bar-left, .bar-right, .glassbar .tile-row { gap: 4px !important; }
   .nav-more { padding: 0 6px; height: 32px; }
   .brand.plaque { height: 36px; padding: 0 4px; }
+}
+
+.glassbar { padding: 0 !important; }
+.bar-wrap, .content, .content-home {
+  width: min(1120px, calc(100% - 32px)) !important;
+  max-width: 1120px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+.bar-left { justify-content: flex-start !important; padding: 0 !important; margin: 0 !important; }
+.bar-right { justify-content: flex-end !important; padding: 0 !important; margin: 0 !important; }
+.edge-frame, .today-mini { margin-left: 0 !important; }
+.glass-right {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end;
+  gap: 8px !important;
+  height: auto !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+.glassbar { --ctrl: clamp(36px, 4.4vh, 42px); }
+.glassbar .nav-tile {
+  height: var(--ctrl) !important;
+  min-height: var(--ctrl) !important;
+  max-height: var(--ctrl) !important;
+  font-size: clamp(12px, 1vw, 14px) !important;
+  font-weight: 500 !important;
+  padding: 0 clamp(4px, 0.55vw, 12px) !important;
+}
+.glassbar .account-chip,
+.glassbar .head-btn.icon-sq,
+.glassbar .head-btn.icon-sq.on,
+.glassbar .head-btn.icon-sq:hover,
+.glassbar .head-btn.icon-sq:focus-visible {
+  box-sizing: border-box;
+  height: var(--ctrl) !important;
+  min-height: var(--ctrl) !important;
+  max-height: var(--ctrl) !important;
+  border: 1px solid rgba(212, 176, 106, 0.55) !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: #f4ead2 !important;
+  font-size: clamp(12px, 1vw, 14px) !important;
+  font-weight: 500 !important;
+  line-height: 1;
+}
+.glassbar .head-btn.icon-sq,
+.glassbar .head-btn.icon-sq.on,
+.glassbar .head-btn.icon-sq:hover {
+  width: var(--ctrl) !important;
+  min-width: var(--ctrl) !important;
+  max-width: var(--ctrl) !important;
+  padding: 0 !important;
+}
+.glassbar .account-chip {
+  width: auto !important;
+  min-width: 4.5em;
+  padding: 0 0.8em !important;
+}
+.glassbar .head-btn.icon-sq .mark {
+  width: 22px !important;
+  height: 22px !important;
+  display: block;
+}
+.glassbar .quiet-label { display: none !important; }
+.quiet-btn { width: var(--ctrl) !important; min-width: var(--ctrl) !important; max-width: var(--ctrl) !important; }
+
+.tarot-deck-stage { width: min(100%, 70vw, 720px) !important; }
+.tarot-deck-stage:has(.spread-one) { width: min(100%, 26vw, 240px) !important; }
+.bazi-studio { grid-template-columns: minmax(0, 1.15fr) minmax(min(100%, 240px), 0.85fr) !important; }
+.bazi-page .energy-ring { width: clamp(120px, 16vw, 180px) !important; height: auto !important; aspect-ratio: 1; }
+.shu-grid { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) !important; gap: clamp(8px, 1.4vw, 16px); }
+.almanac-page .daybtn { min-height: clamp(44px, 7vw, 64px) !important; }
+.almanac-page .daybtn .n { font-size: clamp(13px, 1.5vw, 16px); }
+.almanac-page .month { gap: clamp(2px, 0.4vw, 6px) !important; }
+
+@media (max-height: 760px) {
+  .frame:has(.pray-page) .page-banner { height: 96px !important; min-height: 96px !important; max-height: 96px !important; }
+  .pray-page .pray-title { display: none !important; }
+  .pray-page .lamp-themes > button .wish-lantern,
+  .pray-page .lamp-themes svg.wish-lantern { width: min(100%, calc(16vh * 100 / 228)) !important; }
+}
+@media (max-width: 900px) {
+  .glassbar .nav-tile { min-width: 0 !important; width: auto !important; padding: 0 4px !important; font-size: 12px !important; }
+  .brand.plaque .lockup-words, .brand.plaque .seal { display: none !important; }
+  .bar-left, .bar-right, .glassbar .tile-row { gap: 2px !important; }
+}
+@media (max-height: 640px) {
+  .pray-page .pray-kicker { display: none !important; }
+  .pray-page .field input, .pray-page .field select, .pray-page .field textarea { height: 30px !important; min-height: 30px !important; }
+  .pray-page .lamp-themes > button .wish-lantern,
+  .pray-page .lamp-themes svg.wish-lantern { width: min(100%, calc(14vh * 100 / 228)) !important; }
 }

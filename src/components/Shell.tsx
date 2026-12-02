@@ -318,12 +318,12 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           </nav>
           <div className="glass-right">
             <button className={`head-btn icon-sq quiet-btn ${page === 'quiet' ? 'on' : ''}`} type="button" title="心斋" aria-label="心斋" onClick={() => go('quiet')}>
-              <Mark id="quiet" size={28} />
+              <Mark id="quiet" size={22} />
               <span className="quiet-label">心斋</span>
               <span className="tip">心斋</span>
             </button>
             <button className={`head-btn icon-sq icon-btn ${page === 'records' ? 'on' : ''}`} type="button" title="档案" aria-label="档案" onClick={() => go('records')}>
-              <Mark id="records" size={28} />
+              <Mark id="records" size={22} />
               <span className="tip">档案</span>
             </button>
             <button className={`head-btn account-chip ${page === 'account' ? 'on' : ''}`} type="button" onClick={() => { if (!user) setAuthOpen(true); else go('account'); }}>
