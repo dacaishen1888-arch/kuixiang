@@ -81,16 +81,36 @@ body {
   opacity: 0.05;
 }
 
+html { overflow-x: clip; }
+.shell { padding-top: calc(var(--bar-h, 88px) + 12px); }
+.page-hero,
+.home .hero.gate {
+  width: auto;
+  max-width: none;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+}
 .page-hero {
   position: relative;
   min-height: 280px;
   display: grid;
   align-items: center;
-  margin: 0 0 28px;
-  padding: 32px;
+  margin-top: 0;
+  margin-bottom: 28px;
+  padding: 36px max(24px, calc((100vw - 1120px) / 2)) 40px;
   overflow: hidden;
-  border: 1px solid rgba(212, 176, 106, 0.45);
-  border-radius: 10px;
+  border-top: 0;
+  border-bottom: 1px solid rgba(212, 176, 106, 0.28);
+}
+.scene-slot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #0f0a14 0%, rgba(15, 10, 20, 0) 20%, rgba(15, 10, 20, 0) 74%, #0f0a14 100%);
 }
 .hero-copy { position: relative; z-index: 1; max-width: 36em; }
 .page-hero .scene-slot { position: absolute; inset: 0; }
@@ -102,7 +122,13 @@ body {
 .mast-kicker { margin: 0 0 8px; letter-spacing: 0.28em; color: #d4b06a; font-size: 12px; }
 .mast-lead { margin: 8px 0 0; color: var(--text-dim); }
 
-.home .hero.gate { position: relative; min-height: 320px; overflow: hidden; }
+.home .hero.gate {
+  position: relative;
+  min-height: 320px;
+  overflow: hidden;
+  padding-top: 4px;
+  padding-inline: max(16px, calc((100vw - 1000px) / 2));
+}
 .home .hero.gate > .scene-slot { position: absolute; inset: 0; z-index: 0; }
 
 .lantern-page { display: block; margin: 0; padding: 0; background: none; }

@@ -86,6 +86,36 @@ describe('顶栏滚动后仍贴住视口', () => {
             }
           }
         }
+        const clearWidths = [390, 768, 1024, 1280, 1440, 1920];
+        const clearRoutes = ['/', '/bazi', '/lots'];
+        for (const route of clearRoutes) {
+          for (const width of clearWidths) {
+            await page.setViewport({ width, height: 900 });
+            await page.goto(`http://127.0.0.1:${port}${route}`, { waitUntil: 'networkidle0' });
+            await page.waitForSelector('.glassbar', { timeout: 15000 });
+            const gap = await page.evaluate(() => {
+              const plaque = document.querySelector('.brand.plaque')?.getBoundingClientRect();
+              const edge = plaque?.bottom ?? document.querySelector('.glassbar')?.getBoundingClientRect().bottom ?? 0;
+              const seal = document.querySelector('.hero-seal')?.getBoundingClientRect();
+              const title = document.querySelector('.hero-title, .page-title')?.getBoundingClientRect();
+              const hero = document.querySelector('.hero.gate, .page-hero')?.getBoundingClientRect();
+              return {
+                edge,
+                sealTop: seal && seal.width > 0 ? seal.top : null,
+                titleTop: title?.top ?? null,
+                heroWidth: hero?.width ?? 0,
+                heroLeft: hero?.left ?? 99,
+                vw: window.innerWidth,
+                overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+              };
+            });
+            if (gap.heroWidth < gap.vw - 2) problems.push(`${route} ${width} hero ${gap.heroWidth} < ${gap.vw}`);
+            if (gap.heroLeft > 1) problems.push(`${route} ${width} hero left ${gap.heroLeft}`);
+            if (gap.sealTop != null && gap.sealTop < gap.edge - 1) problems.push(`${route} ${width} seal ${gap.sealTop} under ${gap.edge}`);
+            if (gap.titleTop != null && gap.titleTop < gap.edge - 1) problems.push(`${route} ${width} title ${gap.titleTop} under ${gap.edge}`);
+            if (gap.overflow > 1) problems.push(`${route} ${width} bleed ${gap.overflow}`);
+          }
+        }
         expect(problems).toEqual([]);
       } finally {
         await browser.close();
