@@ -280,6 +280,24 @@ html { overflow-x: clip; }
   gap: 20px;
   align-items: start;
 }
+.frame:has(.lots-stage) .page-hero { display: none; }
+.lots-stage { position: relative; width: min(640px, 100%); margin: 0 auto; text-align: center; min-height: 70vh; }
+.lots-head em { display: block; letter-spacing: 0.22em; color: var(--gold); font-style: normal; font-size: 11px; }
+.lots-ask { text-align: left; margin: 12px auto; max-width: 420px; }
+.lots-go { min-width: 220px; height: 48px; margin-top: 8px; }
+.lots-vert { position: absolute; left: 0; top: 80px; writing-mode: vertical-rl; letter-spacing: 0.28em; border: 1px solid var(--gold); border-radius: 999px; padding: 14px 8px; color: var(--gold-2); }
+.lots-log { position: fixed; right: 18px; bottom: 96px; z-index: 30; border-radius: 999px; border: 1px solid var(--gold); background: #160a16; color: var(--gold-2); padding: 8px 14px; }
+.lots-log-panel { position: fixed; right: 18px; bottom: 148px; width: min(280px, calc(100vw - 36px)); text-align: left; z-index: 30; }
+.lot-pop { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; background: rgba(8, 2, 10, 0.62); padding: 16px; }
+.lot-face { width: min(320px, 88vw); max-height: min(78vh, 640px); overflow: auto; text-align: left; animation: lot-pop 0.6s cubic-bezier(.2,.8,.2,1); }
+.lot-fly-title { font-size: 42px; text-align: center; letter-spacing: 0.2em; }
+.lot-tube.is-shake { animation: lot-rock 0.18s linear 5; transform-origin: 50% 80%; }
+@keyframes lot-rock { 50% { transform: rotate(-6deg); } }
+@keyframes lot-pop { from { transform: translateY(40px) scale(0.35); } to { transform: none; } }
+@media (max-width: 800px) { .lots-vert { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .lot-tube.is-shake, .lot-face, .lamp-themes svg { animation: none; }
+}
 .lot-ask { text-align: center; }
 .lot-tube { width: min(220px, 100%); height: auto; margin: 8px auto; background: none; border: 0; }
 .lot-watermark, .lot-vert { display: none; }
