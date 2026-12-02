@@ -87,6 +87,7 @@ export function TarotPage() {
           if (!item) {
             return (
               <article key={slot} className="tarot-empty">
+                <CardBack />
                 <span className="muted">{slot}</span>
                 <b className="serif">待抽</b>
               </article>
@@ -104,6 +105,17 @@ export function TarotPage() {
       </div>
       {drawn.length > 0 && <ReadingPanel reading={readTarot(drawn)} />}
     </div>
+  );
+}
+
+function CardBack() {
+  return (
+    <svg viewBox="0 0 80 120" className="card-art card-back" aria-hidden="true">
+      <rect x="4" y="4" width="72" height="112" rx="6" fill="#241018" stroke="#e4d2a8" />
+      <rect x="10" y="10" width="60" height="100" rx="4" fill="none" stroke="#c4453c" />
+      <circle cx="40" cy="60" r="16" fill="none" stroke="#e4d2a8" />
+      <path d="M40 44v32M28 60h24" fill="none" stroke="#e4d2a8" />
+    </svg>
   );
 }
 

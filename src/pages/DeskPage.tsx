@@ -4,6 +4,7 @@ import { type PageId, type RouteId } from '../components/nav-data.ts';
 import { sayingFor } from '../lib/daily.ts';
 import { Dipper } from '../components/Dipper.tsx';
 import { LogoMark } from '../components/Logo.tsx';
+import { SceneSlot } from '../components/PageScene.tsx';
 import { markChartScroll } from '../lib/viewport.ts';
 
 const HOME_CARDS: Array<{ id: PageId; tag: string; title: string; line: string }> = [
@@ -55,6 +56,7 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
   return (
     <div className="home">
       <section className="hero gate">
+        <SceneSlot id="desk" />
         <Dipper />
         <div className="hero-seal" aria-hidden="true"><LogoMark size={34} /></div>
         <p className="eyebrow">历法 · 星盘 · 笔画</p>

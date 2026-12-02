@@ -85,7 +85,7 @@ export function MatchPage() {
           stroke="#e4d2a8"
           points={result.parts.map((part, index) => {
             const angle = (-90 + index * (360 / result.parts.length)) * Math.PI / 180;
-            const radius = 20 + (part.score / 25) * 60;
+            const radius = 20 + (part.score / 100) * 60;
             return `${100 + Math.cos(angle) * radius},${100 + Math.sin(angle) * radius}`;
           }).join(' ')}
         />
@@ -131,7 +131,7 @@ export function MatchPage() {
       </div>
       <article className="panel stack">
         <div className="match-score">
-          <b className="serif">{result.total}</b>
+          <b className="serif">{result.total} / 100</b>
           <div>
             <h2 className="serif">{result.label}</h2>
             <p className="muted">{pillarLine(chartBazi(profileToBirth(left)))}　／　{pillarLine(chartBazi(profileToBirth(right)))}</p>

@@ -38,10 +38,8 @@ export function LotsPage() {
   }
 
   return (
-    <div className="lot-layout lot-stage">
-      <p className="lot-watermark" aria-hidden="true">签</p>
-      <p className="lot-vert">灵心诚则签有所指。所问只留在这一页。</p>
-      <section className={`panel stack ${shaking ? 'is-shake' : ''}`}>
+    <div className="lot-stage">
+      <section className={`panel stack lot-ask ${shaking ? 'is-shake' : ''}`}>
         <p className="lot-pill">{freeLeft ? '每日免费摇签 1/1' : '今日免费已用'} · 解签 {PRICE ? formatYuan(PRICE.amountCents) : ''}</p>
         <h2 className="serif">求签</h2>
         <label className="field">心中所问

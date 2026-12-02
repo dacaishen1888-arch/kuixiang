@@ -28,7 +28,9 @@ describe('新模块', () => {
     const result = matchCharts(left, right);
     expect(result.parts).toHaveLength(6);
     expect(result.parts[0]?.detail).toContain('六合');
-    expect(result.total).toBeGreaterThanOrEqual(result.parts[0].score);
+    expect(result.parts[0]?.score).toBe(100);
+    expect(result.total).toBeLessThanOrEqual(100);
+    expect(result.parts.every((part) => part.score <= 100)).toBe(true);
   });
 
   it('六爻乾为世在六，姤世在初，卦辞齐全', () => {

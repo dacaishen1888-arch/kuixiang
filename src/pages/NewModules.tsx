@@ -11,7 +11,7 @@ import { chartBazi } from '../lib/bazi.ts';
 import { profileToBirth } from '../lib/profile.ts';
 import { CityField } from '../components/CityField.tsx';
 import { placeLongitude } from '../lib/cities.ts';
-import { castXiao, castXiaoByNumbers, readXiao } from '../lib/xiaoliuren.ts';
+import { GODS, castXiao, castXiaoByNumbers, readXiao } from '../lib/xiaoliuren.ts';
 import { pickDays } from '../lib/zheri.ts';
 import { ACTIVITIES } from '../lib/almanac.ts';
 import { useProfiles } from '../state.tsx';
@@ -58,6 +58,10 @@ export function MeihuaPage() {
       {chart && reading && (
         <Pane text={readingText(reading)} file="揆象-梅花.png">
           <article className="panel">
+            <div className="tri-pair" aria-hidden="true">
+              <Tri name={chart.lower} label="下卦" />
+              <Tri name={chart.upper} label="上卦" />
+            </div>
             <h2 className="serif">{chart.original.name}</h2>
             <p>体{chart.body} · 用{chart.use} · {chart.relation}</p>
             <p>互{chart.mutual.name} · 变{chart.changed.name} · 动爻{chart.moving}</p>
@@ -92,6 +96,16 @@ export function LiurenPage() {
         <p className="note">日课用当前命例的日柱，月将用月支。可先在八字页保存生辰。</p>
       </aside>
       <Pane text={readingText(reading)} file="揆象-大六壬.png">
+        <div className="lesson-row">
+          {chart.lessons.map((item, index) => (
+            <article key={`${item.lower}${item.upper}${index}`}>
+              <b className="serif">{item.upper}</b>
+              <small>乘</small>
+              <b className="serif">{item.lower}</b>
+              <em>{item.ke}</em>
+            </article>
+          ))}
+        </div>
         <article className="panel">
           <h2 className="serif">{chart.transmit.name}</h2>
           <p>三传 {chart.transmit.branches.join(' · ')}</p>
@@ -140,6 +154,9 @@ export function XiaoPage() {
         </SolarWhen>
       </aside>
       <Pane text={readingText(reading)} file="揆象-小六壬.png">
+        <div className="god-ring" aria-label="小六壬六神">
+          {GODS.map((name) => <span key={name} className={name === cast.hour ? 'on' : ''}>{name}</span>)}
+        </div>
         <article className="panel"><h2 className="serif">{cast.hour}</h2><p>月{cast.month} · 日{cast.day} · 时{cast.hour}</p></article>
         <ReadingPanel reading={reading} />
       </Pane>
@@ -174,6 +191,11 @@ export function LenoPage() {
   );
 }
 
+const SIGN_CHAR = ['羊', '牛', '双', '蟹', '狮', '处', '秤', '蝎', '射', '羯', '瓶', '鱼'];
+const SIGN_NAME = ['白羊', '金牛', '双子', '巨蟹', '狮子', '处女', '天秤', '天蝎', '射手', '摩羯', '水瓶', '双鱼'];
+const ELEMENT_OF: Record<string, string> = { 白羊: '火', 狮子: '火', 射手: '火', 金牛: '土', 处女: '土', 摩羯: '土', 双子: '风', 天秤: '风', 水瓶: '风', 巨蟹: '水', 天蝎: '水', 双鱼: '水' };
+const MODE_OF: Record<string, string> = { 白羊: '本位', 巨蟹: '本位', 天秤: '本位', 摩羯: '本位', 金牛: '固定', 狮子: '固定', 天蝎: '固定', 水瓶: '固定', 双子: '变动', 处女: '变动', 射手: '变动', 双鱼: '变动' };
+
 export function AstroPage() {
   const { draft, patchDraft } = useProfiles();
   const [system, setSystem] = useState<HouseSystem>('whole');
@@ -184,65 +206,185 @@ export function AstroPage() {
     return natalChart(date, lon, lat, system);
   }, [draft, lat, lon, system]);
   const reading = readNatal(chart);
+  const sun = chart.planets.find((item) => item.name === '太阳');
+  const moon = chart.planets.find((item) => item.name === '月亮');
+  const rising = SIGN_NAME[Math.floor((((chart.asc % 360) + 360) % 360) / 30)] ?? '白羊';
+  const elements = ['火', '土', '风', '水'].map((name) => [name, chart.planets.filter((item) => ELEMENT_OF[item.sign] === name).length] as const);
+  const modes = ['本位', '固定', '变动'].map((name) => [name, chart.planets.filter((item) => MODE_OF[item.sign] === name).length] as const);
+  const maxStat = Math.max(1, ...elements.map((item) => item[1]), ...modes.map((item) => item[1]));
   return (
-    <div className="workbench">
+    <div className="workbench astro-page">
       <aside className="panel stack">
+        <p className="note">{draft.name || '未署名'} · {draft.year}-{draft.month}-{draft.day} {String(draft.hour).padStart(2, '0')}:{String(draft.minute).padStart(2, '0')}</p>
+        <p className="note">生辰用个人档案。城市选中后，经纬度会跟着改。</p>
         <label className="field">城市
           <CityField cityId={draft.cityId} onPick={(place) => {
             patchDraft(place ? { cityId: place.id, longitude: place.longitude } : { cityId: null });
             if (place) { setLat(place.latitude); setLon(place.longitude); }
-            else { const lon = placeLongitude(draft.cityId); if (lon != null) setLon(lon); }
+            else { const next = placeLongitude(draft.cityId); if (next != null) setLon(next); }
           }} />
         </label>
-        <label className="field">纬度<input type="number" value={lat} onChange={(e) => setLat(Number(e.target.value))} /></label>
-        <label className="field">经度<input type="number" value={lon} onChange={(e) => setLon(Number(e.target.value))} /></label>
-        <label className="field">宫位
-          <select value={system} onChange={(e) => setSystem(e.target.value as HouseSystem)}>
-            <option value="whole">整宫</option>
-            <option value="placidus">普拉西德</option>
-          </select>
-        </label>
+        <p className="coord">纬度 {lat.toFixed(2)} · 经度 {lon.toFixed(2)}</p>
+        <details className="advanced">
+          <summary>调整经纬度与宫制</summary>
+          <label className="field">纬度<input type="number" value={lat} onChange={(e) => setLat(Number(e.target.value))} /></label>
+          <label className="field">经度<input type="number" value={lon} onChange={(e) => setLon(Number(e.target.value))} /></label>
+          <label className="field">宫位
+            <select value={system} onChange={(e) => setSystem(e.target.value as HouseSystem)}>
+              <option value="whole">整宫</option>
+              <option value="placidus">普拉西德</option>
+            </select>
+          </label>
+        </details>
       </aside>
       <Pane text={readingText(reading)} file="揆象-星盘.png">
         <ChartWheel chart={chart} />
+        <div className="stat-split">
+          <StatBars title="四元素" rows={elements} max={maxStat} />
+          <StatBars title="三方位" rows={modes} max={maxStat} />
+        </div>
+        <div className="luminary">
+          <article><small>太阳</small><b className="serif">{sun?.sign ?? '—'}</b><span>第 {sun?.house ?? '—'} 宫</span></article>
+          <article><small>月亮</small><b className="serif">{moon?.sign ?? '—'}</b><span>第 {moon?.house ?? '—'} 宫</span></article>
+          <article><small>上升</small><b className="serif">{rising}</b><span>{Math.round(chart.asc)}°</span></article>
+        </div>
+        <section className="panel">
+          <h2 className="serif">落座落宫</h2>
+          <ul className="place-list">
+            {chart.planets.map((item) => <li key={item.name}><b>{item.name}</b><span>{item.sign}</span><em>第 {item.house} 宫</em></li>)}
+          </ul>
+        </section>
+        <section className="panel">
+          <h2 className="serif">相位</h2>
+          {chart.aspects.length === 0 ? <p className="note">主要相位容许度 6° 内没有成相。</p> : (
+            <ul className="aspect-list">
+              {chart.aspects.map((item) => (
+                <li key={`${item.a}${item.b}${item.name}`} className={item.name === '合' || item.name === '冲' || item.name === '刑' ? 'major' : 'soft'}>
+                  <b>{item.a}</b><em>{item.name}</em><b>{item.b}</b><span>{item.orb}°</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
         <ReadingPanel reading={reading} />
       </Pane>
     </div>
   );
 }
 
-function ChartWheel({ chart }: { chart: ReturnType<typeof natalChart> }) {
-  const pt = (lon: number, r: number) => {
-    const a = ((180 - lon) * Math.PI) / 180;
-    return [160 + Math.cos(a) * r, 160 + Math.sin(a) * r];
-  };
+function StatBars({ title, rows, max }: { title: string; rows: ReadonlyArray<readonly [string, number]>; max: number }) {
   return (
-    <svg viewBox="0 0 320 320" className="astro-wheel" role="img" aria-label="本命盘">
-      <circle cx="160" cy="160" r="150" fill="none" stroke="#c9a464" />
-      <circle cx="160" cy="160" r="108" fill="none" stroke="#c9a464" />
+    <section className="stat-bars">
+      <h3 className="serif">{title}</h3>
+      {rows.map(([name, count]) => (
+        <div key={name}><span>{name}</span><div className="track"><i style={{ width: `${(count / max) * 100}%` }} /></div><em>{count}</em></div>
+      ))}
+    </section>
+  );
+}
+
+function ChartWheel({ chart }: { chart: ReturnType<typeof natalChart> }) {
+  const asc = chart.asc;
+  const pt = (lon: number, r: number): [number, number] => {
+    const a = ((180 - (lon - asc)) * Math.PI) / 180;
+    return [320 + Math.cos(a) * r, 320 + Math.sin(a) * r];
+  };
+  const placed = spreadPlanets(chart.planets);
+  return (
+    <svg viewBox="0 0 640 640" className="astro-wheel" role="img" aria-label="本命盘">
+      <circle cx="320" cy="320" r="292" fill="rgba(18,8,16,.35)" stroke="#e4d2a8" />
+      <circle cx="320" cy="320" r="248" fill="none" stroke="rgba(228,210,168,.45)" />
+      <circle cx="320" cy="320" r="188" fill="none" stroke="rgba(228,210,168,.7)" />
+      <circle cx="320" cy="320" r="86" fill="rgba(22,8,18,.8)" stroke="#e4d2a8" />
       {chart.houses.map((cusp, index) => {
-        const [x, y] = pt(cusp, 150);
-        return <line key={index} x1="160" y1="160" x2={x} y2={y} stroke="rgba(201,164,100,.45)" />;
+        const [x, y] = pt(cusp, 248);
+        const [lx, ly] = pt(cusp + 15, 214);
+        return (
+          <g key={index}>
+            <line x1="320" y1="320" x2={x} y2={y} stroke="rgba(228,210,168,.35)" />
+            <text x={lx} y={ly} textAnchor="middle" fill="#e4d2a8" fontSize="13">{index + 1}</text>
+          </g>
+        );
       })}
-      {chart.houses.map((cusp, index) => {
-        const [x, y] = pt(cusp + 8, 124);
-        return <text key={`h${index}`} x={x} y={y} textAnchor="middle" fill="#c9a464" fontSize="10">{index + 1}</text>;
+      {SIGN_CHAR.map((name, index) => {
+        const [x, y] = pt(index * 30 + 15, 270);
+        return <text key={name} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fill="#f6e7c4" fontSize="16" fontFamily="KX Serif, serif">{name}</text>;
       })}
-      {chart.aspects.slice(0, 10).map((aspect) => {
+      {chart.aspects.map((aspect) => {
         const left = chart.planets.find((item) => item.name === aspect.a);
         const right = chart.planets.find((item) => item.name === aspect.b);
         if (!left || !right) return null;
-        const [x1, y1] = pt(left.lon, 78);
-        const [x2, y2] = pt(right.lon, 78);
-        return <line key={`${aspect.a}${aspect.b}${aspect.name}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={aspect.name === '冲' || aspect.name === '刑' ? '#c45c48' : '#8ea8a4'} strokeWidth="0.6" />;
+        const major = aspect.name === '合' || aspect.name === '冲' || aspect.name === '刑';
+        const [x1, y1] = pt(left.lon, 150);
+        const [x2, y2] = pt(right.lon, 150);
+        return <line key={`${aspect.a}${aspect.b}${aspect.name}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={major ? '#c4453c' : 'rgba(228,210,168,.75)'} strokeWidth={major ? 1.4 : 0.8} />;
       })}
-      {chart.planets.map((planet) => {
-        const [x, y] = pt(planet.lon, 96);
-        return <text key={planet.name} x={x} y={y} textAnchor="middle" fill="#f4efe4" fontSize="11">{planet.name.slice(0, 1)}</text>;
+      {placed.map((planet) => {
+        const [tx, ty] = pt(planet.lon, 188);
+        const [x, y] = pt(planet.lon, planet.radius);
+        return (
+          <g key={planet.name}>
+            {planet.radius !== 188 && <line x1={tx} y1={ty} x2={x} y2={y} stroke="rgba(246,231,196,.7)" strokeWidth="0.8" />}
+            <circle cx={x} cy={y} r="11" fill="#1a0c16" stroke="#e4d2a8" />
+            <PlanetMark name={planet.name} x={x} y={y} />
+          </g>
+        );
       })}
-      <text x="160" y="156" textAnchor="middle" fill="#e3c98d" fontSize="11">升 {Math.round(chart.asc)}°</text>
-      <text x="160" y="172" textAnchor="middle" fill="#e3c98d" fontSize="11">顶 {Math.round(chart.mc)}°</text>
+      <text x="320" y="316" textAnchor="middle" fill="#f6e7c4" fontSize="16" fontFamily="KX Serif, serif">上升</text>
+      <text x="320" y="338" textAnchor="middle" fill="#e4d2a8" fontSize="13">{SIGN_NAME[Math.floor((((asc % 360) + 360) % 360) / 30)]}</text>
     </svg>
+  );
+}
+
+function spreadPlanets(planets: ReturnType<typeof natalChart>['planets']) {
+  const order = [...planets].sort((a, b) => a.lon - b.lon);
+  const tier = order.map(() => 0);
+  const radii = [176, 148, 204, 124, 228];
+  for (let i = 0; i < order.length; i += 1) {
+    const used = new Set<number>();
+    for (let j = 0; j < i; j += 1) {
+      const gap = Math.abs(order[i]!.lon - order[j]!.lon);
+      if (Math.min(gap, 360 - gap) < 18) used.add(tier[j] ?? 0);
+    }
+    let pick = 0;
+    while (used.has(pick) && pick < radii.length - 1) pick += 1;
+    tier[i] = pick;
+  }
+  return order.map((planet, index) => ({ ...planet, radius: radii[tier[index] ?? 0] ?? 176 }));
+}
+
+function PlanetMark({ name, x, y }: { name: string; x: number; y: number }) {
+  const d: Record<string, string> = {
+    太阳: 'M0 0m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0M0-7v3M0 4v3M-7 0h3M4 0h3',
+    月亮: 'M2-5a5 5 0 1 0 0 10a4 4 0 1 1 0-10',
+    水星: 'M0-6v2M-3-5h6M0-3a3 3 0 1 0 .1 0M0 0v3M-2 4h4',
+    金星: 'M0-5a3 3 0 1 0 .1 0M0-2v6M-3 1h6',
+    火星: 'M2-2a3.2 3.2 0 1 0 .1 0M4-4l3-3M5-7h3v3',
+    木星: 'M-3-5h6M-1-5v10M-4 1h5',
+    土星: 'M-1-6v12M-1-2h6M3-2v6',
+    天王星: 'M0-6v12M-4-1h8M0-6a2 2 0 1 0 .1 0',
+    海王星: 'M0-6v12M-4 2h8M-3-6l3 4 3-4',
+    冥王星: 'M-2-5a2 2 0 1 0 .1 0M-2-3v8M-2 1h5',
+  };
+  return <path d={d[name] ?? 'M0-4v8M-4 0h8'} transform={`translate(${x} ${y})`} fill="none" stroke="#f6e7c4" strokeWidth="1.1" strokeLinecap="round" />;
+}
+
+function Tri({ name, label }: { name: string; label: string }) {
+  const bits: Record<string, string> = { 乾: '111', 兑: '110', 离: '101', 震: '100', 巽: '011', 坎: '010', 艮: '001', 坤: '000' };
+  const line = bits[name] ?? '000';
+  return (
+    <figure>
+      <svg viewBox="0 0 48 36" aria-hidden="true">
+        {[...line].map((bit, index) => (
+          <g key={index}>
+            {bit === '1'
+              ? <rect x="4" y={4 + index * 11} width="40" height="5" fill="#e4d2a8" />
+              : <><rect x="4" y={4 + index * 11} width="16" height="5" fill="#e4d2a8" /><rect x="28" y={4 + index * 11} width="16" height="5" fill="#e4d2a8" /></>}
+          </g>
+        ))}
+      </svg>
+      <figcaption>{label} {name}</figcaption>
+    </figure>
   );
 }
 
@@ -415,15 +557,16 @@ export function KlinePage() {
       )}
       <p className="note">点或悬停某一根，看当年理由与化解。导出图片含盘面和当前这一年。</p>
       <div className="chart-scroll">
-      <svg viewBox={`0 0 ${Math.max(rows.length * 14, 320)} 220`} className="kline" role="img" aria-label="人生K线">
+      <svg viewBox={`0 0 ${Math.max(rows.length * 28 + 48, 720)} 300`} className="kline" role="img" aria-label="人生走势">
         {rows.map((row, index) => {
-          const x = 20 + index * 14;
-          const y = (n: number) => 200 - n * 1.8;
+          const x = 36 + index * 28;
+          const y = (n: number) => 250 - n * 2;
           const up = row.close >= row.open;
           return (
             <g key={row.year} onMouseEnter={() => setHover(index)} onClick={() => setHover(index)}>
-              <line x1={x} x2={x} y1={y(row.high)} y2={y(row.low)} stroke="#c9a464" />
-              <rect x={x - 4} y={y(Math.max(row.open, row.close))} width="8" height={Math.max(2, Math.abs(y(row.open) - y(row.close)))} fill={up ? '#c23a72' : '#7eb0d4'} />
+              {index % 5 === 0 && <text x={x} y="286" textAnchor="middle" fill="#e4d2a8" fontSize="11">{row.year}</text>}
+              <line x1={x} x2={x} y1={y(row.high)} y2={y(row.low)} stroke="#e4d2a8" />
+              <rect x={x - 6} y={y(Math.max(row.open, row.close))} width="12" height={Math.max(3, Math.abs(y(row.open) - y(row.close)))} fill={up ? '#c4453c' : '#e4d2a8'} />
             </g>
           );
         })}

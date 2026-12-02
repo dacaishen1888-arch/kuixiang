@@ -13,7 +13,14 @@ export function DreamsPage() {
   const [opened, setOpened] = useState<DreamEntry | null>(null);
   const [freeLeft, setFreeLeft] = useState(() => allowanceFree('dream', Date.now()));
   const [note, setNote] = useState('');
-  const rows = useMemo(() => searchDreams(query, category || undefined).slice(0, 40), [query, category]);
+  const hot = DREAMS.slice(0, 8);
+  const rows = useMemo(() => {
+    const found = searchDreams(query, category || undefined);
+    const list = !query && !category
+      ? found.filter((item) => !hot.some((chip) => chip.word === item.word && chip.category === item.category))
+      : found;
+    return list.slice(0, 24);
+  }, [query, category, hot]);
 
   function chooseCategory(next: DreamCategory | '') {
     setCategory(next);
@@ -58,12 +65,15 @@ export function DreamsPage() {
       <p className="note">{freeLeft ? '今日还可免费解梦 1 次。' : `今日免费已用。下一次 ${PRICE ? formatYuan(PRICE.amountCents) : ''}。`}</p>
       <div className="dream-cats">
         {DREAM_CATEGORIES.map((item) => (
-          <button key={item} type="button" className={category === item ? 'on' : ''} onClick={() => chooseCategory(category === item ? '' : item)}>{item}</button>
+          <button key={item} type="button" className={category === item ? 'on' : ''} onClick={() => chooseCategory(category === item ? '' : item)}>
+            <CatIcon name={item} />
+            <b>{item}</b>
+          </button>
         ))}
       </div>
       <h2 className="serif">热门梦境</h2>
-      <div className="row">
-        {DREAMS.slice(0, 12).map((item) => (
+      <div className="dream-hot">
+        {hot.map((item) => (
           <button key={`${item.category}-${item.word}`} className="btn line" type="button" onClick={() => openEntry(item)}>{item.word}</button>
         ))}
       </div>
@@ -73,10 +83,12 @@ export function DreamsPage() {
         {rows.map((item) => {
           const on = opened?.word === item.word && opened.category === item.category;
           return (
-            <li key={`${item.category}-${item.word}`}>
-              <b className="serif">{item.word}</b>
-              <span className="muted">{item.category}</span>
-              <button className="btn line" type="button" onClick={() => openEntry(item)}>看这条</button>
+            <li key={`${item.category}-${item.word}`} className="dream-card">
+              <div>
+                <b className="serif">{item.word}</b>
+                <p>{item.text}</p>
+              </div>
+              <button className="btn line" type="button" onClick={() => openEntry(item)}>查看</button>
               {on && (
                 <div className="stack">
                   <p><b>传统说法</b> {item.text}</p>
@@ -88,7 +100,21 @@ export function DreamsPage() {
           );
         })}
       </ul>
-      {!freeLeft && <button className="btn" type="button" onClick={() => void orderExtra()}>记下续看订单</button>}
+      {!freeLeft && <button className="btn gold" type="button" onClick={() => void orderExtra()}>记下续看订单</button>}
     </div>
+  );
+}
+
+function CatIcon({ name }: { name: string }) {
+  const d = name === '人物' ? 'M8 22c1-4 4-6 8-6s7 2 8 6M16 8a3 3 0 1 0 .1 0'
+    : name === '动物' ? 'M8 18c0-4 3-6 8-6s8 2 8 6c0 3-3 6-8 6s-8-3-8-6M10 12l-2-4M22 12l2-4'
+    : name === '自然' ? 'M16 22V8M8 16h16M12 12c2-4 8-4 8 0'
+    : name === '物品' ? 'M8 12h16v10H8zM12 12V9h8v3'
+    : name === '行为' ? 'M8 18c4-8 12-8 16 0M10 14h12'
+    : 'M8 20V10l8-4 8 4v10';
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
   );
 }

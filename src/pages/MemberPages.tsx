@@ -227,7 +227,7 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
   return (
     <div className={dialog ? 'member auth-dialog' : 'member realm-page cream-realm'}>
       {!dialog && <button className="btn line" type="button" onClick={() => go('desk')}>返回</button>}
-      {dialog && <button className="btn ghost" type="button" onClick={onClose}>关闭</button>}
+      {dialog && <button className="dialog-x" type="button" onClick={onClose} aria-label="关闭">×</button>}
       <p className="lede">排盘仍在这台浏览器里完成。账户只保存登录名、象筹流水和献词，不接收出生时间。</p>
       {phase === 'unconfigured' && <Callout>{message || '账户服务还没有接通。排盘不受影响。'}</Callout>}
       {user ? (
@@ -326,7 +326,7 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
           )}
           {error && <p className="field-error">{error}</p>}
           {note && <p className="note">{note}</p>}
-          <button className="btn" type="submit" disabled={blocked || busy || (mode !== 'otp' && password.length < 8) || (mode === 'otp' && code.length < 6)}>
+          <button className="btn gold" type="submit" disabled={blocked || busy || (mode !== 'otp' && password.length < 8) || (mode === 'otp' && code.length < 6)}>
             {phase === 'unconfigured' ? '服务未接通' : busy ? '正在提交' : mode === 'login' ? '登录' : mode === 'otp' ? '用验证码进入' : '注册'}
           </button>
           <p className="note">密码至少 8 位。新账户送 1000 灵力值，和 3 张七天内有效的八折券。100 灵力值抵 1 元，最多抵一单的六成，不能和券一起用。验证码不会显示在页面上。</p>
@@ -407,7 +407,17 @@ export function InvitePage() {
   }
 
   return (
-    <div className="member">
+    <div className="member invite-page">
+      <section className="panel invite-hero">
+        <p className="mast-kicker">引介</p>
+        <h2 className="serif">{invites[0]?.code ?? '尚无引介码'}</h2>
+        <div className="invite-rules">
+          <p><b>新户</b>1000 灵力值</p>
+          <p><b>回馈</b>实付一成</p>
+          <p><b>上限</b>一码五人</p>
+        </div>
+        {invites[0] && <button className="btn gold" type="button" onClick={() => void copy(invites[0].code)}>复制链接</button>}
+      </section>
       <p className="lede">一枚引介码最多给 5 个新账户用。新账户另得 30 象筹，你得 15。好友以后实付的金额，再按一成记成象筹，券和象筹抵掉的部分不算。每人只能兑现一次，也不能用自己的码。</p>
       {phase === 'unconfigured' && <Callout>{message || '账户服务还没有接通。'}</Callout>}
       {!user && phase !== 'loading' && <Callout>登录之后才能生成引介码。</Callout>}

@@ -20,9 +20,9 @@ export const GROUPS: NavGroup[] = [
     items: [
       { id: 'bazi', label: '八字', blurb: '四柱十神，格局调候', answers: '看旺衰、格局和这十年的主题' },
       { id: 'ziwei', label: '紫微', blurb: '十二宫星，生年四化', answers: '看十二宫和四化落在哪里' },
-      { id: 'astro', label: '星盘', blurb: '行星宫位，相位可核', answers: '看行星落在哪一宫、成什么相位' },
-      { id: 'match', label: '合婚', blurb: '两造对照，合冲刑害', answers: '看两人的五行与年支是否相配' },
-      { id: 'kline', label: '人生K线', blurb: '流年走势，逐年可查', answers: '看哪几年宜进、哪几年宜守' },
+      { id: 'astro', label: '星座', blurb: '行星宫位，相位可核', answers: '星盘 · 看行星落在哪一宫' },
+      { id: 'match', label: '姻缘', blurb: '两造对照，合冲刑害', answers: '合盘 · 看两人的五行与年支' },
+      { id: 'kline', label: '生辰', blurb: '流年走势，逐年可查', answers: '流年 · 看哪几年宜进、哪几年宜守' },
     ],
   },
   {
@@ -55,11 +55,11 @@ export const GROUPS: NavGroup[] = [
     items: [
       { id: 'almanac', label: '黄历', blurb: '宜忌神煞，月历可翻', answers: '看今天宜做什么、忌做什么' },
       { id: 'zheri', label: '择日', blurb: '按事选吉日', answers: '看哪一天适合办这件事' },
-      { id: 'fengshui', label: '户型', blurb: '坐向八宅，方位安排', answers: '看这个坐向哪一方更合适' },
+      { id: 'fengshui', label: '风水', blurb: '坐向八宅，方位安排', answers: '八宅 · 看这个坐向哪一方更合适' },
       { id: 'naming', label: '起名', blurb: '喜用五格，笔画可核', answers: '看名字的笔画和五行' },
       { id: 'lantern', label: '祈福灯', blurb: '为某人点一盏，按时长计', answers: '写给谁、点多久，未支付不会点亮' },
-      { id: 'palm', label: '相手', blurb: '手相或面相，报告另计', answers: '看一张照片的传统说法，不是诊断' },
-      { id: 'quiet', label: '静心', blurb: '坐下来，跟着呼吸', answers: '给自己一段安静时间' },
+      { id: 'palm', label: '相术', blurb: '手相或面相，报告另计', answers: '手相 / 面相' },
+      { id: 'quiet', label: '心斋', blurb: '坐下来，跟着呼吸', answers: '给自己一段安静时间' },
     ],
   },
 ];
@@ -68,9 +68,9 @@ export const PAGE_TITLE: Record<PageId, string> = {
   desk: '案头',
   bazi: '八字',
   ziwei: '紫微',
-  astro: '星盘',
-  match: '合婚',
-  kline: '人生K线',
+  astro: '星座',
+  match: '姻缘',
+  kline: '生辰',
   liuyao: '六爻',
   meihua: '梅花',
   qimen: '奇门',
@@ -82,7 +82,7 @@ export const PAGE_TITLE: Record<PageId, string> = {
   dreams: '解梦',
   almanac: '黄历',
   zheri: '择日',
-  fengshui: '户型',
+  fengshui: '风水',
   naming: '起名',
   about: '关于揆象',
   contact: '联系我们',
@@ -92,9 +92,9 @@ export const PAGE_TITLE: Record<PageId, string> = {
   terms: '用户协议',
   privacy: '隐私说明',
   method: '玄算说明',
-  lantern: '祈福点灯',
-  quiet: '静心',
-  palm: '相手',
+  lantern: '祈福',
+  quiet: '心斋',
+  palm: '相术',
   shushu: '术数',
   records: '个人档案',
   account: '账户',
@@ -136,7 +136,7 @@ export function readRoute(raw: string): RouteId {
   const id = raw.replace(/^#/, '').replace(/^\//, '');
   if (id === '' || id === 'index.html') return 'desk';
   if (id === '404') return 'unknown';
-  if (id === 'zodiac') return 'astro';
+  if (id === 'zodiac' || id === 'chart') return 'astro';
   if (id === 'zen') return 'quiet';
   const slug = /^group\/(mingli|zhanbu|qianpai|tangwu)$/.exec(id)?.[1];
   if (slug) return `group-${slug}` as GroupRoute;

@@ -87,7 +87,7 @@ export function LanternPage() {
         ))}
       </div>
       {!rows.length && <p className="note">弹幕里的「诚心祈愿」是页面气氛，不是某位访客写下的。</p>}
-      <div className="offering-layout">
+      <div className="lantern-board">
         <form className="panel stack" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
           <div className="section-title">
             <h2 className="serif">为家人祈福</h2>

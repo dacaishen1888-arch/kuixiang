@@ -35,14 +35,14 @@
   --line-strong: rgba(226, 140, 176, 0.5);
   --gold: #e4d2a8;
   --gold-2: #f6e7c4;
-  --accent: #e23d78;
-  --accent-2: #9a3ec4;
-  --accent-soft: rgba(226, 61, 120, 0.18);
-  --on-accent: #fff7fa;
+  --accent: #d4b06a;
+  --accent-2: #8a6a30;
+  --accent-soft: rgba(212, 176, 106, 0.16);
+  --on-accent: #2a160c;
   --aux: #e4d2a8;
   --aux-2: #f6e7c4;
   --aux-soft: rgba(228, 210, 168, 0.12);
-  --cinnabar: #ff8aa2;
+  --cinnabar: #c0392b;
   --wood: #8fd18a;
   --fire: #ff8a4a;
   --earth: #e2a24a;
@@ -349,12 +349,12 @@ button:disabled:active { transform: none; }
   color: var(--on-accent);
   line-height: 1.2;
 }
-.btn:hover { background: #c42568; }
+.btn:hover { background: #e4d2a8; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn.ghost, .btn-ghost { background: transparent; border-color: var(--line-strong); color: var(--text); }
-.btn.ghost:hover, .btn-ghost:hover { background: rgba(226, 61, 120, 0.12); }
-.btn.line, .btn-line { background: transparent; border-color: rgba(226, 61, 120, 0.72); color: #ffd6e4; }
-.btn.line:hover, .btn-line:hover { background: rgba(226, 61, 120, 0.14); }
+.btn.ghost:hover, .btn-ghost:hover { background: rgba(212, 176, 106, 0.12); }
+.btn.line, .btn-line { background: transparent; border-color: rgba(212, 176, 106, 0.72); color: #f0dca0; }
+.btn.line:hover, .btn-line:hover { background: rgba(212, 176, 106, 0.14); }
 .field-error, .error {
   grid-column: 1 / -1;
   margin: 0;
@@ -945,6 +945,7 @@ button.row {
   gap: 8px;
   padding: 8px 0 12px;
 }
+.hero > .scene-slot { position: absolute; inset: 0; pointer-events: none; }
 .hero::before {
   content: "";
   position: absolute;
@@ -2045,7 +2046,7 @@ fieldset.panel { border: 1px solid var(--line); }
   border: 1px solid var(--line-strong);
   border-left: 3px solid var(--accent);
   border-radius: var(--r-sm);
-  background: rgba(226, 61, 120, 0.1);
+  background: rgba(212, 176, 106, 0.1);
   color: var(--text);
 }
 .account-home {
@@ -2062,7 +2063,7 @@ fieldset.panel { border: 1px solid var(--line); }
   justify-content: center;
   padding: 12px;
   border-radius: var(--r);
-  background: rgba(226, 61, 120, 0.12);
+  background: rgba(212, 176, 106, 0.12);
 }
 .account-balance span, .account-balance em { color: var(--muted); font-style: normal; font-size: 13px; letter-spacing: 0.12em; }
 .account-balance b { font-size: 40px; line-height: 1; color: var(--gold-2); }
@@ -2086,7 +2087,7 @@ fieldset.panel { border: 1px solid var(--line); }
 .order-list time { color: var(--muted); font-size: 13px; }
 .status { font-style: normal; justify-self: start; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; }
 .status.is-paid { color: var(--gold-2); border-color: var(--gold); }
-.status.is-pending { color: #ffd6e4; border-color: var(--accent); }
+.status.is-pending { color: #f0dca0; border-color: var(--accent); }
 .status.is-cancelled, .status.is-expired { color: var(--muted); }
 .invite-list, .order-list, .board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .invite-list li, .order-list li {

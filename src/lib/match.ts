@@ -63,7 +63,13 @@ export function matchCharts(left: BirthInput, right: BirthInput): MatchResult {
     elementPart(a.pillars, b.pillars),
     nayinPart(a.pillars[0].naYin, b.pillars[0].naYin),
   ];
-  const total = parts.reduce((sum, item) => sum + item.score, 0);
-  const label = total >= 120 ? '较为相合' : total >= 100 ? '可以相处' : total >= 80 ? '需多磨合' : '冲突较多';
-  return { total, label, parts };
+  const maxima = [25, 25, 25, 25, 22, 22];
+  const raw = parts.reduce((sum, item) => sum + item.score, 0);
+  const scaled = parts.map((part, index) => ({
+    ...part,
+    score: Math.round((part.score / maxima[index]) * 100),
+  }));
+  const total = Math.round((raw / maxima.reduce((sum, item) => sum + item, 0)) * 100);
+  const label = total >= 80 ? '较为相合' : total >= 65 ? '可以相处' : total >= 50 ? '需多磨合' : '冲突较多';
+  return { total, label, parts: scaled };
 }

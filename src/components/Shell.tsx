@@ -1,12 +1,14 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Backdrop } from './Backdrop.tsx';
 import { LogoLockup } from './Logo.tsx';
+import { NavGlyph } from './NavGlyph.tsx';
+import { SceneSlot } from './PageScene.tsx';
 import { useAccount } from '../account.tsx';
 import { AccountPage } from '../pages/MemberPages.tsx';
 import { accountRequest } from '../lib/account-client.ts';
 import { checkedToday, rememberCheckin, todayKey } from '../lib/checkin.ts';
 import { ICP_NUMBER } from '../lib/site.ts';
-import { PAGE_TITLE, SHUSHU_IDS, activeGroup, isGroupRoute, type PageId, type RouteId } from './nav-data.ts';
+import { GROUPS, PAGE_TITLE, SHUSHU_IDS, activeGroup, isGroupRoute, type PageId, type RouteId } from './nav-data.ts';
 
 export type { PageId } from './nav-data.ts';
 
@@ -30,6 +32,15 @@ const RIGHT_TILES: Array<{ id: PageId; label: string; testing?: boolean }> = [
 
 const SHUSHU_ON = new Set<string>(['shushu', ...SHUSHU_IDS]);
 
+function pageLead(page: RouteId): string {
+  if (page === 'palm') return '手相 / 面相';
+  if (page === 'astro') return '行星黄经来自天文库，宫位随出生时刻与地点而定。';
+  if (page === 'fengshui') return '先定坐山，再看八宅吉凶与流年飞星。';
+  if (page.startsWith('group-') || page === 'unknown') return '';
+  const item = GROUPS.flatMap((group) => group.items).find((entry) => entry.id === page);
+  return item?.answers ?? '';
+}
+
 function maskEmail(email: string | null): string {
   if (!email || !email.includes('@')) return '账号';
   const [name, host] = email.split('@');
@@ -38,6 +49,23 @@ function maskEmail(email: string | null): string {
 
 export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId) => void; children: ReactNode }) {
   const { user, refresh } = useAccount();
+  useEffect(() => {
+    const bar = document.querySelector('.glassbar');
+    if (!bar) return;
+    const apply = () => {
+      const plaque = document.querySelector('.brand.plaque');
+      const bottom = Math.max(bar.getBoundingClientRect().bottom, plaque?.getBoundingClientRect().bottom ?? 0);
+      document.documentElement.style.setProperty('--bar-h', `${Math.ceil(bottom)}px`);
+    };
+    apply();
+    const watcher = new ResizeObserver(apply);
+    watcher.observe(bar);
+    window.addEventListener('resize', apply);
+    return () => {
+      watcher.disconnect();
+      window.removeEventListener('resize', apply);
+    };
+  }, [page]);
   const [sound, setSound] = useState(() => localStorage.getItem('kuixiang-sound') === 'on');
   const [signed, setSigned] = useState(() => checkedToday());
   const [toast, setToast] = useState('');
@@ -152,13 +180,23 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
         <div key={page} className="page-enter">
         {page === 'desk' ? children : (
           <div className="frame">
-            {current && featureTitle && (
-              <p className="crumb">
-                <button type="button" onClick={() => go(`group-${current.slug}`)}>{current.label}</button>
-                <span>{featureTitle}</span>
-              </p>
-            )}
-            <h1 className="page-title serif">{page.startsWith('group-') ? current?.label : featureTitle}</h1>
+            <header className="page-hero">
+              <SceneSlot id={page.startsWith('group-') ? 'shushu' : page === 'unknown' ? 'desk' : page} />
+              <div className="hero-copy">
+              {!page.startsWith('group-') && page !== 'unknown' && (
+                <div className="mast-mark" aria-hidden="true"><NavGlyph id={page} /></div>
+              )}
+              <p className="mast-kicker">{current?.label ?? '揆象'}</p>
+              {current && featureTitle && (
+                <p className="crumb">
+                  <button type="button" onClick={() => go(`group-${current.slug}`)}>{current.label}</button>
+                  <span>{featureTitle}</span>
+                </p>
+              )}
+              <h1 className="page-title serif">{page.startsWith('group-') ? current?.label : featureTitle}</h1>
+              <p className="mast-lead">{pageLead(page)}</p>
+              </div>
+            </header>
             {children}
           </div>
         )}
@@ -170,7 +208,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           <p className="foot-bless">愿看盘的人，心安即可。</p>
           <nav className="foot-links" aria-label="站点信息">
             {([
-              ['palm', '相手'],
+              ['palm', '相术'],
               ['offering', '献案'],
               ['records', '档案'],
               ['account', '账户'],
