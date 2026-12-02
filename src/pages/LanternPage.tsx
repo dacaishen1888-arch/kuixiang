@@ -14,6 +14,7 @@ const THEMES = [
   ['事业', '愿所做有成'],
 ] as const;
 const AMBIENT = ['诚心祈愿', '愿灯火长明', '愿家人安稳', '月白风清'];
+const LAMP_COLORS = ['#c0392b', '#d4b06a', '#7f9a90', '#e7c2b8', '#f0dca0', '#8a6a30', '#c46a4a'];
 
 type Draft = { id: string; text: string; status: string };
 type BoardRow = { id: string; rank: number; name: string; title: string; offeringTitle: string; body: string; spend: number; likes: number };
@@ -102,8 +103,9 @@ export function LanternPage() {
             </select>
           </label>
           <div className="lamp-themes">
-            {THEMES.map(([name, line]) => (
+            {THEMES.map(([name, line], index) => (
               <button key={name} type="button" className={theme === name ? 'on' : ''} onClick={() => setTheme(name)}>
+                <MiniLantern color={LAMP_COLORS[index] ?? '#d4b06a'} />
                 <b className="serif">{name}</b>
                 <small>{line}</small>
               </button>
@@ -143,7 +145,11 @@ export function LanternPage() {
           <h2 className="serif">万华神龛</h2>
           <p className="note">按献案花费排列。名字按各自的展示设置。未支付的灯不上榜。</p>
           {board == null ? <p className="note">正在读取…</p> : rows.length === 0 ? (
-            <div className="empty-state"><p className="serif">虚位以待</p><p>还没有付清并写上案的祈愿。</p></div>
+            <div className="empty-state">
+              <Censer />
+              <p className="serif">虚位以待</p>
+              <p>还没有付清并写上案的祈愿。</p>
+            </div>
           ) : (
             <ol className="shrine-list">
               {rows.slice(0, 8).map((row) => (
@@ -160,5 +166,27 @@ export function LanternPage() {
         </aside>
       </div>
     </div>
+  );
+}
+
+function MiniLantern({ color }: { color: string }) {
+  return (
+    <svg viewBox="0 0 28 36" aria-hidden="true">
+      <path d="M14 2v6" stroke="#d4b06a" />
+      <path d="M6 8h16c1 10-1 16-8 22C7 24 5 18 6 8z" fill={color} fillOpacity="0.85" stroke="#f0dca0" />
+      <path d="M14 30v4" stroke="#f0dca0" />
+    </svg>
+  );
+}
+
+function Censer() {
+  return (
+    <svg className="censer" viewBox="0 0 80 72" aria-hidden="true">
+      <path d="M28 18c4-10 20-10 24 0" fill="none" stroke="#d4b06a" />
+      <path d="M18 28h44l-6 22H24z" fill="#3a2418" stroke="#d4b06a" />
+      <path d="M22 50h36" stroke="#8a6a30" />
+      <rect x="34" y="50" width="12" height="10" fill="#8a6a30" />
+      <path d="M16 64h48" stroke="#d4b06a" />
+    </svg>
   );
 }

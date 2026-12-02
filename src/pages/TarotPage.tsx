@@ -111,10 +111,11 @@ export function TarotPage() {
 function CardBack() {
   return (
     <svg viewBox="0 0 80 120" className="card-art card-back" aria-hidden="true">
-      <rect x="4" y="4" width="72" height="112" rx="6" fill="#241018" stroke="#e4d2a8" />
-      <rect x="10" y="10" width="60" height="100" rx="4" fill="none" stroke="#c4453c" />
-      <circle cx="40" cy="60" r="16" fill="none" stroke="#e4d2a8" />
-      <path d="M40 44v32M28 60h24" fill="none" stroke="#e4d2a8" />
+      <rect x="4" y="4" width="72" height="112" rx="6" fill="#1a1020" stroke="#d4b06a" />
+      <rect x="10" y="10" width="60" height="100" rx="4" fill="none" stroke="#8a6a30" />
+      <path d="M40 36l3 8h8l-6 5 2 8-7-4-7 4 2-8-6-5h8z" fill="none" stroke="#f0dca0" />
+      <path d="M40 78c8 0 12 6 12 6s-4 8-12 8-12-8-12-8 4-6 12-6z" fill="none" stroke="#f0dca0" />
+      <circle cx="40" cy="86" r="2" fill="#f0dca0" />
     </svg>
   );
 }

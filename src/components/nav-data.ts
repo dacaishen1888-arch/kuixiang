@@ -133,7 +133,7 @@ export function routePath(id: RouteId): string {
 }
 
 export function readRoute(raw: string): RouteId {
-  const id = raw.replace(/^#/, '').replace(/^\//, '');
+  const id = raw.replace(/^#/, '').replace(/^\/+/, '').replace(/\/+$/, '');
   if (id === '' || id === 'index.html') return 'desk';
   if (id === '404') return 'unknown';
   if (id === 'zodiac' || id === 'chart') return 'astro';

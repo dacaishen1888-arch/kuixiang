@@ -29,20 +29,22 @@ body {
 
 .plaque, .brand.plaque { top: 0 !important; }
 
+.glassbar, .tile-row, .nav-tile { overflow: visible; }
 .nav-tile { display: inline-flex; align-items: center; justify-content: center; }
 .test-badge {
   position: absolute;
-  top: 0;
-  right: 0;
+  top: -9px;
+  right: -8px;
+  z-index: 4;
   padding: 0 3px;
   font-size: 8px;
   line-height: 12px;
   letter-spacing: 0;
   font-style: normal;
   color: #f0dca0;
-  background: rgba(15, 10, 20, 0.72);
+  background: rgba(15, 10, 20, 0.82);
   border: 1px solid #d4b06a;
-  border-radius: 0 4px 0 4px;
+  border-radius: 4px;
   pointer-events: none;
 }
 
@@ -103,20 +105,16 @@ body {
 .home .hero.gate { position: relative; min-height: 320px; overflow: hidden; }
 .home .hero.gate > .scene-slot { position: absolute; inset: 0; z-index: 0; }
 
-.lantern-page {
-  display: block;
-  margin: 0 -8px;
-  padding: 24px 16px 32px;
-  border-radius: 10px;
-  background: #0f0a14 url("/scenes/lantern.webp") center/cover no-repeat;
-}
+.lantern-page { display: block; margin: 0; padding: 0; background: none; }
 .lantern-board {
   display: grid;
   grid-template-columns: minmax(0, 720px) minmax(300px, 360px);
   justify-content: center;
   gap: 20px;
-  align-items: start;
+  align-items: stretch;
 }
+.lantern-board > .panel { height: 100%; }
+.lamp-themes svg { width: 28px; height: 36px; }
 .lantern-page .panel { background-color: rgba(15, 10, 20, 0.82); }
 .lantern-page .lamp-themes { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .lantern-page .shrine-list li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -129,15 +127,16 @@ body {
   align-items: start;
 }
 .lot-ask { text-align: center; }
-.lot-tube { width: 180px; height: 240px; margin: 12px auto; }
+.lot-tube { width: min(220px, 100%); height: auto; margin: 8px auto; background: none; border: 0; }
 .lot-watermark, .lot-vert { display: none; }
+.slip, .slip-wait { min-height: 0; }
 .slip {
   background: #140c18;
   color: #f6efe2;
   border: 1px solid #d4b06a;
   border-radius: 10px;
-  min-height: 0;
 }
+.slip-outline { width: 128px; height: 176px; }
 .slip .date-y, .lot-facts b, .slip .note { color: #d4b06a; }
 
 .records-sheet, .records-sheet .panel, .records-sheet .field, .records-sheet label, .records-sheet .note,

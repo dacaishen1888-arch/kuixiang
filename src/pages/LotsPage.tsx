@@ -45,7 +45,7 @@ export function LotsPage() {
         <label className="field">心中所问
           <input value={question} maxLength={80} placeholder="请输入您心中所问之事" onChange={(event) => setQuestion(event.target.value)} />
         </label>
-        <div className="lot-tube" aria-hidden="true"><b>签</b><small>有求必应</small></div>
+        <LotTube shaking={shaking} />
         <p className="note">共 {LOTS.length} 支签。摇签每天免费一次，要点下面的按钮才会用掉。按号查阅不占次数。</p>
         <p className="note">{freeLeft ? '今日还可免费摇 1 支。' : `今日免费已用。下一支 ${PRICE ? formatYuan(PRICE.amountCents) : ''}。`}</p>
         {note && <p className="callout">{note}</p>}
@@ -79,13 +79,48 @@ export function LotsPage() {
           </>
         ) : (
           <div className="slip-wait">
-            <div className="seal serif">签</div>
-            <h2 className="serif">尚未摇签</h2>
-            <p>摇签之后，诗、解说和事业、财运、婚姻、健康、出行写在这张签上。</p>
+            <SlipOutline />
+            <h2 className="serif">摇一支，问一事</h2>
+            <p>先把所问写成一句，再摇签。诗和解说会落在这张签上。</p>
           </div>
         )}
       </article>
       {lot && <ReadingPanel reading={readLot(lot)} />}
     </div>
+  );
+}
+
+function LotTube({ shaking }: { shaking: boolean }) {
+  return (
+    <svg className={`lot-tube ${shaking ? 'is-shake' : ''}`} viewBox="0 0 200 260" role="img" aria-label="签筒">
+      <ellipse cx="100" cy="228" rx="62" ry="12" fill="rgba(212,176,106,.28)" />
+      <g>
+        <rect x="78" y="28" width="6" height="78" rx="1" fill="#f0dca0" transform="rotate(-8 81 60)" />
+        <rect x="96" y="18" width="6" height="88" rx="1" fill="#f6efe2" />
+        <rect x="114" y="30" width="6" height="76" rx="1" fill="#d4b06a" transform="rotate(7 117 60)" />
+        <rect x="70" y="40" width="5" height="64" rx="1" fill="#c0392b" transform="rotate(-14 72 70)" />
+        <rect x="124" y="42" width="5" height="62" rx="1" fill="#8a6a30" transform="rotate(12 126 70)" />
+      </g>
+      <path d="M58 92h84l-8 112c-6 28-62 28-68 0z" fill="#6a3a22" stroke="#d4b06a" strokeWidth="2" />
+      <path d="M64 118h72" stroke="#f0dca0" strokeWidth="3" />
+      <path d="M68 168h64" stroke="#8a6a30" strokeWidth="3" />
+      <ellipse cx="100" cy="92" rx="42" ry="12" fill="#4a2816" stroke="#f0dca0" />
+      <ellipse cx="100" cy="92" rx="28" ry="7" fill="#1a0e0c" />
+      <circle cx="46" cy="70" r="1.4" fill="#f0dca0" />
+      <circle cx="154" cy="64" r="1.2" fill="#f0dca0" />
+      <circle cx="132" cy="48" r="1" fill="#fff6df" />
+      <text x="100" y="156" textAnchor="middle" fill="#f0dca0" fontSize="22" fontFamily="KX Serif, serif">签</text>
+    </svg>
+  );
+}
+
+function SlipOutline() {
+  return (
+    <svg className="slip-outline" viewBox="0 0 120 176" aria-hidden="true">
+      <rect x="8" y="8" width="104" height="160" rx="4" fill="none" stroke="#d4b06a" />
+      <rect x="16" y="16" width="88" height="144" fill="none" stroke="rgba(212,176,106,.45)" />
+      <path d="M32 48h56M32 64h48M32 80h56M32 96h40" stroke="rgba(240,220,160,.45)" />
+      <circle cx="60" cy="128" r="12" fill="none" stroke="#c0392b" />
+    </svg>
   );
 }
