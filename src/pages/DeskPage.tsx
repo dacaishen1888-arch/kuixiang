@@ -73,6 +73,18 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
           ))}
         </nav>
       </div>
+      <section className="entry-row home-side" aria-label="献案与象筹">
+        <article>
+          <h2 className="serif">献案</h2>
+          <p>把一句祝愿写在案上，按花掉的象筹排列。名字会打码，不寄出物品。</p>
+          <button className="btn" type="button" onClick={() => go('offering')}>看献案</button>
+        </article>
+        <article>
+          <h2 className="serif">象筹</h2>
+          <p>排盘不需要账户。象筹可以抵扣事项，充值要等支付通知到账，不能提现。</p>
+          <button className="btn line" type="button" onClick={() => go('account')}>登录或注册</button>
+        </article>
+      </section>
       <section className="why" aria-label="为何选择揆象">
         <h2 className="serif">为何选择揆象</h2>
         <div className="why-grid">

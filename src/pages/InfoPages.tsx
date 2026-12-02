@@ -82,6 +82,10 @@ export function SitemapPage({ go }: { go: (id: RouteId) => void }) {
     ['contact', '联系我们'],
     ['terms', '用户协议'],
     ['privacy', '隐私说明'],
+    ['account', '账户'],
+    ['invite', '引介'],
+    ['recharge', '象筹'],
+    ['offering', '献案'],
   ];
   return (
     <div className="sitemap">
@@ -111,7 +115,8 @@ export function SitemapPage({ go }: { go: (id: RouteId) => void }) {
 
 export function NotFoundPage({ go }: { go: (id: RouteId) => void }) {
   return (
-    <div className="prose">
+    <div className="not-found">
+      <span className="desk-mark" aria-hidden="true" />
       <p>这个地址没有对应的页面。可能是旧链接写错了，或这一页还没有做。</p>
       <div className="row">
         <button className="btn" type="button" onClick={() => go('desk')}>回到首页</button>

@@ -40,4 +40,9 @@ for (const [id, html] of Object.entries(extras)) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), file);
 }
+let notFound = index
+  .replace(/<title>.*?<\/title>/, '<title>未找到这一页 · 揆象</title>')
+  .replace(/<meta name="description" content="[^"]*"/, '<meta name="description" content="这个地址没有对应的页面。"')
+  .replace('<div id="root">', '<noscript><article><h1>未找到这一页</h1><p>这个地址没有对应的页面。</p></article></noscript><div id="root">');
+fs.writeFileSync(path.join(dist, '404.html'), notFound);
 console.log(`prerendered ${Object.keys(extras).length} pages`);

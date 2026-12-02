@@ -1,15 +1,44 @@
 import { useState } from 'react';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
+import { allowanceFree, consumeAllowance } from '../lib/allowance.ts';
+import { accountRequest } from '../lib/account-client.ts';
+import { formatYuan, PRODUCTS } from '../lib/account-model.ts';
 import { readTarot } from '../lib/read-advice.ts';
 import { DECK, SPREADS, drawTarot, type Drawn } from '../lib/tarot.ts';
+
+const PRICE = PRODUCTS.find((item) => item.id === 'tarot-key');
 
 export function TarotPage() {
   const [spread, setSpread] = useState<(typeof SPREADS)[number]['id']>('three');
   const [drawn, setDrawn] = useState<Drawn[]>([]);
+  const [history, setHistory] = useState<string[]>([]);
+  const [buying, setBuying] = useState(false);
+  const [note, setNote] = useState('');
   const current = SPREADS.find((item) => item.id === spread) ?? SPREADS[1];
 
-  function draw() {
-    setDrawn(drawTarot(Date.now(), current.count));
+  async function draw() {
+    setNote('');
+    if (allowanceFree('tarot', Date.now()) && consumeAllowance('tarot', Date.now())) {
+      const next = drawTarot(Date.now(), current.count);
+      setDrawn(next);
+      setHistory((prev) => [`试排 · ${current.name}`, ...prev].slice(0, 8));
+      return;
+    }
+    const pass = await accountRequest<{ left: number }>('/api/entitlements/use', { method: 'POST', body: JSON.stringify({ kind: 'tarot' }) });
+    if (!pass.ok) {
+      setBuying(true);
+      setNote('今日试排已用。完整再抽需要一枚牌钥。支付完成前，这里不会假装已经抽过付费牌。');
+      return;
+    }
+    const next = drawTarot(Date.now(), current.count);
+    setDrawn(next);
+    setHistory((prev) => [`牌钥 · ${current.name}`, ...prev].slice(0, 8));
+  }
+
+  async function buyKey() {
+    const result = await accountRequest('/api/recharge/orders', { method: 'POST', body: JSON.stringify({ productId: 'tarot-key', meta: current.name }) });
+    setNote(result.ok ? `牌钥订单已记下，${PRICE ? formatYuan(PRICE.amountCents) : ''}，待支付。` : result.message);
+    setBuying(false);
   }
 
   return (
@@ -21,8 +50,20 @@ export function TarotPage() {
             {item.name}
           </button>
         ))}
-        <button className="btn" onClick={draw}>抽牌</button>
+        <button className="btn" onClick={() => void draw()}>抽牌</button>
       </div>
+      {note && <p className="callout">{note}</p>}
+      {buying && (
+        <div className="panel stack">
+          <h2 className="serif">购买牌钥</h2>
+          <p>一枚牌钥用于一次完整牌阵，{PRICE ? formatYuan(PRICE.amountCents) : ''}。换牌阵本身不消耗。</p>
+          <div className="actions">
+            <button className="btn" type="button" onClick={() => void buyKey()}>记下订单</button>
+            <button className="btn line" type="button" onClick={() => setBuying(false)}>先不买</button>
+          </div>
+        </div>
+      )}
+      {history.length > 0 && <p className="note">这次打开过的记录：{history.join('、')}</p>}
       <div className={`tarot-grid spread-${current.id}`}>
         {current.slots.map((slot, index) => {
           const item = drawn[index];

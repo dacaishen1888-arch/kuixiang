@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useChartScroll } from '../lib/viewport.ts';
 import { BirthForm } from '../components/BirthForm.tsx';
 import { exportNode } from '../lib/export-png.ts';
-import { profileToBirth } from '../lib/profile.ts';
+import { profileProblems, profileToBirth } from '../lib/profile.ts';
 import { ResultActions } from '../components/ResultActions.tsx';
 import { BRANCH_GRID, chartZiwei, formatMutagen, listSihua, locateNamedStars, sanFangSiZheng, type PalaceView, type StarView, type ZiweiChart } from '../lib/ziwei.ts';
 import { readZiwei } from '../lib/read-ziwei.ts';
@@ -61,6 +61,7 @@ export function ZiweiPage() {
   const [fixLeap, setFixLeap] = useState(true);
   const [focus, setFocus] = useState('子');
   const result = useMemo(() => {
+    if (profileProblems(draft).length) return { chart: null, error: '' };
     try {
       return { chart: chartZiwei(profileToBirth(draft), flowYear, fixLeap), error: '' };
     } catch (err) {

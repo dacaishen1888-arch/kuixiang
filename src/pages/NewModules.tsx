@@ -199,7 +199,7 @@ export function AstroPage() {
         <label className="field">宫位
           <select value={system} onChange={(e) => setSystem(e.target.value as HouseSystem)}>
             <option value="whole">整宫</option>
-            <option value="placidus">Placidus</option>
+            <option value="placidus">普拉西德</option>
           </select>
         </label>
       </aside>

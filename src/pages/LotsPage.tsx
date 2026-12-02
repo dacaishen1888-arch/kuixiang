@@ -1,14 +1,27 @@
 import { useState } from 'react';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
+import { allowanceFree, consumeAllowance } from '../lib/allowance.ts';
+import { accountRequest } from '../lib/account-client.ts';
+import { formatYuan, PRODUCTS } from '../lib/account-model.ts';
 import { LOTS, drawLot, lotById, type Lot } from '../lib/lots.ts';
 import { readLot } from '../lib/read-advice.ts';
+
+const PRICE = PRODUCTS.find((item) => item.id === 'lot-extra');
 
 export function LotsPage() {
   const [lot, setLot] = useState<Lot | null>(null);
   const [shaking, setShaking] = useState(false);
   const [number, setNumber] = useState('1');
+  const [freeLeft, setFreeLeft] = useState(() => allowanceFree('lot', Date.now()));
+  const [note, setNote] = useState('');
 
   function shake() {
+    if (!consumeAllowance('lot', Date.now())) {
+      setNote(`今日免费求签已用。再求一支是 ${PRICE ? formatYuan(PRICE.amountCents) : ''}。按号查阅不占这次免费。`);
+      return;
+    }
+    setFreeLeft(false);
+    setNote('');
     setShaking(true);
     window.setTimeout(() => {
       setLot(drawLot(Date.now()));
@@ -24,8 +37,11 @@ export function LotsPage() {
     <div className="lot-layout">
       <section className="panel stack">
         <h2 className="serif">求签</h2>
-        <p className="note">共 {LOTS.length} 支签，诗与解都在这一页。摇一支，或按号查阅。</p>
-        <button className={`btn ${shaking ? 'shake' : ''}`} onClick={shake} disabled={shaking}>{shaking ? '摇动中' : '摇签'}</button>
+        <p className="note">共 {LOTS.length} 支签。摇签每天免费一次，要点下面的按钮才会用掉。按号查阅不占次数。</p>
+        <p className="note">{freeLeft ? '今日还可免费摇 1 支。' : `今日免费已用。下一支 ${PRICE ? formatYuan(PRICE.amountCents) : ''}。`}</p>
+        {note && <p className="callout">{note}</p>}
+        <button className={`btn ${shaking ? 'shake' : ''}`} onClick={shake} disabled={shaking}>{shaking ? '摇动中' : freeLeft ? '确认摇今日这一支' : '再摇需要下单'}</button>
+        {!freeLeft && <button className="btn line" type="button" onClick={() => void accountRequest('/api/recharge/orders', { method: 'POST', body: JSON.stringify({ productId: 'lot-extra' }) }).then((result) => setNote(result.ok ? '再求一签的订单已记下，待支付。不会因此多摇一支。' : result.message))}>记下再求订单</button>}
         <label className="field">
           签号
           <input type="number" min={1} max={LOTS.length} value={number} onChange={(e) => setNumber(e.target.value)} />
