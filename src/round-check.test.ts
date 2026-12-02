@@ -128,12 +128,13 @@ describe('本轮页面检查', () => {
         await page.goto(`http://127.0.0.1:${port}/tarot`, { waitUntil: 'domcontentloaded' });
         await page.waitForSelector('.tarot-sheet h2');
         const order = await page.$$eval('.tarot-sheet h2', (nodes) => nodes.map((node) => node.textContent ?? ''));
-        if (!order[0]?.includes('要问的事') || !order[1]?.includes('选择牌阵') || !order[2]?.startsWith('3')) problems.push(`塔罗顺序 ${order.join(' | ')}`);
+        if (!order[0]?.includes('要问的事') || !order[1]?.includes('选择牌阵') || !order[2]) problems.push(`塔罗顺序 ${order.join(' | ')}`);
         const sameCard = await page.evaluate(() => {
-          const card = document.querySelector('.tarot-slots');
-          return Boolean(card?.querySelector('.tarot-grid') && card.querySelector('.tarot-act .btn.gold') && card.textContent?.includes('购买解惑之钥'));
+          const ask = document.querySelector('.tarot-ask');
+          const slots = document.querySelector('.tarot-slots');
+          return Boolean(ask?.querySelector('.tarot-act .btn.gold') && ask.textContent?.includes('购买解惑之钥') && slots?.querySelector('.tarot-grid'));
         });
-        if (!sameCard) problems.push('占卜按钮不在牌位卡内');
+        if (!sameCard) problems.push('占卜按钮不在问事卡内');
 
         await page.goto(`http://127.0.0.1:${port}/naming`, { waitUntil: 'domcontentloaded' });
         await page.waitForSelector('.scroll-pane');

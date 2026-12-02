@@ -1,6 +1,7 @@
 import type { BaziChart } from '../lib/bazi.ts';
 
 const EL_COLOR: Record<string, string> = { 木: '#8fd18a', 火: '#ff8a4a', 土: '#e2a24a', 金: '#f4efe8', 水: '#8ec4ea' };
+const TEN_GODS = ['比肩', '劫财', '食神', '伤官', '偏财', '正财', '七杀', '正官', '偏印', '正印'] as const;
 
 function bars(rows: Array<{ name: string; value: number; color?: string }>) {
   const max = Math.max(...rows.map((row) => row.value), 1);
@@ -27,13 +28,17 @@ export function BaziFigures({ chart }: { chart: BaziChart }) {
     color: EL_COLOR[name],
   }));
   const gods = new Map<string, number>();
+  const tally = (name: string) => {
+    const key = name === '偏官' ? '七杀' : name === '枭神' ? '偏印' : name;
+    if (!(TEN_GODS as readonly string[]).includes(key)) return;
+    gods.set(key, (gods.get(key) ?? 0) + 1);
+  };
   for (const pillar of chart.pillars) {
-    if (pillar.shiShen) gods.set(pillar.shiShen, (gods.get(pillar.shiShen) ?? 0) + 1);
-    for (const hidden of pillar.hide) {
-      if (hidden.shiShen) gods.set(hidden.shiShen, (gods.get(hidden.shiShen) ?? 0) + 1);
-    }
+    tally(pillar.shiShen);
+    for (const hidden of pillar.hide) tally(hidden.shiShen);
   }
-  const godRows = [...gods.entries()].map(([name, value]) => ({ name, value }));
+  const godRows = TEN_GODS.map((name) => ({ name, value: gods.get(name) ?? 0 }));
+  const godMax = Math.max(...godRows.map((row) => row.value), 1);
   const sha = new Map<string, number>();
   for (const item of chart.shenSha) sha.set(item.name, (sha.get(item.name) ?? 0) + 1);
   const shaRows = [...sha.entries()].map(([name, value]) => ({ name, value }));
@@ -42,7 +47,18 @@ export function BaziFigures({ chart }: { chart: BaziChart }) {
   return (
     <div className="fig-grid">
       <article className="panel"><h3 className="serif">五行</h3>{bars(elements)}</article>
-      <article className="panel"><h3 className="serif">十神</h3>{godRows.length ? bars(godRows) : <p className="note">这张盘没有透出的十神。</p>}</article>
+      <article className="panel god-card">
+        <h3 className="serif">十神</h3>
+        <ol className="god-rows">
+          {godRows.map((row) => (
+            <li key={row.name}>
+              <b>{row.name}</b>
+              <span className="god-track"><i style={{ width: `${(row.value / godMax) * 100}%` }} /></span>
+              <em>{row.value}</em>
+            </li>
+          ))}
+        </ol>
+      </article>
       <article className="panel"><h3 className="serif">神煞</h3>{shaRows.length ? bars(shaRows) : <p className="note">这张盘没有列入常见神煞。</p>}</article>
       <article className="panel">
         <h3 className="serif">大运</h3>

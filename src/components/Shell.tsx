@@ -2,8 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Backdrop } from './Backdrop.tsx';
 import { LogoLockup } from './Logo.tsx';
 import { Mark } from './Icon.tsx';
-import { NavGlyph } from './NavGlyph.tsx';
-import { SceneSlot } from './PageScene.tsx';
+import { PageBanner } from './PageBanner.tsx';
 import { useAccount } from '../account.tsx';
 import { AccountPage } from '../pages/MemberPages.tsx';
 import { accountRequest } from '../lib/account-client.ts';
@@ -49,13 +48,34 @@ function sealOf(page: string): string {
   return map[page] ?? '象';
 }
 
+const PAGE_LEAD: Partial<Record<RouteId, string>> = {
+  palm: '手相或面相，照片只用于这一次。',
+  astro: '行星黄经来自天文库，宫位随时刻与地点而定。',
+  fengshui: '先定坐山，再看八宅与流年飞星。',
+  shushu: '六门术数，从一张卡片进去。',
+  records: '出生时间只留在这台浏览器里。',
+  account: '登录之后才能看象筹和订单。',
+  invite: '把引介码给朋友，双方各记一笔。',
+  recharge: '象筹按档购买，付清才入账。',
+  offering: '献案按花费排列，不寄物品。',
+  about: '揆象在浏览器里排盘，数据不上传。',
+  contact: '反馈走邮件，站点不保存表单。',
+  faq: '历法、隐私和口径，都写在这里。',
+  guide: '先填时间，再选城市和命例。',
+  sitemap: '全部页面都列在这一页。',
+  terms: '使用前先看这份约定。',
+  privacy: '出生时间不离开这台浏览器。',
+  method: '算法口径写在这一页。',
+  'group-mingli': '四柱、星盘和流年，都从这里进。',
+  'group-zhanbu': '起一卦，看这件事此刻宜进还是宜等。',
+  'group-qianpai': '签、牌和梦，都留在页内看。',
+  'group-tangwu': '黄历、方位、名字和一盏灯。',
+};
+
 function pageLead(page: RouteId): string {
-  if (page === 'palm') return '手相 / 面相';
-  if (page === 'astro') return '行星黄经来自天文库，宫位随出生时刻与地点而定。';
-  if (page === 'fengshui') return '先定坐山，再看八宅吉凶与流年飞星。';
-  if (page.startsWith('group-') || page === 'unknown') return '';
+  if (PAGE_LEAD[page]) return PAGE_LEAD[page];
   const item = GROUPS.flatMap((group) => group.items).find((entry) => entry.id === page);
-  return item?.answers ?? '';
+  return item?.answers ?? '本地推算，数据不上传。';
 }
 
 function maskEmail(email: string | null): string {
@@ -339,24 +359,18 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
         <div key={page} className="page-enter">
         {page === 'desk' ? children : (
           <div className="frame">
-            <header className="page-hero">
-              <SceneSlot id={page === 'unknown' ? 'miss' : page} />
-              <div className="hero-copy">
-              {!page.startsWith('group-') && page !== 'unknown' && (
-                <div className="mast-mark" aria-hidden="true"><NavGlyph id={page} /></div>
-              )}
-              <p className="mast-kicker">{current?.label ?? '揆象'}</p>
-              {current && featureTitle && (
-                <p className="crumb">
-                  <button type="button" onClick={() => go(`group-${current.slug}`)}>{current.label}</button>
-                  <span>{featureTitle}</span>
-                </p>
-              )}
-              <span className="title-seal" aria-hidden="true">{sealOf(page)}</span>
-              <h1 className="page-title serif">{page.startsWith('group-') ? current?.label : featureTitle}{page === 'palm' && <i className="test-badge title-badge">测试中</i>}</h1>
-              <p className="mast-lead">{pageLead(page)}</p>
-              </div>
-            </header>
+            {page !== 'unknown' && (
+              <PageBanner
+                page={page}
+                title={isGroupRoute(page) ? (current?.label ?? '') : featureTitle}
+                seal={sealOf(page)}
+                lead={pageLead(page)}
+                groupLabel={isGroupRoute(page) ? undefined : current?.label}
+                onHome={() => go('desk')}
+                onGroup={current && !isGroupRoute(page) ? () => go(`group-${current.slug}`) : undefined}
+                testing={page === 'palm'}
+              />
+            )}
             {children}
           </div>
         )}

@@ -1494,7 +1494,7 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
 .astro-tri { align-items: stretch; }
 .astro-tri > .panel, .astro-tri > .stat-bars { height: 100%; justify-content: center; }
 
-.kline-chart { width: 100%; height: 320px; position: relative; overflow-x: auto; }
+.kline-chart { width: 100%; height: 320px; position: relative; overflow: visible; }
 .kline-chart .kline { width: 100%; min-width: 100%; height: 320px; max-width: none; display: block; }
 .kline-tip { margin: 0 0 6px; color: #f4ead2; font-size: 13px; text-align: center; }
 @media (max-width: 800px) {
@@ -1896,3 +1896,140 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
 @media (max-width: 560px) {
   .shu-grid { grid-template-columns: minmax(0, 420px); justify-content: center; }
 }
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #b089c8 transparent;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar { width: 6px; height: 6px; }
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track { background: transparent; }
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb { background: linear-gradient(#e7c98a, #7a4e9a); border-radius: 999px; }
+html::-webkit-scrollbar-button,
+body::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+
+.almanac-tri > article,
+.almanac-page .table-scroll,
+.bazi-studio,
+.fig-card,
+.minors,
+.center-card,
+.palace,
+.ziwei-scroll,
+.chart-scroll,
+.dayun,
+.lot-face,
+.sheet .body,
+.combo-list {
+  overflow: visible;
+  max-height: none;
+  height: auto;
+}
+.almanac-tri > article { min-height: 190px; }
+.dayun { display: flex; flex-wrap: wrap; }
+.shu-card { height: auto; min-height: 140px; max-height: none; }
+.shu-blurb, .shu-ask em { white-space: normal; overflow: visible; text-overflow: clip; }
+.note, .lede, .reading p, .reading-foot, .callout, .shu-blurb, .zen-steps p, .zen-remind p, .dir-card p, .hex-notes p, .yao-quote, .side-notes p {
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  writing-mode: horizontal-tb;
+}
+.god-card { padding: 12px 14px; }
+.god-card > h3 { margin: 0 0 4px; font-size: 15px; line-height: 20px; letter-spacing: 0.14em; color: #e7c98a; text-align: left; }
+.god-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.god-rows li {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  min-height: 28px;
+  max-height: 28px;
+}
+.god-rows b { font-size: 13px; font-weight: 500; line-height: 18px; color: #f4ead2; }
+.god-track { display: block; height: 9px; border-radius: 999px; background: rgba(106, 58, 134, 0.22); overflow: hidden; }
+.god-track > i {
+  display: block;
+  height: 9px;
+  max-height: 9px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6a3a86, #e7c98a);
+}
+.god-rows em { font-style: normal; font-size: 13px; line-height: 16px; color: #e7c98a; text-align: right; }
+.page-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 140px;
+  min-height: 140px;
+  max-height: 140px;
+  margin: 0 0 16px;
+  padding: 10px 24px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(212, 176, 106, 0.28);
+  background:
+    linear-gradient(90deg, rgba(16, 10, 20, 0.2), rgba(16, 10, 20, 0.55)),
+    var(--scene, #241830);
+}
+.page-banner .scene-slot {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.page-banner .scene-draw { width: min(42%, 420px); height: 100%; opacity: 0.9; }
+.page-banner-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  width: min(40rem, 70%);
+  min-width: 0;
+}
+.page-banner-meta { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.page-banner .mast-mark { flex: none; }
+.page-banner .mast-mark .mark { width: 32px; height: 32px; margin: 0; }
+.page-banner .crumb { margin: 0; flex: 1; min-width: 0; font-size: 13px; line-height: 18px; white-space: nowrap; }
+.page-banner .title-seal { width: 22px; height: 22px; margin: 0; flex: none; font-size: 12px; }
+.page-banner .page-title { margin: 0; font-size: 32px; line-height: 1.15; letter-spacing: 0.12em; }
+.page-banner .mast-lead {
+  display: block;
+  margin: 0;
+  font-size: 14px;
+  line-height: 18px;
+  color: #f4ead2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.page-banner[data-scene="bazi"], .page-banner[data-scene="ziwei"] { --scene: linear-gradient(90deg, #243448, #1a2834); }
+.page-banner[data-scene="astro"] { --scene: linear-gradient(90deg, #163044, #1a2840); }
+.page-banner[data-scene="tarot"], .page-banner[data-scene="lenormand"] { --scene: linear-gradient(90deg, #2a1840, #1a1028); }
+.page-banner[data-scene="lots"] { --scene: linear-gradient(90deg, #2a4030, #1a2820); }
+.page-banner[data-scene="lantern"] { --scene: linear-gradient(90deg, #3a2818, #241810); }
+.page-banner[data-scene="dreams"] { --scene: linear-gradient(90deg, #243044, #1c2434); }
+.page-banner[data-scene="quiet"] { --scene: linear-gradient(90deg, #1a3030, #142424); }
+.page-banner[data-scene="almanac"], .page-banner[data-scene="zheri"] { --scene: linear-gradient(90deg, #3a3020, #241c14); }
+.page-banner[data-scene="fengshui"] { --scene: linear-gradient(90deg, #1a3430, #142420); }
+.page-banner[data-scene="qimen"], .page-banner[data-scene="shushu"], .page-banner[data-scene="meihua"], .page-banner[data-scene="liuren"], .page-banner[data-scene="xiaoliuren"] { --scene: linear-gradient(90deg, #2a2040, #1a1428); }
+.page-banner[data-scene="liuyao"] { --scene: linear-gradient(90deg, #3a2a18, #24180e); }
+.page-banner[data-scene="match"] { --scene: linear-gradient(90deg, #3a2030, #24141c); }
+.page-banner[data-scene="naming"] { --scene: linear-gradient(90deg, #1e3424, #142018); }
+.page-banner[data-scene="kline"] { --scene: linear-gradient(90deg, #2a2418, #1a1814); }
+.page-banner[data-scene="palm"] { --scene: linear-gradient(90deg, #3a2c20, #241810); }
+
+.god-card svg, .god-card rect { display: none; }
+
+details:not([open]) > :not(summary) { display: none !important; }
+details[open] > .note, details[open] .note { display: block; }

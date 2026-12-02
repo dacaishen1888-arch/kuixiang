@@ -113,12 +113,17 @@ export function TarotPage() {
   return (
     <div className="tarot-sheet">
       <section className="panel tarot-ask">
+        <h2 className="serif">要问的事</h2>
         <div className="tarot-ask-row">
-          <h2 className="serif">1 要问的事</h2>
           <input maxLength={300} value={question} placeholder="写成一句具体的事" onChange={(event) => setQuestion(event.target.value.slice(0, 300))} />
           <span className="note">{question.length}/300</span>
-          <details className="tarot-hot">
-            <summary>热门问题</summary>
+        </div>
+        <div className="tarot-act">
+          <button className="btn gold" type="button" disabled={shuffling || question.trim().length < 1} onClick={() => void draw()}>{shuffling ? '洗牌中' : '开始占卜'}</button>
+          <button className="btn line" type="button" onClick={() => void buyKey()}>购买解惑之钥{PRICE ? ` ${formatYuan(PRICE.amountCents)}` : ''}</button>
+        </div>
+        <details className="tarot-hot">
+          <summary>热门问题</summary>
           <button className="btn line" type="button" onClick={() => setHotAt((value) => value + 4)}>换一换</button>
           <div className="hot-cards">
             {HOT_CATS.map((item) => (
@@ -130,11 +135,12 @@ export function TarotPage() {
               </article>
             ))}
           </div>
-          </details>
-        </div>
+        </details>
+        {note && <p className="callout">{note}</p>}
+        {buying && <p className="note">订单只在登录后记下，状态保持待支付，牌不会提前算成已抽的付费牌。</p>}
       </section>
       <section className="panel tarot-pick">
-        <h2 className="serif">2 选择牌阵 <span className="note">解惑之钥 {keys} 枚 · 牌组 {DECK.length} 张</span></h2>
+        <h2 className="serif">选择牌阵 <span className="note">解惑之钥 {keys} 枚 · 牌组 {DECK.length} 张</span></h2>
         <div className="spread-pick" role="tablist" aria-label="牌阵">
           {SPREADS.map((item) => (
             <button key={item.id} type="button" className={spread === item.id ? 'on' : ''} onClick={() => pickSpread(item.id)}>
@@ -145,13 +151,13 @@ export function TarotPage() {
         </div>
       </section>
       <section ref={slotRef} className={`panel tarot-slots${flash ? ' is-focus' : ''}`} aria-busy={shuffling}>
-        <h2 className="serif">3 {current.name}</h2>
+        <h2 className="serif">{current.name}</h2>
         {current.id === 'moon' && <p className="tarot-blurb">对称新月：顶端恐惧，左为潜意识与显意识，右为直觉与遮蔽，顶端正下是显化。牌下是这一位的含义。</p>}
         {shuffling && <p className="note">正在洗牌。牌序用这一次的随机数，不重复上一阵。</p>}
         <div
           className={`tarot-grid tarot-board spread-${current.id}`}
           data-spread={current.id}
-          style={{ width: layout.w, height: layout.h }}
+          style={{ ['--bw' as string]: layout.w, ['--bh' as string]: layout.h }}
         >
           {current.slots.map((slot, index) => {
             const point = layout.slots[index];
@@ -164,7 +170,12 @@ export function TarotPage() {
                 data-i={index}
                 data-x={point.x}
                 data-y={point.y}
-                style={{ left: point.x, top: point.y, width: layout.cardW, height: layout.cardH }}
+                style={{
+                  ['--x' as string]: point.x,
+                  ['--y' as string]: point.y,
+                  ['--cw' as string]: layout.cardW,
+                  ['--ch' as string]: layout.cardH,
+                }}
               >
                 <CardBack faceW={layout.faceW} faceH={layout.faceH} />
                 <b className="serif slot-name">{slot}</b>
@@ -173,12 +184,6 @@ export function TarotPage() {
             );
           })}
         </div>
-        <div className="tarot-act">
-          <button className="btn gold" type="button" disabled={shuffling || question.trim().length < 1} onClick={() => void draw()}>{shuffling ? '洗牌中' : '开始占卜'}</button>
-          <button className="btn line" type="button" onClick={() => void buyKey()}>购买解惑之钥{PRICE ? ` ${formatYuan(PRICE.amountCents)}` : ''}</button>
-        </div>
-        {note && <p className="callout">{note}</p>}
-        {buying && <p className="note">订单只在登录后记下，状态保持待支付，牌不会提前算成已抽的付费牌。</p>}
         {drawn.length > 0 && (
           <>
             <ReadingPanel reading={readTarot(drawn)} />
