@@ -2836,3 +2836,235 @@ html, body { overflow-x: hidden; }
     line-height: 1.2;
   }
 }
+
+@media (max-width: 767px) {
+  .glassbar, .bar-wrap, .bar-left { overflow: visible !important; }
+}
+@media (min-width: 768px) {
+  .glassbar {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    align-items: center !important;
+  }
+  .bar-wrap {
+    container-type: inline-size;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 0 !important;
+    height: auto !important;
+  }
+  .bar-left, .bar-right, .brand-egg {
+    height: calc(100cqw * 61 / 904.5) !important;
+    min-height: 0 !important;
+    align-items: center !important;
+  }
+  .bar-left, .bar-right {
+    flex: none !important;
+    display: flex !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+  .bar-left { justify-content: flex-start !important; gap: calc(100cqw * 23 / 904.5) !important; }
+  .bar-right { justify-content: flex-end !important; gap: calc(100cqw * 24 / 904.5) !important; }
+  .brand-egg {
+    flex: 1 1 auto;
+    display: flex !important;
+    justify-content: center;
+    min-width: 0;
+    gap: 0 !important;
+  }
+  .brand-egg::before, .brand-egg::after {
+    content: "";
+    flex: 1 1 calc(100cqw * 21 / 904.5);
+    height: 1px;
+    background: #e7c98a;
+    min-width: 8px;
+  }
+  .brand.plaque {
+    flex: none;
+    width: calc(100cqw * 135 / 904.5) !important;
+    height: calc(100cqw * 55 / 904.5) !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    padding: 0 calc(100cqw * 10 / 904.5) !important;
+    border: 1px solid rgba(231, 201, 138, 0.8) !important;
+    border-radius: calc(100cqw * 4 / 904.5) !important;
+    top: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box;
+  }
+  .brand.plaque .lockup-words { display: flex !important; }
+  .brand.plaque .lockup-words em { display: block !important; font-size: calc(100cqw * 8 / 904.5) !important; letter-spacing: 0.14em !important; }
+  .brand.plaque .lockup-words strong { font-size: calc(100cqw * 22 / 904.5) !important; line-height: 1 !important; }
+  .brand.plaque .logo-mark { width: calc(100cqw * 26 / 904.5) !important; height: calc(100cqw * 26 / 904.5) !important; }
+  .brand.plaque .seal { width: calc(100cqw * 12 / 904.5); height: calc(100cqw * 12 / 904.5); font-size: calc(100cqw * 8 / 904.5); top: 3px; right: 3px; }
+  .edge-frame {
+    display: flex !important;
+    flex: none;
+    width: calc(100cqw * 169 / 904.5) !important;
+    height: calc(100cqw * 41 / 904.5) !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    max-width: none !important;
+    border: 1px solid rgba(231, 201, 138, 0.8) !important;
+    border-radius: calc(100cqw * 4 / 904.5) !important;
+    overflow: hidden !important;
+    box-sizing: border-box;
+  }
+  .edge-frame .lot-edge, .edge-frame .edge-rule { display: flex !important; }
+  .edge-frame .edge-rule { width: 1px; align-self: stretch; background: rgba(231, 201, 138, 0.55); }
+  .edge-frame .today-mini, .edge-frame .lot-edge {
+    height: 100% !important;
+    min-height: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+  .edge-frame .today-mini { flex: 1 1 auto; padding: 0 calc(100cqw * 8 / 904.5) !important; gap: calc(100cqw * 6 / 904.5) !important; max-width: none !important; }
+  .edge-frame .today-copy b,
+  .edge-frame .today-copy small:last-child { display: block !important; overflow: visible !important; text-overflow: clip !important; white-space: nowrap !important; max-width: none !important; }
+  .edge-frame .today-copy b { font-size: calc(100cqw * 14 / 904.5) !important; line-height: 1.15 !important; letter-spacing: 0 !important; }
+  .edge-frame .today-copy small:last-child { font-size: calc(100cqw * 10 / 904.5) !important; line-height: 1.15 !important; }
+  .edge-frame .nav-glyph { width: calc(100cqw * 16 / 904.5); height: calc(100cqw * 16 / 904.5); flex: none; }
+  .edge-frame .lot-edge {
+    flex: none;
+    min-width: calc(100cqw * 28 / 904.5) !important;
+    padding: 0 calc(100cqw * 6 / 904.5) !important;
+    font-size: calc(100cqw * 16 / 904.5) !important;
+    letter-spacing: 0 !important;
+    align-items: center;
+    justify-content: center;
+  }
+  .glassbar .tile-row {
+    display: flex !important;
+    flex: none;
+    align-items: stretch !important;
+    width: calc(100cqw * 177 / 904.5) !important;
+    height: calc(100cqw * 32 / 904.5) !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    min-width: 0;
+    gap: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    overflow: visible;
+    background: transparent !important;
+  }
+  .glassbar .nav-tile {
+    flex: 1 1 0;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    border-left: 1px solid rgba(231, 201, 138, 0.45) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #f3e6c8 !important;
+    font-size: calc(100cqw * 13 / 904.5) !important;
+    letter-spacing: 0 !important;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .glassbar .tile-row .nav-tile:first-child { border-left: 0 !important; }
+  .glassbar .nav-tile.on {
+    background: transparent !important;
+    color: #fff6e4 !important;
+    box-shadow: inset 0 1px 0 #e7c98a !important;
+    border-bottom: calc(100cqw * 2 / 904.5) solid #e7c98a !important;
+  }
+  .glassbar .test-badge {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #e7c98a !important;
+    font-size: calc(100cqw * 7 / 904.5) !important;
+    height: calc(100cqw * 8 / 904.5);
+    max-height: calc(100cqw * 8 / 904.5);
+    font-weight: 500;
+    line-height: 1 !important;
+    letter-spacing: 0 !important;
+    text-align: center;
+  }
+  .glassbar button.nav-tile:has(.test-badge) {
+    display: grid !important;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    justify-items: center;
+    line-height: 1 !important;
+    font-size: calc(100cqw * 11 / 904.5) !important;
+    padding: 0 !important;
+    overflow: hidden;
+  }
+  .glass-right {
+    flex: none;
+    display: flex !important;
+    gap: calc(100cqw * 6.5 / 904.5) !important;
+    height: auto !important;
+    align-items: center !important;
+    background: transparent !important;
+  }
+  .glassbar .head-btn.quiet-btn {
+    width: calc(100cqw * 58 / 904.5) !important;
+    min-width: calc(100cqw * 58 / 904.5) !important;
+    max-width: none !important;
+    height: calc(100cqw * 28.5 / 904.5) !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 0 calc(100cqw * 8 / 904.5) !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: #e7c98a !important;
+    color: #2a160c !important;
+    box-shadow: none !important;
+    gap: calc(100cqw * 4 / 904.5);
+  }
+  .glassbar .quiet-label { display: inline !important; color: #2a160c; font-size: calc(100cqw * 12 / 904.5); line-height: 1; }
+  .glassbar .quiet-btn .mark { width: calc(100cqw * 14 / 904.5) !important; height: calc(100cqw * 14 / 904.5) !important; }
+  .glassbar .quiet-btn .mark * { stroke: #2a160c; }
+  .glassbar .head-btn.icon-btn {
+    width: calc(100cqw * 29 / 904.5) !important;
+    min-width: calc(100cqw * 29 / 904.5) !important;
+    max-width: calc(100cqw * 29 / 904.5) !important;
+    height: calc(100cqw * 29 / 904.5) !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 0 !important;
+    border: 1px solid rgba(231, 201, 138, 0.8) !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .glassbar .icon-btn .mark { width: calc(100cqw * 14 / 904.5) !important; height: calc(100cqw * 14 / 904.5) !important; }
+  .glassbar .account-chip {
+    width: auto !important;
+    min-width: calc(100cqw * 58 / 904.5) !important;
+    height: calc(100cqw * 28.5 / 904.5) !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 0 calc(100cqw * 10 / 904.5) !important;
+    border: 1px solid rgba(231, 201, 138, 0.8) !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: calc(100cqw * 12 / 904.5) !important;
+  }
+}
