@@ -969,5 +969,70 @@
     box-sizing: border-box !important;
   }
   .shell[data-bg="kline"] .bar-row { min-width: 0 !important; max-width: 100% !important; }
-  .tarot-sheet .spread-pick { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .shell[data-bg="kline"] .kline-archive {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .shell[data-bg="kline"] .kline-archive > h2.serif {
+    flex: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+    writing-mode: horizontal-tb !important;
+  }
+  .shell[data-bg="kline"] .kline-archive-actions {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  .shell[data-bg="kline"] .kline-archive-actions > button.btn.gold:not(.line),
+  .shell[data-bg="kline"] .kline-archive-actions > button.btn.line {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    padding: 0 16px !important;
+    letter-spacing: 2px !important;
+    white-space: nowrap !important;
+  }
+  .tarot-sheet .spread-pick {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .tarot-sheet .spread-pick > button {
+    height: auto !important;
+    min-height: 92px !important;
+    padding: 10px 6px 8px !important;
+    gap: 6px !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(201, 162, 90, 0.28) !important;
+    background: rgba(18, 12, 22, 0.45) !important;
+    color: #e8d3a3 !important;
+    box-shadow: none !important;
+  }
+  .tarot-sheet .spread-pick > button.on {
+    background: linear-gradient(180deg, var(--btn-a, #5a4a7e), var(--btn-b, #463a68)) !important;
+    border-color: #e9cf8e !important;
+    color: #fff3d6 !important;
+    box-shadow: inset 0 0 0 1px #e9cf8e !important;
+  }
+  .tarot-sheet .spread-pick .spread-fig {
+    width: min(72px, 100%) !important;
+    height: 32px !important;
+  }
+  .tarot-sheet .spread-pick b {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+    letter-spacing: 0 !important;
+    white-space: nowrap !important;
+  }
 }
