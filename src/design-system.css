@@ -3691,9 +3691,49 @@ html, body { overflow-x: hidden; }
   justify-content: center;
 }
 .pray-page .pray-fields .field { width: 100%; min-width: 0; }
-.pray-page .wish-lantern .lamp-silk { opacity: 0.62; }
+.pray-page .pray-kicker-cn {
+  display: block !important;
+  margin: 0 0 4px !important;
+  text-align: center;
+  letter-spacing: 0.22em;
+  color: #e7c98a;
+  font-size: 13px;
+  line-height: 1.4 !important;
+}
+.shell[data-bg="lantern"]::before {
+  background:
+    linear-gradient(180deg, rgba(16, 8, 24, 0.2), rgba(16, 8, 24, 0.28)),
+    url("/scenes/lantern.webp") center/cover no-repeat !important;
+}
+.pray-page .wish-lantern .lamp-silk { opacity: 1 !important; }
+.pray-page .wish-lantern .flame {
+  transform-origin: 50px 108px;
+  animation: flame-flicker 1.1s ease-in-out infinite;
+}
 .pray-page .lamp-themes > button .wish-lantern {
-  filter: drop-shadow(0 0 14px rgba(255, 214, 150, 0.55)) !important;
+  filter: drop-shadow(0 0 12px rgba(255, 196, 120, 0.75)) !important;
+}
+.pray-page .duration-cards > button {
+  height: auto !important;
+  min-height: 76px !important;
+  max-height: none !important;
+  padding: 12px 8px 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  overflow: visible !important;
+}
+.pray-page .duration-cards > button b,
+.pray-page .duration-cards > button strong {
+  position: static !important;
+  line-height: 1.2 !important;
+  margin: 0 !important;
+}
+.pray-page .danmaku {
+  z-index: 2;
+  overflow: hidden;
 }
 .pray-page .shrine-list li.top,
 .pray-page .shrine-list li.medal-1,
@@ -3715,5 +3755,25 @@ html, body { overflow-x: hidden; }
 @media (max-width: 1023px) {
   .pray-page .lantern-board { grid-template-columns: 1fr !important; }
   .pray-page .pray-fields { grid-template-columns: 1fr !important; width: 100% !important; }
+  .pray-page .lamp-themes { flex-wrap: wrap !important; gap: 8px 4px !important; }
+  .pray-page .lamp-themes > button {
+    flex: 0 0 calc((100% - 12px) / 4) !important;
+    width: calc((100% - 12px) / 4) !important;
+    max-width: calc((100% - 12px) / 4) !important;
+  }
+  .pray-page .lamp-line {
+    white-space: normal !important;
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+    text-align: center;
+  }
+  .pray-page .field select {
+    height: 44px !important;
+    min-height: 44px !important;
+    line-height: 1.4 !important;
+    padding: 8px 10px !important;
+  }
+  .pray-page .duration-cards { grid-template-columns: 1fr 1fr !important; }
+  .pray-page .duration-cards > button { min-height: 72px !important; }
 }
 
