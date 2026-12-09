@@ -55,7 +55,7 @@ export const GROUPS: NavGroup[] = [
       { id: 'zheri', label: '择日', blurb: '按事选吉日', answers: '看哪一天适合办这件事' },
       { id: 'fengshui', label: '户型', blurb: '坐向八宅，方位安排', answers: '看这个坐向哪一方更合适' },
       { id: 'naming', label: '起名', blurb: '喜用五格，笔画可核', answers: '看名字的笔画和五行' },
-      { id: 'lantern', label: '点灯', blurb: '写一句心愿，只留在浏览器', answers: '把心愿写下来，灯只在这台浏览器里亮' },
+      { id: 'lantern', label: '祈福', blurb: '写一句心愿，只留在浏览器', answers: '把心愿写下来，灯只在这台浏览器里亮' },
     ],
   },
 ];
@@ -88,7 +88,7 @@ export const PAGE_TITLE: Record<PageId, string> = {
   terms: '用户协议',
   privacy: '隐私说明',
   method: '玄算说明',
-  lantern: '点灯',
+  lantern: '祈福',
   quiet: '心斋',
   destiny: '窥探命运',
 };
@@ -142,7 +142,7 @@ export function routePath(id: RouteId): string {
 }
 
 export function readRoute(raw: string): RouteId {
-  const id = raw.replace(/^#/, '').replace(/^\//, '');
+  const id = raw.replace(/^#/, '').replace(/^\/+/, '').replace(/\/+$/, '');
   return canonicalRoute(id);
 }
 

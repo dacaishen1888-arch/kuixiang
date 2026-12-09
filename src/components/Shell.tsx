@@ -5,26 +5,12 @@ import { useProfiles } from '../state.tsx';
 import { Backdrop } from './Backdrop.tsx';
 import { LogoLockup } from './Logo.tsx';
 import { ICP_NUMBER } from '../lib/site.ts';
-import { PAGE_TITLE, activeGroup, isGroupRoute, type PageId, type RouteId } from './nav-data.ts';
+import { GROUPS, PAGE_TITLE, activeGroup, isGroupRoute, type PageId, type RouteId } from './nav-data.ts';
 
 const LEFT_NAV: Array<[PageId, string]> = [['lantern', '祈福'], ['lots', '灵签'], ['bazi', '八字'], ['dreams', '解梦'], ['naming', '起名']];
 const RIGHT_NAV: Array<[PageId, string]> = [['kline', '生辰'], ['match', '姻缘'], ['liuyao', '占卜'], ['tarot', '塔罗'], ['almanac', '黄历']];
-const DRAWER: Array<{ id: PageId; label: string; blurb: string; testing?: boolean }> = [
-  { id: 'quiet', label: '心斋', blurb: '静坐片刻' },
-  { id: 'desk', label: '首页', blurb: '返回揆象' },
-  { id: 'lantern', label: '祈福', blurb: '心愿祈福' },
-  { id: 'almanac', label: '黄历', blurb: '今日黄历' },
-  { id: 'lots', label: '灵签', blurb: '传统灵签' },
-  { id: 'bazi', label: '八字', blurb: '八字精批' },
-  { id: 'dreams', label: '解梦', blurb: '周公解梦' },
-  { id: 'naming', label: '起名', blurb: '喜用笔画' },
-  { id: 'kline', label: '生辰', blurb: '流年走势' },
-  { id: 'match', label: '姻缘', blurb: '两人造对比' },
-  { id: 'liuyao', label: '占卜', blurb: '铜钱六爻' },
-  { id: 'tarot', label: '塔罗', blurb: '牌阵正逆' },
-  { id: 'astro', label: '星座', blurb: '行星宫位', testing: true },
-  { id: 'fengshui', label: '风水', blurb: '坐向八宅', testing: true },
-];
+const DRAWER_LABEL: Partial<Record<PageId, string>> = { fengshui: '风水', lantern: '祈福', astro: '星盘' };
+const TESTING = new Set<PageId>(['astro', 'fengshui']);
 
 export type { PageId } from './nav-data.ts';
 
@@ -148,11 +134,11 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
             <button className="btn line" type="button" onClick={() => go('quiet')}>心斋</button>
             <div className="cases">
               <button className="btn line" aria-expanded={cases} onClick={() => setCases((value) => !value)}>
-                我的命例{dirty ? ' · 未保存' : ''}
+                档案{dirty ? ' · 未保存' : ''}
               </button>
               {cases && (
                 <div className="case-menu" role="menu">
-                  <button className="btn" onClick={() => { saveDraft(); setCases(false); }}>保存</button>
+                  <button className="btn gold" onClick={() => { saveDraft(); setCases(false); }}>保存</button>
                   {profiles.map((item) => (
                     <button key={item.id} className="case-row" onClick={() => { selectProfile(item.id); setCases(false); }}>
                       <b>{item.name || '未命名'}</b>
@@ -177,13 +163,24 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
               <div><b className="serif">揆象</b><small>全部文化服务</small></div>
               <button type="button" onClick={() => setDrawer(false)} aria-label="关闭">×</button>
             </header>
-            {DRAWER.map((item) => (
-              <button key={item.id} type="button" onClick={() => { setDrawer(false); go(item.id); }}>
-                <span><b>{item.label}{item.testing ? ' 测试中' : ''}</b><small>{item.blurb}</small></span>
-                <i>›</i>
-              </button>
+            <button className="drawer-item" type="button" onClick={() => { setDrawer(false); go('quiet'); }}>
+              <span><b>心斋</b><small>静坐片刻</small></span><i>›</i>
+            </button>
+            <button className="drawer-item" type="button" onClick={() => { setDrawer(false); go('desk'); }}>
+              <span><b>首页</b><small>返回揆象</small></span><i>›</i>
+            </button>
+            {GROUPS.map((group) => (
+              <section key={group.id}>
+                <h2>{group.label}</h2>
+                {group.items.map((item) => (
+                  <button className="drawer-item" key={item.id} type="button" onClick={() => { setDrawer(false); go(item.id); }}>
+                    <span><b>{DRAWER_LABEL[item.id] ?? item.label}{TESTING.has(item.id) ? ' 测试中' : ''}</b><small>{item.blurb}</small></span>
+                    <i>›</i>
+                  </button>
+                ))}
+              </section>
             ))}
-            <button type="button" onClick={() => { setDrawer(false); go('destiny'); }}>
+            <button className="drawer-item" type="button" onClick={() => { setDrawer(false); go('destiny'); }}>
               <span><b>窥探命运</b><small>DESTINY</small></span>
               <i>›</i>
             </button>

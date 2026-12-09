@@ -13,6 +13,10 @@ describe('分组路由', () => {
     expect(readRoute('#zodiac')).toBe('astro');
     expect(readRoute('#nope')).toBe('unknown');
     expect(readRoute('/about')).toBe('about');
+    expect(readRoute('/about/')).toBe('about');
+    expect(readRoute('/sitemap/')).toBe('sitemap');
+    expect(readRoute('/bazi/')).toBe('bazi');
+    expect(readRoute('/guide/')).toBe('guide');
     expect(routeHash('group-zhanbu')).toBe('liuyao');
     expect(routeHash('qimen')).toBe('qimen');
   });

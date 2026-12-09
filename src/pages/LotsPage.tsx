@@ -6,10 +6,11 @@ import { readLot } from '../lib/read-advice.ts';
 const LOG_KEY = 'kuixiang-lot-log';
 type LogItem = { id: number; level: string; at: string };
 
-const STICKS = Array.from({ length: 21 }, (_, index) => ({
-  x: 108 + (index % 7) * 9 + (index % 3) * 2,
-  h: 78 + (index % 5) * 10,
-  label: ['一', '二', '三', '四', '五', '七', '九', '十一', '十三', '十五', '十八', '廿一', '廿四', '廿七', '三十', '卅三', '卅六', '卅九', '四二', '四五', '四八'][index],
+const MOUTH = 188;
+const STICKS = Array.from({ length: 16 }, (_, index) => ({
+  x: 78 + index * 8.6,
+  shown: 108 + (index % 4) * 8,
+  label: ['一', '三', '五', '七', '九', '十一', '十三', '十五', '十八', '廿一', '廿四', '廿七', '三十', '卅三', '卅六', '四二'][index],
 }));
 
 function readLog(): LogItem[] {
@@ -81,28 +82,31 @@ export function LotsPage() {
 
 function Tube({ shaking, drawn }: { shaking: boolean; drawn: boolean }) {
   return (
-    <svg className={`lot-tube${shaking ? ' is-shake' : ''}`} viewBox="0 0 280 360" role="img" aria-label="签筒">
-      <ellipse cx="140" cy="318" rx="78" ry="16" fill="#8a6230" />
-      <path d="M78 168 h124 v132 h-124 z" fill="#c9954a" />
-      <path d="M78 168 h124 v18 h-124 z" fill="#e7c98a" />
-      <ellipse cx="140" cy="168" rx="62" ry="16" fill="#5a3a18" />
-      {STICKS.map((stick, index) => (
-        <g key={stick.label} className={drawn && index === 3 ? 'stick out' : 'stick'} transform={`translate(${stick.x} ${168 - stick.h})`}>
-          <rect width="7" height={stick.h + 86} rx="1.2" fill="#f3e2b8" stroke="#c9a46a" strokeWidth="0.4" />
-          <text x="3.5" y="16" textAnchor="middle" fontSize="6" fill="#6a4a22">{stick.label}</text>
-        </g>
-      ))}
-      <path d="M70 176 h140 v128 c0 18 -32 28 -70 28 s-70 -10 -70 -28 z" fill="url(#tube)" />
-      <ellipse cx="140" cy="176" rx="70" ry="16" fill="none" stroke="#f6e7c4" strokeWidth="3" />
-      <text x="140" y="230" textAnchor="middle" fill="#5a3414" fontSize="13">心诚</text>
-      <text x="140" y="268" textAnchor="middle" fill="#3a2410" fontSize="42" fontFamily="serif">签</text>
+    <svg className={`lot-tube${shaking ? ' is-shake' : ''}`} viewBox="0 0 300 480" role="img" aria-label="签筒">
       <defs>
         <linearGradient id="tube" x1="0" x2="1">
-          <stop offset="0" stopColor="#a87432" />
-          <stop offset="0.45" stopColor="#f0d7a0" />
-          <stop offset="1" stopColor="#8a5a28" />
+          <stop offset="0" stopColor="#8a5a28" />
+          <stop offset="0.42" stopColor="#f3ddaa" />
+          <stop offset="1" stopColor="#7a4e22" />
         </linearGradient>
       </defs>
+      <ellipse cx="150" cy="452" rx="92" ry="16" fill="#6a4520" />
+      <path d="M72 196 h156 v220 h-156 z" fill="#c9954a" />
+      <ellipse cx="150" cy={MOUTH} rx="78" ry="18" fill="#3a2412" />
+      {STICKS.map((stick, index) => {
+        const lift = drawn && index === 8 ? 46 : 0;
+        const top = MOUTH - stick.shown - lift;
+        return (
+          <g key={stick.label} className="stick" transform={`translate(${stick.x} ${top})`}>
+            <rect width="8" height={stick.shown + lift + 120} rx="1.4" fill="#f6e7c4" stroke="#b8893e" strokeWidth="0.6" />
+            <text x="4" y="14" textAnchor="middle" fontSize="7" fill="#6a4a22">{stick.label}</text>
+          </g>
+        );
+      })}
+      <path d="M64 206 h172 v214 c0 22 -38 32 -86 32 s-86 -10 -86 -32 z" fill="url(#tube)" />
+      <ellipse cx="150" cy="206" rx="86" ry="18" fill="none" stroke="#f6e7c4" strokeWidth="3.5" />
+      <text x="150" y="292" textAnchor="middle" fill="#5a3414" fontSize="16">心诚</text>
+      <text x="150" y="360" textAnchor="middle" fill="#3a2410" fontSize="64" fontFamily="serif">签</text>
     </svg>
   );
 }
