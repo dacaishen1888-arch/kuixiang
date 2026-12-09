@@ -3833,17 +3833,25 @@ html, body { overflow-x: hidden; }
   color: #2a160c !important;
   border-color: transparent !important;
 }
-.pray-page { padding-top: 88px; }
+.pray-page { padding-top: 128px; }
 .pray-page > .pray-sky.sky-field {
   position: fixed !important;
   left: 0;
   right: 0;
-  top: 90px;
-  height: 116px;
+  top: calc(var(--bar-h, 88px) + 8px);
+  height: 96px;
   z-index: 0 !important;
   overflow: hidden;
   pointer-events: none;
   mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+}
+@media (max-width: 1023px) {
+  .pray-page { padding-top: 56px; }
+  .pray-page > .pray-sky.sky-field {
+    top: calc(var(--bar-h, 64px) + 6px);
+    height: 32px;
+  }
+  .pray-sky span { top: 2px !important; }
 }
 .pray-sky span {
   position: absolute;
