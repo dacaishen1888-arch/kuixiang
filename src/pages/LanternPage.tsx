@@ -194,7 +194,9 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
 function WishLantern({ name, face }: { name: string; face: { light: string; color: string; dark: string } }) {
   const id = `wish-${name}`;
   return (
-    <svg className="wish-lantern" viewBox="0 0 100 228" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <span className="wish-lantern" style={{ ['--lamp' as string]: face.color }}>
+      <span className="lamp-glass" />
+    <svg className="lamp-art" viewBox="0 0 100 228" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <defs>
         <radialGradient id={`${id}-body`} cx="36%" cy="32%">
           <stop offset="0" stopColor="#fff6d4" />
@@ -222,9 +224,8 @@ function WishLantern({ name, face }: { name: string; face: { light: string; colo
       <path d="M50 8.2v9" stroke="#f6e7c4" strokeWidth="1.4" />
       <path d="M16 18h68l-7 13H23z" fill={`url(#${id}-cap)`} stroke="#fff6d8" strokeWidth="0.7" />
       <rect x="24" y="30" width="52" height="4" rx="1" fill="#6a4018" />
-      <path className="lamp-silk" d="M50 36l32 20 12 54-12 48-32 20-32-20-12-48 12-54z" fill={`url(#${id}-body)`} fillOpacity="0.85" stroke="#f3e2b0" strokeWidth="1.1" />
-      <path d="M30 54v104M70 54v104M50 40v46M50 132v44" fill="none" stroke="#fff6d8" strokeWidth="1.05" opacity="0.95" />
-      <ellipse cx="40" cy="104" rx="10" ry="36" fill="#fff8e4" opacity="0.28" />
+      <path className="lamp-silk" d="M50 36l32 20 12 54-12 48-32 20-32-20-12-48 12-54z" fill="none" stroke="#ffe7b0" strokeWidth="1.15" />
+      <path d="M30 54v104M70 54v104M50 40v46M50 132v44" fill="none" stroke="#fff6d4" strokeWidth="0.9" opacity="0.9" />
       <text className="lamp-word" x="50" y="92" textAnchor="middle" fill="#fffaf0" fontSize="15" fontFamily="KX Serif, serif">
         <tspan x="50" dy="0">{name[0]}</tspan>
         <tspan x="50" dy="18">{name[1]}</tspan>
@@ -242,6 +243,7 @@ function WishLantern({ name, face }: { name: string; face: { light: string; colo
       <circle cx="50" cy="225" r="2" fill="#e7c98a" />
       <circle cx="66" cy="221" r="2" fill="#e7c98a" />
     </svg>
+    </span>
   );
 }
 
