@@ -3846,12 +3846,20 @@ html, body { overflow-x: hidden; }
   mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent);
 }
 @media (max-width: 1023px) {
-  .pray-page { padding-top: 56px; }
+  .pray-page { padding-top: 88px; }
   .pray-page > .pray-sky.sky-field {
     top: calc(var(--bar-h, 64px) + 6px);
-    height: 32px;
+    height: 68px;
   }
-  .pray-sky span { top: 2px !important; }
+  .pray-sky span:nth-child(1),
+  .pray-sky span:nth-child(2) { top: 0 !important; animation-duration: 18s !important; }
+  .pray-sky span:nth-child(1) { animation-delay: 0s !important; }
+  .pray-sky span:nth-child(2) { animation-delay: -9s !important; }
+  .pray-sky span:nth-child(3),
+  .pray-sky span:nth-child(4) { top: 36px !important; animation-duration: 18s !important; }
+  .pray-sky span:nth-child(3) { animation-delay: -4.5s !important; }
+  .pray-sky span:nth-child(4) { animation-delay: -13.5s !important; }
+  .pray-sky span:nth-child(n + 5) { display: none !important; }
 }
 .pray-sky span {
   position: absolute;
