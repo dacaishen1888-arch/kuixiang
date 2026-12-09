@@ -1629,7 +1629,7 @@ fieldset.panel { border: 1px solid var(--line); }
 .lots-stage { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(460px, 100%); margin: 0 auto; }
 .lots-title { margin: 0; font-size: 32px; letter-spacing: 0.12em; }
 .lots-ask { width: 100%; }
-.lot-tube { width: auto; height: 280px; overflow: visible; }
+.lot-tube { width: auto; height: 540px; overflow: visible; }
 .lot-tube.is-shake .stick { animation: stick-bob 0.35s ease-in-out 2; }
 @keyframes stick-bob { 50% { translate: 0 -8px; } }
 .lots-go { width: min(320px, 100%); height: 48px; border-radius: 999px; }
@@ -1674,7 +1674,9 @@ fieldset.panel { border: 1px solid var(--line); }
   .site-drawer header, .site-drawer h2 { display: flex; justify-content: space-between; align-items: center; }
   .site-drawer h2 { margin: 12px 0 4px; color: #e7c98a; font-size: 13px; letter-spacing: 0.12em; }
   .site-drawer header button { width: 36px; height: 36px; border: 1px solid rgba(201, 164, 100, 0.45); background: transparent; color: var(--gold-2); }
-  .site-drawer .drawer-item { display: flex; justify-content: space-between; align-items: center; text-align: left; padding: 10px 8px; border: 0; border-bottom: 1px solid rgba(201, 164, 100, 0.2); background: transparent; color: var(--gold-2); }
+  .site-drawer section { width: 100%; }
+  .site-drawer .drawer-item { display: flex; width: 100%; box-sizing: border-box; justify-content: space-between; align-items: center; text-align: left; padding: 10px 8px; border: 0; border-bottom: 1px solid rgba(201, 164, 100, 0.2); background: transparent; color: var(--gold-2); }
+  .site-drawer .drawer-item i { margin-left: auto; }
   .site-drawer small { display: block; color: var(--muted); font-size: 12px; }
   .page-badge { display: inline-flex; padding: 6px 10px; border: 1px solid rgba(201, 164, 100, 0.55); border-radius: 10px; color: var(--gold-2); font-size: 12px; }
   .frame { border: 1px solid rgba(201, 164, 100, 0.28); border-radius: 16px; padding: 12px; background: rgba(22, 8, 20, 0.35); }
@@ -1683,7 +1685,7 @@ fieldset.panel { border: 1px solid var(--line); }
   .logo-drop { display: none; }
   .lantern-page, .lots-page { grid-template-columns: 1fr !important; }
   .lot-side { writing-mode: horizontal-tb; letter-spacing: 0.04em; }
-  .lot-tube { height: 200px; }
+  .lot-tube { height: 380px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .destiny-ring, .lot-tube.is-shake .stick { animation: none; }

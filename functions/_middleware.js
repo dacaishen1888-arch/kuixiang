@@ -1,5 +1,8 @@
 export async function onRequest(context) {
   const url = new URL(context.request.url);
+  if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
+    return context.next();
+  }
   if (url.hostname === 'kuixiang.pages.dev') {
     return Response.redirect(new URL(url.pathname + url.search, 'https://kuixiang.cn'), 301);
   }

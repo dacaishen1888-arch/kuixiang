@@ -147,11 +147,11 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
                   ))}
                   <button className="case-row" onClick={() => { downloadProfiles(); setCases(false); }}>导出档案</button>
                   <button className="case-row" onClick={() => fileRef.current?.click()}>导入档案</button>
-                  <button className="case-row" onClick={() => { setCases(false); dialogRef.current?.showModal(); }}>整理命例</button>
+                  <button className="case-row" onClick={() => { setCases(false); dialogRef.current?.showModal(); }}>整理档案</button>
                 </div>
               )}
             </div>
-            <button className="btn line case-mobile" onClick={() => dialogRef.current?.showModal()}>命例</button>
+            <button className="btn line case-mobile" onClick={() => dialogRef.current?.showModal()}>档案</button>
           </div>
         </div>
         </div>
@@ -235,11 +235,11 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
       </main>
       <dialog className="sheet" ref={dialogRef}>
         <header>
-          <strong className="serif">命例</strong>
+          <strong className="serif">档案</strong>
           <button className="btn ghost" onClick={() => dialogRef.current?.close()}>关闭</button>
         </header>
         <div className="body">
-          <p className="note">各页共用同一份命例，可以导出档案带走。</p>
+          <p className="note">各页共用同一份档案。可以保存、另存、导出或导入，文件只在这台浏览器里。</p>
           <div className="plist">
             {profiles.map((item) => (
               <div key={item.id} className="plist-row">
@@ -259,7 +259,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           </div>
         </div>
         <footer>
-          <button className="btn line" onClick={saveAsNew}>另存为新命例</button>
+          <button className="btn line" onClick={saveAsNew}>另存为新档案</button>
           <button className="btn ghost" onClick={downloadProfiles}>导出档案</button>
           <input
             ref={fileRef}
