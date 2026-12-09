@@ -215,6 +215,10 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
   }, []);
   useLayoutEffect(() => {
     if (window.innerWidth < 1024) return;
+    if (window.innerWidth >= 1440) {
+      if (sideCount !== LEFT_TILES.length) setSideCount(LEFT_TILES.length);
+      return;
+    }
     const plaque = document.querySelector('.brand.plaque')?.getBoundingClientRect();
     const controls = document.querySelector('.glass-right')?.getBoundingClientRect();
     if (!plaque) return;

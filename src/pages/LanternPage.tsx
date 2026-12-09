@@ -92,19 +92,10 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
   return (
     <div className="pray-page">
       {mine.map((item) => <i key={item.id} className="my-lamp" style={{ left: item.x, top: item.y }} />)}
-      <div className="pray-sky" aria-hidden="true">
-        {[0, 1].map((lane) => {
-          const wishes = [
-            ...rows.slice(0, 6).map((row) => `${row.name} 为家人点亮${row.offeringTitle || '心灯'}`),
-            '愿家人平安', '愿身体安康', '愿心愿得偿', '愿家宅安宁', '愿所求皆成', '愿长寿康宁', '愿学业有成',
-          ];
-          const line = lane === 0 ? wishes : [...wishes].reverse();
-          return (
-            <div className={`lane${lane ? ' lane-b' : ''}`} key={lane}>
-              {[...line, ...line].map((text, index) => <span key={`${lane}-${index}`}>{text}</span>)}
-            </div>
-          );
-        })}
+      <div className="pray-sky sky-field" aria-hidden="true">
+        {(rows.length ? rows.slice(0, 6).map((row) => `${row.name} 为家人点亮${row.offeringTitle || '心灯'}`) : ['愿家人平安', '愿身体安康', '愿心愿得偿', '愿家宅安宁', '愿所求皆成', '愿长寿康宁']).map((text, index) => (
+          <span key={`${text}-${index}`} style={{ animationDelay: `${-index * 8}s`, animationDuration: `${46 + index * 5}s`, top: `${6 + (index % 3) * 36}px` }}>{text}</span>
+        ))}
       </div>
       <div className="pray-top">
         <button className="pray-back" type="button" onClick={() => go('desk')}>← 返回揆象</button>
@@ -219,8 +210,14 @@ function WishLantern({ name, face }: { name: string; face: { light: string; colo
         <filter id={`${id}-halo`} x="-40%" y="-20%" width="180%" height="150%">
           <feGaussianBlur stdDeviation="2.2" />
         </filter>
+        <radialGradient id={`${id}-glow`} cx="50%" cy="70%">
+          <stop offset="0" stopColor="#fff4d2" stopOpacity="0.85" />
+          <stop offset="0.42" stopColor="#ffb15a" stopOpacity="0.4" />
+          <stop offset="1" stopColor="#ffb15a" stopOpacity="0" />
+        </radialGradient>
       </defs>
       <ellipse cx="50" cy="108" rx="44" ry="72" fill={face.color} opacity="0.4" filter={`url(#${id}-halo)`} />
+      <ellipse cx="50" cy="152" rx="24" ry="28" fill={`url(#${id}-glow)`} />
       <circle cx="50" cy="5" r="3.2" fill="none" stroke="#f6e7c4" strokeWidth="1.3" />
       <path d="M50 8.2v9" stroke="#f6e7c4" strokeWidth="1.4" />
       <path d="M16 18h68l-7 13H23z" fill={`url(#${id}-cap)`} stroke="#fff6d8" strokeWidth="0.7" />
@@ -228,14 +225,13 @@ function WishLantern({ name, face }: { name: string; face: { light: string; colo
       <path className="lamp-silk" d="M50 36l32 20 12 54-12 48-32 20-32-20-12-48 12-54z" fill={`url(#${id}-body)`} fillOpacity="0.85" stroke="#f3e2b0" strokeWidth="1.1" />
       <path d="M30 54v104M70 54v104M50 40v46M50 132v44" fill="none" stroke="#fff6d8" strokeWidth="1.05" opacity="0.95" />
       <ellipse cx="40" cy="104" rx="10" ry="36" fill="#fff8e4" opacity="0.28" />
-      <text className="lamp-word" x="50" y="88" textAnchor="middle" fill="#fffaf0" fontSize="15" fontFamily="KX Serif, serif">
+      <text className="lamp-word" x="50" y="92" textAnchor="middle" fill="#fffaf0" fontSize="15" fontFamily="KX Serif, serif">
         <tspan x="50" dy="0">{name[0]}</tspan>
         <tspan x="50" dy="18">{name[1]}</tspan>
       </text>
       <g className="flame">
-        <ellipse cx="50" cy="150" rx="20" ry="26" fill="#ff7a1a" opacity="0.72" />
-        <path d="M50 118c9 14 12 26 5 44-3 6-8 8-5 0 3-10-3-12-8 2-4-16-2-30 8-46z" fill="#ffb03a" />
-        <path d="M50 128c5 10 6 18 2 28-2 4-4 5-2 0 2-8-2-8-4 2-2-10 0-20 4-30z" fill="#fff8dc" />
+        <ellipse cx="50" cy="162" rx="6" ry="9" fill="#ff9a32" />
+        <ellipse cx="50" cy="164" rx="2.4" ry="5" fill="#fff6d0" />
       </g>
       <path d="M22 180h56l8 10H14z" fill={`url(#${id}-cap)`} stroke="#fff6d8" strokeWidth="0.7" />
       <path d="M34 190v30M50 190v34M66 190v30" fill="none" stroke="#f0d48a" strokeWidth="1.45" />
