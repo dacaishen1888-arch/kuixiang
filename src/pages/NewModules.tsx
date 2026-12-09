@@ -252,13 +252,13 @@ export function AstroPage() {
               <button type="button" className={system === 'placidus' ? 'on' : ''} onClick={() => setSystem('placidus')}>普拉西德</button>
             </div>
           </div>
+          <ul className="astro-brief">
+            <li>太阳 {sun?.sign ?? '—'} · 第 {sun?.house ?? '—'} 宫</li>
+            <li>月亮 {moon?.sign ?? '—'} · 第 {moon?.house ?? '—'} 宫</li>
+            <li>上升 {rising} · {Math.round(chart.asc)}°</li>
+          </ul>
         </aside>
         <div className="panel astro-frame"><ChartWheel chart={chart} /></div>
-        <section className="panel luminary astro-lights">
-          <article><small>太阳</small><b className="serif">{sun?.sign ?? '—'}</b><span>第 {sun?.house ?? '—'} 宫</span></article>
-          <article><small>月亮</small><b className="serif">{moon?.sign ?? '—'}</b><span>第 {moon?.house ?? '—'} 宫</span></article>
-          <article><small>上升</small><b className="serif">{rising}</b><span>{Math.round(chart.asc)}°</span></article>
-        </section>
       <div className="astro-tri" id="result" ref={sheetRef}>
         <StatBars title="四元素" rows={elements} max={maxStat} />
         <StatBars title="三方位" rows={modes} max={maxStat} />
