@@ -125,7 +125,7 @@ export function LiuyaoPage() {
               const face = coins.at(-1)?.[index];
               return (
                 <span className={`cash-coin ${busy ? 'is-spin' : ''}`} key={index} style={{ animationDelay: `${index * 0.08}s` }}>
-                  <b className="serif">{face === 3 ? '背' : '字'}</b>
+                  <CashCoin front={face !== 3} id={`c${index}`} />
                 </span>
               );
             })}
@@ -242,5 +242,53 @@ export function LiuyaoPage() {
       )}
       </div>
     </div>
+  );
+}
+
+function CashCoin({ front, id }: { front: boolean; id: string }) {
+  const rim = `r${id}`;
+  const body = `b${id}`;
+  const patina = `p${id}`;
+  return (
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <radialGradient id={body} cx="38%" cy="32%" r="75%">
+          <stop offset="0" stopColor="#e9cf8e" />
+          <stop offset=".45" stopColor="#b8904c" />
+          <stop offset=".8" stopColor="#7d5a2a" />
+          <stop offset="1" stopColor="#5a3f1c" />
+        </radialGradient>
+        <radialGradient id={patina} cx="70%" cy="75%" r="45%">
+          <stop offset="0" stopColor="#4f7a5e" stopOpacity=".45" />
+          <stop offset="1" stopColor="#4f7a5e" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={rim} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f6e2ad" />
+          <stop offset=".5" stopColor="#9c7538" />
+          <stop offset="1" stopColor="#4e3517" />
+        </linearGradient>
+      </defs>
+      <circle cx="100" cy="100" r="96" fill={`url(#${rim})`} />
+      <circle cx="100" cy="100" r="86" fill={`url(#${body})`} />
+      <circle cx="100" cy="100" r="86" fill={`url(#${patina})`} />
+      <circle cx="100" cy="100" r="86" fill="none" stroke="#5a3f1c" strokeWidth="1.5" opacity=".7" />
+      <rect x="78" y="78" width="44" height="44" fill="none" stroke={`url(#${rim})`} strokeWidth="7" />
+      <rect x="82" y="82" width="36" height="36" fill="#1c1320" />
+      <rect x="82" y="82" width="36" height="36" fill="none" stroke="#000" strokeOpacity=".5" strokeWidth="2" />
+      {front ? (
+        <g fill="#4a3213" stroke="#f0d896" strokeWidth=".8" fontFamily="KX Serif, Noto Serif SC, serif" fontWeight="900" fontSize="30" textAnchor="middle" style={{ paintOrder: 'stroke' }}>
+          <text x="100" y="66">揆</text>
+          <text x="100" y="158">象</text>
+          <text x="146" y="111">通</text>
+          <text x="54" y="111">宝</text>
+        </g>
+      ) : (
+        <>
+          <path d="M70 60 A34 34 0 0 0 130 60" fill="none" stroke="#5a3f1c" strokeWidth="4" strokeLinecap="round" opacity=".75" />
+          <circle cx="100" cy="148" r="4" fill="#5a3f1c" opacity=".75" />
+        </>
+      )}
+      <ellipse cx="72" cy="58" rx="30" ry="14" fill="#fff" opacity=".12" transform="rotate(-30 72 58)" />
+    </svg>
   );
 }

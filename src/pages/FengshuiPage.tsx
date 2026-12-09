@@ -22,7 +22,7 @@ const PALACE_OF: Record<string, number> = {
   北: 1, 西南: 2, 东: 3, 东南: 4, 西北: 6, 西: 7, 东北: 8, 南: 9,
 };
 
-const FLY_TINT = ['', '#e8e4dc', '#2c2c2c', '#3d8a6a', '#6f9a4a', '#d4b06a', '#f4efe6', '#a84838', '#f6efe2', '#7a4e86'];
+const FLY_TINT = ['', '#e8e4dc', '#d2cdc4', '#7dcea0', '#a8d07a', '#e7c98a', '#f4efe6', '#f0a090', '#f6efe2', '#e0b8ee'];
 
 function polar(cx: number, cy: number, radius: number, bearing: number, shift: number): [number, number] {
   const rad = ((bearing - shift) * Math.PI) / 180;
@@ -103,7 +103,7 @@ export function FengshuiPage() {
                 type="button"
                 data-palace={dir.trigram}
                 data-dir={dir.direction}
-                className={`fs-palace ${dir.luck === '吉' ? 'is-good' : 'is-bad'}${picked === dir.direction ? ' is-on' : ''}`}
+                className={`fs-palace ${dir.luck === '吉' ? 'is-good' : 'is-bad'}${dir.trigram === house.trigram ? ' is-sit' : ''}${picked === dir.direction ? ' is-on' : ''}`}
                 onClick={() => choose(dir.direction)}
               >
                 <b className="serif">{dir.trigram}</b>
