@@ -6,10 +6,10 @@ const ZHI_EL: Record<string, string> = { 子: '水', 丑: '土', 寅: '木', 卯
 const ROWS = ['天干', '地支', '藏干', '十神', '纳音', '星运', '空亡'] as const;
 
 function EnergyRing({ scores, total, dayMaster }: { scores: Array<[string, number]>; total: number; dayMaster: string }) {
-  const cx = 200;
-  const cy = 200;
-  const outer = 96;
-  const inner = 56;
+  const cx = 160;
+  const cy = 160;
+  const outer = 78;
+  const inner = 46;
   const gap = 0.04;
   const point = (angle: number, radius: number) => [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius];
   const labels: Array<{ name: string; pct: number; angle: number; radius: number }> = [];
@@ -17,7 +17,7 @@ function EnergyRing({ scores, total, dayMaster }: { scores: Array<[string, numbe
     const start = scores.slice(0, index).reduce((sum, [, item]) => sum + item, 0) / total;
     const span = value / total;
     if (span <= 0) return;
-    labels.push({ name, pct: Math.round(span * 100), angle: (start + span / 2) * Math.PI * 2 - Math.PI / 2, radius: 132 });
+    labels.push({ name, pct: Math.round(span * 100), angle: (start + span / 2) * Math.PI * 2 - Math.PI / 2, radius: 112 });
   });
   for (let i = 1; i < labels.length; i += 1) {
     const prev = labels[i - 1]!;
@@ -27,7 +27,7 @@ function EnergyRing({ scores, total, dayMaster }: { scores: Array<[string, numbe
     if (Math.hypot(x - px, y - py) < 52) cur.radius += 18;
   }
   return (
-    <svg viewBox="-30 -30 460 460" className="energy-ring" role="img" aria-label="五行占比">
+    <svg viewBox="0 0 320 320" className="energy-ring" role="img" aria-label="五行占比">
       <defs>
         <filter id="ring-shade" x="-20%" y="-20%" width="140%" height="140%">
           <feDropShadow dx="0" dy="3" stdDeviation="2.2" floodColor="#120810" floodOpacity="0.55" />
@@ -60,7 +60,7 @@ function EnergyRing({ scores, total, dayMaster }: { scores: Array<[string, numbe
         const [lx, ly] = point(angle, radius);
         const anchor = lx < cx - 8 ? 'end' : lx > cx + 8 ? 'start' : 'middle';
         return (
-          <text key={name} x={lx} y={ly} textAnchor={anchor} dominantBaseline="middle" fill="#f4ead2" fontSize="14" fontFamily="KX Serif, serif">{name} {pct}%</text>
+          <text key={name} x={lx} y={ly} textAnchor={anchor} dominantBaseline="middle" fill="#f4ead2" fontSize="16" fontFamily="KX Serif, serif">{name} {pct}%</text>
         );
       })}
       <circle cx={cx} cy={cy} r={inner - 6} fill="#1a1020" />

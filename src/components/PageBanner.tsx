@@ -1,6 +1,4 @@
 import type { RouteId } from './nav-data.ts';
-import { NavGlyph } from './NavGlyph.tsx';
-import { SceneSlot } from './PageScene.tsx';
 
 export function PageBanner({
   page,
@@ -22,27 +20,25 @@ export function PageBanner({
   testing?: boolean;
 }) {
   return (
-    <header className="page-banner" data-banner="1" data-scene={page}>
-      <SceneSlot id={page} />
-      <div className="page-banner-copy">
-        <div className="page-banner-meta">
-          <span className="mast-mark" aria-hidden="true"><NavGlyph id={page} size={32} /></span>
-          <nav className="crumb" aria-label="面包屑">
-            <button type="button" onClick={onHome}>首页</button>
-            {groupLabel && onGroup && (
-              <>
-                <span aria-hidden="true">/</span>
-                <button type="button" onClick={onGroup}>{groupLabel}</button>
-              </>
-            )}
-            <span aria-hidden="true">/</span>
-            <span>{title}</span>
-          </nav>
-          <span className="title-seal" aria-hidden="true">{seal}</span>
-        </div>
-        <h1 className="page-title serif">{title}{testing && <i className="test-badge title-badge">测试中</i>}</h1>
-        <p className="mast-lead">{lead}</p>
-      </div>
+    <header className="page-banner" data-banner="1" data-page={page}>
+      <nav className="crumb" aria-label="面包屑">
+        <button type="button" onClick={onHome}>首页</button>
+        {groupLabel && onGroup && (
+          <>
+            <span aria-hidden="true">·</span>
+            <button type="button" onClick={onGroup}>{groupLabel}</button>
+          </>
+        )}
+        <span aria-hidden="true">·</span>
+        <span className="crumb-current">{title}</span>
+      </nav>
+      <h1 className="page-title serif">
+        <span>{title}</span>
+        <i className="page-seal" aria-hidden="true">{seal}</i>
+        {testing && <i className="test-badge title-badge">测试中</i>}
+      </h1>
+      <p className="mast-lead">{lead}</p>
+      <div className="page-rule" aria-hidden="true"><i /></div>
     </header>
   );
 }

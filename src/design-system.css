@@ -1866,8 +1866,7 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
   overflow: hidden;
 }
 .frame:has(.shu-grid) .page-title { font-size: 28px; margin: 0; }
-.frame:has(.shu-grid) .title-seal { width: 28px; height: 28px; margin-bottom: 4px; }
-.frame:has(.shu-grid) .mast-lead, .frame:has(.shu-grid) .mast-kicker { display: none; }
+.frame:has(.shu-grid) .mast-kicker { display: none; }
 .shu-lede { margin: 0 0 12px; text-align: center; font-size: var(--rhythm-body); }
 .shu-grid {
   display: grid;
@@ -1974,70 +1973,108 @@ body::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 .page-banner {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
+  text-align: center;
   box-sizing: border-box;
   width: 100%;
-  height: 140px;
-  min-height: 140px;
-  max-height: 140px;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  margin: 0 0 8px;
+  padding: 44px 16px 26px;
+  overflow: visible;
+  border: 0;
+  background: none;
+}
+.page-banner .crumb {
   margin: 0 0 16px;
-  padding: 10px 24px;
-  overflow: hidden;
-  border-bottom: 1px solid rgba(212, 176, 106, 0.28);
-  background:
-    linear-gradient(90deg, rgba(16, 10, 20, 0.2), rgba(16, 10, 20, 0.55)),
-    var(--scene, #241830);
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 2px;
+  color: #a8916d;
 }
-.page-banner .scene-slot {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
+.page-banner .crumb button {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #a8916d;
+  letter-spacing: 2px;
 }
-.page-banner .scene-draw { width: min(42%, 420px); height: 100%; opacity: 0.9; }
-.page-banner-copy {
-  position: relative;
-  z-index: 1;
+.page-banner .crumb span[aria-hidden="true"] { margin: 0 8px; }
+.page-banner .crumb-current { color: #d9bf88; }
+.page-banner .page-title {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  gap: 2px;
-  width: min(40rem, 70%);
-  min-width: 0;
+  gap: 14px;
+  margin: 0;
+  font-size: 44px !important;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 14px !important;
+  color: #f1dfb2;
+  text-shadow: 0 0 16px rgba(241, 223, 178, 0.38);
 }
-.page-banner-meta { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.page-banner .mast-mark { flex: none; }
-.page-banner .mast-mark .mark { width: 32px; height: 32px; margin: 0; }
-.page-banner .crumb { margin: 0; flex: 1; min-width: 0; font-size: 13px; line-height: 18px; white-space: nowrap; }
-.page-banner .title-seal { width: 22px; height: 22px; margin: 0; flex: none; font-size: 12px; }
-.page-banner .page-title { margin: 0; font-size: 32px; line-height: 1.15; letter-spacing: 0.12em; }
+.page-banner .page-title::before,
+.page-banner .page-title::after { content: none !important; display: none !important; }
+.page-banner .page-seal {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: #a8322a;
+  color: #fff6f2;
+  font-family: "KX Serif", serif;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+  transform: rotate(-6deg);
+  flex: none;
+}
 .page-banner .mast-lead {
   display: block;
-  margin: 0;
-  font-size: 14px;
-  line-height: 18px;
-  color: #f4ead2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: 3px;
+  color: #bfa77e;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
-.page-banner[data-scene="bazi"], .page-banner[data-scene="ziwei"] { --scene: linear-gradient(90deg, #243448, #1a2834); }
-.page-banner[data-scene="astro"] { --scene: linear-gradient(90deg, #163044, #1a2840); }
-.page-banner[data-scene="tarot"], .page-banner[data-scene="lenormand"] { --scene: linear-gradient(90deg, #2a1840, #1a1028); }
-.page-banner[data-scene="lots"] { --scene: linear-gradient(90deg, #2a4030, #1a2820); }
-.page-banner[data-scene="lantern"] { --scene: linear-gradient(90deg, #3a2818, #241810); }
-.page-banner[data-scene="dreams"] { --scene: linear-gradient(90deg, #243044, #1c2434); }
-.page-banner[data-scene="quiet"] { --scene: linear-gradient(90deg, #1a3030, #142424); }
-.page-banner[data-scene="almanac"], .page-banner[data-scene="zheri"] { --scene: linear-gradient(90deg, #3a3020, #241c14); }
-.page-banner[data-scene="fengshui"] { --scene: linear-gradient(90deg, #1a3430, #142420); }
-.page-banner[data-scene="qimen"], .page-banner[data-scene="shushu"], .page-banner[data-scene="meihua"], .page-banner[data-scene="liuren"], .page-banner[data-scene="xiaoliuren"] { --scene: linear-gradient(90deg, #2a2040, #1a1428); }
-.page-banner[data-scene="liuyao"] { --scene: linear-gradient(90deg, #3a2a18, #24180e); }
-.page-banner[data-scene="match"] { --scene: linear-gradient(90deg, #3a2030, #24141c); }
-.page-banner[data-scene="naming"] { --scene: linear-gradient(90deg, #1e3424, #142018); }
-.page-banner[data-scene="kline"] { --scene: linear-gradient(90deg, #2a2418, #1a1814); }
-.page-banner[data-scene="palm"] { --scene: linear-gradient(90deg, #3a2c20, #241810); }
+.page-banner .page-rule {
+  position: relative;
+  width: 360px;
+  max-width: 100%;
+  height: 14px;
+  margin-top: 18px;
+}
+.page-banner .page-rule::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 6px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(231, 201, 138, 0.9) 42%, transparent 42% 58%, rgba(231, 201, 138, 0.9) 58%, transparent);
+}
+.page-banner .page-rule i {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  width: 8px;
+  height: 8px;
+  background: #e7c98a;
+  transform: translateX(-50%) rotate(45deg);
+}
+@media (max-width: 480px) {
+  .page-banner { padding: 28px 12px 18px; }
+  .page-banner .page-title { font-size: 32px !important; letter-spacing: 6px !important; gap: 10px; }
+}
 
 .glassbar { padding: 0 !important; overflow: visible; }
 .bar-wrap { width: min(1120px, 100%) !important; box-sizing: border-box; padding: 0 8px; }
@@ -2334,7 +2371,7 @@ details[open] > .note, details[open] .note { display: block; }
 .bazi-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; position: static; }
 .bazi-page .energy-card { position: static !important; top: auto; right: auto; width: auto; max-height: none !important; overflow: visible; }
 .bazi-page .energy-split { grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) !important; gap: 12px; align-items: center; }
-.bazi-page .energy-ring { width: 140px !important; height: 140px !important; }
+.bazi-page .energy-ring { width: 420px !important; height: auto !important; max-width: 100%; }
 .bazi-side .fig-grid { display: block; }
 .bazi-side .fig-grid > article:not(.god-card) { display: none; }
 .bazi-side .god-card { width: 100%; }
@@ -2779,7 +2816,7 @@ html, body { overflow-x: hidden; }
 .tarot-deck-stage { width: min(100%, 70vw, 720px) !important; }
 .tarot-deck-stage:has(.spread-one) { width: min(100%, 26vw, 240px) !important; }
 .bazi-studio { grid-template-columns: minmax(0, 1.15fr) minmax(min(100%, 240px), 0.85fr) !important; }
-.bazi-page .energy-ring { width: clamp(120px, 16vw, 180px) !important; height: auto !important; aspect-ratio: 1; }
+.bazi-page .energy-ring { width: min(420px, 100%) !important; height: auto !important; aspect-ratio: auto; }
 .shu-grid { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) !important; gap: clamp(8px, 1.4vw, 16px); }
 .almanac-page .daybtn { min-height: clamp(44px, 7vw, 64px) !important; }
 .almanac-page .daybtn .n { font-size: clamp(13px, 1.5vw, 16px); }
@@ -4234,7 +4271,40 @@ html, body {
   .astro-studio.workbench > aside.astro-birth,
   .astro-studio.workbench > .astro-lights { align-self: center; }
 }
-.energy-ring { width: min(280px, 100%); height: auto; overflow: visible; margin-inline: auto; }
+.bazi-studio > .energy-card { grid-column: 1 / -1; width: 100%; }
+.bazi-page .energy-card .energy-ring { width: 420px !important; height: auto !important; max-width: none !important; aspect-ratio: auto; }
+@media (max-width: 520px) {
+  .bazi-page .energy-card .energy-ring { width: 340px !important; }
+}
+.naming-tabs {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 12px;
+}
+.naming-tabs button {
+  flex: 1 1 0;
+  min-height: 42px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(231, 201, 138, 0.55);
+  background: rgba(42, 29, 48, 0.75);
+  color: #f6efe2;
+  white-space: nowrap;
+}
+.naming-tabs button.on {
+  background: var(--gold);
+  color: #2a160c;
+  border-color: var(--gold);
+}
+.naming-stage { display: block !important; }
+.naming-form {
+  background: rgba(42, 29, 48, 0.75) !important;
+  border: 1px solid rgba(231, 201, 138, 0.55) !important;
+  border-radius: 12px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
 .bazi-side .energy-card { overflow: visible !important; }
 .bazi-side .energy-split { grid-template-columns: 1fr !important; }
 .energy-legend { width: 100%; max-width: 100%; }
@@ -4273,17 +4343,24 @@ html, body {
   .fs-palace[data-dir="东北"] { grid-column: 1; grid-row: 3; align-self: end; }
   .fs-palace[data-dir="北"] { grid-column: 2; grid-row: 3; justify-self: center; align-self: end; }
   .fs-palace[data-dir="西北"] { grid-column: 3; grid-row: 3; justify-self: end; align-self: end; }
+  .fs-board { position: relative !important; }
   .fs-compass {
     grid-column: 2;
     grid-row: 2;
-    position: relative !important;
-    width: 100% !important;
-    height: 100% !important;
+    position: absolute !important;
+    left: 144px !important;
+    right: 144px !important;
+    top: 124px !important;
+    bottom: 124px !important;
+    width: auto !important;
+    height: auto !important;
     transform: none !important;
-    display: grid;
-    place-items: center;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
   }
-  .fs-compass svg { width: min(100%, 100%) !important; height: auto !important; max-height: 100%; }
+  .fs-compass svg { width: min(280px, 100%) !important; height: auto !important; max-height: 100% !important; }
 }
 .fs-palace {
   border: 1px solid rgba(231, 201, 138, 0.45) !important;
@@ -4309,5 +4386,16 @@ html, body {
   .fs-board { width: 100% !important; aspect-ratio: auto !important; }
   .fs-compass, .fs-compass svg { width: min(280px, 100%) !important; height: auto !important; }
   .fs-palace { width: 100% !important; height: auto !important; min-height: 84px !important; }
+}
+.page-banner,
+.frame:has(.almanac-page) .page-banner,
+.frame:has(.pray-page) .page-banner {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
 }
 

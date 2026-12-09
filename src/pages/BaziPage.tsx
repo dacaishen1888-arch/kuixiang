@@ -106,9 +106,9 @@ export function BaziPage() {
           <p>{draft.name || '未署名'} · {draft.gender === 'male' ? '男' : '女'} · {draft.year}-{draft.month}-{draft.day} {draft.hour}:{String(draft.minute).padStart(2, '0')}</p>
           <button className="btn line" type="button" onClick={() => { window.history.pushState(null, '', '/records'); window.dispatchEvent(new PopStateEvent('popstate')); }}>去档案改生辰</button>
         </article>
-        {chart && !ritual && <ChartBoard chart={chart} year={year} slot="energy" />}
         {chart && <BaziFigures chart={chart} />}
       </div>
+      {chart && !ritual && <ChartBoard chart={chart} year={year} slot="energy" />}
       </section>
       <div className="stack chart-shell" id="result">
         {draft.id === 'sample-1990' && problems.length === 0 && <p className="note">这是校验示例，不是你的命盘。改成自己的时间后，盘会跟着变。</p>}
