@@ -3668,24 +3668,39 @@ html, body { overflow-x: hidden; }
     height: clamp(18px, 2.1cqw, 28px) !important;
   }
   .edge-frame {
-    max-width: clamp(148px, 26cqw, 420px) !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-items: stretch !important;
+    width: max-content !important;
+    max-width: none !important;
     min-width: 0 !important;
+    overflow: hidden !important;
   }
+  .edge-frame .today-mini { flex: 1 1 auto !important; min-width: 0 !important; overflow: hidden !important; }
+  .edge-frame .lot-edge, .edge-frame .edge-rule { flex: none !important; display: flex !important; }
   .glassbar .edge-frame .today-copy b { font-size: clamp(12px, 1.15cqw, 15px) !important; }
   .glassbar .edge-frame .today-copy small.today-detail {
-    font-size: clamp(8px, 0.85cqw, 12px) !important;
+    font-size: clamp(9px, 0.85cqw, 12px) !important;
     white-space: nowrap !important;
   }
   .glass-right { gap: clamp(4px, 0.6cqw, 10px) !important; }
   .nav-more-wrap { display: none !important; }
 }
-@container (max-width: 1180px) {
-  .edge-frame { max-width: 156px !important; }
-  .glassbar .edge-frame .today-copy small.today-detail { white-space: normal !important; font-size: 9px !important; }
+@container (max-width: 1360px) {
+  .glassbar .edge-frame .today-copy small.today-detail { font-size: 8px !important; letter-spacing: 0 !important; white-space: nowrap !important; }
+  .edge-frame .lot-edge { min-width: 34px !important; padding: 0 8px !important; font-size: 20px !important; }
+  .glassbar .tile-row { gap: 8px !important; }
   .glassbar .tile-row .nav-tile,
-  .glassbar button.nav-tile:has(.test-badge) { padding: 0 1px !important; font-size: 11px !important; }
-  .brand.plaque, .brand-egg { width: 104px !important; }
-  .bar-left::after, .bar-right::before { margin: 0 2px !important; flex-basis: 6px !important; width: 6px !important; }
+  .glassbar button.nav-tile:has(.test-badge) { border-left: 0 !important; padding: 0 2px !important; font-size: 12px !important; }
+  .bar-left::after, .bar-right::before { margin: 0 14px !important; flex: 0 0 18px !important; width: 18px !important; min-width: 18px !important; }
+}
+@container (max-width: 1200px) {
+  .edge-frame .lot-edge { min-width: 28px !important; padding: 0 6px !important; font-size: 18px !important; }
+  .glassbar .tile-row { gap: 4px !important; }
+  .glassbar .tile-row .nav-tile,
+  .glassbar button.nav-tile:has(.test-badge) { font-size: 11px !important; padding: 0 !important; }
+  .brand.plaque, .brand-egg { width: 96px !important; }
+  .bar-left::after, .bar-right::before { margin: 0 8px !important; flex-basis: 12px !important; width: 12px !important; min-width: 12px !important; }
 }
 .frame:has(.pray-page)::after { content: none !important; }
 .shell[data-bg="lots"] {
