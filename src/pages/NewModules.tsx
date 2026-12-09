@@ -58,15 +58,28 @@ export function MeihuaPage() {
       </aside>
       {chart && reading && (
         <Pane text={readingText(reading)} file="揆象-梅花.png">
-          <article className="panel hex-card">
-            <div className="tri-pair">
-              <Tri name={chart.lower} label="下卦" />
-              <Tri name={chart.upper} label="上卦" />
-            </div>
-            <h2 className="serif">{chart.original.name}</h2>
-            <p>体{chart.body} · 用{chart.use} · {chart.relation}</p>
-            <p>互{chart.mutual.name} · 变{chart.changed.name} · 动爻{chart.moving}</p>
-          </article>
+          <div className="mx-g3 mei-hexes">
+            <article className="panel hex-card">
+              <p className="note">本卦</p>
+              <h2 className="serif">{chart.original.name}</h2>
+              <div className="tri-pair">
+                <Tri name={chart.upper} label="上卦" />
+                <Tri name={chart.lower} label="下卦" />
+              </div>
+              <p className="note">上卦{chart.upper} · 下卦{chart.lower} · 动爻{chart.moving}</p>
+            </article>
+            <article className="panel hex-card">
+              <p className="note">互卦</p>
+              <h2 className="serif">{chart.mutual.name}</h2>
+              <p className="note">二三四与三四五爻</p>
+            </article>
+            <article className="panel hex-card">
+              <p className="note">变卦</p>
+              <h2 className="serif">{chart.changed.name}</h2>
+              <p className="note">动爻 {chart.moving}</p>
+            </article>
+          </div>
+          <p className="note">体{chart.body} · 用{chart.use} · {chart.relation}</p>
           <ReadingPanel reading={reading} />
         </Pane>
       )}
@@ -86,6 +99,7 @@ export function LiurenPage() {
   return (
     <div className="workbench">
       <aside className="panel">
+        <h2 className="serif">起课</h2>
         <div className="solar-when">
           <label className="field mobile-when">时辰
             <input type="time" value={isoTime(hour, 0)} onChange={(e) => { const next = parseIsoTime(e.target.value); if (next) setHour(next.hour); }} onBlur={() => scrollToResult()} />
@@ -133,6 +147,7 @@ export function XiaoPage() {
   return (
     <div className="workbench">
       <aside className="panel stack">
+        <h2 className="serif">起课</h2>
         <div className="row">
           <button className={`btn ${mode === 'clock' ? '' : 'line'}`} type="button" onClick={() => setMode('clock')}>月日时</button>
           <button className={`btn ${mode === 'num' ? '' : 'line'}`} type="button" onClick={() => setMode('num')}>数字</button>

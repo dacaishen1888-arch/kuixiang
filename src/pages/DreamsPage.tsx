@@ -75,6 +75,7 @@ export function DreamsPage() {
         </div>
         <p className="dream-meta">词条 {DREAMS.length} 条 · {freeLeft ? '今日还可免费解梦 1 次' : `今日免费已用，下次 ${PRICE ? formatYuan(PRICE.amountCents) : ''}`}。文化意象，不是诊断。</p>
       </form>
+      <section className="panel">
       <h2 className="serif">按类查梦</h2>
       <div className="dream-cats">
         {DREAM_CATEGORIES.map((item) => {
@@ -89,6 +90,7 @@ export function DreamsPage() {
           );
         })}
       </div>
+      </section>
       {opened && (
         <article className="dream-result panel">
           <h2 className="serif">{opened.word}</h2>
@@ -97,6 +99,7 @@ export function DreamsPage() {
           <p><b>可以怎么做</b> {dreamAction(opened.category)}</p>
         </article>
       )}
+      <section className="panel">
       <h2 className="serif">热门梦境</h2>
       <div className="dream-hot">
         {hot.map((item) => (
@@ -127,6 +130,7 @@ export function DreamsPage() {
         })}
       </ul>
       {!freeLeft && <button className="btn gold" type="button" onClick={() => void orderExtra()}>记下续看订单</button>}
+      </section>
     </div>
   );
 }

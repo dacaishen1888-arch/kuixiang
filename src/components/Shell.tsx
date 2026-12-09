@@ -50,6 +50,7 @@ function sealOf(page: string): string {
 
 const PAGE_LEAD: Partial<Record<RouteId, string>> = {
   lantern: '一盏心灯 · 一份牵挂',
+  lots: '有求必应灵签 · 摇签查阅，诗解在页',
   palm: '手相或面相，照片只用于这一次。',
   astro: '行星黄经来自天文库，宫位随时刻与地点而定。',
   fengshui: '先定坐山，再看八宅与流年飞星。',

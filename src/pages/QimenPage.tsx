@@ -90,6 +90,7 @@ export function QimenPage() {
                 <span className="fact">日马 <b>{data.horseDay}</b></span>
               </div>
               <p className="phone-note">九宫按屏宽排列，字多时在格子里换行。</p>
+              <div className="qimen-stage">
               <div className="qimen">
                 {QIMEN_GRID.map((id) => {
                   const cell = byPalace.get(id);
@@ -122,7 +123,8 @@ export function QimenPage() {
                   );
                 })}
               </div>
-              <div className="panel mt">
+              <aside className="qimen-side">
+              <div className="panel">
                 <h2 className="serif">格局</h2>
                 {data.patterns.length === 0 && <p className="note">这一时辰没有检出基础吉凶格。</p>}
                 <div className="patterns">
@@ -142,6 +144,8 @@ export function QimenPage() {
                     <button key={item.id} type="button" className={topic === item.id ? 'on' : ''} onClick={() => setTopic(item.id)}>{item.label}</button>
                   ))}
                 </div>
+              </div>
+              </aside>
               </div>
               <ReadingPanel reading={readQimen(data, topic)} />
             </div>

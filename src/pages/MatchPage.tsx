@@ -63,7 +63,8 @@ export function MatchPage() {
       <div className="stack">
       <div className="pair-avatars">
         <div className="avatar"><b>{left.name.slice(0, 1) || '我'}</b><span>我 · {left.name}</span></div>
-        <button className="avatar" type="button" onClick={() => document.getElementById('match-right')?.scrollIntoView({ block: 'center' })}><b>＋</b><span>添加对方</span></button>
+        <p className="fit-score"><b className="serif">{result.total}</b><em>{result.label}</em></p>
+        <button className="avatar" type="button" onClick={() => document.getElementById('match-right')?.scrollIntoView({ block: 'center' })}><b>{right.name.slice(0, 1) || '＋'}</b><span>对方 · {right.name}</span></button>
       </div>
       <div className="crown-row">
         {[0, 1, 2].map((index) => {

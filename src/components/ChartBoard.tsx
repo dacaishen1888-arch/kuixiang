@@ -110,8 +110,8 @@ export function ChartBoard({
                   <li key={name}>
                     <i style={{ background: FILL[name] }} />
                     <b>{name}</b>
-                    <em>{pct}%</em>
                     <span className="track"><i style={{ width: `${pct}%`, background: FILL[name] }} /></span>
+                    <em>{pct}%</em>
                   </li>
                 );
               })}

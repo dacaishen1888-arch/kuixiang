@@ -381,3 +381,125 @@
     flex: 0 0 76px !important;
   }
 }
+
+/* Column layouts taken from the approved mockups. */
+
+.mx-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.mx-row { display: flex; gap: 16px; align-items: stretch; }
+.mx-row > * { min-width: 0; }
+
+.lots-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 300px !important;
+  gap: 16px !important;
+  align-items: start !important;
+}
+.lots-stage {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  padding: 16px !important;
+  border: 1px solid rgba(201, 162, 90, 0.35) !important;
+  border-radius: 12px !important;
+  background: rgba(42, 29, 48, 0.72) !important;
+}
+.lots-stage .lots-go { width: 100% !important; }
+.lots-side { display: flex; flex-direction: column; gap: 16px; }
+.lots-side h2 { white-space: nowrap; }
+.match-page .btn.line { width: max-content; }
+
+@media (min-width: 1000px) {
+  .bazi-page .bazi-studio {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 320px !important;
+    align-items: start !important;
+  }
+  .bazi-page .bazi-form-card { grid-column: 1; grid-row: 1; }
+  .bazi-page .bazi-side,
+  .bazi-page .fig-grid { display: contents; }
+  .bazi-page .archive-guide { grid-column: 2; grid-row: 1; align-self: start; }
+  .bazi-page .god-card { grid-column: 2; grid-row: 2; align-self: start; }
+  .bazi-page .energy-card { grid-column: 1; grid-row: 2; }
+  .bazi-page .fig-grid > .panel:not(.god-card) { display: none !important; }
+}
+
+.match-page .match-grid { order: 0 !important; }
+.match-page .stack { display: flex; flex-direction: column; gap: 16px; }
+.match-page .overview-board,
+.match-page .star-board {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 340px) minmax(0, 1fr) !important;
+  align-items: center !important;
+}
+.match-page .crown-row { display: grid !important; grid-template-columns: 1fr 1.15fr 1fr !important; }
+.match-page .pair-avatars { align-items: center; }
+
+.dream-page .dream-cats { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 12px !important; }
+.dream-page .dream-cats > button {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  width: 100% !important;
+  max-width: none !important;
+  flex: unset !important;
+  writing-mode: horizontal-tb !important;
+  text-align: left !important;
+  padding: 14px !important;
+}
+.dream-page .dream-list { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 0 24px !important; }
+.dream-page .dream-hot { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.palm-page .palm-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 280px !important;
+  gap: 16px !important;
+  align-items: start !important;
+}
+.palm-page .choice-cards,
+.palm-page .shot-card ul { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
+.palm-page .shot-card li { max-width: none !important; flex: none !important; }
+.palm-page .btn.gold { width: 100%; }
+
+.qimen-stage { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.6fr); gap: 16px; align-items: start; }
+.qimen-side { display: flex; flex-direction: column; gap: 12px; }
+
+.shell[data-bg="meihua"] .workbench { display: flex !important; flex-direction: column !important; }
+.shell[data-bg="meihua"] .workbench > aside { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+.mei-hexes h2 { text-align: center !important; }
+
+.shu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+
+.destiny-page, .xiangwei {
+  width: min(560px, 100%);
+  margin: 12px auto;
+  padding: 36px 24px;
+  text-align: center;
+  background: rgba(42, 29, 48, 0.72);
+  border: 1px solid rgba(201, 162, 90, 0.35);
+  border-radius: 12px;
+}
+
+@media (min-width: 900px) {
+  .zen.zen-center { display: grid !important; grid-template-columns: minmax(0, 1.3fr) minmax(240px, 0.7fr); gap: 16px; align-items: start; }
+  .zen-intro, .zen-note, .zen-stage, .zen-clock, .zen-hint, .zen-durs, .zen-toggles, .zen-volume, .zen-actions { grid-column: 1 / -1; }
+  .zen-steps { grid-column: 1; }
+  .zen-remind { grid-column: 2; margin-top: 0; }
+}
+
+@media (max-width: 800px) {
+  .lots-layout,
+  .palm-page .palm-layout,
+  .qimen-stage,
+  .match-page .overview-board,
+  .match-page .star-board,
+  .dream-page .dream-cats,
+  .dream-page .dream-list,
+  .mx-g3,
+  .bazi-page .bazi-studio,
+  .shu-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .dream-page .dream-cats { grid-template-columns: 1fr 1fr !important; }
+  .content, .lots-layout, .palm-layout, .qimen-stage, .match-page { overflow-x: hidden; }
+}

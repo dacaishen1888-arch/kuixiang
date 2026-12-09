@@ -60,15 +60,10 @@ export function LotsPage() {
   return (
     <div className="lots-layout">
     <div className="lots-stage">
-      <header className="lots-head">
-        <h2 className="serif">有求必应灵签</h2>
-        <em>WHERE THE HEART IS TRUE</em>
-        <p>写下所问，摇一支签。诗和解说留在这一页，不把所问送出去。</p>
-      </header>
+      <BambooBarrel shaking={phase === 'shake'} drawn={phase === 'fly' || phase === 'open'} />
       <label className="field lots-ask">所问之事
         <input value={question} maxLength={80} placeholder="请输入您心中所问之事" onChange={(event) => setQuestion(event.target.value)} />
       </label>
-      <BambooBarrel shaking={phase === 'shake'} drawn={phase === 'fly' || phase === 'open'} />
       <button className="btn gold lots-go" type="button" onClick={shake} disabled={phase === 'shake' || phase === 'fly'}>
         {phase === 'shake' ? '摇签中' : '开始摇签'}
       </button>
@@ -105,14 +100,17 @@ export function LotsPage() {
       )}
     </div>
     <aside className="lots-side">
-      <article className="panel lots-vert-card">
-        <p className="lots-vert">心诚则灵</p>
+      <article className="panel">
+        <h2 className="serif">心诚则灵</h2>
         <p>先把事情说清楚，再摇。签文写在这一页。</p>
       </article>
       <section className="panel lots-log-panel">
-        <h3 className="serif">求签记录</h3>
+        <h2 className="serif">求签记录</h2>
         {log.length === 0 ? <p className="note">还没有摇过。摇过的签留在这台浏览器里。</p> : log.map((item) => <p key={item}>{item}</p>)}
-        <label className="field">按签号查阅
+      </section>
+      <section className="panel">
+        <h2 className="serif">按签号查阅</h2>
+        <label className="field">第 1 – {LOTS.length} 签
           <input type="number" min={1} max={LOTS.length} onChange={(event) => {
             const found = lotById(Number(event.target.value));
             if (found) { setLot(found); setPhase('open'); }

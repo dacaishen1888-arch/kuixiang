@@ -85,8 +85,8 @@ export function PalmPage() {
             </button>
           </div>
           {mode === 'palm' && (
-            <fieldset className="choice-cards hands">
-              <legend>看哪只手</legend>
+            <fieldset className="choice-cards hands panel">
+              <legend className="serif">看哪只手</legend>
               {(['左', '右'] as const).map((item) => (
                 <button key={item} type="button" className={hand === item ? 'on' : ''} onClick={() => setHand(item)}>
                   <Mark id={item === '左' ? 'palm-left' : 'palm-right'} size={64} />
@@ -96,7 +96,7 @@ export function PalmPage() {
               ))}
             </fieldset>
           )}
-          <section className="shot-card">
+          <section className="shot-card panel">
             <h2 className="serif">拍摄要求</h2>
             <ul>
               {SHOTS.map(([title, line]) => (
@@ -107,6 +107,8 @@ export function PalmPage() {
               ))}
             </ul>
           </section>
+          <section className="panel">
+          <h2 className="serif">上传照片</h2>
           <div
             className={`drop-well ${over ? 'over' : ''} ${image ? 'has' : ''}`}
             onDragOver={(event) => { event.preventDefault(); setOver(true); }}
@@ -125,8 +127,9 @@ export function PalmPage() {
           <p className="note">现价 {product ? formatYuan(product.amountCents) : ''}。价目里没有另标原价，所以这里不画划线价。模型未接通时不会写出报告。</p>
           <button className="btn gold" type="submit" disabled={!consent || !image || (mode === 'palm' && !hand)}>支付并记下订单{product ? ` · ${formatYuan(product.amountCents)}` : ''}</button>
           {note && <p className="callout">{note}</p>}
+          </section>
         </form>
-        <aside className="palm-stage">
+        <aside className="panel palm-stage">
           {reading ? (
             <article>
               <h2 className="serif">这次的说法</h2>
