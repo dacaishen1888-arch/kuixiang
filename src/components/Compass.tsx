@@ -1,7 +1,8 @@
 import { MOUNTAINS, type Mountain } from '../lib/fengshui.ts';
 
 function point(cx: number, cy: number, radius: number, bearing: number): [number, number] {
-  const rad = (bearing * Math.PI) / 180;
+  // 上南下北：午在上，子在下。bearing 仍是真北为 0。
+  const rad = ((bearing + 180) * Math.PI) / 180;
   return [cx + radius * Math.sin(rad), cy - radius * Math.cos(rad)];
 }
 

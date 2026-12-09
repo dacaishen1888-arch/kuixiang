@@ -4,11 +4,14 @@ export type UserRow = {
   id: string;
   email: string | null;
   phone: string | null;
+  username?: string | null;
   passwordHash: string;
   displayName: string;
   createdAt: number;
   invitedBy: string | null;
   boardName?: 'mask' | 'nick';
+  role?: 'user' | 'admin';
+  disabled?: boolean;
 };
 
 export type SessionRow = {
@@ -25,7 +28,7 @@ export type InviteRow = {
   createdAt: number;
 };
 
-export type LedgerReason = 'invite_in' | 'invite_out' | 'invite_spend' | 'offering' | 'signup' | 'checkin' | 'hold' | 'hold_release' | 'topup';
+export type LedgerReason = 'invite_in' | 'invite_out' | 'invite_spend' | 'offering' | 'signup' | 'checkin' | 'hold' | 'hold_release' | 'topup' | 'recharge' | 'adjust';
 
 export type LedgerRow = {
   id: string;
@@ -135,9 +138,27 @@ export interface AccountStore {
   useEntitlement(userId: string, kind: string): Promise<boolean>;
   saveOtp(email: string, codeHash: string, expiresAt: number): Promise<void>;
   takeOtp(email: string, now: number): Promise<{ codeHash: string } | null>;
-  updateUser(id: string, patch: Partial<Pick<UserRow, 'displayName' | 'email' | 'passwordHash' | 'invitedBy' | 'boardName'>>): Promise<void>;
+  updateUser(id: string, patch: Partial<Pick<UserRow, 'displayName' | 'email' | 'phone' | 'username' | 'passwordHash' | 'invitedBy' | 'boardName' | 'role' | 'disabled'>>): Promise<void>;
   expireOrders(now: number): Promise<void>;
+  findUserByUsername(username: string): Promise<UserRow | null>;
+  searchUsers(query: string): Promise<UserRow[]>;
+  countAdmins(): Promise<number>;
+  deleteUserSessions(userId: string): Promise<void>;
+  loadCharts(userId: string): Promise<string | null>;
+  saveCharts(userId: string, payload: string, now: number): Promise<void>;
+  listActivity(limit: number): Promise<ActivityRow[]>;
+  recordAdjustment(input: { id: string; ledgerId: string; userId: string; actorId: string; delta: number; note: string; now: number }): Promise<boolean>;
 }
+
+export type ActivityRow = {
+  id: string;
+  kind: 'recharge' | 'adjust';
+  userId: string;
+  actorId: string;
+  amount: number;
+  note: string;
+  createdAt: number;
+};
 
 type Rate = { count: number; windowStart: number };
 
@@ -156,6 +177,8 @@ export function createMemoryStore(): AccountStore {
   const entitlements = new Map<string, number>();
   const checkins = new Set<string>();
   const otps = new Map<string, { codeHash: string; expiresAt: number }>();
+  const charts = new Map<string, { payload: string; updatedAt: number }>();
+  const adjustments: ActivityRow[] = [];
 
   function balanceOfSync(userId: string) {
     return ledger.filter((row) => row.userId === userId).reduce((sum, row) => sum + row.delta, 0);
@@ -198,9 +221,15 @@ export function createMemoryStore(): AccountStore {
     },
     async insertUser(user) {
       for (const existing of users.values()) {
-        if ((user.email && existing.email === user.email) || (user.phone && existing.phone === user.phone)) return 'conflict';
+        if ((user.email && existing.email === user.email) || (user.phone && existing.phone === user.phone) || (user.username && existing.username === user.username)) return 'conflict';
       }
-      users.set(user.id, { ...user, invitedBy: user.invitedBy ?? null });
+      users.set(user.id, {
+        ...user,
+        username: user.username ?? null,
+        invitedBy: user.invitedBy ?? null,
+        role: user.role === 'admin' ? 'admin' : 'user',
+        disabled: Boolean(user.disabled),
+      });
       return 'ok';
     },
     async insertSession(row) {
@@ -436,6 +465,53 @@ export function createMemoryStore(): AccountStore {
       const user = users.get(id);
       if (!user) return;
       Object.assign(user, patch);
+    },
+    async findUserByUsername(username) {
+      for (const user of users.values()) if (user.username === username) return user;
+      return null;
+    },
+    async searchUsers(query) {
+      const q = query.trim().toLowerCase();
+      const rows = [...users.values()].filter((user) => {
+        if (!q) return true;
+        return user.id === query.trim()
+          || (user.email ?? '').toLowerCase().includes(q)
+          || (user.phone ?? '').includes(query.trim())
+          || (user.username ?? '').toLowerCase().includes(q);
+      });
+      return rows.sort((a, b) => b.createdAt - a.createdAt).slice(0, 50);
+    },
+    async countAdmins() {
+      let count = 0;
+      for (const user of users.values()) if (user.role === 'admin' && !user.disabled) count += 1;
+      return count;
+    },
+    async deleteUserSessions(userId) {
+      for (const [id, row] of sessions) if (row.userId === userId) sessions.delete(id);
+    },
+    async loadCharts(userId) {
+      return charts.get(userId)?.payload ?? null;
+    },
+    async saveCharts(userId, payload, now) {
+      charts.set(userId, { payload, updatedAt: now });
+    },
+    async recordAdjustment(input) {
+      if (ledger.some((row) => row.id === input.ledgerId) || adjustments.some((row) => row.id === input.id)) return false;
+      ledger.push({ id: input.ledgerId, userId: input.userId, delta: input.delta, reason: 'adjust', ref: input.id, createdAt: input.now });
+      adjustments.push({ id: input.id, kind: 'adjust', userId: input.userId, actorId: input.actorId, amount: input.delta, note: input.note, createdAt: input.now });
+      return true;
+    },
+    async listActivity(limit) {
+      const paid = [...orders.values()].filter((row) => row.status === 'paid').map((row) => ({
+        id: row.id,
+        kind: 'recharge' as const,
+        userId: row.userId,
+        actorId: row.userId,
+        amount: row.cashCents ?? row.amountCents,
+        note: row.meta || row.productId || row.sku,
+        createdAt: row.createdAt,
+      }));
+      return [...adjustments, ...paid].sort((a, b) => b.createdAt - a.createdAt).slice(0, limit);
     },
     async expireOrders(now) {
       for (const order of orders.values()) {

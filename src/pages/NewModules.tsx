@@ -5,7 +5,6 @@ import { natalChart, readNatal, cityLatitude, type HouseSystem } from '../lib/as
 import { SIGNS, pairSigns, sunSign } from '../lib/zodiac.ts';
 import { candlesOf } from '../lib/kline.ts';
 import { castLiuren, readLiuren } from '../lib/liuren.ts';
-import { LENO, drawLeno, lenoArt, readLeno } from '../lib/lenormand.ts';
 import { castByNumbers, castByText, castByTime, readMei } from '../lib/meihua.ts';
 import { readingText } from '../lib/reading.ts';
 import { chartBazi } from '../lib/bazi.ts';
@@ -166,34 +165,6 @@ export function XiaoPage() {
   );
 }
 
-export function LenoPage() {
-  const [spread, setSpread] = useState<'三张' | '九宫' | '全牌'>('三张');
-  const [cards, setCards] = useState(() => drawLeno(1, 3));
-  const reading = readLeno(cards, spread);
-  return (
-    <div className="stack">
-      <div className="row">
-        <button className={`btn ${spread === '三张' ? '' : 'line'}`} onClick={() => { setSpread('三张'); setCards(drawLeno(Date.now(), 3)); }}>三张</button>
-        <button className={`btn ${spread === '九宫' ? '' : 'line'}`} onClick={() => { setSpread('九宫'); setCards(drawLeno(Date.now(), 9)); }}>九宫</button>
-        <button className={`btn ${spread === '全牌' ? '' : 'line'}`} onClick={() => { setSpread('全牌'); setCards(drawLeno(Date.now(), 36)); }}>全牌</button>
-      </div>
-      <Pane text={readingText(reading)} file="揆象-雷诺曼.png">
-        <div className={spread === '九宫' ? 'house-grid' : 'hero-cards'}>
-          {cards.map((card, index) => (
-            <article key={`${card.name}${index}`}>
-              <svg viewBox="0 0 80 48" className="card-art" aria-hidden="true"><rect x="2" y="2" width="76" height="44" fill="none" stroke="#c9a464" /><path d={lenoArt(LENO.findIndex((item) => item.name === card.name))} fill="none" stroke="#e3c98d" /></svg>
-              <b className="serif">{card.name}</b>
-              <p>{card.text}</p>
-            </article>
-          ))}
-        </div>
-        <ReadingPanel reading={reading} />
-      </Pane>
-    </div>
-  );
-}
-
-const SIGN_CHAR = ['羊', '牛', '双', '蟹', '狮', '处', '秤', '蝎', '射', '羯', '瓶', '鱼'];
 const SIGN_NAME = ['白羊', '金牛', '双子', '巨蟹', '狮子', '处女', '天秤', '天蝎', '射手', '摩羯', '水瓶', '双鱼'];
 const ELEMENT_OF: Record<string, string> = { 白羊: '火', 狮子: '火', 射手: '火', 金牛: '土', 处女: '土', 摩羯: '土', 双子: '风', 天秤: '风', 水瓶: '风', 巨蟹: '水', 天蝎: '水', 双鱼: '水' };
 const MODE_OF: Record<string, string> = { 白羊: '本位', 巨蟹: '本位', 天秤: '本位', 摩羯: '本位', 金牛: '固定', 狮子: '固定', 天蝎: '固定', 水瓶: '固定', 双子: '变动', 处女: '变动', 射手: '变动', 双鱼: '变动' };
@@ -419,7 +390,6 @@ function ChartWheel({ chart }: { chart: ReturnType<typeof natalChart> }) {
       <circle cx="320" cy="320" r="292" fill="rgba(18,8,16,.35)" stroke="#e4d2a8" />
       <circle cx="320" cy="320" r="248" fill="none" stroke="rgba(228,210,168,.45)" />
       <circle cx="320" cy="320" r="188" fill="none" stroke="rgba(228,210,168,.7)" />
-      <circle cx="320" cy="320" r="86" fill="rgba(22,8,18,.8)" stroke="#e4d2a8" />
       {chart.houses.map((cusp, index) => {
         const [x, y] = pt(cusp, 248);
         const [lx, ly] = pt(cusp + 15, 214);
@@ -430,9 +400,9 @@ function ChartWheel({ chart }: { chart: ReturnType<typeof natalChart> }) {
           </g>
         );
       })}
-      {SIGN_CHAR.map((name, index) => {
+      {SIGN_NAME.map((name, index) => {
         const [x, y] = pt(index * 30 + 15, 270);
-        return <text key={name} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fill="#f6e7c4" fontSize="16" fontFamily="KX Serif, serif">{name}</text>;
+        return <text key={name} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fill="#f6e7c4" fontSize="15" fontFamily="KX Serif, serif">{name}</text>;
       })}
       {chart.aspects.map((aspect) => {
         const left = chart.planets.find((item) => item.name === aspect.a);
@@ -454,8 +424,10 @@ function ChartWheel({ chart }: { chart: ReturnType<typeof natalChart> }) {
           </g>
         );
       })}
+      <circle cx="320" cy="320" r="86" fill="#120810" stroke="#e4d2a8" />
+      <rect x="262" y="292" width="116" height="56" rx="8" fill="#120810" />
       <text x="320" y="316" textAnchor="middle" fill="#f6e7c4" fontSize="16" fontFamily="KX Serif, serif">上升</text>
-      <text x="320" y="338" textAnchor="middle" fill="#e4d2a8" fontSize="13">{SIGN_NAME[Math.floor((((asc % 360) + 360) % 360) / 30)]}</text>
+      <text x="320" y="338" textAnchor="middle" fill="#e4d2a8" fontSize="15">{SIGN_NAME[Math.floor((((asc % 360) + 360) % 360) / 30)]}</text>
     </svg>
   );
 }

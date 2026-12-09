@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Backdrop } from './Backdrop.tsx';
 import { LogoLockup } from './Logo.tsx';
 import { Mark } from './Icon.tsx';
@@ -103,10 +103,15 @@ function todayLine() {
   const now = new Date();
   const page = dayPage(now.getFullYear(), now.getMonth() + 1, now.getDate());
   const lunar = page.lunarText.replace(/^.*?年/, '');
+  const solar = `${String(page.month).padStart(2, '0')}月${String(page.day).padStart(2, '0')}日`;
+  const yi = page.yi.length ? `宜 ${page.yi.join('、')}` : '宜忌见黄历';
+  const dateLine = `${lunar} · ${solar} 周${page.week}`;
   return {
     solar: `${page.month}月${page.day}日`,
     date: `${page.month}月${page.day}日 · 农历${lunar}`,
-    yi: page.yi.length ? `宜 ${page.yi.slice(0, 2).join('、')}` : '宜忌见黄历',
+    dateLine,
+    yi,
+    detail: `${dateLine} · ${yi}`,
   };
 }
 
@@ -198,20 +203,27 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
   const [toast, setToast] = useState('');
   const [authOpen, setAuthOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
-  const [egg, setEgg] = useState(false);
+  const [destinyPhase, setDestinyPhase] = useState<'closed' | 'open' | 'closing'>('closed');
+  const destinyTimer = useRef(0);
   const [inviteOpen, setInviteOpen] = useState(false);
-  useEffect(() => { setMenuOpen(false); setMoreOpen(false); }, [page]);
-  useEffect(() => {
-    if (!moreOpen) return;
-    const onPointer = (event: PointerEvent) => {
-      const wrap = document.querySelector('.nav-more-wrap');
-      if (wrap && event.target instanceof Node && wrap.contains(event.target)) return;
-      setMoreOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointer);
-    return () => document.removeEventListener('pointerdown', onPointer);
-  }, [moreOpen]);
+  useEffect(() => { setMenuOpen(false); setDestinyPhase('closed'); }, [page]);
+  useEffect(() => () => window.clearTimeout(destinyTimer.current), []);
+  function openDestiny() {
+    window.clearTimeout(destinyTimer.current);
+    setDestinyPhase('open');
+  }
+  function closeDestiny() {
+    window.clearTimeout(destinyTimer.current);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    destinyTimer.current = window.setTimeout(() => {
+      if (reduce) {
+        setDestinyPhase('closed');
+        return;
+      }
+      setDestinyPhase('closing');
+      destinyTimer.current = window.setTimeout(() => setDestinyPhase('closed'), 420);
+    }, 150);
+  }
   useEffect(() => {
     const open = () => setAuthOpen(true);
     window.addEventListener('kuixiang-open-login', open);
@@ -250,6 +262,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
     }
     setToast(result.message);
   }
+  const today = todayLine();
   const current = activeGroup(page);
   const featureTitle = page === 'unknown' ? '未找到这一页' : page === 'desk' || isGroupRoute(page) ? '' : PAGE_TITLE[page];
 
@@ -263,6 +276,17 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
       <a className="skip" href="#main">跳到正文</a>
       {page === 'desk' && <Backdrop prominent />}
       <header className="glassbar">
+        <div className="phone-bar">
+          <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-label={menuOpen ? '关闭导航' : '打开导航'} onClick={() => setMenuOpen((value) => !value)}>
+            <i className="burger" />
+          </button>
+          <button className="phone-brand" type="button" onClick={() => go('desk')} aria-label="揆象，回到首页">
+            <LogoLockup mark={22} />
+          </button>
+          <button className="head-btn account-chip phone-login" type="button" onClick={() => { if (!user) setAuthOpen(true); else go('account'); }}>
+            {user?.email ? maskEmail(user.email) : user ? '账号' : '登录'}
+          </button>
+        </div>
         <div className="bar-wrap">
         <div className="bar-left">
           <div className="edge-frame">
@@ -270,9 +294,8 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
               <svg className="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1.5" /><path d="M8 3.5v3M16 3.5v3M4 9.5h16" /></svg>
               <span className="today-copy">
                 <b>今日黄历</b>
-                <small className="today-solar">{todayLine().solar}</small>
-                <small className="today-lunar">{todayLine().date}</small>
-                <small>{todayLine().yi}</small>
+                <small className="today-date">{today.dateLine}</small>
+                <small className="today-yi" title={today.yi}>{today.yi}</small>
               </span>
             </button>
             <i className="edge-rule" aria-hidden="true" />
@@ -286,34 +309,29 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
               </button>
             ))}
           </nav>
-          <div className="nav-more-wrap">
-            <button className="nav-more" type="button" aria-expanded={moreOpen} aria-haspopup="true" onClick={() => setMoreOpen((value) => !value)}><i className="nav-more-mark" aria-hidden="true" />更多</button>
-            {moreOpen && (
-              <div className="nav-more-pop" role="menu">
-                {[...LEFT_TILES, ...RIGHT_TILES].map((item) => (
-                  <button key={item.id} type="button" role="menuitem" className={tileOn(item.id) ? 'on' : ''} onClick={() => go(item.id)}>{item.label}</button>
-                ))}
-              </div>
-            )}
-          </div>
         </div>
         <div
-          className={`brand-egg${egg ? ' is-open' : ''}`}
-          onMouseEnter={() => setEgg(true)}
-          onMouseLeave={() => setEgg(false)}
-          onFocus={() => setEgg(true)}
-          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setEgg(false); }}
+          className={`brand-egg${destinyPhase === 'open' ? ' is-open' : ''}${destinyPhase === 'closing' ? ' is-closing' : ''}`}
+          onMouseEnter={openDestiny}
+          onMouseLeave={closeDestiny}
+          onFocus={openDestiny}
+          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) closeDestiny(); }}
         >
-        <button className="brand plaque" type="button" onClick={() => { if (window.matchMedia('(hover: none)').matches) { setEgg((value) => !value); return; } go('desk'); }} aria-label="揆象，回到首页">
+        <button className="brand plaque" type="button" onClick={() => go('desk')} aria-label="揆象，回到首页">
           <LogoLockup mark={28} />
           <span className="seal" aria-hidden="true">揆</span>
         </button>
-        {egg && (
-          <div className="egg-drop">
-            <button className="egg-entry" type="button" onClick={() => go('xiangwei')}>
-              <b className="serif">观象入微</b>
-              <small>LOOK CLOSER</small>
+        {destinyPhase !== 'closed' && (
+          <div className="destiny-drop" role="group" aria-label="揆象">
+            <span className="destiny-stem" aria-hidden="true" />
+            <span className="destiny-bar" aria-hidden="true" />
+            <span className="destiny-side left" aria-hidden="true" />
+            <span className="destiny-side right" aria-hidden="true" />
+            <button className="destiny-card" type="button" onClick={() => go('destiny')}>
+              <b className="serif">窥探命运</b>
+              <small>DESTINY</small>
             </button>
+            <button className="destiny-xiang" type="button" onClick={() => go('xiangwei')}>观象入微</button>
           </div>
         )}
         </div>
@@ -327,10 +345,9 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
             ))}
           </nav>
           <div className="glass-right">
-            <button className={`head-btn icon-sq quiet-btn ${page === 'quiet' ? 'on' : ''}`} type="button" title="心斋" aria-label="心斋" onClick={() => go('quiet')}>
+            <button className={`head-btn icon-sq quiet-btn ${page === 'quiet' ? 'on' : ''}`} type="button" aria-label="心斋" onClick={() => go('quiet')}>
               <Mark id="quiet" size={22} />
               <span className="quiet-label">心斋</span>
-              <span className="tip">心斋</span>
             </button>
             <button className={`head-btn icon-sq icon-btn ${page === 'records' ? 'on' : ''}`} type="button" title="档案" aria-label="档案" onClick={() => go('records')}>
               <Mark id="records" size={22} />
@@ -353,14 +370,29 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
               <b className="serif">揆象</b>
               <button className="btn line" type="button" onClick={() => setMenuOpen(false)}>关闭</button>
             </header>
+            <section>
+              <h2>首页</h2>
+              <button type="button" className={page === 'desk' ? 'on' : ''} onClick={() => go('desk')}><span>首页<small>回到案头</small></span><i className="row-arrow" aria-hidden="true">›</i></button>
+              <button type="button" className={page === 'quiet' ? 'on' : ''} onClick={() => go('quiet')}><span>心斋<small>计时呼吸</small></span><i className="row-arrow" aria-hidden="true">›</i></button>
+            </section>
             {GROUPS.map((group) => (
               <section key={group.id}>
                 <h2>{group.label}</h2>
                 {group.items.map((item) => (
-                  <button key={item.id} type="button" className={page === item.id ? 'on' : ''} onClick={() => go(item.id)}>{item.label}{item.id === 'palm' && <i className="test-badge">测试中</i>}<small>{item.blurb}</small></button>
+                  <button key={item.id} type="button" className={page === item.id ? 'on' : ''} onClick={() => go(item.id)}>
+                    <span>{item.label}{item.id === 'palm' && <i className="test-badge">测试中</i>}<small>{item.blurb}</small></span>
+                    <i className="row-arrow" aria-hidden="true">›</i>
+                  </button>
                 ))}
               </section>
             ))}
+            <section>
+              <h2>入口</h2>
+              <button type="button" className={page === 'records' ? 'on' : ''} onClick={() => go('records')}><span>档案<small>我的命例</small></span><i className="row-arrow" aria-hidden="true">›</i></button>
+              <button type="button" onClick={() => { setMenuOpen(false); if (!user) setAuthOpen(true); else go('account'); }}><span>登录<small>账户与象筹</small></span><i className="row-arrow" aria-hidden="true">›</i></button>
+              <button type="button" className={page === 'destiny' ? 'on' : ''} onClick={() => go('destiny')}><span>窥探命运<small>DESTINY</small></span><i className="row-arrow" aria-hidden="true">›</i></button>
+              <button type="button" className={page === 'xiangwei' ? 'on' : ''} onClick={() => go('xiangwei')}><span>观象入微<small>LOOK CLOSER</small></span><i className="row-arrow" aria-hidden="true">›</i></button>
+            </section>
           </nav>
         </div>
       )}
@@ -378,18 +410,15 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           </div>
         </div>
       )}
-      <nav className="tabbar" aria-label="分组">
-        <button className={page === 'almanac' ? 'on' : ''} aria-current={page === 'almanac' ? 'page' : undefined} onClick={() => go('almanac')}>黄历</button>
-        <button className={page === 'lantern' ? 'on' : ''} onClick={() => go('lantern')}>祈福</button>
-        <button className={page === 'bazi' ? 'on' : ''} onClick={() => go('bazi')}>八字</button>
-        <button className={SHUSHU_ON.has(page) ? 'on' : ''} onClick={() => go('shushu')}>术数</button>
-        <button className={page === 'records' ? 'on' : ''} onClick={() => go('records')}>档案</button>
+      <nav className="tabbar" aria-label="手机">
+        <button className={page === 'desk' ? 'on' : ''} aria-current={page === 'desk' ? 'page' : undefined} onClick={() => go('desk')}>首页</button>
+        <button className={page === 'records' ? 'on' : ''} onClick={() => go('records')}>我的</button>
       </nav>
       <main id="main" className={page === 'desk' ? 'content content-home' : 'content'}>
         <div key={page} className="page-enter">
         {page === 'desk' ? children : (
           <div className="frame">
-            {page !== 'unknown' && page !== 'xiangwei' && (
+            {page !== 'unknown' && page !== 'xiangwei' && page !== 'destiny' && page !== 'barrel' && (
               <PageBanner
                 page={page}
                 title={isGroupRoute(page) ? (current?.label ?? '') : featureTitle}
@@ -397,7 +426,6 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
                 lead={pageLead(page)}
                 groupLabel={isGroupRoute(page) ? undefined : current?.label}
                 onHome={() => go('desk')}
-                onGroup={current && !isGroupRoute(page) ? () => go(`group-${current.slug}`) : undefined}
                 testing={page === 'palm'}
               />
             )}

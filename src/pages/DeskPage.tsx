@@ -73,8 +73,17 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
         </div>
         <div className="gate-actions">
           <button className="btn gold" onClick={() => go('lantern')}>
-            <svg className="cta-icon" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M8 1.2v1.6M5.2 2.8h5.6M6.2 2.8c0 3.4-1.3 5.4-1.3 7.4a3.1 3.1 0 0 0 6.2 0c0-2-1.3-4-1.3-7.4M8 13.6v1.2" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+            <svg className="cta-icon lantern-icon" viewBox="0 0 20 28" aria-hidden="true">
+              <circle cx="10" cy="1.8" r="1.35" fill="none" stroke="#e7c98a" strokeWidth="1.2" />
+              <path d="M10 3.2V5" stroke="#e7c98a" strokeWidth="1.2" />
+              <path d="M3.6 5.2h12.8l-1.7 2.6H5.3z" fill="#e7c98a" />
+              <ellipse cx="10" cy="13.4" rx="4.6" ry="5" fill="#ffd27a" />
+              <path d="M6.1 7.8h7.8c.8 1.7 1.4 3.6 1.4 5.5 0 2.5-1.9 4.3-5.3 4.3s-5.3-1.8-5.3-4.3c0-1.9.6-3.8 1.4-5.5z" fill="#c0392b" />
+              <path d="M4 17.4h12l1.1 1.7H2.9z" fill="#e7c98a" />
+              <path d="M6.2 19.2v5.4M10 19.2v6.4M13.8 19.2v5.4" fill="none" stroke="#e7c98a" strokeWidth="1.15" strokeLinecap="round" />
+              <circle cx="6.2" cy="25" r="1.05" fill="#e7c98a" />
+              <circle cx="10" cy="26" r="1.05" fill="#e7c98a" />
+              <circle cx="13.8" cy="25" r="1.05" fill="#e7c98a" />
             </svg>
             为家人祈福
           </button>

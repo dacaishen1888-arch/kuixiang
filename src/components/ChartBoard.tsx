@@ -1,19 +1,46 @@
 import type { BaziChart } from '../lib/bazi.ts';
 
-const FILL: Record<string, string> = { 木: '#6f9a86', 火: '#b85a4c', 土: '#c4a15a', 金: '#e4d7b8', 水: '#5d7ea3' };
+const FILL: Record<string, string> = { 木: '#5fa36a', 火: '#d0573e', 土: '#c9a25a', 金: '#e6d6a8', 水: '#4f7fb8' };
 const GAN_EL: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };
 const ZHI_EL: Record<string, string> = { 子: '水', 丑: '土', 寅: '木', 卯: '木', 辰: '土', 巳: '火', 午: '火', 未: '土', 申: '金', 酉: '金', 戌: '土', 亥: '水' };
 const ROWS = ['天干', '地支', '藏干', '十神', '纳音', '星运', '空亡'] as const;
 
 function EnergyRing({ scores, total, dayMaster }: { scores: Array<[string, number]>; total: number; dayMaster: string }) {
-  const cx = 140;
-  const cy = 140;
-  const outer = 108;
-  const inner = 64;
-  const gap = 0.045;
+  const cx = 160;
+  const cy = 160;
+  const outer = 78;
+  const inner = 46;
+  const gap = 0.04;
   const point = (angle: number, radius: number) => [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius];
+  const labels: Array<{ name: string; pct: number; x: number; y: number; anchor: 'start' | 'middle' | 'end' }> = [];
+  const textWidth = (_name: string, pct: number) => 18 + 6 + String(pct).length * 9.4 + 14;
+  scores.forEach(([name, value], index) => {
+    const start = scores.slice(0, index).reduce((sum, [, item]) => sum + item, 0) / total;
+    const span = value / total;
+    if (span <= 0) return;
+    const angle = (start + span / 2) * Math.PI * 2 - Math.PI / 2;
+    const width = textWidth(name, Math.round(span * 100));
+    let radius = 108;
+    let x = 0;
+    let y = 0;
+    let anchor: 'start' | 'middle' | 'end' = 'middle';
+    for (let step = 0; step < 4; step += 1) {
+      [x, y] = point(angle, radius);
+      anchor = x < cx - 8 ? 'end' : x > cx + 8 ? 'start' : 'middle';
+      const left = anchor === 'end' ? x - width : anchor === 'start' ? x : x - width / 2;
+      const right = left + width;
+      if (left >= 6 && right <= 314 && y >= 12 && y <= 308) break;
+      if (radius <= 92) break;
+      radius -= 4;
+    }
+    if (anchor === 'end') x = Math.max(x, 6 + width);
+    else if (anchor === 'start') x = Math.min(x, 314 - width);
+    else x = Math.min(314 - width / 2, Math.max(6 + width / 2, x));
+    y = Math.min(308, Math.max(12, y));
+    labels.push({ name, pct: Math.round(span * 100), x, y, anchor });
+  });
   return (
-    <svg viewBox="0 0 280 280" className="energy-ring" role="img" aria-label="五行占比">
+    <svg viewBox="0 0 320 320" className="energy-ring" role="img" aria-label="五行占比">
       <defs>
         <filter id="ring-shade" x="-20%" y="-20%" width="140%" height="140%">
           <feDropShadow dx="0" dy="3" stdDeviation="2.2" floodColor="#120810" floodOpacity="0.55" />
@@ -23,13 +50,6 @@ function EnergyRing({ scores, total, dayMaster }: { scores: Array<[string, numbe
           <stop offset="0.55" stopColor="#c4a15a" />
           <stop offset="1" stopColor="#6a4a20" />
         </radialGradient>
-        {scores.map(([name]) => (
-          <linearGradient key={name} id={`ring-${name}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#f6e7c4" />
-            <stop offset="0.45" stopColor={FILL[name]} />
-            <stop offset="1" stopColor="#2a1840" />
-          </linearGradient>
-        ))}
       </defs>
       {scores.map(([name, value], index) => {
         const start = scores.slice(0, index).reduce((sum, [, item]) => sum + item, 0) / total;
@@ -43,22 +63,19 @@ function EnergyRing({ scores, total, dayMaster }: { scores: Array<[string, numbe
         const [x1, y1] = point(a1, outer);
         const [ix1, iy1] = point(a1, inner);
         const [ix0, iy0] = point(a0, inner);
-        const mid = (a0 + a1) / 2;
-        const [lx, ly] = point(mid, 126);
-        const pct = Math.round(span * 100);
-        const gid = `ring-${name}`;
         return (
           <g key={name} filter="url(#ring-shade)">
-            <path d={`M ${x0} ${y0} A ${outer} ${outer} 0 ${large} 1 ${x1} ${y1} L ${ix1} ${iy1} A ${inner} ${inner} 0 ${large} 0 ${ix0} ${iy0} Z`} fill={`url(#${gid})`} stroke="#f6e7c4" strokeWidth="0.6" />
-            {pct >= 6 && <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fill="#f4ead2" fontSize="13">{pct}%</text>}
+            <path d={`M ${x0} ${y0} A ${outer} ${outer} 0 ${large} 1 ${x1} ${y1} L ${ix1} ${iy1} A ${inner} ${inner} 0 ${large} 0 ${ix0} ${iy0} Z`} fill={FILL[name]} stroke="#1a1020" strokeWidth="1" />
           </g>
         );
       })}
+      {labels.map(({ name, pct, x, y, anchor }) => (
+        <text key={name} x={x} y={y} textAnchor={anchor} dominantBaseline="middle" fill="#f4ead2" fontSize="16" fontFamily="KX Serif, serif">{name} {pct}%</text>
+      ))}
       <circle cx={cx} cy={cy} r={inner - 6} fill="#1a1020" />
       <circle cx={cx} cy={cy} r="28" fill="url(#ring-disc)" />
-      <path d={`M ${cx - 36} ${cy - 18} A 40 18 0 0 1 ${cx + 36} ${cy - 18}`} fill="none" stroke="#fff6d8" strokeWidth="2" opacity="0.55" />
-      <text x={cx} y={cy - 2} textAnchor="middle" fill="#f4ead2" fontSize="28" fontFamily="KX Serif, serif">{dayMaster}</text>
-      <text x={cx} y={cy + 18} textAnchor="middle" fill="#b7a588" fontSize="12">日主</text>
+      <text x={cx} y={cy - 6} textAnchor="middle" fill="#f4ead2" fontSize="28" fontFamily="KX Serif, serif">{dayMaster}</text>
+      <text x={cx} y={cy + 26} textAnchor="middle" fill="#b7a588" fontSize="12">日主</text>
     </svg>
   );
 }

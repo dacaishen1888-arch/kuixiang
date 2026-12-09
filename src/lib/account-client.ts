@@ -8,6 +8,7 @@ export type AccountUser = {
   title: string;
   hasPassword: boolean;
   boardName?: 'mask' | 'nick';
+  role?: 'user' | 'admin';
 };
 
 export type ServicePhase = 'loading' | 'guest' | 'user' | 'unconfigured';

@@ -47,9 +47,21 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
   const chosen = LAMPS.find((item) => item.id === lamp) ?? LAMPS[0];
 
   useEffect(() => {
-    void accountRequest<{ offerings: BoardRow[] }>('/api/leaderboard').then((result) => {
-      setBoard(result.ok ? result.data.offerings : []);
-    });
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    let live = true;
+    void accountRequest<{ offerings?: BoardRow[] }>('/api/leaderboard', { signal: controller.signal }).then((result) => {
+      if (!live) return;
+      setBoard(result.ok && Array.isArray(result.data?.offerings) ? result.data.offerings : []);
+    }).finally(() => window.clearTimeout(timer));
+    return () => {
+      live = false;
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  useEffect(() => {
     void accountRequest<{ orders?: SavedOrder[] }>('/api/account').then((result) => {
       if (!result.ok) return;
       const lamps = (result.data.orders ?? []).filter((item) => item.productId?.startsWith('lamp-'));
@@ -92,27 +104,23 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
   return (
     <div className="pray-page">
       {mine.map((item) => <i key={item.id} className="my-lamp" style={{ left: item.x, top: item.y }} />)}
-      {rows.length > 0 && (
-        <div className="danmaku" aria-label="已写下的祈愿">
-          {rows.slice(0, 8).map((row) => (
-            <span key={row.id}>{row.name} 为家人点亮{row.offeringTitle || '心灯'}</span>
-          ))}
-        </div>
-      )}
+      <div className="pray-sky sky-field" aria-hidden="true">
+        {(rows.length
+          ? [...rows.slice(0, 4).map((row) => `${row.name} 为家人点亮${row.offeringTitle || '心灯'}`), '愿家人平安', '愿身体安康', '愿心愿得偿', '愿家宅安宁'].slice(0, 4)
+          : ['愿家人平安', '愿身体安康', '愿心愿得偿', '愿家宅安宁']
+        ).map((text, index) => (
+          <span key={`${text}-${index}`}>{text}</span>
+        ))}
+      </div>
+      <div className="pray-top">
+        <button className="pray-back" type="button" onClick={() => go('desk')}>← 返回揆象</button>
+        <button className="pray-records" type="button" onClick={() => setShowRecords((value) => !value)}>祈福记录 {records.length}</button>
+      </div>
       <form className="pray-shell" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
       <div className="lantern-board">
         <div className="panel pray-card">
-          <p className="pray-kicker"><button type="button" className="pray-home" onClick={() => go('desk')}>回首页</button>A LAMP, A NAME, A WISH</p>
           <p className="pray-kicker-cn">一盏心灯 · 一份牵挂</p>
           <h2 className="serif pray-title">为家人祈福</h2>
-          <div className="lamp-themes">
-            {THEMES.map(([name, line], index) => (
-              <button key={name} type="button" className={theme === name ? 'on' : ''} onClick={() => setTheme(name)}>
-                <WishLantern name={name} face={LAMP_FACE[index]} />
-                <small className="lamp-line">{line}</small>
-              </button>
-            ))}
-          </div>
           <div className="pray-fields">
             <label className="field">给谁祈福
               <input value={beneficiary} maxLength={16} onChange={(event) => setBeneficiary(event.target.value)} />
@@ -125,6 +133,14 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
             <label className="field">祈福人姓名
               <input value={donor} maxLength={16} disabled={anonymous} onChange={(event) => setDonor(event.target.value)} />
             </label>
+          </div>
+          <div className="lamp-themes">
+            {THEMES.map(([name, line], index) => (
+              <button key={name} type="button" className={theme === name ? 'on' : ''} onClick={() => setTheme(name)}>
+                <WishLantern name={name} face={LAMP_FACE[index]} index={index} />
+                <small className="lamp-line">{line}</small>
+              </button>
+            ))}
           </div>
           <label className="field wish-field">愿望
             <textarea rows={2} value={wish} maxLength={40} placeholder="写下这一愿" onChange={(event) => setWish(event.target.value)} />
@@ -151,7 +167,6 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
             setMine((prev) => [...prev, { id, x: event.clientX, y: event.clientY }]);
             window.setTimeout(() => setMine((prev) => prev.filter((row) => row.id !== id)), 4200);
           }}>记下这一盏 · {formatYuan(chosen.amountCents)}</button>
-          <button className="btn line pray-side" type="button" onClick={() => setShowRecords((value) => !value)}>祈福记录 {records.length}</button>
           {note && <p className="callout">{note}</p>}
           {showRecords && (
             <section id="lamp-records">
@@ -165,7 +180,12 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
         <aside className="panel stack shrine">
           <h2 className="serif">万华神龛</h2>
           <p className="note">按献案花费排列。名字按各自的展示设置。未支付的灯不上榜。</p>
-          {board == null ? <p className="note">正在读取…</p> : rows.length === 0 ? (
+          {board == null ? (
+            <div className="empty-state">
+              <Censer />
+              <p className="note">正在读取…</p>
+            </div>
+          ) : rows.length === 0 ? (
             <div className="empty-state">
               <Censer />
               <p className="serif">虚位以待</p>
@@ -191,48 +211,54 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
   );
 }
 
-function WishLantern({ name, face }: { name: string; face: { light: string; color: string; dark: string } }) {
+function WishLantern({ name, face, index }: { name: string; face: { light: string; color: string; dark: string }; index: number }) {
   const id = `wish-${name}`;
   return (
-    <svg className="wish-lantern" viewBox="0 0 100 228" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      <defs>
-        <radialGradient id={`${id}-body`} cx="36%" cy="32%">
-          <stop offset="0" stopColor="#fff6d4" />
-          <stop offset="0.28" stopColor={face.light} />
-          <stop offset="0.62" stopColor={face.color} />
-          <stop offset="1" stopColor={face.dark} />
-        </radialGradient>
-        <linearGradient id={`${id}-cap`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff6d8" />
-          <stop offset="0.5" stopColor="#e7c98a" />
-          <stop offset="1" stopColor="#7a4e22" />
-        </linearGradient>
-        <filter id={`${id}-halo`} x="-40%" y="-20%" width="180%" height="150%">
-          <feGaussianBlur stdDeviation="2.2" />
-        </filter>
-      </defs>
-      <ellipse cx="50" cy="108" rx="44" ry="72" fill={face.color} opacity="0.4" filter={`url(#${id}-halo)`} />
-      <circle cx="50" cy="5" r="3.2" fill="none" stroke="#f6e7c4" strokeWidth="1.3" />
-      <path d="M50 8.2v9" stroke="#f6e7c4" strokeWidth="1.4" />
-      <path d="M16 18h68l-7 13H23z" fill={`url(#${id}-cap)`} stroke="#fff6d8" strokeWidth="0.7" />
-      <rect x="24" y="30" width="52" height="4" rx="1" fill="#6a4018" />
-      <path className="lamp-silk" d="M50 36l32 20 12 54-12 48-32 20-32-20-12-48 12-54z" fill={`url(#${id}-body)`} stroke="#f3e2b0" strokeWidth="1.1" />
-      <path d="M30 54v104M70 54v104M50 40v46M50 132v44" fill="none" stroke="#fff6d8" strokeWidth="1.05" opacity="0.95" />
-      <ellipse cx="40" cy="104" rx="10" ry="36" fill="#fff8e4" opacity="0.28" />
-      <path d="M50 92c4 8 4 14 0 20-4-6-4-12 0-20z" fill="#fff6d0" opacity="0.9" />
-      <text className="lamp-word" x="50" y="96" textAnchor="middle" fill="#fffaf0" fontSize="15" fontFamily="KX Serif, serif">
-        <tspan x="50" dy="0">{name[0]}</tspan>
-        <tspan x="50" dy="18">{name[1]}</tspan>
-      </text>
-      <path d="M22 180h56l8 10H14z" fill={`url(#${id}-cap)`} stroke="#fff6d8" strokeWidth="0.7" />
-      <path d="M34 190v30M50 190v34M66 190v30" fill="none" stroke="#f0d48a" strokeWidth="1.45" />
-      <circle cx="34" cy="192" r="1.6" fill="#fff6d8" />
-      <circle cx="50" cy="192" r="1.6" fill="#fff6d8" />
-      <circle cx="66" cy="192" r="1.6" fill="#fff6d8" />
-      <circle cx="34" cy="221" r="2" fill="#e7c98a" />
-      <circle cx="50" cy="225" r="2" fill="#e7c98a" />
-      <circle cx="66" cy="221" r="2" fill="#e7c98a" />
-    </svg>
+    <span
+      className="lantern-sway"
+      style={{
+        ['--sway-dur' as string]: `${(5.5 + index * (2 / 6)).toFixed(2)}s`,
+        ['--sway-delay' as string]: `${(-0.65 - index * 0.93).toFixed(2)}s`,
+        ['--flame-delay' as string]: `${(-0.2 - index * 0.47).toFixed(2)}s`,
+      }}
+    >
+    <span className="lantern-hover">
+    <span className="lantern-stack" style={{ ['--lamp' as string]: face.color }}>
+      <span className="lamp-glass" />
+      <svg className="wish-lantern" viewBox="0 0 100 228" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <linearGradient id={`${id}-cap`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fff6d8" />
+            <stop offset="0.5" stopColor="#e7c98a" />
+            <stop offset="1" stopColor="#7a4e22" />
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="5" r="3.2" fill="none" stroke="#f6e7c4" strokeWidth="1.3" />
+        <path d="M50 8.2v9" stroke="#f6e7c4" strokeWidth="1.4" />
+        <path d="M16 18h68l-7 13H23z" fill={`url(#${id}-cap)`} stroke="#fff6d8" strokeWidth="0.7" />
+        <rect x="24" y="30" width="52" height="4" rx="1" fill="#6a4018" />
+        <path className="lamp-silk" d="M50 36l32 20 12 54-12 48-32 20-32-20-12-48 12-54z" fill="none" stroke="#f3e2b0" strokeWidth="1.1" />
+        <path d="M30 54v104M70 54v104M50 40v46M50 132v44" fill="none" stroke="#fff6d8" strokeWidth="1.05" opacity="0.95" />
+        <text className="lamp-word" x="50" y="92" textAnchor="middle" fill="#fffaf0" fontSize="15" fontFamily="KX Serif, serif">
+          <tspan x="50" dy="0">{name[0]}</tspan>
+          <tspan x="50" dy="18">{name[1]}</tspan>
+        </text>
+        <g className="flame">
+          <ellipse cx="50" cy="162" rx="6" ry="9" fill="#ff9a32" />
+          <ellipse cx="50" cy="164" rx="2.4" ry="5" fill="#fff6d0" />
+        </g>
+        <path d="M22 180h56l8 10H14z" fill={`url(#${id}-cap)`} stroke="#fff6d8" strokeWidth="0.7" />
+        <path d="M34 190v30M50 190v34M66 190v30" fill="none" stroke="#f0d48a" strokeWidth="1.45" />
+        <circle cx="34" cy="192" r="1.6" fill="#fff6d8" />
+        <circle cx="50" cy="192" r="1.6" fill="#fff6d8" />
+        <circle cx="66" cy="192" r="1.6" fill="#fff6d8" />
+        <circle cx="34" cy="221" r="2" fill="#e7c98a" />
+        <circle cx="50" cy="225" r="2" fill="#e7c98a" />
+        <circle cx="66" cy="221" r="2" fill="#e7c98a" />
+      </svg>
+    </span>
+    </span>
+    </span>
   );
 }
 
