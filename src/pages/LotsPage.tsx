@@ -39,8 +39,21 @@ export function LotsPage() {
 
   useEffect(() => { setLog(readLog()); }, []);
 
+  useEffect(() => {
+    if (!lot) return;
+    const id = window.setTimeout(() => {
+      const result = document.querySelector('.lot-result');
+      if (!result) return;
+      const box = result.getBoundingClientRect();
+      if (box.top >= 0 && box.bottom <= window.innerHeight) return;
+      result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 1200);
+    return () => window.clearTimeout(id);
+  }, [lot]);
+
   function shake() {
     if (shaking) return;
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     setShaking(true);
     window.setTimeout(() => {
       const next = drawLot(Date.now());
