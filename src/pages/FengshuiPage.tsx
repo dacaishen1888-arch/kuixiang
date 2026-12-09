@@ -85,7 +85,7 @@ export function FengshuiPage() {
         ))}
       </div>
       <p className="note">第 {step + 1} 步：{steps[step]}。罗盘居中，九宫按上南下北摆开。</p>
-      <div ref={ref} className="fs-sheet">
+      <div ref={ref} className="panel fs-sheet">
         <BrandCaption kicker="八宅" detail={`坐${house.mountain.name}向${house.facing.name}`} />
         <div className="section-title">
           <h2 className="serif">坐{house.mountain.name}向{house.facing.name} · {house.trigram}宅 · {house.group}宅</h2>

@@ -311,7 +311,7 @@ export function QuietPage() {
           ))}
         </ol>
       </section>
-      <aside className="zen-remind">
+      <aside className="panel zen-remind">
         <h3 className="serif">练习提醒</h3>
         <p>坐下来是为了把肩松开，不是为了把自己逼成一片静。念头来了就由它去，不必追，也不必赶。圆圈只是节拍，跟不上就按自己的呼吸来。</p>
       </aside>

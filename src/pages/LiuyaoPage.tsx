@@ -144,8 +144,8 @@ export function LiuyaoPage() {
               <input value={question} maxLength={40} placeholder="例如 这周要不要换工作" onChange={(event) => setQuestion(event.target.value)} />
             </label>
           </div>
-          <div className="actions">
-            <button className="btn" onClick={shake} disabled={busy}>{busy ? '摇动中' : '摇卦'}</button>
+          <div className="actions ly-tabs">
+            <button className={`btn ${true ? '' : 'line'}`} onClick={shake} disabled={busy}>{busy ? '摇动中' : '摇卦'}</button>
             <button className="btn line" onClick={byClock} disabled={busy}>按此刻起卦</button>
             <button className="btn ghost" type="button" disabled={question.trim().length < 2} onClick={() => void accountRequest('/api/recharge/orders', { method: 'POST', body: JSON.stringify({ productId: 'liuyao-note', meta: question.trim() }) }).then((result) => setNote(result.ok ? `专问已记下，${NOTE_PRICE ? formatYuan(NOTE_PRICE.amountCents) : ''}，待支付。本地这一卦仍然只是刚才摇出来的。` : result.message))}>为这问记一单</button>
           </div>

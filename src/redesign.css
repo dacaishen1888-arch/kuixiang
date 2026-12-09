@@ -406,6 +406,38 @@
   color: #fff3d6 !important;
 }
 .naming-fold .naming-form { padding-top: 16px; }
+.naming-pair { display: grid !important; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) !important; gap: 16px !important; align-items: start !important; }
+.naming-form .seg button { height: 34px !important; min-height: 34px !important; padding: 0 10px !important; font-size: 14px !important; }
+.spread-pick svg, .spread-fig { width: 54px !important; height: 40px !important; display: block !important; }
+.bazi-page .bazi-go-row .bazi-go { width: auto !important; min-width: 148px !important; margin-left: auto !important; }
+.bazi-page .bazi-studio { grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.8fr) !important; }
+.zen.zen-center { display: flex !important; flex-direction: column !important; width: 100% !important; }
+.zen-intro { width: 100% !important; }
+.zen-lower, .zen.zen-center > .zen-steps, .zen.zen-center > .zen-remind { width: 100%; }
+.lots-stage .lots-go { position: relative; z-index: 3; }
+.lots-stage .bamboo-tube, .lots-stage .lot-tube { position: relative !important; z-index: 1; }
+@media (max-width: 800px) {
+  .lots-layout { display: grid !important; grid-template-columns: 1fr !important; }
+  .lots-side { position: static !important; width: 100% !important; }
+}
+.almanac-page .almanac-split {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 300px !important;
+  gap: 18px !important;
+  align-items: start !important;
+}
+.almanac-page .almanac-split .almanac-tri {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  width: 100% !important;
+  margin: 0 !important;
+  gap: 12px !important;
+}
+.almanac-page .almanac-split .month { width: 100% !important; max-width: 100% !important; }
+.zheri-score { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.zheri-score .track { display: inline-block; width: 72px; height: 8px; background: rgba(201,162,90,.25); border-radius: 99px; vertical-align: middle; }
+.zheri-score .track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #6e5a78, #8f4a76); }
 
 /* Column layouts taken from the approved mockups. */
 
@@ -477,10 +509,12 @@
 
 .palm-page .palm-layout {
   display: grid !important;
-  grid-template-columns: minmax(0, 1fr) 280px !important;
+  grid-template-columns: minmax(0, 1fr) 300px !important;
   gap: 16px !important;
-  align-items: start !important;
+  align-items: stretch !important;
 }
+.palm-page .palm-stage { position: static !important; height: auto !important; min-height: 100% !important; }
+.palm-page .choice-cards > button { width: 100% !important; max-width: none !important; flex: none !important; }
 .palm-page .choice-cards,
 .palm-page .shot-card ul { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
 .palm-page .shot-card li { max-width: none !important; flex: none !important; }
@@ -556,7 +590,15 @@
 .lot-lookup input { flex: 1; min-width: 0; }
 .lot-lookup .btn { flex: none; }
 
-.almanac-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(220px, 0.7fr); gap: 16px; align-items: start; }
+.almanac-page .almanac-split {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.25fr) 260px !important;
+  gap: 16px !important;
+  align-items: start !important;
+}
+.almanac-page .times { display: grid !important; grid-template-columns: repeat(7, minmax(0, 1fr)) !important; }
+.almanac-page .zheri-form { display: grid !important; grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1fr) !important; align-items: end !important; }
+.almanac-body { display: block !important; }
 .almanac-body .month { grid-column: 1; }
 .almanac-body .almanac-tri { grid-column: 2; display: flex; flex-direction: column; gap: 12px; }
 .almanac-body .almanac-tri > article { background: rgba(42, 29, 48, 0.72); border: 1px solid rgba(201, 162, 90, 0.35); border-radius: 12px; padding: 12px; }
@@ -572,27 +614,77 @@
 .shell[data-bg="match"] .avatar b,
 .shell[data-bg="match"] .crown { border-color: rgba(176, 96, 142, 0.7); }
 
-.shell[data-bg="kline"] .birth-layout { display: flex !important; flex-direction: column !important; }
-.shell[data-bg="kline"] #result.stack:has(.kline-chart) { display: flex !important; flex-direction: column !important; }
-.shell[data-bg="kline"] .bazi-board { display: grid !important; grid-template-columns: 1fr 1fr !important; }
-.shell[data-bg="kline"] .bazi-board > .energy-card { grid-column: 1 / -1; }
+.shell[data-bg="kline"] #result.stack:has(.kline-chart),
+.shell[data-bg="kline"] .kline-sheet {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+}
+.shell[data-bg="kline"] .kline-archive {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 16px !important;
+}
+.shell[data-bg="kline"] .bazi-board {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 16px !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.shell[data-bg="kline"] .bazi-board > .energy-card { grid-column: 1; grid-row: 1; }
+.shell[data-bg="kline"] .bazi-board > section:nth-child(2) { grid-column: 2; grid-row: 1; }
+.shell[data-bg="kline"] .bazi-board > section:nth-child(3) { grid-column: 1 / -1; }
+.shell[data-bg="kline"] .bazi-board > section:nth-child(4) { grid-column: 1; }
+.shell[data-bg="kline"] .bazi-board > section:nth-child(5) { grid-column: 2; }
+.bar-row { grid-template-columns: minmax(5em, max-content) minmax(0, 1fr) 2.4em !important; }
+.bar-row > span { white-space: nowrap !important; writing-mode: horizontal-tb !important; }
 
 .ziwei-page .birthbar,
 .workbench .birthbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 .shell[data-bg="qimen"] .workbench { display: block !important; }
-@media (min-width: 801px) {
-  .shell[data-bg="qimen"] .mobile-only { display: none !important; }
+.shell[data-bg="qimen"] button.btn.mobile-only,
+.shell[data-bg="qimen"] button.btn.mobile-only:not(.line):not(.ghost) { display: none !important; }
+@media (max-width: 700px) {
+  .shell[data-bg="qimen"] button.btn.mobile-only { display: inline-flex !important; width: 100% !important; }
 }
 .shell[data-bg="qimen"] aside .actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 .shell[data-bg="liuren"] .lesson-row { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .shell[data-bg="liuren"] aside .solar-when,
 .shell[data-bg="liuren"] aside .desktop-when { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.shell[data-bg="xiaoliuren"] .workbench { grid-template-columns: 240px minmax(0, 1fr) !important; }
-.shell[data-bg="xiaoliuren"] .god-ring { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.shell[data-bg="xiaoliuren"] .workbench,
+.shell[data-bg="liuren"] .workbench {
+  display: grid !important;
+  grid-template-columns: 280px minmax(0, 1fr) !important;
+  align-items: start !important;
+}
+.shell[data-bg="ziwei"] .workbench { display: flex !important; flex-direction: column !important; }
+.shell[data-bg="ziwei"] .birthbar { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.shell[data-bg="xiaoliuren"] .god-ring {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+.shell[data-bg="xiaoliuren"] .god-ring span {
+  min-height: 72px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(201, 162, 90, 0.45);
+  border-radius: 12px;
+}
+.lr-grid { display: grid; gap: 10px; }
+.lr-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lr-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lr-twelve { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.lr-grid article { border: 1px solid rgba(201, 162, 90, 0.35); border-radius: 10px; padding: 10px; text-align: center; }
+.shell[data-bg="liuren"] aside .desktop-when,
+.shell[data-bg="liuren"] aside .solar-when { display: grid !important; grid-template-columns: 1fr 1fr !important; }
 
-.fs-page .fs-sides { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.fs-page .fs-sides { display: grid !important; grid-template-columns: 1fr 1fr !important; }
+.fs-page .fs-sheet { padding: 16px; }
 .fs-page > section.panel { grid-column: 1 / -1; }
 
 .entry-seal {
@@ -663,4 +755,7 @@
   .fs-page,
   .shell[data-bg="xiaoliuren"] .workbench { grid-template-columns: 1fr !important; }
   .almanac-page .times { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .lots-layout { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; }
+  .lots-side { position: static !important; width: auto !important; }
+  .almanac-page .almanac-split { grid-template-columns: 1fr !important; }
 }

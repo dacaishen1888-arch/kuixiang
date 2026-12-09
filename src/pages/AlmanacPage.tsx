@@ -97,6 +97,8 @@ export function AlmanacPage() {
         <span className="fact">干支 <b>{todayPage.dayGz}</b></span>
         <span className="fact">节气 <b>{todayPage.jieqi || todayPage.nextJie}</b></span>
       </div>
+      <div className="almanac-split">
+      <div>
       <div className="section-title">
         <h2 className="serif">{cursor.year}年{cursor.month}月</h2>
         <div className="actions">
@@ -130,6 +132,8 @@ export function AlmanacPage() {
               );
             })}
           </div>
+      </div>
+      </div>
           <div className="almanac-tri">
             <article>
               <h3 className="serif">宜</h3>
@@ -146,6 +150,7 @@ export function AlmanacPage() {
               <p>财神 {page.cai}<br />喜神 {page.xi}<br />福神 {page.fu}</p>
             </article>
           </div>
+      </div>
       <section className="panel">
         <h2 className="serif">十二时辰</h2>
         <div className="times">
@@ -158,7 +163,6 @@ export function AlmanacPage() {
           ))}
         </div>
       </section>
-      </div>
       <section className="panel">
         <div className="section-title">
           <h2 className="serif">择日</h2>
