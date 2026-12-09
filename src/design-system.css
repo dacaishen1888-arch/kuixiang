@@ -1559,10 +1559,12 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
 .tarot-slots .spread-three .card-back { width: 52px; height: 78px; }
 .tarot-slots .slot-name { font-size: 12px; line-height: 14px; margin: 0; font-weight: 600; }
 .tarot-slots .slot-state { font-size: 13px; line-height: 15px; color: #e7c98a; }
-.tarot-slots .is-cross {
+.tarot-slots .tarot-grid article.is-cross {
   z-index: 2;
-  background: transparent;
-  border-color: transparent;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: hidden;
   pointer-events: none;
 }
 .tarot-slots .is-cross .card-back {
@@ -1575,16 +1577,32 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
   transform: translateX(-50%) rotate(90deg);
   pointer-events: auto;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+  z-index: 1;
 }
 .tarot-slots .is-cross .slot-name,
 .tarot-slots .is-cross .slot-state {
   position: absolute;
-  left: 156px;
-  width: 40px;
-  text-align: left;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 4px);
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+  z-index: 2;
+  margin: 0;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(16, 8, 20, 0.94);
+  line-height: 14px;
+  pointer-events: none;
 }
-.tarot-slots .is-cross .slot-name { top: 22px; }
-.tarot-slots .is-cross .slot-state { top: 38px; }
+.tarot-slots .is-cross .slot-name { top: 2px; color: #f0dca0; }
+.tarot-slots .is-cross .slot-state { top: 16px; color: #e7c98a; }
+.tarot-slots .spread-cross article:not(.is-cross) .slot-name { color: #f0dca0; }
+.tarot-slots .spread-cross article:not(.is-cross) .slot-state { color: #e7c98a; }
+@media (max-width: 480px) {
+  .tarot-slots .is-cross .card-back { top: 0; }
+}
 .tarot-act { justify-content: center; margin-top: 0; }
 .tarot-slots .tarot-act .btn { height: 40px; min-height: 40px; }
 
