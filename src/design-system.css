@@ -3595,3 +3595,125 @@ html, body { overflow-x: hidden; }
   .brand-egg.is-closing .destiny-card { opacity: 1; transform: none; }
 }
 
+@media (min-width: 1024px) {
+  .glassbar { padding: 8px 16px !important; }
+  .bar-wrap { width: 100% !important; }
+  .edge-frame { order: 0; margin-right: 0 !important; }
+  .bar-left::before {
+    content: "";
+    order: 1;
+    flex: 1 1 16px;
+    min-width: 12px;
+    height: 1px;
+    background: transparent;
+  }
+  .bar-left .tile-row, .bar-left .nav-more-wrap { order: 2; }
+  .bar-left::after, .bar-right::before {
+    flex: 0 0 28px !important;
+    min-width: 28px !important;
+    width: 28px;
+    margin: 0 10px !important;
+    background: #e7c98a !important;
+  }
+  .bar-left::after { order: 3; }
+  .bar-right .tile-row { order: 1; }
+  .bar-right::after {
+    content: "";
+    order: 2;
+    flex: 1 1 16px;
+    min-width: 12px;
+    height: 1px;
+    background: transparent;
+  }
+  .glass-right { order: 3; margin-right: 0 !important; }
+  .glassbar .tile-row .nav-tile {
+    flex: 1 1 0 !important;
+    justify-content: center;
+    min-width: 0 !important;
+    padding: 0 8px !important;
+    border-left: 1px solid rgba(231, 201, 138, 0.45) !important;
+  }
+}
+@media (min-width: 1440px) and (max-width: 1679px) {
+  .glassbar .nav-tile { padding: 0 6px !important; font-size: 14px !important; }
+  .bar-left::after, .bar-right::before { flex-basis: 18px !important; min-width: 18px !important; width: 18px !important; }
+}
+.shell[data-bg="lots"] {
+  --scene: linear-gradient(180deg, #3a2868 0%, #2a1848 52%, #1a1028 100%) !important;
+}
+.barrel-stack img { filter: none !important; mix-blend-mode: normal !important; }
+@media (max-width: 1023px) {
+  .content, .content-home {
+    padding-bottom: calc(128px + env(safe-area-inset-bottom)) !important;
+  }
+}
+.pray-page .lamp-themes {
+  width: 100% !important;
+  overflow: visible !important;
+  justify-content: space-between !important;
+}
+.pray-page .lamp-themes > button {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+.pray-page .lamp-themes > button .wish-lantern,
+.pray-page .lamp-themes svg.wish-lantern {
+  width: 100% !important;
+  max-width: 108px !important;
+  height: auto !important;
+}
+.frame:has(.pray-page) .page-banner { display: none !important; }
+.pray-page { position: relative; }
+.pray-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.pray-back, .pray-records {
+  border: 1px solid rgba(231, 201, 138, 0.7);
+  border-radius: 999px;
+  background: rgba(18, 8, 24, 0.55);
+  color: #f6e7c4;
+  padding: 6px 14px;
+  white-space: nowrap;
+}
+.pray-page .pray-fields {
+  width: min(100%, 720px) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  justify-content: center;
+}
+.pray-page .pray-fields .field { width: 100%; min-width: 0; }
+.pray-page .wish-lantern .lamp-silk { opacity: 0.62; }
+.pray-page .lamp-themes > button .wish-lantern {
+  filter: drop-shadow(0 0 14px rgba(255, 214, 150, 0.55)) !important;
+}
+.pray-page .shrine-list li.top,
+.pray-page .shrine-list li.medal-1,
+.pray-page .shrine-list li.medal-2,
+.pray-page .shrine-list li.medal-3 {
+  border: 1px solid #e7c98a !important;
+  box-shadow: inset 0 0 0 1px rgba(231, 201, 138, 0.45);
+}
+.pray-page .danmaku {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .pray-page .lantern-board { grid-template-columns: minmax(0, 1fr) 26% !important; }
+}
+@media (max-width: 1023px) {
+  .pray-page .lantern-board { grid-template-columns: 1fr !important; }
+  .pray-page .pray-fields { grid-template-columns: 1fr !important; width: 100% !important; }
+}
+

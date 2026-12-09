@@ -99,20 +99,15 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
           ))}
         </div>
       )}
+      <div className="pray-top">
+        <button className="pray-back" type="button" onClick={() => go('desk')}>← 返回揆象</button>
+        <button className="pray-records" type="button" onClick={() => setShowRecords((value) => !value)}>祈福记录 {records.length}</button>
+      </div>
       <form className="pray-shell" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
       <div className="lantern-board">
         <div className="panel pray-card">
-          <p className="pray-kicker"><button type="button" className="pray-home" onClick={() => go('desk')}>回首页</button>A LAMP, A NAME, A WISH</p>
           <p className="pray-kicker-cn">一盏心灯 · 一份牵挂</p>
           <h2 className="serif pray-title">为家人祈福</h2>
-          <div className="lamp-themes">
-            {THEMES.map(([name, line], index) => (
-              <button key={name} type="button" className={theme === name ? 'on' : ''} onClick={() => setTheme(name)}>
-                <WishLantern name={name} face={LAMP_FACE[index]} />
-                <small className="lamp-line">{line}</small>
-              </button>
-            ))}
-          </div>
           <div className="pray-fields">
             <label className="field">给谁祈福
               <input value={beneficiary} maxLength={16} onChange={(event) => setBeneficiary(event.target.value)} />
@@ -125,6 +120,14 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
             <label className="field">祈福人姓名
               <input value={donor} maxLength={16} disabled={anonymous} onChange={(event) => setDonor(event.target.value)} />
             </label>
+          </div>
+          <div className="lamp-themes">
+            {THEMES.map(([name, line], index) => (
+              <button key={name} type="button" className={theme === name ? 'on' : ''} onClick={() => setTheme(name)}>
+                <WishLantern name={name} face={LAMP_FACE[index]} />
+                <small className="lamp-line">{line}</small>
+              </button>
+            ))}
           </div>
           <label className="field wish-field">愿望
             <textarea rows={2} value={wish} maxLength={40} placeholder="写下这一愿" onChange={(event) => setWish(event.target.value)} />
@@ -151,7 +154,6 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
             setMine((prev) => [...prev, { id, x: event.clientX, y: event.clientY }]);
             window.setTimeout(() => setMine((prev) => prev.filter((row) => row.id !== id)), 4200);
           }}>记下这一盏 · {formatYuan(chosen.amountCents)}</button>
-          <button className="btn line pray-side" type="button" onClick={() => setShowRecords((value) => !value)}>祈福记录 {records.length}</button>
           {note && <p className="callout">{note}</p>}
           {showRecords && (
             <section id="lamp-records">
@@ -216,7 +218,7 @@ function WishLantern({ name, face }: { name: string; face: { light: string; colo
       <path d="M50 8.2v9" stroke="#f6e7c4" strokeWidth="1.4" />
       <path d="M16 18h68l-7 13H23z" fill={`url(#${id}-cap)`} stroke="#fff6d8" strokeWidth="0.7" />
       <rect x="24" y="30" width="52" height="4" rx="1" fill="#6a4018" />
-      <path className="lamp-silk" d="M50 36l32 20 12 54-12 48-32 20-32-20-12-48 12-54z" fill={`url(#${id}-body)`} stroke="#f3e2b0" strokeWidth="1.1" />
+      <path className="lamp-silk" d="M50 36l32 20 12 54-12 48-32 20-32-20-12-48 12-54z" fill={`url(#${id}-body)`} fillOpacity="0.55" stroke="#f3e2b0" strokeWidth="1.1" />
       <path d="M30 54v104M70 54v104M50 40v46M50 132v44" fill="none" stroke="#fff6d8" strokeWidth="1.05" opacity="0.95" />
       <ellipse cx="40" cy="104" rx="10" ry="36" fill="#fff8e4" opacity="0.28" />
       <path d="M50 92c4 8 4 14 0 20-4-6-4-12 0-20z" fill="#fff6d0" opacity="0.9" />
