@@ -828,13 +828,19 @@
 }
 .zen-stage { width: min(320px, 70%) !important; height: min(320px, 70vw) !important; }
 .fs-sheet {
-  display: block !important;
-  width: 100% !important;
-}
-.fs-sheet .fs-sides {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  width: 100% !important;
+  gap: 16px !important;
 }
+.fs-sheet > .fs-steps,
+.fs-sheet > .note,
+.fs-sheet > .section-title,
+.fs-sheet > .fs-board,
+.fs-sheet > p,
+.fs-sheet > .brand { grid-column: 1 / -1 !important; }
+.fs-sheet .fs-sides { display: contents !important; }
+.fs-sheet .fs-focus { grid-column: auto !important; min-width: 0; }
 .fs-page > section.panel { display: block !important; width: 100% !important; }
 .shell[data-bg="kline"] .bar-row > span {
   white-space: nowrap !important;
