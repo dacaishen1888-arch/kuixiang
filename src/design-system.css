@@ -3768,6 +3768,9 @@ html, body { overflow-x: hidden; }
   .glassbar .tile-row .nav-tile,
   .glassbar button.nav-tile:has(.test-badge) { font-size: 11px !important; padding: 0 !important; }
   .brand.plaque, .brand-egg { width: 96px !important; }
+  .brand.plaque .lockup { gap: 4px !important; }
+  .brand.plaque .logo-mark { width: 16px !important; height: 16px !important; }
+  .brand.plaque .lockup-words strong { font-size: 14px !important; }
   .bar-left::after, .bar-right::before { margin: 0 8px !important; flex-basis: 12px !important; width: 12px !important; min-width: 12px !important; }
 }
 .frame:has(.pray-page)::after { content: none !important; }
@@ -4336,6 +4339,12 @@ html, body {
   .astro-studio.workbench > .astro-lights { align-self: center; }
 }
 .bazi-studio > .energy-card { grid-column: 1 / -1; width: 100%; }
+.bazi-studio > .energy-card .energy-split {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  justify-items: center;
+}
+.bazi-studio > .energy-card .energy-side { width: min(720px, 100%); }
 .bazi-page .energy-card .energy-ring { width: 420px !important; height: auto !important; max-width: none !important; aspect-ratio: auto; }
 @media (max-width: 520px) {
   .bazi-page .energy-card .energy-ring { width: 340px !important; }
@@ -4461,5 +4470,122 @@ html, body {
   border: 0 !important;
   box-shadow: none !important;
   overflow: visible !important;
+}
+
+.shell {
+  --btn-a: #7e4f78;
+  --btn-b: #6d3e6e;
+  --btn-c: #442b3e;
+}
+.shell[data-bg="bazi"],
+.shell[data-bg="ziwei"],
+.shell[data-bg="kline"],
+.shell[data-bg="group-mingli"] {
+  --btn-a: #7e4f78;
+  --btn-b: #6d3e6e;
+  --btn-c: #442b3e;
+}
+.shell[data-bg="lantern"],
+.shell[data-bg="lots"],
+.shell[data-bg="match"] {
+  --btn-a: #8a4a6a;
+  --btn-b: #73355a;
+  --btn-c: #4a2238;
+}
+.shell[data-bg="liuyao"],
+.shell[data-bg="meihua"],
+.shell[data-bg="qimen"],
+.shell[data-bg="liuren"],
+.shell[data-bg="xiaoliuren"],
+.shell[data-bg="shushu"],
+.shell[data-bg="lenormand"],
+.shell[data-bg="group-zhanbu"] {
+  --btn-a: #5e4f8a;
+  --btn-b: #4a3d73;
+  --btn-c: #2e2650;
+}
+.shell[data-bg="astro"],
+.shell[data-bg="tarot"] {
+  --btn-a: #5a4a7e;
+  --btn-b: #463a68;
+  --btn-c: #2a2444;
+}
+.shell[data-bg="naming"],
+.shell[data-bg="fengshui"],
+.shell[data-bg="almanac"],
+.shell[data-bg="zheri"],
+.shell[data-bg="dreams"],
+.shell[data-bg="palm"] {
+  --btn-a: #6e5a78;
+  --btn-b: #5a4864;
+  --btn-c: #3a2e42;
+}
+.shell button.btn:not(.line):not(.ghost),
+.shell a.btn:not(.line):not(.ghost),
+.shell .btn.gold:not(.line):not(.ghost),
+.shell .btn.cinnabar,
+.home .gate-actions .btn.gold,
+.pray-submit.btn.gold,
+.lots-go.btn.gold,
+form.dream-ask.panel .dream-row .btn.gold {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  width: auto !important;
+  height: 52px !important;
+  min-height: 52px !important;
+  max-height: none !important;
+  padding: 0 22px !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(233, 207, 142, 0.55) !important;
+  color: #f5e6c4 !important;
+  letter-spacing: 5px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  background: linear-gradient(180deg, var(--btn-a, #7e4f78), var(--btn-b, #6d3e6e) 55%, var(--btn-c, #442b3e)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+}
+.home .gate-actions .btn.gold { flex: 1 1 auto !important; }
+.pray-submit.btn.gold {
+  display: flex !important;
+  width: max-content !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+.gate-actions .lantern-icon { width: 20px; height: 28px; flex: none; }
+.shell button.btn.line,
+.shell button.btn.ghost,
+.shell a.btn.line,
+.shell a.btn.ghost,
+.shell .btn-line,
+.shell .btn-ghost,
+.shell button.btn-ghost {
+  background: rgba(42, 29, 48, 0.6) !important;
+  border: 1px solid rgba(201, 162, 90, 0.5) !important;
+  color: #e8d3a3 !important;
+  box-shadow: none !important;
+}
+.style-pills button,
+.seg button,
+.naming-tabs button,
+.segmented button,
+.auth-dialog .segmented button {
+  background: rgba(42, 29, 48, 0.5) !important;
+  border: 1px solid rgba(201, 162, 90, 0.4) !important;
+  color: #e8d3a3 !important;
+  box-shadow: none !important;
+}
+.style-pills button.on,
+.seg button.on,
+.naming-tabs button.on,
+.naming-form .style-pills button.on,
+.naming-form .seg button.on,
+.segmented button.on,
+.auth-dialog .segmented button.on {
+  background: linear-gradient(180deg, #8a5a86, #5e3a62) !important;
+  border-color: #e9cf8e !important;
+  color: #fff3d6 !important;
 }
 
