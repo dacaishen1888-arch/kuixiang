@@ -59,19 +59,15 @@ describe('390 像素没有横向溢出', () => {
         }
         await page.goto('http://127.0.0.1:47329/#desk', { waitUntil: 'networkidle0' });
         await page.click('.tabbar button');
-        await page.waitForFunction(() => location.pathname === '/group/mingli');
+        await page.waitForFunction(() => location.pathname === '/');
         const grouped = await page.evaluate(() => ({
-          cards: document.querySelectorAll('.group-grid button').length,
-          mega: Boolean(document.querySelector('.mega')),
-          drawer: Boolean(document.querySelector('.drawer')),
+          cards: document.querySelectorAll('.group-grid button, .group-page').length,
+          old: document.body.innerText.includes('雷诺曼') || document.body.innerText.includes('从签牌进入'),
           foot: document.querySelectorAll('.site-foot').length,
-          heroSlogan: document.querySelector('.hero')?.textContent?.includes('数据不上传') ?? false,
         }));
-        expect(grouped.cards).toBeGreaterThan(3);
-        expect(grouped.mega).toBe(false);
-        expect(grouped.drawer).toBe(false);
+        expect(grouped.cards).toBe(0);
+        expect(grouped.old).toBe(false);
         expect(grouped.foot).toBe(1);
-        expect(grouped.heroSlogan).toBe(false);
         await page.setViewport({ width: 1280, height: 800 });
         await page.goto('http://127.0.0.1:47329/#desk', { waitUntil: 'networkidle0' });
         const desk = await page.evaluate(() => {
@@ -84,17 +80,17 @@ describe('390 像素没有横向溢出', () => {
             hero: document.querySelector('.hero')?.textContent ?? '',
           };
         });
-        expect(desk.center).toBeLessThan(48);
+        expect(desk.center).toBeLessThan(8);
         expect(desk.mega).toBe(false);
         expect(desk.wall).toBe(false);
         expect(desk.foot).toContain('本地推算 · 数据不上传');
         expect(desk.hero.includes('数据不上传')).toBe(false);
         await page.evaluate(() => {
-          const button = [...document.querySelectorAll('.groups-left .group-btn')].find((el) => el.textContent === '命理');
+          const button = [...document.querySelectorAll('.service-grid button')].find((el) => el.textContent?.includes('八字'));
           if (button instanceof HTMLElement) button.click();
         });
-        await page.waitForFunction(() => location.pathname === '/group/mingli');
-        const crumb = await page.evaluate(() => document.body.innerText.includes('八字') && document.body.innerText.includes('看旺衰'));
+        await page.waitForFunction(() => location.pathname === '/bazi');
+        const crumb = await page.evaluate(() => !document.querySelector('.group-page') && document.body.innerText.includes('八字'));
         expect(crumb).toBe(true);
         expect(problems).toEqual([]);
       } finally {

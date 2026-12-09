@@ -92,9 +92,7 @@ export function SitemapPage({ go }: { go: (id: RouteId) => void }) {
       </ul>
       {GROUPS.map((group) => (
         <section key={group.id}>
-          <h2 className="serif">
-            <button type="button" onClick={() => go(`group-${group.slug}`)}>{group.label}</button>
-          </h2>
+          <h2 className="serif">{group.label}</h2>
           <ul>
             {group.items.map((item) => (
               <li key={item.id}>

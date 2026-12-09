@@ -105,26 +105,45 @@ export function groupBySlug(slug: string): NavGroup | null {
 
 const INFO_PAGES = ['about', 'contact', 'faq', 'guide', 'sitemap', 'terms', 'privacy', 'method'] as const;
 
+const LEGACY_PAGE: Record<string, PageId> = {
+  'group-mingli': 'bazi',
+  'group/mingli': 'bazi',
+  'group-zhanbu': 'liuyao',
+  'group/zhanbu': 'liuyao',
+  'group-qianpai': 'lots',
+  'group/qianpai': 'lots',
+  'group-tangwu': 'almanac',
+  'group/tangwu': 'almanac',
+  lenormand: 'tarot',
+  qianpai: 'lots',
+  '签牌': 'lots',
+  zodiac: 'astro',
+  chart: 'astro',
+};
+
+export function canonicalRoute(id: string): RouteId {
+  const mapped = LEGACY_PAGE[id];
+  if (mapped) return mapped;
+  if (id === 'desk' || id === '' || id === 'index.html') return 'desk';
+  if (id === 'unknown' || id === '404') return 'unknown';
+  return (['desk', 'quiet', 'destiny', ...ALL_PAGES, ...INFO_PAGES] as string[]).includes(id) ? id as PageId : 'unknown';
+}
+
 export function routeHash(id: RouteId): string {
   if (id === 'unknown') return '404';
-  return id.startsWith('group-') ? `group/${id.slice('group-'.length)}` : id;
+  return canonicalRoute(id) === 'desk' ? '' : String(canonicalRoute(id));
 }
 
 export function routePath(id: RouteId): string {
-  if (id === 'desk') return '/';
-  if (id === 'unknown') return '/404';
-  if (id.startsWith('group-')) return `/group/${id.slice('group-'.length)}`;
-  return `/${id}`;
+  const route = canonicalRoute(id);
+  if (route === 'desk') return '/';
+  if (route === 'unknown') return '/404';
+  return `/${route}`;
 }
 
 export function readRoute(raw: string): RouteId {
   const id = raw.replace(/^#/, '').replace(/^\//, '');
-  if (id === '' || id === 'index.html') return 'desk';
-  if (id === '404') return 'unknown';
-  if (id === 'zodiac' || id === 'chart') return 'astro';
-  if (id === 'lenormand' || id === 'qianpai' || id === '签牌') return 'tarot';
-  if (id.startsWith('group/')) return 'desk';
-  return (['desk', 'quiet', 'destiny', ...ALL_PAGES, ...INFO_PAGES] as string[]).includes(id) ? id as PageId : 'unknown';
+  return canonicalRoute(id);
 }
 
 export function isGroupRoute(route: RouteId): route is GroupRoute {

@@ -3,7 +3,7 @@ import { Shell } from './components/Shell.tsx';
 import { DeskPage } from './pages/DeskPage.tsx';
 import { ContactPage, FaqPage, NotFoundPage, ProsePage, SitemapPage } from './pages/InfoPages.tsx';
 import { DestinyPage, QuietPage } from './pages/ExtraPages.tsx';
-import { readRoute, routePath, type RouteId } from './components/nav-data.ts';
+import { canonicalRoute, readRoute, routePath, type RouteId } from './components/nav-data.ts';
 import { applySeo } from './lib/seo.ts';
 import { ProfileProvider } from './state.tsx';
 
@@ -55,12 +55,13 @@ export default function App() {
   }, []);
   useEffect(() => { applySeo(page); }, [page]);
   function go(id: RouteId) {
-    const path = routePath(id);
+    const route = canonicalRoute(id);
+    const path = routePath(route);
     if (window.location.pathname !== path) window.history.pushState(null, '', path);
-    setPage(id);
+    setPage(route);
     window.scrollTo(0, 0);
   }
-  const feature = page.startsWith('group-') ? 'desk' : page;
+  const feature = page;
   return (
     <ProfileProvider>
       <Shell page={page} go={go}>
