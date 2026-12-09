@@ -36,6 +36,8 @@ const InvitePage = lazy(() => import('./pages/MemberPages.tsx').then((m) => ({ d
 const RechargePage = lazy(() => import('./pages/MemberPages.tsx').then((m) => ({ default: m.RechargePage })));
 const OfferingPage = lazy(() => import('./pages/MemberPages.tsx').then((m) => ({ default: m.OfferingPage })));
 const PalmPage = lazy(() => import('./pages/PalmPage.tsx').then((m) => ({ default: m.PalmPage })));
+const DestinyPage = lazy(() => import('./pages/DestinyPage.tsx').then((m) => ({ default: m.DestinyPage })));
+const BarrelDemoPage = lazy(() => import('./pages/BarrelDemoPage.tsx').then((m) => ({ default: m.BarrelDemoPage })));
 
 function bootRoute(): RouteId {
   const hash = window.location.hash;
@@ -115,6 +117,8 @@ export default function App() {
           {feature === 'offering' && <OfferingPage />}
           {feature === 'palm' && <PalmPage />}
           {feature === 'xiangwei' && <XiangweiPage go={go} />}
+          {feature === 'destiny' && <DestinyPage go={go} />}
+          {feature === 'barrel' && <BarrelDemoPage />}
           {feature === 'unknown' && <NotFoundPage go={go} />}
         </Suspense>
       </Shell>
