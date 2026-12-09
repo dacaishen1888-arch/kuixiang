@@ -2322,7 +2322,6 @@ details[open] > .note, details[open] .note { display: block; }
 .lots-stage .lot-tube, .lots-stage .bamboo-tube { width: 240px !important; height: 270px !important; max-height: 270px !important; }
 .frame:has(.almanac-page) .page-banner,
 .frame:has(.lots-stage) .page-banner { display: none !important; }
-.bazi-page .reading, .bazi-page .side-notes, .bazi-page .facts, .bazi-page .chips, .bazi-page .pillars, .bazi-page .score-card, .bazi-page .panel.mt, .bazi-page .section-title, .bazi-page .bazi-board > section:not(.energy-card) { display: none !important; }
 .bazi-form-card .field input, .bazi-form-card .field select { height: 36px; min-height: 36px; }
 .lantern-board { grid-template-columns: 1fr !important; }
 .pray-card { gap: 8px; }
@@ -2348,7 +2347,6 @@ details[open] > .note, details[open] .note { display: block; }
 .almanac-page .facts { display: none; }
 .bazi-form-card .birthbar { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .bazi-form-card .stack { gap: 4px; }
-.bazi-page .reading-block > :not(summary) { display: none !important; }
 .bazi-page .pillar { min-height: 0; padding: 8px; }
 .almanac-page { margin-top: 8px; }
 .zen-intro p, .zen-hint, .zen-volume { display: none !important; }
@@ -2358,10 +2356,13 @@ details[open] > .note, details[open] .note { display: block; }
 .bazi-page { display: flex; flex-direction: column; gap: 16px; position: static; }
 .bazi-studio {
   display: grid !important;
-  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr) !important;
+  grid-template-columns: 1fr !important;
   gap: 16px;
   align-items: start;
   position: static;
+}
+@media (min-width: 1100px) {
+  .bazi-studio { grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr) !important; }
 }
 .bazi-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; position: static; }
 .bazi-page .energy-card { position: static !important; top: auto; right: auto; width: auto; max-height: none !important; overflow: visible; }
@@ -2810,7 +2811,9 @@ html, body { overflow-x: hidden; }
 
 .tarot-deck-stage { width: min(100%, 70vw, 720px) !important; }
 .tarot-deck-stage:has(.spread-one) { width: min(100%, 26vw, 240px) !important; }
-.bazi-studio { grid-template-columns: minmax(0, 1.15fr) minmax(min(100%, 240px), 0.85fr) !important; }
+@media (min-width: 1100px) {
+  .bazi-studio { grid-template-columns: minmax(0, 1.15fr) minmax(min(100%, 240px), 0.85fr) !important; }
+}
 .bazi-page .energy-ring { width: min(420px, 100%) !important; height: auto !important; aspect-ratio: auto; }
 .shu-grid { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) !important; gap: clamp(8px, 1.4vw, 16px); }
 .almanac-page .daybtn { min-height: clamp(44px, 7vw, 64px) !important; }
@@ -3930,8 +3933,9 @@ html, body { overflow-x: hidden; }
   pointer-events: none;
 }
 @media (min-width: 1024px) {
-  .pray-page .lantern-board { grid-template-columns: minmax(0, 1fr) 26% !important; }
+  .pray-page .lantern-board { grid-template-columns: minmax(0, 1fr) minmax(180px, 28%) !important; }
 }
+.pray-page .shrine > h2 { white-space: nowrap; font-size: 22px; letter-spacing: 0.06em; }
 .home .hero.gate .scene-slot img { opacity: 1 !important; }
 .home .hero.gate .scene-desk::before { content: none !important; }
 .home .hero.gate .scene-slot::after {

@@ -13,7 +13,7 @@ function EnergyRing({ scores, total, dayMaster }: { scores: Array<[string, numbe
   const gap = 0.04;
   const point = (angle: number, radius: number) => [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius];
   const labels: Array<{ name: string; pct: number; x: number; y: number; anchor: 'start' | 'middle' | 'end' }> = [];
-  const textWidth = (name: string, pct: number) => 18 + 6 + String(pct).length * 9.4 + 14;
+  const textWidth = (_name: string, pct: number) => 18 + 6 + String(pct).length * 9.4 + 14;
   scores.forEach(([name, value], index) => {
     const start = scores.slice(0, index).reduce((sum, [, item]) => sum + item, 0) / total;
     const span = value / total;
