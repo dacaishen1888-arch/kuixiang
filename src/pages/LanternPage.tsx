@@ -92,13 +92,20 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
   return (
     <div className="pray-page">
       {mine.map((item) => <i key={item.id} className="my-lamp" style={{ left: item.x, top: item.y }} />)}
-      {rows.length > 0 && (
-        <div className="danmaku" aria-label="已写下的祈愿">
-          {rows.slice(0, 8).map((row) => (
-            <span key={row.id}>{row.name} 为家人点亮{row.offeringTitle || '心灯'}</span>
-          ))}
-        </div>
-      )}
+      <div className="pray-sky" aria-hidden="true">
+        {[0, 1].map((lane) => {
+          const wishes = [
+            ...rows.slice(0, 6).map((row) => `${row.name} 为家人点亮${row.offeringTitle || '心灯'}`),
+            '愿家人平安', '愿身体安康', '愿心愿得偿', '愿家宅安宁', '愿所求皆成', '愿长寿康宁', '愿学业有成',
+          ];
+          const line = lane === 0 ? wishes : [...wishes].reverse();
+          return (
+            <div className={`lane${lane ? ' lane-b' : ''}`} key={lane}>
+              {[...line, ...line].map((text, index) => <span key={`${lane}-${index}`}>{text}</span>)}
+            </div>
+          );
+        })}
+      </div>
       <div className="pray-top">
         <button className="pray-back" type="button" onClick={() => go('desk')}>← 返回揆象</button>
         <button className="pray-records" type="button" onClick={() => setShowRecords((value) => !value)}>祈福记录 {records.length}</button>
@@ -221,11 +228,15 @@ function WishLantern({ name, face }: { name: string; face: { light: string; colo
       <path className="lamp-silk" d="M50 36l32 20 12 54-12 48-32 20-32-20-12-48 12-54z" fill={`url(#${id}-body)`} fillOpacity="0.85" stroke="#f3e2b0" strokeWidth="1.1" />
       <path d="M30 54v104M70 54v104M50 40v46M50 132v44" fill="none" stroke="#fff6d8" strokeWidth="1.05" opacity="0.95" />
       <ellipse cx="40" cy="104" rx="10" ry="36" fill="#fff8e4" opacity="0.28" />
-      <path className="flame" d="M50 92c4 8 4 14 0 20-4-6-4-12 0-20z" fill="#fff6d0" />
-      <text className="lamp-word" x="50" y="96" textAnchor="middle" fill="#fffaf0" fontSize="15" fontFamily="KX Serif, serif">
+      <text className="lamp-word" x="50" y="88" textAnchor="middle" fill="#fffaf0" fontSize="15" fontFamily="KX Serif, serif">
         <tspan x="50" dy="0">{name[0]}</tspan>
         <tspan x="50" dy="18">{name[1]}</tspan>
       </text>
+      <g className="flame">
+        <ellipse cx="50" cy="150" rx="20" ry="26" fill="#ff7a1a" opacity="0.72" />
+        <path d="M50 118c9 14 12 26 5 44-3 6-8 8-5 0 3-10-3-12-8 2-4-16-2-30 8-46z" fill="#ffb03a" />
+        <path d="M50 128c5 10 6 18 2 28-2 4-4 5-2 0 2-8-2-8-4 2-2-10 0-20 4-30z" fill="#fff8dc" />
+      </g>
       <path d="M22 180h56l8 10H14z" fill={`url(#${id}-cap)`} stroke="#fff6d8" strokeWidth="0.7" />
       <path d="M34 190v30M50 190v34M66 190v30" fill="none" stroke="#f0d48a" strokeWidth="1.45" />
       <circle cx="34" cy="192" r="1.6" fill="#fff6d8" />

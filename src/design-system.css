@@ -3752,6 +3752,93 @@ html, body { overflow-x: hidden; }
 @media (min-width: 1024px) {
   .pray-page .lantern-board { grid-template-columns: minmax(0, 1fr) 26% !important; }
 }
+.home .hero.gate .scene-slot img { opacity: 1 !important; }
+.home .hero.gate .scene-desk::before { content: none !important; }
+.home .hero.gate .scene-slot::after {
+  background: linear-gradient(180deg, rgba(168, 141, 215, 0.58) 0%, rgba(143, 114, 194, 0.36) 46%, rgba(86, 61, 118, 0.18) 100%) !important;
+}
+.home .hero.gate::after { background: rgba(136, 107, 186, 0.2) !important; }
+.home .hero-title {
+  background-image: linear-gradient(180deg, #fff1c4 0%, #e2c56e 46%, #c9963f 100%) !important;
+  -webkit-text-fill-color: transparent !important;
+  color: #d9b56a !important;
+}
+.home .gate-actions .btn.gold {
+  background: linear-gradient(180deg, #f8edd4 0%, #e7c98a 58%, #c9a464 100%) !important;
+  color: #2a160c !important;
+  border-color: transparent !important;
+}
+.pray-sky {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 1;
+  width: 100vw;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pray-sky .lane { display: flex; gap: 22px; width: max-content; animation: drift 28s linear infinite; }
+.pray-sky .lane-b { animation-duration: 36s; animation-direction: reverse; margin-left: -120px; }
+.pray-sky span {
+  border: 1px solid rgba(231, 201, 138, 0.55);
+  border-radius: 999px;
+  padding: 4px 12px;
+  background: rgba(18, 8, 22, 0.62);
+  color: #f6e7c4;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.pray-top, .pray-shell { position: relative; z-index: 2; }
+.pray-page .wish-lantern .flame {
+  transform-origin: 50px 150px;
+  animation: flame-bright 1.1s ease-in-out infinite !important;
+}
+@keyframes flame-bright {
+  50% { transform: scale(0.94, 1.08); opacity: 1; }
+}
+.glassbar .glass-right > .account-chip,
+.glassbar .glass-right > .account-chip:hover,
+.glassbar .glass-right > .account-chip:focus,
+.glassbar .glass-right > .account-chip:focus-visible,
+.glassbar .glass-right > .account-chip:active,
+.glassbar .phone-login,
+.glassbar .phone-login:hover,
+.glassbar .phone-login:focus,
+.glassbar .phone-login:focus-visible,
+.glassbar .phone-login:active {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 74.09375px !important;
+  min-width: 74.09375px !important;
+  max-width: 74.09375px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  font-size: 13px !important;
+  line-height: 13px !important;
+  border: 1px solid rgba(255, 228, 240, 0.34) !important;
+  color: #fff !important;
+  background: linear-gradient(180deg, #7e4f78 0%, #6d3e6e 18%, #55315e 54%, #442b3e 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -2px 0 rgba(24, 8, 18, 0.55),
+    0 2px 0 #2a1422,
+    0 4px 8px rgba(18, 6, 16, 0.34) !important;
+  transform: none !important;
+}
+.glassbar .glass-right > .account-chip:active,
+.glassbar .phone-login:active {
+  transform: translateY(1px) !important;
+  box-shadow: inset 0 2px 4px rgba(20, 6, 14, 0.55), 0 1px 0 #2a1422 !important;
+}
 @media (max-width: 1023px) {
   .pray-page .lantern-board { grid-template-columns: 1fr !important; }
   .pray-page .pray-fields { grid-template-columns: 1fr !important; width: 100% !important; }
