@@ -186,8 +186,9 @@ export function XiaoPage() {
       <Pane text={readingText(reading)} file="揆象-小六壬.png">
         <div className="god-ring" aria-label="小六壬六神">
           {GODS.map((name) => <span key={name} className={name === cast.hour ? 'on' : ''}>{name}</span>)}
+          <b className="god-core serif">{cast.hour}</b>
+          <small className="god-caption">月{cast.month} · 日{cast.day} · 时{cast.hour}</small>
         </div>
-        <article className="panel"><h2 className="serif">{cast.hour}</h2><p>月{cast.month} · 日{cast.day} · 时{cast.hour}</p></article>
         <ReadingPanel reading={reading} />
       </Pane>
     </div>

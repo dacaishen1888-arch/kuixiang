@@ -79,13 +79,13 @@ export function FengshuiPage() {
         <path d="M0 190 C180 130 340 170 520 120 C700 70 860 140 1200 100 L1200 320 L0 320 Z" fill="rgba(28,58,52,.45)" />
         <path d="M0 240 C220 190 420 220 640 180 C860 140 1000 190 1200 160 L1200 320 L0 320 Z" fill="rgba(12,24,22,.55)" />
       </svg>
+      <div ref={ref} className="panel fs-sheet">
       <div className="fs-steps actions" role="tablist" aria-label="阅读顺序">
         {steps.map((label, index) => (
           <button key={label} className={`btn ${step === index ? '' : 'line'}`} type="button" onClick={() => setStep(index)}>{index + 1} {label}</button>
         ))}
       </div>
       <p className="note">第 {step + 1} 步：{steps[step]}。罗盘居中，九宫按上南下北摆开。</p>
-      <div ref={ref} className="panel fs-sheet">
         <BrandCaption kicker="八宅" detail={`坐${house.mountain.name}向${house.facing.name}`} />
         <div className="section-title">
           <h2 className="serif">坐{house.mountain.name}向{house.facing.name} · {house.trigram}宅 · {house.group}宅</h2>

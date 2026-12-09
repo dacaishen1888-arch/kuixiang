@@ -297,6 +297,7 @@ export function QuietPage() {
         {(status === 'run' || status === 'pause') && <button className="btn line" type="button" onClick={() => setStatus('done')}>结束</button>}
       </div>
       </section>
+      <div className="zen-lower">
       <section className="panel zen-steps" aria-label="心斋五步">
         <h2 className="serif">心斋五步</h2>
         <ol>
@@ -315,6 +316,7 @@ export function QuietPage() {
         <h3 className="serif">练习提醒</h3>
         <p>坐下来是为了把肩松开，不是为了把自己逼成一片静。念头来了就由它去，不必追，也不必赶。圆圈只是节拍，跟不上就按自己的呼吸来。</p>
       </aside>
+      </div>
     </div>
   );
 }

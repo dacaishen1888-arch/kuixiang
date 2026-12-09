@@ -219,7 +219,7 @@ export function NamingPage() {
         ))}
       </section>
       <p className="note">六维来自五格、三才、五行、音律和这张盘的喜用、笔画。{expect ? `补充期待：${expect}。` : ''}风格「{style}」只在已算出的名字里筛选五行。</p>
-      <div className="naming-pair stack" id="result" ref={ref}>
+      <div className="stack" id="result" ref={ref}>
         {advice.error && <div className="error">{advice.error}</div>}
         <div className="naming-pair">
         {advice.data && (

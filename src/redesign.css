@@ -758,4 +758,126 @@
   .lots-layout { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; }
   .lots-side { position: static !important; width: auto !important; }
   .almanac-page .almanac-split { grid-template-columns: 1fr !important; }
+  .zen-lower { grid-template-columns: 1fr !important; }
+  .spread-pick { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+.shell[data-bg="ziwei"] .workbench {
+  display: flex !important;
+  flex-direction: column !important;
+  width: min(1040px, 100%) !important;
+}
+.shell[data-bg="ziwei"] .workbench > aside { width: 100% !important; max-width: none !important; }
+.shell[data-bg="ziwei"] .birthbar {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  width: 100% !important;
+}
+.shell[data-bg="ziwei"] .birthbar .solar-when,
+.shell[data-bg="ziwei"] .birthbar .desktop-when { display: contents !important; }
+.shell[data-bg="ziwei"] .birthbar > .span-2 { grid-column: span 2 !important; }
+
+.astro-studio.workbench {
+  display: grid !important;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr) !important;
+  align-items: start !important;
+}
+.astro-studio.workbench > aside.astro-birth { grid-column: 1 !important; grid-row: 1 !important; width: auto !important; }
+.astro-studio.workbench > .astro-frame { grid-column: 2 !important; grid-row: 1 !important; width: 100% !important; }
+.astro-studio.workbench > .astro-lights,
+.astro-studio.workbench > section,
+.astro-studio.workbench > .fortune-row { grid-column: 1 / -1 !important; }
+
+.shell[data-bg="liuren"] .workbench {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+}
+.shell[data-bg="liuren"] .workbench > aside,
+.shell[data-bg="liuren"] .workbench > .stack { width: 100% !important; max-width: none !important; }
+
+.destiny-page .destiny-title,
+.destiny-page .destiny-sub,
+.destiny-page .entry-seal {
+  position: static !important;
+  top: auto !important;
+  inset: auto !important;
+  animation: none !important;
+}
+.naming-studio #result.stack { display: flex !important; flex-direction: column !important; width: 100% !important; }
+.naming-studio .naming-pair {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  width: 100% !important;
+  gap: 16px !important;
+}
+.zen-lower {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.3fr) minmax(240px, 0.7fr) !important;
+  gap: 16px !important;
+  width: 100% !important;
+  align-items: stretch !important;
+}
+.zen-lower > .zen-steps { grid-column: 1 !important; grid-row: 1 !important; width: auto !important; }
+.zen-lower > .zen-remind { grid-column: 2 !important; grid-row: 1 !important; width: auto !important; max-height: none !important; align-self: stretch !important; }
+.zen-remind {
+  position: static !important;
+  max-height: none !important;
+  height: auto !important;
+  right: auto !important;
+}
+.zen-stage { width: min(320px, 70%) !important; height: min(320px, 70vw) !important; }
+.fs-sheet {
+  display: block !important;
+  width: 100% !important;
+}
+.fs-sheet .fs-sides {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+.fs-page > section.panel { display: block !important; width: 100% !important; }
+.shell[data-bg="kline"] .bar-row > span {
+  white-space: nowrap !important;
+  writing-mode: horizontal-tb !important;
+  width: auto !important;
+  min-width: 6.5em !important;
+}
+.bazi-form-card .bazi-go-row { display: flex !important; justify-content: flex-end !important; width: 100% !important; }
+.bazi-form-card button.bazi-go { width: auto !important; max-width: 220px !important; flex: 0 0 auto !important; align-self: flex-end !important; }
+.almanac-split > :first-child {
+  border: 1px solid rgba(201, 162, 90, 0.35);
+  border-radius: 12px;
+  padding: 12px;
+  background: rgba(42, 29, 48, 0.45);
+  min-width: 0;
+}
+.god-ring {
+  position: relative !important;
+  display: block !important;
+  width: min(440px, 100%) !important;
+  height: 440px !important;
+  margin: 12px auto !important;
+}
+.god-ring span {
+  position: absolute !important;
+  width: 88px !important;
+  height: 88px !important;
+  border-radius: 50% !important;
+  display: grid !important;
+  place-items: center !important;
+}
+.god-ring span:nth-child(1) { left: 50%; top: 6%; transform: translateX(-50%); }
+.god-ring span:nth-child(2) { right: 10%; top: 24%; }
+.god-ring span:nth-child(3) { right: 10%; bottom: 24%; }
+.god-ring span:nth-child(4) { left: 50%; bottom: 6%; transform: translateX(-50%); }
+.god-ring span:nth-child(5) { left: 10%; bottom: 24%; }
+.god-ring span:nth-child(6) { left: 10%; top: 24%; }
+.god-core { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); font-size: 32px; color: #f4ead2; }
+.god-caption { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); color: #e8d3a3; white-space: nowrap; }
+.spread-pick { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.spread-pick .spread-fig { width: 64px !important; height: 48px !important; display: block !important; overflow: visible !important; }
+@media (max-width: 800px) {
+  .spread-pick { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .spread-pick > button { width: 100% !important; max-width: 100% !important; min-width: 0 !important; }
+  .tarot-sheet { overflow: hidden; }
 }
