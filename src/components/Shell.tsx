@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Backdrop } from './Backdrop.tsx';
 import { LogoLockup } from './Logo.tsx';
 import { Mark } from './Icon.tsx';
@@ -201,41 +201,11 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
   const [toast, setToast] = useState('');
   const [authOpen, setAuthOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
   const [destinyPhase, setDestinyPhase] = useState<'closed' | 'open' | 'closing'>('closed');
   const destinyTimer = useRef(0);
-  const [sideCount, setSideCount] = useState(LEFT_TILES.length);
   const [inviteOpen, setInviteOpen] = useState(false);
-  useEffect(() => { setMenuOpen(false); setMoreOpen(false); setDestinyPhase('closed'); }, [page]);
+  useEffect(() => { setMenuOpen(false); setDestinyPhase('closed'); }, [page]);
   useEffect(() => () => window.clearTimeout(destinyTimer.current), []);
-  useEffect(() => {
-    const reset = () => setSideCount(LEFT_TILES.length);
-    window.addEventListener('resize', reset);
-    return () => window.removeEventListener('resize', reset);
-  }, []);
-  useLayoutEffect(() => {
-    if (window.innerWidth < 1024) return;
-    if (window.innerWidth >= 1440) {
-      if (sideCount !== LEFT_TILES.length) setSideCount(LEFT_TILES.length);
-      return;
-    }
-    const plaque = document.querySelector('.brand.plaque')?.getBoundingClientRect();
-    const controls = document.querySelector('.glass-right')?.getBoundingClientRect();
-    if (!plaque) return;
-    const hits = (node: Element, box: DOMRect, pad = 8) => {
-      const item = node.getBoundingClientRect();
-      if (item.width < 2) return false;
-      return item.right > box.left - pad && item.left < box.right + pad && item.bottom > box.top + 4 && item.top < box.bottom - 4;
-    };
-    const left = [...document.querySelectorAll('.bar-left .tile-row .nav-tile')];
-    const right = [...document.querySelectorAll('.bar-right .tile-row .nav-tile')];
-    const bar = document.querySelector('.bar-wrap');
-    const barOverflow = Boolean(bar && bar.scrollWidth > bar.clientWidth + 2);
-    const crowded = left.some((node) => hits(node, plaque))
-      || right.some((node) => hits(node, plaque) || (controls ? hits(node, controls, 4) : false))
-      || barOverflow;
-    if (crowded && sideCount > 0) setSideCount((count) => Math.max(0, count - 1));
-  }, [sideCount, page]);
   function openDestiny() {
     window.clearTimeout(destinyTimer.current);
     setDestinyPhase('open');
@@ -252,16 +222,6 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
       destinyTimer.current = window.setTimeout(() => setDestinyPhase('closed'), 420);
     }, 150);
   }
-  useEffect(() => {
-    if (!moreOpen) return;
-    const onPointer = (event: PointerEvent) => {
-      const wrap = document.querySelector('.nav-more-wrap');
-      if (wrap && event.target instanceof Node && wrap.contains(event.target)) return;
-      setMoreOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointer);
-    return () => document.removeEventListener('pointerdown', onPointer);
-  }, [moreOpen]);
   useEffect(() => {
     const open = () => setAuthOpen(true);
     window.addEventListener('kuixiang-open-login', open);
@@ -303,10 +263,6 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
   const current = activeGroup(page);
   const featureTitle = page === 'unknown' ? '未找到这一页' : page === 'desk' || isGroupRoute(page) ? '' : PAGE_TITLE[page];
 
-  const leftShown = LEFT_TILES.slice(0, sideCount);
-  const rightShown = RIGHT_TILES.slice(0, sideCount);
-  const overflowTiles = [...LEFT_TILES.slice(sideCount), ...RIGHT_TILES.slice(sideCount)];
-
   function tileOn(id: PageId) {
     if (id === 'shushu') return SHUSHU_ON.has(page);
     return page === id;
@@ -342,25 +298,13 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
             <button className={`lot-edge sign-edge ${signed ? 'done' : ''}`} type="button" onClick={() => void signDay()}>{signed ? '已签' : '签'}</button>
           </div>
           <nav className="tile-row" aria-label="左侧">
-            {leftShown.map((item) => (
+            {LEFT_TILES.map((item) => (
               <button key={item.id} type="button" className={`nav-tile ${tileOn(item.id) ? 'on' : ''}`} aria-current={tileOn(item.id) ? 'page' : undefined} onClick={() => go(item.id)}>
                 {item.label}
                 {item.testing && <i className="test-badge">测试中</i>}
               </button>
             ))}
           </nav>
-          {overflowTiles.length > 0 && (
-          <div className="nav-more-wrap">
-            <button className="nav-more" type="button" aria-expanded={moreOpen} aria-haspopup="true" onClick={() => setMoreOpen((value) => !value)}><i className="nav-more-mark" aria-hidden="true" />更多</button>
-            {moreOpen && (
-              <div className="nav-more-pop" role="menu">
-                {overflowTiles.map((item) => (
-                  <button key={item.id} type="button" role="menuitem" className={tileOn(item.id) ? 'on' : ''} onClick={() => go(item.id)}>{item.label}</button>
-                ))}
-              </div>
-            )}
-          </div>
-          )}
         </div>
         <div
           className={`brand-egg${destinyPhase === 'open' ? ' is-open' : ''}${destinyPhase === 'closing' ? ' is-closing' : ''}`}
@@ -389,7 +333,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
         </div>
         <div className="bar-right">
           <nav className="tile-row" aria-label="右侧">
-            {rightShown.map((item) => (
+            {RIGHT_TILES.map((item) => (
               <button key={item.id} type="button" className={`nav-tile ${tileOn(item.id) ? 'on' : ''}`} aria-current={tileOn(item.id) ? 'page' : undefined} onClick={() => go(item.id)}>
                 {item.label}
                 {item.testing && <i className="test-badge">测试中</i>}
