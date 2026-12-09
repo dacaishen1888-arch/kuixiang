@@ -194,55 +194,39 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
 function WishLantern({ name, face }: { name: string; face: { light: string; color: string; dark: string } }) {
   const id = `wish-${name}`;
   return (
-    <span className="wish-lantern" style={{ ['--lamp' as string]: face.color }}>
+    <span className="lantern-stack" style={{ ['--lamp' as string]: face.color }}>
       <span className="lamp-glass" />
-    <svg className="lamp-art" viewBox="0 0 100 228" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      <defs>
-        <radialGradient id={`${id}-body`} cx="36%" cy="32%">
-          <stop offset="0" stopColor="#fff6d4" />
-          <stop offset="0.28" stopColor={face.light} />
-          <stop offset="0.62" stopColor={face.color} />
-          <stop offset="1" stopColor={face.dark} />
-        </radialGradient>
-        <linearGradient id={`${id}-cap`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff6d8" />
-          <stop offset="0.5" stopColor="#e7c98a" />
-          <stop offset="1" stopColor="#7a4e22" />
-        </linearGradient>
-        <filter id={`${id}-halo`} x="-40%" y="-20%" width="180%" height="150%">
-          <feGaussianBlur stdDeviation="2.2" />
-        </filter>
-        <radialGradient id={`${id}-glow`} cx="50%" cy="70%">
-          <stop offset="0" stopColor="#fff4d2" stopOpacity="0.85" />
-          <stop offset="0.42" stopColor="#ffb15a" stopOpacity="0.4" />
-          <stop offset="1" stopColor="#ffb15a" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <ellipse cx="50" cy="108" rx="44" ry="72" fill={face.color} opacity="0.4" filter={`url(#${id}-halo)`} />
-      <ellipse cx="50" cy="152" rx="24" ry="28" fill={`url(#${id}-glow)`} />
-      <circle cx="50" cy="5" r="3.2" fill="none" stroke="#f6e7c4" strokeWidth="1.3" />
-      <path d="M50 8.2v9" stroke="#f6e7c4" strokeWidth="1.4" />
-      <path d="M16 18h68l-7 13H23z" fill={`url(#${id}-cap)`} stroke="#fff6d8" strokeWidth="0.7" />
-      <rect x="24" y="30" width="52" height="4" rx="1" fill="#6a4018" />
-      <path className="lamp-silk" d="M50 36l32 20 12 54-12 48-32 20-32-20-12-48 12-54z" fill="none" stroke="#ffe7b0" strokeWidth="1.15" />
-      <path d="M30 54v104M70 54v104M50 40v46M50 132v44" fill="none" stroke="#fff6d4" strokeWidth="0.9" opacity="0.9" />
-      <text className="lamp-word" x="50" y="92" textAnchor="middle" fill="#fffaf0" fontSize="15" fontFamily="KX Serif, serif">
-        <tspan x="50" dy="0">{name[0]}</tspan>
-        <tspan x="50" dy="18">{name[1]}</tspan>
-      </text>
-      <g className="flame">
-        <ellipse cx="50" cy="162" rx="6" ry="9" fill="#ff9a32" />
-        <ellipse cx="50" cy="164" rx="2.4" ry="5" fill="#fff6d0" />
-      </g>
-      <path d="M22 180h56l8 10H14z" fill={`url(#${id}-cap)`} stroke="#fff6d8" strokeWidth="0.7" />
-      <path d="M34 190v30M50 190v34M66 190v30" fill="none" stroke="#f0d48a" strokeWidth="1.45" />
-      <circle cx="34" cy="192" r="1.6" fill="#fff6d8" />
-      <circle cx="50" cy="192" r="1.6" fill="#fff6d8" />
-      <circle cx="66" cy="192" r="1.6" fill="#fff6d8" />
-      <circle cx="34" cy="221" r="2" fill="#e7c98a" />
-      <circle cx="50" cy="225" r="2" fill="#e7c98a" />
-      <circle cx="66" cy="221" r="2" fill="#e7c98a" />
-    </svg>
+      <svg className="wish-lantern" viewBox="0 0 100 228" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <linearGradient id={`${id}-cap`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fff6d8" />
+            <stop offset="0.5" stopColor="#e7c98a" />
+            <stop offset="1" stopColor="#7a4e22" />
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="5" r="3.2" fill="none" stroke="#f6e7c4" strokeWidth="1.3" />
+        <path d="M50 8.2v9" stroke="#f6e7c4" strokeWidth="1.4" />
+        <path d="M16 18h68l-7 13H23z" fill={`url(#${id}-cap)`} stroke="#fff6d8" strokeWidth="0.7" />
+        <rect x="24" y="30" width="52" height="4" rx="1" fill="#6a4018" />
+        <path className="lamp-silk" d="M50 36l32 20 12 54-12 48-32 20-32-20-12-48 12-54z" fill="none" stroke="#f3e2b0" strokeWidth="1.1" />
+        <path d="M30 54v104M70 54v104M50 40v46M50 132v44" fill="none" stroke="#fff6d8" strokeWidth="1.05" opacity="0.95" />
+        <text className="lamp-word" x="50" y="92" textAnchor="middle" fill="#fffaf0" fontSize="15" fontFamily="KX Serif, serif">
+          <tspan x="50" dy="0">{name[0]}</tspan>
+          <tspan x="50" dy="18">{name[1]}</tspan>
+        </text>
+        <g className="flame">
+          <ellipse cx="50" cy="162" rx="6" ry="9" fill="#ff9a32" />
+          <ellipse cx="50" cy="164" rx="2.4" ry="5" fill="#fff6d0" />
+        </g>
+        <path d="M22 180h56l8 10H14z" fill={`url(#${id}-cap)`} stroke="#fff6d8" strokeWidth="0.7" />
+        <path d="M34 190v30M50 190v34M66 190v30" fill="none" stroke="#f0d48a" strokeWidth="1.45" />
+        <circle cx="34" cy="192" r="1.6" fill="#fff6d8" />
+        <circle cx="50" cy="192" r="1.6" fill="#fff6d8" />
+        <circle cx="66" cy="192" r="1.6" fill="#fff6d8" />
+        <circle cx="34" cy="221" r="2" fill="#e7c98a" />
+        <circle cx="50" cy="225" r="2" fill="#e7c98a" />
+        <circle cx="66" cy="221" r="2" fill="#e7c98a" />
+      </svg>
     </span>
   );
 }
