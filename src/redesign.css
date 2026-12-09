@@ -139,23 +139,43 @@
 /* Mockup structure: diamond titles, pills, lantern form, donut beside its legend. */
 
 .shell:not([data-bg="desk"]) .panel h2.serif,
+.shell:not([data-bg="desk"]) .panel > h2.serif,
+.shell:not([data-bg="desk"]) .reading > h2,
 .shell:not([data-bg="desk"]) .energy-head h2.serif,
-.shell:not([data-bg="desk"]) .section-title {
-  text-align: left !important;
+.shell:not([data-bg="desk"]) .section-title h2.serif {
+  display: flex !important;
+  align-items: center !important;
   justify-content: flex-start !important;
+  text-align: left !important;
+  width: auto !important;
+  gap: 10px !important;
+}
+
+.shell:not([data-bg="desk"]) .panel h2.serif::after,
+.shell:not([data-bg="desk"]) .panel > h2.serif::after,
+.shell:not([data-bg="desk"]) .reading > h2::after,
+.shell:not([data-bg="desk"]) .energy-head h2.serif::after,
+.shell:not([data-bg="desk"]) .section-title h2.serif::after {
+  content: none !important;
+  display: none !important;
+  flex: none !important;
 }
 
 .shell:not([data-bg="desk"]) .panel h2.serif::before,
+.shell:not([data-bg="desk"]) .panel > h2.serif::before,
+.shell:not([data-bg="desk"]) .reading > h2::before,
 .shell:not([data-bg="desk"]) .energy-head h2.serif::before,
 .shell:not([data-bg="desk"]) .section-title h2.serif::before {
-  content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 10px;
-  border: 1px solid var(--acc, #e7c98a);
-  transform: rotate(45deg);
-  vertical-align: 2px;
+  content: "" !important;
+  display: inline-block !important;
+  flex: 0 0 6px !important;
+  width: 6px !important;
+  height: 6px !important;
+  max-width: 6px !important;
+  margin: 0 !important;
+  background: none !important;
+  border: 1px solid var(--acc, #e7c98a) !important;
+  transform: rotate(45deg) !important;
 }
 
 .pray-page h2.serif::before { content: none !important; }
@@ -354,33 +374,38 @@
 
 /* Let the existing scroll-pane flex transition run. Later grid rules were
    pinning every pane to full width, so the fold never moved. */
-@media (min-width: 801px) {
-  .naming-stage {
-    display: flex !important;
-    align-items: stretch;
-    gap: 8px;
-    min-height: 480px;
-  }
-  .naming-stage .scroll-pane {
-    width: 76px !important;
-    min-width: 76px !important;
-    flex: 0 0 76px !important;
-    height: auto !important;
-    transition: flex-basis 520ms cubic-bezier(0.22, 0.8, 0.2, 1), width 520ms cubic-bezier(0.22, 0.8, 0.2, 1) !important;
-  }
-  .naming-stage .scroll-pane.is-open {
-    flex: 1 1 auto !important;
-    flex-basis: calc(100% - 252px) !important;
-    width: auto !important;
-    min-width: 0 !important;
-  }
-  .naming-stage .scroll-edge {
-    writing-mode: vertical-rl !important;
-    width: 76px !important;
-    height: auto !important;
-    flex: 0 0 76px !important;
-  }
+.naming-fold .naming-stage {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  width: 100% !important;
 }
+.naming-fold .scroll-edge {
+  writing-mode: horizontal-tb !important;
+  flex: 1 1 0 !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 56px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  border: 0 !important;
+  border-right: 1px solid rgba(201, 162, 90, 0.35) !important;
+  background: transparent !important;
+  color: #e8d3a3 !important;
+  transition: flex-grow 520ms cubic-bezier(0.22, 0.8, 0.2, 1), background 520ms cubic-bezier(0.22, 0.8, 0.2, 1) !important;
+}
+.naming-fold .scroll-edge.on {
+  flex-grow: 1.4 !important;
+  background: linear-gradient(180deg, var(--btn-a, #6e5a78), var(--btn-c, #3a2e42)) !important;
+  color: #fff3d6 !important;
+}
+.naming-fold .naming-form { padding-top: 16px; }
 
 /* Column layouts taken from the approved mockups. */
 
@@ -418,7 +443,7 @@
   .bazi-page .bazi-form-card { grid-column: 1; grid-row: 1; }
   .bazi-page .bazi-side,
   .bazi-page .fig-grid { display: contents; }
-  .bazi-page .archive-guide { grid-column: 2; grid-row: 1; align-self: start; }
+  .bazi-page .bazi-rail { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 16px; align-self: start; }
   .bazi-page .god-card { grid-column: 2; grid-row: 2; align-self: start; }
   .bazi-page .energy-card { grid-column: 1; grid-row: 2; }
   .bazi-page .fig-grid > .panel:not(.god-card) { display: none !important; }
@@ -471,14 +496,23 @@
 .shu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 
 .destiny-page, .xiangwei {
-  width: min(560px, 100%);
-  margin: 12px auto;
-  padding: 36px 24px;
+  width: min(420px, 100%) !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 28px auto !important;
+  padding: 42px 24px 28px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
   text-align: center;
   background: rgba(42, 29, 48, 0.72);
   border: 1px solid rgba(201, 162, 90, 0.35);
   border-radius: 12px;
+  position: relative !important;
 }
+.destiny-back { position: static !important; border: 0 !important; order: 5; }
 
 @media (min-width: 900px) {
   .zen.zen-center { display: grid !important; grid-template-columns: minmax(0, 1.3fr) minmax(240px, 0.7fr); gap: 16px; align-items: start; }
@@ -502,4 +536,131 @@
   }
   .dream-page .dream-cats { grid-template-columns: 1fr 1fr !important; }
   .content, .lots-layout, .palm-layout, .qimen-stage, .match-page { overflow-x: hidden; }
+  .bar-row { grid-template-columns: 4.5em minmax(0, 1fr) 2em !important; }
+  .bar-row > span { white-space: nowrap !important; writing-mode: horizontal-tb !important; }
+}
+
+.bazi-go-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+.bazi-page .bazi-go { width: auto !important; min-width: 160px; }
+.mei-hexes h2.serif::before, .mei-hexes h2.serif::after { content: none !important; display: none !important; flex: none !important; }
+.bazi-page .birthbar > .btn.mobile-only { display: none !important; }
+@media (max-width: 700px) {
+  .bazi-page .birthbar > .btn.mobile-only { display: inline-flex !important; width: 100% !important; }
+}
+.bazi-page .panel { box-shadow: none !important; }
+.bazi-page .panel::after { content: none !important; }
+
+.lots-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px) !important; }
+.lots-log-panel { min-height: 280px; }
+.lot-lookup { display: flex; gap: 8px; align-items: center; }
+.lot-lookup input { flex: 1; min-width: 0; }
+.lot-lookup .btn { flex: none; }
+
+.almanac-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(220px, 0.7fr); gap: 16px; align-items: start; }
+.almanac-body .month { grid-column: 1; }
+.almanac-body .almanac-tri { grid-column: 2; display: flex; flex-direction: column; gap: 12px; }
+.almanac-body .almanac-tri > article { background: rgba(42, 29, 48, 0.72); border: 1px solid rgba(201, 162, 90, 0.35); border-radius: 12px; padding: 12px; }
+.almanac-page .times { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; }
+.almanac-body > .panel { grid-column: 1 / -1; }
+
+.shell[data-bg="match"] .fit-score b { color: #f3d5e6 !important; }
+.shell[data-bg="match"] .axis-bars em,
+.shell[data-bg="match"] .track > span,
+.shell[data-bg="match"] .track > i {
+  background: linear-gradient(90deg, #b0608e, #8f4a76) !important;
+}
+.shell[data-bg="match"] .avatar b,
+.shell[data-bg="match"] .crown { border-color: rgba(176, 96, 142, 0.7); }
+
+.shell[data-bg="kline"] .birth-layout { display: flex !important; flex-direction: column !important; }
+.shell[data-bg="kline"] #result.stack:has(.kline-chart) { display: flex !important; flex-direction: column !important; }
+.shell[data-bg="kline"] .bazi-board { display: grid !important; grid-template-columns: 1fr 1fr !important; }
+.shell[data-bg="kline"] .bazi-board > .energy-card { grid-column: 1 / -1; }
+
+.ziwei-page .birthbar,
+.workbench .birthbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.shell[data-bg="qimen"] .workbench { display: block !important; }
+@media (min-width: 801px) {
+  .shell[data-bg="qimen"] .mobile-only { display: none !important; }
+}
+.shell[data-bg="qimen"] aside .actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+.shell[data-bg="liuren"] .lesson-row { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.shell[data-bg="liuren"] aside .solar-when,
+.shell[data-bg="liuren"] aside .desktop-when { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.shell[data-bg="xiaoliuren"] .workbench { grid-template-columns: 240px minmax(0, 1fr) !important; }
+.shell[data-bg="xiaoliuren"] .god-ring { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+.fs-page .fs-sides { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.fs-page > section.panel { grid-column: 1 / -1; }
+
+.entry-seal {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 8px;
+  border: 2px solid #a8322a;
+  background: #a8322a;
+  color: #f6efe2;
+  font-size: 22px;
+  transform: rotate(-8deg);
+}
+.shu-card { position: relative; text-align: left; }
+.shu-card .entry-seal { position: absolute; top: 12px; right: 12px; margin: 0; width: 28px; height: 28px; font-size: 14px; }
+.shu-card .shu-enter {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: #f5e6c4;
+  background: linear-gradient(180deg, #5e4f8a, #4a3d73 55%, #2e2650);
+}
+
+.dream-page .dream-box { width: 100%; min-height: 88px; margin-top: 8px; }
+.dream-page .dream-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.dream-page .dream-go { margin-left: auto; }
+
+.tarot-ask .field input { width: 100%; }
+.tarot-deck-stage .spread-three,
+.tarot-slots .spread-three {
+  position: static !important;
+  height: auto !important;
+  padding: 0 !important;
+  background: transparent !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+.tarot-deck-stage .spread-three article {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  left: auto !important;
+  top: auto !important;
+  background: rgba(42, 29, 48, 0.55) !important;
+}
+.hex-board article:nth-child(2) { background: rgba(74, 42, 64, 0.72) !important; }
+.mei-hexes .hex-fig { width: 120px; height: auto; display: block; margin: 8px auto; }
+.mei-hexes h2 { justify-content: center !important; }
+.mei-hexes h2::before, .mei-hexes h2::after { display: none !important; content: none !important; }
+
+.zheri-bars { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.zheri-bars li { display: grid; grid-template-columns: 8em minmax(0, 1fr) 3em; gap: 8px; align-items: center; }
+.zheri-bars .track { height: 8px; background: rgba(201, 162, 90, 0.2); border-radius: 99px; }
+.zheri-bars .track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #6e5a78, #c9a25a); }
+
+.palm-page .choice-cards > button { min-height: 112px !important; height: 112px; }
+.destiny-page .destiny-back, .xiangwei .destiny-back {
+  background: none; border: 0; color: #a8916d; margin-top: 12px;
+}
+
+@media (max-width: 800px) {
+  .almanac-body,
+  .shell[data-bg="kline"] .bazi-board,
+  .fs-page,
+  .shell[data-bg="xiaoliuren"] .workbench { grid-template-columns: 1fr !important; }
+  .almanac-page .times { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 }

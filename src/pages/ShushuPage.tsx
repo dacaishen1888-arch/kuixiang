@@ -12,6 +12,7 @@ export function ShushuPage({ go }: { go: (id: PageId) => void }) {
       <div className="shu-grid">
         {items.map((item) => (
           <button key={item.id} type="button" className="shu-card" onClick={() => go(item.id)}>
+            <span className="entry-seal serif" aria-hidden="true">{item.label.slice(0, 1)}</span>
             <ShushuMark id={item.id} />
             <span className="shu-copy">
               <strong className="serif">{item.label}</strong>

@@ -147,7 +147,7 @@ export function FengshuiPage() {
       </div>
       <section className="panel">
         <div className="section-title">
-          <h2 className="serif">户型叠盘</h2>
+          <h2 className="serif">户型图</h2>
           <label className="field">
             流年
             <input type="number" value={starYear} onChange={(e) => setStarYear(Number(e.target.value))} />

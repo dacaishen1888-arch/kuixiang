@@ -114,16 +114,16 @@ export function TarotPage() {
     <div className="tarot-sheet">
       <section className="panel tarot-ask">
         <h2 className="serif">要问的事</h2>
-        <div className="tarot-ask-row">
+        <label className="field">要问的事
           <input maxLength={300} value={question} placeholder="写成一句具体的事" onChange={(event) => setQuestion(event.target.value.slice(0, 300))} />
-          <span className="note">{question.length}/300</span>
-        </div>
+        </label>
+        <p className="note tarot-count">{question.length}/300</p>
         <div className="tarot-act">
           <button className="btn gold" type="button" disabled={shuffling || question.trim().length < 1} onClick={() => void draw()}>{shuffling ? '洗牌中' : '开始占卜'}</button>
           <button className="btn line" type="button" onClick={() => void buyKey()}>购买解惑之钥{PRICE ? ` ${formatYuan(PRICE.amountCents)}` : ''}</button>
         </div>
-        <details className="tarot-hot">
-          <summary>热门问题</summary>
+        <div className="tarot-hot">
+          <h3 className="serif">热门问题</h3>
           <button className="btn line" type="button" onClick={() => setHotAt((value) => value + 4)}>换一换</button>
           <div className="hot-cards">
             {HOT_CATS.map((item) => (
@@ -135,7 +135,7 @@ export function TarotPage() {
               </article>
             ))}
           </div>
-        </details>
+        </div>
         {note && <p className="callout">{note}</p>}
         {buying && <p className="note">订单只在登录后记下，状态保持待支付，牌不会提前算成已抽的付费牌。</p>}
       </section>

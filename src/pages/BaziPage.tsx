@@ -96,18 +96,30 @@ export function BaziPage() {
               ))}
             </div>
           </div>
-          <label className="check"><input type="checkbox" checked={agreeChart} onChange={(event) => setAgreeChart(event.target.checked)} />我知道这是文化推演，不是诊断或决策。</label>
-          <label className="check"><input type="checkbox" checked={agreePrivate} onChange={(event) => setAgreePrivate(event.target.checked)} />出生时间只在这台浏览器里排盘。</label>
         </div>
         <BirthForm value={draft} onChange={patchDraft} />
-        <button className="btn gold bazi-go" type="button" onClick={() => document.getElementById('result')?.scrollIntoView({ block: 'start' })}>开始解读</button>
+        <label className="check"><input type="checkbox" checked={agreeChart} onChange={(event) => setAgreeChart(event.target.checked)} />我知道这是文化推演，不是诊断或决策。</label>
+        <label className="check"><input type="checkbox" checked={agreePrivate} onChange={(event) => setAgreePrivate(event.target.checked)} />出生时间只在这台浏览器里排盘。</label>
+        <div className="bazi-go-row">
+          <button className="btn gold bazi-go" type="button" onClick={() => document.getElementById('result')?.scrollIntoView({ block: 'start' })}>开始解读</button>
+        </div>
       </aside>
       <div className="bazi-side">
+        <div className="bazi-rail">
         <article className="panel archive-guide">
           <h2 className="serif">个人档案</h2>
-          <p>{draft.name || '未署名'} · {draft.gender === 'male' ? '男' : '女'} · {draft.year}-{draft.month}-{draft.day} {draft.hour}:{String(draft.minute).padStart(2, '0')}</p>
+          <p>命例 {draft.name || '未署名'} · {draft.gender === 'male' ? '男' : '女'}</p>
+          <p>生辰 {draft.year}-{draft.month}-{draft.day} {draft.hour}:{String(draft.minute).padStart(2, '0')}</p>
           <button className="btn line" type="button" onClick={() => { window.history.pushState(null, '', '/records'); window.dispatchEvent(new PopStateEvent('popstate')); }}>去档案改生辰</button>
         </article>
+        {chart && (
+          <article className="panel export-card">
+            <h2 className="serif">导出</h2>
+            <ResultActions text={`${baziText(chart)}\n\n${readingText(readBazi(chart))}`} onExport={() => ref.current && void exportNode(ref.current, `揆象-八字-${draft.name}.png`)} />
+            <p className="note">勾选上面两处之后，再展开文字解读。</p>
+          </article>
+        )}
+        </div>
         {chart && <BaziFigures chart={chart} />}
       </div>
       {chart && !ritual && <ChartBoard chart={chart} year={year} slot="energy" />}

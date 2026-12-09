@@ -56,7 +56,7 @@ export function MatchPage() {
   }, [left, right]);
   return (
     <div className="match-page">
-      <header className="match-banner">
+      <header className="panel match-banner">
         <h2 className="serif">缘分合盘</h2>
         <p>同一套八字看年支、月支、时支、日干、五行、纳音。分数已收成 100 制。</p>
       </header>
@@ -66,6 +66,8 @@ export function MatchPage() {
         <p className="fit-score"><b className="serif">{result.total}</b><em>{result.label}</em></p>
         <button className="avatar" type="button" onClick={() => document.getElementById('match-right')?.scrollIntoView({ block: 'center' })}><b>{right.name.slice(0, 1) || '＋'}</b><span>对方 · {right.name}</span></button>
       </div>
+      <section className="panel">
+      <h2 className="serif">结缘金榜</h2>
       <div className="crown-row">
         {[0, 1, 2].map((index) => {
           const seat = seats?.[index];
@@ -78,7 +80,8 @@ export function MatchPage() {
           );
         })}
       </div>
-      <button className="btn line" type="button" onClick={() => setBoardOpen((value) => !value)}>结缘金榜</button>
+      <button className="btn line" type="button" onClick={() => setBoardOpen((value) => !value)}>展开已付题名</button>
+      </section>
       {boardOpen && (
         <section className="panel stack">
           <h2 className="serif">结缘金榜</h2>

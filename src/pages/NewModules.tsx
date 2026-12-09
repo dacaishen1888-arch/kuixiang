@@ -62,20 +62,19 @@ export function MeihuaPage() {
             <article className="panel hex-card">
               <p className="note">本卦</p>
               <h2 className="serif">{chart.original.name}</h2>
-              <div className="tri-pair">
-                <Tri name={chart.upper} label="上卦" />
-                <Tri name={chart.lower} label="下卦" />
-              </div>
+              <HexFig upper={chart.upper} lower={chart.lower} moving={chart.moving} />
               <p className="note">上卦{chart.upper} · 下卦{chart.lower} · 动爻{chart.moving}</p>
             </article>
             <article className="panel hex-card">
               <p className="note">互卦</p>
               <h2 className="serif">{chart.mutual.name}</h2>
+              <HexFig upper={chart.mutual.upper} lower={chart.mutual.lower} />
               <p className="note">二三四与三四五爻</p>
             </article>
             <article className="panel hex-card">
               <p className="note">变卦</p>
               <h2 className="serif">{chart.changed.name}</h2>
+              <HexFig upper={chart.changed.upper} lower={chart.changed.lower} />
               <p className="note">动爻 {chart.moving}</p>
             </article>
           </div>
@@ -273,10 +272,9 @@ export function AstroPage() {
           </tbody>
         </table>
       </section>
-      <details className="panel">
-        <summary>解读</summary>
+      <section className="panel">
+        <h2 className="serif">解读</h2>
         <ReadingPanel reading={reading} />
-      </details>
       <div className="zodiac-grid">
         {SIGNS.map((item) => (
           <button key={item.name} type="button" className={item.name === picked ? 'on' : ''} onClick={() => {
@@ -291,6 +289,7 @@ export function AstroPage() {
           </button>
         ))}
       </div>
+      </section>
       <div className="fortune-row">
         {fortunes.map(([label, item]) => (
           <article key={label} className="panel">
@@ -480,22 +479,22 @@ function PlanetMark({ name, x, y }: { name: string; x: number; y: number }) {
   return <path d={d[name] ?? 'M0-4v8M-4 0h8'} transform={`translate(${x} ${y})`} fill="none" stroke="#f6e7c4" strokeWidth="1.1" strokeLinecap="round" />;
 }
 
-function Tri({ name, label }: { name: string; label: string }) {
-  const bits: Record<string, string> = { 乾: '111', 兑: '110', 离: '101', 震: '100', 巽: '011', 坎: '010', 艮: '001', 坤: '000' };
-  const line = bits[name] ?? '000';
+const TRI_BITS: Record<string, string> = { 乾: '111', 兑: '110', 离: '101', 震: '100', 巽: '011', 坎: '010', 艮: '001', 坤: '000' };
+
+function HexFig({ upper, lower, moving }: { upper: string; lower: string; moving?: number }) {
+  const bits = `${TRI_BITS[lower] ?? '000'}${TRI_BITS[upper] ?? '000'}`;
+  const rows = [...bits].reverse();
   return (
-    <figure>
-      <svg className="yao-fig" width="96" height="72" viewBox="0 0 48 36" aria-hidden="true">
-        {[...line].map((bit, index) => (
-          <g key={index}>
-            {bit === '1'
-              ? <rect x="4" y={4 + index * 11} width="40" height="5" fill="#e4d2a8" />
-              : <><rect x="4" y={4 + index * 11} width="16" height="5" fill="#e4d2a8" /><rect x="28" y={4 + index * 11} width="16" height="5" fill="#e4d2a8" /></>}
-          </g>
-        ))}
-      </svg>
-      <figcaption>{label} {name}</figcaption>
-    </figure>
+    <svg className="hex-fig" viewBox="0 0 88 78" aria-hidden="true">
+      {rows.map((bit, index) => {
+        const y = 6 + index * 12;
+        const hot = moving != null && 6 - index === moving;
+        const fill = hot ? '#d07070' : '#e7c98a';
+        return bit === '1'
+          ? <rect key={index} x="10" y={y} width="68" height="6" rx="1" fill={fill} />
+          : <g key={index}><rect x="10" y={y} width="28" height="6" rx="1" fill={fill} /><rect x="50" y={y} width="28" height="6" rx="1" fill={fill} /></g>;
+      })}
+    </svg>
   );
 }
 
@@ -529,6 +528,17 @@ export function ZheriPage() {
         <label className="check"><input type="checkbox" checked={avoid} onChange={(e) => setAvoid(e.target.checked)} />避开冲年支{branch}</label>
       </aside>
       <Pane text={text} file="揆象-择日.png">
+        <section className="panel">
+        <h2 className="serif">吉日</h2>
+        <ul className="zheri-bars">
+          {list.map((day) => (
+            <li key={`${day.year}${day.month}${day.day}`}>
+              <b>{day.year}-{day.month}-{day.day}</b>
+              <span className="track"><i style={{ width: `${Math.max(8, Math.min(100, day.score))}%` }} /></span>
+              <em>{day.score}</em>
+            </li>
+          ))}
+        </ul>
         <table className="table">
           <thead><tr><th>日期</th><th>分</th><th>理由</th></tr></thead>
           <tbody>
@@ -538,6 +548,7 @@ export function ZheriPage() {
           </tbody>
         </table>
         {list.length === 0 && <p className="note">这段日子里没有同时宜该事、又不冲所避的日子。可以放宽范围。</p>}
+        </section>
         <ReadingPanel reading={{ blocks: [{ id: 'remedy', title: '化解与趋避', body: ['为什么：分数来自宜忌、黄黑道、建除和是否冲生辰，所以分高只是条文较顺。怎么做：优先用分高的日子，必须用低分日时把事情缩到半天，并避开日支所冲的时辰。'] }] }} />
       </Pane>
     </div>

@@ -18,6 +18,7 @@ export function LotsPage() {
   const [note, setNote] = useState('');
   const [freeLeft, setFreeLeft] = useState(() => allowanceFree('lot', Date.now()));
   const [log, setLog] = useState<string[]>([]);
+  const [lookup, setLookup] = useState('');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
@@ -110,12 +111,13 @@ export function LotsPage() {
       </section>
       <section className="panel">
         <h2 className="serif">按签号查阅</h2>
-        <label className="field">第 1 – {LOTS.length} 签
-          <input type="number" min={1} max={LOTS.length} onChange={(event) => {
-            const found = lotById(Number(event.target.value));
+        <div className="lot-lookup">
+          <input type="number" min={1} max={LOTS.length} placeholder={`第 1 – ${LOTS.length} 签`} value={lookup} onChange={(event) => setLookup(event.target.value)} />
+          <button className="btn line" type="button" onClick={() => {
+            const found = lotById(Number(lookup));
             if (found) { setLot(found); setPhase('open'); }
-          }} />
-        </label>
+          }}>查阅</button>
+        </div>
       </section>
     </aside>
     </div>

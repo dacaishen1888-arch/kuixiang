@@ -73,6 +73,7 @@ export function ZiweiPage() {
   return (
     <div className="workbench">
       <aside className="panel stack no-print">
+        <h2 className="serif">出生信息</h2>
         <BirthForm value={draft} onChange={patchDraft}>
           <label className="field">
             流年

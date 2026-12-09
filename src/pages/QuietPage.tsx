@@ -245,11 +245,10 @@ export function QuietPage() {
 
   return (
     <div className="zen zen-center">
-      <header className="zen-intro">
+      <section className="panel zen-intro">
         <h2 className="serif">心斋 · 静心呼吸</h2>
         <p>心斋是计时呼吸：选 1 到 10 分钟，跟着圆圈吸气、停住、呼气，钟声可以关掉。这里不排盘，也不记命例。</p>
         <p className="note">名字借自《庄子·人间世》。这一页只做这段安静时间。</p>
-      </header>
       <aside className="panel zen-note">
         <h2 className="serif">什么是心斋</h2>
         <p>把耳朵里的事放下，跟着自己的呼吸坐一会儿。圆圈只提醒节奏，跟不上就按自己的来。</p>
@@ -297,7 +296,8 @@ export function QuietPage() {
         {status === 'pause' && <button className="btn gold" type="button" onClick={() => { setStatus('run'); if (ambientRef.current && rigRef.current) startBed(rigRef.current); }}>继续</button>}
         {(status === 'run' || status === 'pause') && <button className="btn line" type="button" onClick={() => setStatus('done')}>结束</button>}
       </div>
-      <section className="zen-steps" aria-label="心斋五步">
+      </section>
+      <section className="panel zen-steps" aria-label="心斋五步">
         <h2 className="serif">心斋五步</h2>
         <ol>
           {STEPS.map(([title, line], index) => (

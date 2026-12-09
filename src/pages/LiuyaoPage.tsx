@@ -78,6 +78,7 @@ export function LiuyaoPage() {
   const [coins, setCoins] = useState<Face[][]>([]);
   const [busy, setBusy] = useState(false);
   const [question, setQuestion] = useState('');
+  const [guide, setGuide] = useState(0);
   const [note, setNote] = useState('');
 
   function shake() {
@@ -133,14 +134,12 @@ export function LiuyaoPage() {
           <p className="note">第 {Math.min(6, coins.length + (busy ? 1 : 0)) || 0} / 6 爻{busy ? ' · 铜钱还在落' : coins.length === 6 ? ' · 六爻已齐' : ''}</p>
           <div className="cast-copy">
             <h2 className="serif">铜钱</h2>
-            <details>
-              <summary>分步说明</summary>
-              <ol className="note">
-                <li>择问：先把事情写成一句。</li>
-                <li>投钱：三枚一起摇，字为二，背为三。</li>
-                <li>解读：世应和动爻写在卦下。三字为老阴，三背为老阳，皆动。</li>
-              </ol>
-            </details>
+            <div className="mx-pills" role="tablist" aria-label="分步说明">
+              {['择问', '投钱', '解读'].map((label, index) => (
+                <button key={label} type="button" className={guide === index ? 'on' : ''} onClick={() => setGuide(index)}>{label}</button>
+              ))}
+            </div>
+            <p className="note">{['先把事情写成一句。', '三枚一起摇，字为二，背为三。', '世应和动爻写在卦下。三字为老阴，三背为老阳，皆动。'][guide]}</p>
             <label className="field">所问
               <input value={question} maxLength={40} placeholder="例如 这周要不要换工作" onChange={(event) => setQuestion(event.target.value)} />
             </label>
