@@ -8,14 +8,15 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#160a16" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta name="description" content="揆象在浏览器里排盘。八字、紫微、奇门、黄历与起名都在本地计算，数据不上传。" />
     <meta property="og:title" content="揆象排盘" />
     <meta property="og:description" content="揆象在浏览器里排盘。计算在本地完成，数据不上传。" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_CN" />
-    <meta property="og:image" content="https://kuixiang.pages.dev/og.png" />
-    <meta property="og:url" content="https://kuixiang.pages.dev/" />
-    <link rel="canonical" href="https://kuixiang.pages.dev/" />
+    <meta property="og:image" content="https://kuixiang.cn/og.png" />
+    <meta property="og:url" content="https://kuixiang.cn/" />
+    <link rel="canonical" href="https://kuixiang.cn/" />
     <title>揆象排盘</title>
     <script type="application/ld+json">
       {
@@ -23,7 +24,7 @@
         "@type": "WebSite",
         "name": "揆象",
         "alternateName": "KUIXIANG",
-        "url": "https://kuixiang.pages.dev/",
+        "url": "https://kuixiang.cn/",
         "inLanguage": "zh-CN",
         "description": "在浏览器里排盘。计算在本地完成，数据不上传。"
       }
@@ -31,6 +32,16 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (list) {
+          list.forEach(function (reg) { reg.unregister(); });
+        });
+      }
+      if (window.caches) {
+        caches.keys().then(function (keys) { keys.forEach(function (key) { caches.delete(key); }); });
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

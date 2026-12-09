@@ -12,7 +12,7 @@ import { SolarWhen } from '../components/SolarWhen.tsx';
 
 const SERVICE_ORDER: PageId[] = [
   'almanac', 'bazi', 'ziwei', 'qimen', 'liuyao', 'lots', 'meihua', 'tarot', 'astro',
-  'dreams', 'match', 'naming', 'fengshui', 'liuren', 'xiaoliuren', 'lenormand', 'zheri', 'kline', 'lantern',
+  'dreams', 'match', 'naming', 'fengshui', 'liuren', 'xiaoliuren', 'zheri', 'kline', 'lantern',
 ];
 
 export function DeskPage({ go }: { go: (id: RouteId) => void }) {
@@ -47,8 +47,8 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
           </article>
         </div>
         <div className="gate-actions">
-          <button className="btn gold" onClick={() => go('almanac')}>今日黄历</button>
-          <button className="btn line" onClick={() => { markChartScroll(); go('bazi'); }}>八字排盘</button>
+          <button className="btn gold" onClick={() => go('lantern')}>为家人祈福</button>
+          <button className="btn line" onClick={() => { markChartScroll(); go('bazi'); }}>八字精批</button>
         </div>
         <button className="more-hint" onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}>
           向下滚动 · 看更多服务

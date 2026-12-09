@@ -1,7 +1,7 @@
 export type PageId =
   | 'desk' | 'bazi' | 'ziwei' | 'astro' | 'match' | 'kline'
   | 'liuyao' | 'meihua' | 'qimen' | 'liuren' | 'xiaoliuren'
-  | 'lots' | 'tarot' | 'lenormand' | 'dreams'
+  | 'lots' | 'tarot' | 'lenormand' | 'dreams' | 'quiet' | 'destiny'
   | 'almanac' | 'zheri' | 'fengshui' | 'naming'
   | 'about' | 'contact' | 'faq' | 'guide' | 'sitemap' | 'terms' | 'privacy' | 'method' | 'lantern';
 
@@ -43,7 +43,6 @@ export const GROUPS: NavGroup[] = [
     items: [
       { id: 'lots', label: '灵签', blurb: '摇签查阅，诗解在页', answers: '看一支签的诗在说什么' },
       { id: 'tarot', label: '塔罗', blurb: '牌阵正逆，当场可看', answers: '看这组牌指向哪一件事' },
-      { id: 'lenormand', label: '雷诺曼', blurb: '三十六牌，近事图像', answers: '看近事的图像怎么排列' },
       { id: 'dreams', label: '解梦', blurb: '物象检索，意象备忘', answers: '查一个物象通常怎么理解' },
     ],
   },
@@ -90,6 +89,8 @@ export const PAGE_TITLE: Record<PageId, string> = {
   privacy: '隐私说明',
   method: '玄算说明',
   lantern: '点灯',
+  quiet: '心斋',
+  destiny: '窥探命运',
 };
 
 export const ALL_PAGES: PageId[] = GROUPS.flatMap((group) => group.items.map((item) => item.id));
@@ -120,10 +121,10 @@ export function readRoute(raw: string): RouteId {
   const id = raw.replace(/^#/, '').replace(/^\//, '');
   if (id === '' || id === 'index.html') return 'desk';
   if (id === '404') return 'unknown';
-  if (id === 'zodiac') return 'astro';
-  const slug = /^group\/(mingli|zhanbu|qianpai|tangwu)$/.exec(id)?.[1];
-  if (slug) return `group-${slug}` as GroupRoute;
-  return (['desk', ...ALL_PAGES, ...INFO_PAGES] as string[]).includes(id) ? id as PageId : 'unknown';
+  if (id === 'zodiac' || id === 'chart') return 'astro';
+  if (id === 'lenormand' || id === 'qianpai' || id === '签牌') return 'tarot';
+  if (id.startsWith('group/')) return 'desk';
+  return (['desk', 'quiet', 'destiny', ...ALL_PAGES, ...INFO_PAGES] as string[]).includes(id) ? id as PageId : 'unknown';
 }
 
 export function isGroupRoute(route: RouteId): route is GroupRoute {

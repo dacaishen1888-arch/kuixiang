@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Shell } from './components/Shell.tsx';
 import { DeskPage } from './pages/DeskPage.tsx';
-import { GroupPage } from './pages/GroupPage.tsx';
 import { ContactPage, FaqPage, NotFoundPage, ProsePage, SitemapPage } from './pages/InfoPages.tsx';
+import { DestinyPage, QuietPage } from './pages/ExtraPages.tsx';
 import { readRoute, routePath, type RouteId } from './components/nav-data.ts';
 import { applySeo } from './lib/seo.ts';
 import { ProfileProvider } from './state.tsx';
@@ -22,19 +22,18 @@ const LanternPage = lazy(() => import('./pages/LanternPage.tsx').then((m) => ({ 
 const MeihuaPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.MeihuaPage })));
 const LiurenPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.LiurenPage })));
 const XiaoPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.XiaoPage })));
-const LenoPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.LenoPage })));
 const AstroPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.AstroPage })));
 const ZheriPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.ZheriPage })));
 const KlinePage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.KlinePage })));
 
 function bootRoute(): RouteId {
-  const hash = window.location.hash;
-  if (hash.length > 1) {
-    const route = readRoute(hash);
-    window.history.replaceState(null, '', routePath(route));
-    return route;
+  const raw = window.location.hash.length > 1 ? window.location.hash : window.location.pathname;
+  const route = readRoute(raw);
+  const path = routePath(route);
+  if (window.location.pathname !== path || window.location.hash.length > 1) {
+    window.history.replaceState(null, '', path);
   }
-  return readRoute(window.location.pathname);
+  return route;
 }
 
 export default function App() {
@@ -61,13 +60,14 @@ export default function App() {
     setPage(id);
     window.scrollTo(0, 0);
   }
-  const feature = page.startsWith('group-') ? null : page;
+  const feature = page.startsWith('group-') ? 'desk' : page;
   return (
     <ProfileProvider>
       <Shell page={page} go={go}>
         <Suspense fallback={<p className="note">正在打开这一页…</p>}>
           {page === 'desk' && <DeskPage go={go} />}
-          {page.startsWith('group-') && <GroupPage slug={page.slice('group-'.length) as 'mingli' | 'zhanbu' | 'qianpai' | 'tangwu'} go={go} />}
+          {feature === 'quiet' && <QuietPage />}
+          {feature === 'destiny' && <DestinyPage go={go} />}
           {feature === 'bazi' && <BaziPage />}
           {feature === 'ziwei' && <ZiweiPage />}
           {feature === 'qimen' && <QimenPage />}
@@ -83,7 +83,6 @@ export default function App() {
           {feature === 'meihua' && <MeihuaPage />}
           {feature === 'liuren' && <LiurenPage />}
           {feature === 'xiaoliuren' && <XiaoPage />}
-          {feature === 'lenormand' && <LenoPage />}
           {feature === 'astro' && <AstroPage />}
           {feature === 'zheri' && <ZheriPage />}
           {feature === 'kline' && <KlinePage />}

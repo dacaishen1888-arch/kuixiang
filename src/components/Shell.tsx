@@ -5,7 +5,26 @@ import { useProfiles } from '../state.tsx';
 import { Backdrop } from './Backdrop.tsx';
 import { LogoLockup } from './Logo.tsx';
 import { ICP_NUMBER } from '../lib/site.ts';
-import { GROUPS, PAGE_TITLE, activeGroup, isGroupRoute, type RouteId } from './nav-data.ts';
+import { PAGE_TITLE, activeGroup, isGroupRoute, type PageId, type RouteId } from './nav-data.ts';
+
+const LEFT_NAV: Array<[PageId, string]> = [['lantern', '祈福'], ['lots', '灵签'], ['bazi', '八字'], ['dreams', '解梦'], ['naming', '起名']];
+const RIGHT_NAV: Array<[PageId, string]> = [['kline', '生辰'], ['match', '姻缘'], ['liuyao', '占卜'], ['tarot', '塔罗'], ['almanac', '黄历']];
+const DRAWER: Array<{ id: PageId; label: string; blurb: string; testing?: boolean }> = [
+  { id: 'quiet', label: '心斋', blurb: '静坐片刻' },
+  { id: 'desk', label: '首页', blurb: '返回揆象' },
+  { id: 'lantern', label: '祈福', blurb: '心愿祈福' },
+  { id: 'almanac', label: '黄历', blurb: '今日黄历' },
+  { id: 'lots', label: '灵签', blurb: '传统灵签' },
+  { id: 'bazi', label: '八字', blurb: '八字精批' },
+  { id: 'dreams', label: '解梦', blurb: '周公解梦' },
+  { id: 'naming', label: '起名', blurb: '喜用笔画' },
+  { id: 'kline', label: '生辰', blurb: '流年走势' },
+  { id: 'match', label: '姻缘', blurb: '两人造对比' },
+  { id: 'liuyao', label: '占卜', blurb: '铜钱六爻' },
+  { id: 'tarot', label: '塔罗', blurb: '牌阵正逆' },
+  { id: 'astro', label: '星座', blurb: '行星宫位', testing: true },
+  { id: 'fengshui', label: '风水', blurb: '坐向八宅', testing: true },
+];
 
 export type { PageId } from './nav-data.ts';
 
@@ -15,6 +34,10 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
   const fileRef = useRef<HTMLInputElement>(null);
   const menuRef = useRef<HTMLElement>(null);
   const [cases, setCases] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  const [more, setMore] = useState(false);
+  const [logoOpen, setLogoOpen] = useState(false);
+  const logoTimer = useRef<number>(0);
   const today = useMemo(() => {
     const now = new Date();
     return dayPage(now.getFullYear(), now.getMonth() + 1, now.getDate());
@@ -62,9 +85,14 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
     importProfiles(list as Profile[]);
   }
 
-  function openGroup(id: string) {
-    const slug = GROUPS.find((group) => group.id === id)?.slug;
-    if (slug) go(`group-${slug}`);
+  function showLogo() {
+    if (window.matchMedia('(hover: none)').matches) return;
+    window.clearTimeout(logoTimer.current);
+    setLogoOpen(true);
+  }
+  function hideLogo() {
+    window.clearTimeout(logoTimer.current);
+    logoTimer.current = window.setTimeout(() => setLogoOpen(false), 150);
   }
 
   return (
@@ -72,40 +100,52 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
       <a className="skip" href="#main">跳到正文</a>
       <Backdrop prominent={page === 'desk'} />
       <header className="glassbar" ref={menuRef}>
-        <nav className="groups groups-left" aria-label="黄历与命理">
-          <button className={`group-btn ${page === 'almanac' ? 'on' : ''}`} aria-current={page === 'almanac' ? 'page' : undefined} onClick={() => go('almanac')}>黄历</button>
-          {GROUPS.slice(0, 2).map((group) => (
-            <button
-              key={group.id}
-              className={`group-btn ${current?.id === group.id ? 'on' : ''}`}
-              aria-current={current?.id === group.id ? 'page' : undefined}
-              onClick={() => openGroup(group.id)}
-            >
-              {group.label}
-            </button>
-          ))}
-        </nav>
-        <button className="brand plaque" onClick={() => go('desk')} aria-label="揆象，回到首页">
-          <LogoLockup mark={40} />
+        <button className="menu-toggle" type="button" aria-label="打开导航" onClick={() => setDrawer(true)}>☰</button>
+        <button className="mobile-brand" type="button" onClick={() => go('desk')} aria-label="揆象，回到首页">
+          <LogoLockup mark={22} />
         </button>
+        <div className="bar-wrap">
+        <div className="bar-left">
+          <button className="almanac-chip" type="button" onClick={() => go('almanac')}>
+            <b>今日黄历</b>
+            <small>{today.lunarText.replace(/^.*年/, '')}</small>
+            <small>{today.month}月{today.day}日 星期{today.week}</small>
+          </button>
+          <nav className="tile-row" aria-label="左侧">
+            {LEFT_NAV.map(([id, label]) => (
+              <button key={id} type="button" className={page === id ? 'on' : ''} aria-current={page === id ? 'page' : undefined} onClick={() => go(id)}>{label}</button>
+            ))}
+          </nav>
+          <div className="nav-more-wrap">
+            <button className="nav-more" type="button" aria-expanded={more} onClick={() => setMore((value) => !value)}>更多</button>
+            {more && (
+              <div className="nav-more-pop" role="menu">
+                {[...LEFT_NAV, ...RIGHT_NAV, ['astro', '星座'], ['fengshui', '风水'], ['quiet', '心斋']] .map(([id, label]) => (
+                  <button key={id} type="button" onClick={() => { setMore(false); go(id as PageId); }}>{label}</button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="brand-egg" onMouseEnter={showLogo} onMouseLeave={hideLogo}>
+          <button className="brand plaque" type="button" onClick={() => go('desk')} aria-label="揆象，回到首页">
+            <LogoLockup mark={28} />
+          </button>
+          {logoOpen && (
+            <button className="logo-drop" type="button" onClick={() => go('destiny')}>
+              <b className="serif">窥探命运</b>
+              <small>DESTINY</small>
+            </button>
+          )}
+        </div>
         <div className="bar-right">
-          <nav className="groups groups-right" aria-label="签牌与堂务">
-            {GROUPS.slice(2).map((group) => (
-              <button
-                key={group.id}
-                className={`group-btn ${current?.id === group.id ? 'on' : ''}`}
-                aria-current={current?.id === group.id ? 'page' : undefined}
-                onClick={() => openGroup(group.id)}
-              >
-                {group.label}
-              </button>
+          <nav className="tile-row" aria-label="右侧">
+            {RIGHT_NAV.map(([id, label]) => (
+              <button key={id} type="button" className={page === id ? 'on' : ''} aria-current={page === id ? 'page' : undefined} onClick={() => go(id)}>{label}</button>
             ))}
           </nav>
           <div className="glass-right">
-            <button className="today-mini" onClick={() => go('almanac')}>
-              <b className="serif">{today.lunarText.replace(/^.*年/, '')}</b>
-              <span>宜 {today.yi.slice(0, 2).join(' · ') || '—'} · 忌 {today.ji.slice(0, 1).join('') || '—'}</span>
-            </button>
+            <button className="btn line" type="button" onClick={() => go('quiet')}>心斋</button>
             <div className="cases">
               <button className="btn line" aria-expanded={cases} onClick={() => setCases((value) => !value)}>
                 我的命例{dirty ? ' · 未保存' : ''}
@@ -128,29 +168,47 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
             <button className="btn line case-mobile" onClick={() => dialogRef.current?.showModal()}>命例</button>
           </div>
         </div>
+        </div>
       </header>
-      <nav className="tabbar" aria-label="分组">
-        {GROUPS.map((group) => (
-          <button
-            key={group.id}
-            className={current?.id === group.id ? 'on' : ''}
-            aria-current={current?.id === group.id ? 'page' : undefined}
-            onClick={() => openGroup(group.id)}
-          >
-            {group.label}
-          </button>
-        ))}
+      {drawer && (
+        <div className="drawer-back" onClick={() => setDrawer(false)}>
+          <nav className="site-drawer" aria-label="全部服务" onClick={(event) => event.stopPropagation()}>
+            <header>
+              <div><b className="serif">揆象</b><small>全部文化服务</small></div>
+              <button type="button" onClick={() => setDrawer(false)} aria-label="关闭">×</button>
+            </header>
+            {DRAWER.map((item) => (
+              <button key={item.id} type="button" onClick={() => { setDrawer(false); go(item.id); }}>
+                <span><b>{item.label}{item.testing ? ' 测试中' : ''}</b><small>{item.blurb}</small></span>
+                <i>›</i>
+              </button>
+            ))}
+            <button type="button" onClick={() => { setDrawer(false); go('destiny'); }}>
+              <span><b>窥探命运</b><small>DESTINY</small></span>
+              <i>›</i>
+            </button>
+          </nav>
+        </div>
+      )}
+      <nav className="tabbar" aria-label="底部">
+        <button type="button" className={page === 'desk' ? 'on' : ''} onClick={() => go('desk')}>首页</button>
+        <button type="button" onClick={() => dialogRef.current?.showModal()}>我的</button>
       </nav>
-      <main id="main" className={page === 'desk' ? 'content content-home' : 'content'}>
-        {page === 'desk' ? children : (
+      <main id="main" className={page === 'desk' || page === 'destiny' ? 'content content-home' : 'content'}>
+        {page === 'desk' || page === 'destiny' ? children : (
           <div className="frame">
             {current && featureTitle && (
               <p className="crumb">
-                <button type="button" onClick={() => go(`group-${current.slug}`)}>{current.label}</button>
+                <span>{current.label}</span>
                 <span>{featureTitle}</span>
               </p>
             )}
-            <h1 className="page-title serif">{page.startsWith('group-') ? current?.label : featureTitle}</h1>
+            <div className="page-head">
+              <h1 className="page-title serif">{page.startsWith('group-') ? current?.label : featureTitle}</h1>
+              {page === 'liuyao' && <span className="page-badge">一次占卜</span>}
+              {page === 'tarot' && <span className="page-badge">牌阵</span>}
+              {page === 'lots' && <span className="page-badge">摇签</span>}
+            </div>
             {children}
           </div>
         )}
