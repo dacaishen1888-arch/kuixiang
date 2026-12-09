@@ -47,9 +47,21 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
   const chosen = LAMPS.find((item) => item.id === lamp) ?? LAMPS[0];
 
   useEffect(() => {
-    void accountRequest<{ offerings: BoardRow[] }>('/api/leaderboard').then((result) => {
-      setBoard(result.ok ? result.data.offerings : []);
-    });
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    let live = true;
+    void accountRequest<{ offerings?: BoardRow[] }>('/api/leaderboard', { signal: controller.signal }).then((result) => {
+      if (!live) return;
+      setBoard(result.ok && Array.isArray(result.data?.offerings) ? result.data.offerings : []);
+    }).finally(() => window.clearTimeout(timer));
+    return () => {
+      live = false;
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  useEffect(() => {
     void accountRequest<{ orders?: SavedOrder[] }>('/api/account').then((result) => {
       if (!result.ok) return;
       const lamps = (result.data.orders ?? []).filter((item) => item.productId?.startsWith('lamp-'));
@@ -93,8 +105,11 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
     <div className="pray-page">
       {mine.map((item) => <i key={item.id} className="my-lamp" style={{ left: item.x, top: item.y }} />)}
       <div className="pray-sky sky-field" aria-hidden="true">
-        {(rows.length ? rows.slice(0, 6).map((row) => `${row.name} 为家人点亮${row.offeringTitle || '心灯'}`) : ['愿家人平安', '愿身体安康', '愿心愿得偿', '愿家宅安宁', '愿所求皆成', '愿长寿康宁']).map((text, index) => (
-          <span key={`${text}-${index}`} style={{ animationDelay: `${-index * 8}s`, animationDuration: `${46 + index * 5}s`, top: `${6 + (index % 3) * 36}px` }}>{text}</span>
+        {(rows.length
+          ? [...rows.slice(0, 4).map((row) => `${row.name} 为家人点亮${row.offeringTitle || '心灯'}`), '愿家人平安', '愿身体安康', '愿心愿得偿', '愿家宅安宁'].slice(0, 4)
+          : ['愿家人平安', '愿身体安康', '愿心愿得偿', '愿家宅安宁']
+        ).map((text, index) => (
+          <span key={`${text}-${index}`}>{text}</span>
         ))}
       </div>
       <div className="pray-top">
@@ -165,7 +180,12 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
         <aside className="panel stack shrine">
           <h2 className="serif">万华神龛</h2>
           <p className="note">按献案花费排列。名字按各自的展示设置。未支付的灯不上榜。</p>
-          {board == null ? <p className="note">正在读取…</p> : rows.length === 0 ? (
+          {board == null ? (
+            <div className="empty-state">
+              <Censer />
+              <p className="note">正在读取…</p>
+            </div>
+          ) : rows.length === 0 ? (
             <div className="empty-state">
               <Censer />
               <p className="serif">虚位以待</p>

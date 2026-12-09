@@ -272,15 +272,7 @@ html { overflow-x: clip; }
 
 .frame:has(.pray-page) .page-hero { display: none; }
 .pray-page { position: relative; width: min(1040px, 100%); margin: 0 auto; }
-.pray-page::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(180deg, rgba(90, 58, 36, 0.25), rgba(48, 32, 28, 0.35)),
-    url("/scenes/lantern.webp") center/cover no-repeat;
-}
+.pray-page::before { content: none; }
 .pray-top { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .pray-card { background: rgba(18, 10, 24, 0.72); backdrop-filter: blur(16px); }
 .danmaku span { border: 1px solid rgba(212, 176, 106, 0.45); border-radius: 999px; padding: 4px 10px; background: rgba(15, 10, 20, 0.55); }
@@ -2655,8 +2647,8 @@ html, body { overflow-x: hidden; }
 
 .shell[data-bg="naming"] { --scene: linear-gradient(180deg, #b08cc8 0%, #e7c98a 100%) !important; }
 .shell[data-bg="shushu"] { --scene: linear-gradient(180deg, #c4a0dc 0%, #f0d7a0 100%) !important; }
-.shell[data-bg="naming"]::before,
-.shell[data-bg="shushu"]::before { background: var(--scene) !important; }
+.shell[data-bg="naming"]:not([data-bg="desk"])::before,
+.shell[data-bg="shushu"]:not([data-bg="desk"])::before { background: var(--scene) !important; }
 .shell[data-bg="naming"] .panel,
 .shell[data-bg="naming"] .naming-form,
 .naming-stage .scroll-pane,
@@ -3454,7 +3446,11 @@ html, body { overflow-x: hidden; }
   top: calc(100% - 2px);
   z-index: 80;
   width: 188px;
-  height: 92px;
+  height: auto;
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   transform: translateX(-50%);
 }
 .destiny-stem, .destiny-bar, .destiny-side {
@@ -3468,8 +3464,9 @@ html, body { overflow-x: hidden; }
 .destiny-side.left { left: 16px; }
 .destiny-side.right { right: 16px; }
 .destiny-card, .destiny-xiang {
-  position: absolute;
-  left: 16px;
+  position: relative;
+  left: auto;
+  top: auto;
   width: 156px;
   opacity: 0;
   border: 1px solid rgba(231, 201, 138, 0.85);
@@ -3477,21 +3474,23 @@ html, body { overflow-x: hidden; }
   color: #f6e7c4;
 }
 .destiny-card {
-  top: 18px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   padding: 8px 8px 6px;
+  line-height: 1.35;
   box-shadow: 0 0 16px rgba(231, 201, 138, 0.28);
   transform: translateY(-6px) scale(0.94);
 }
-.destiny-card small { letter-spacing: 0.22em; font-size: 10px; color: #e7c98a; }
+.destiny-card b { display: block; margin: 0; line-height: 1.35; }
+.destiny-card small { display: block; margin: 0; line-height: 1.4; letter-spacing: 0.22em; font-size: 10px; color: #e7c98a; }
 .destiny-xiang {
-  top: 68px;
+  margin-top: 6px;
   border: 0;
   background: transparent;
   font-size: 12px;
+  line-height: 1.4;
   text-align: center;
   color: #e7c98a;
 }
@@ -3510,7 +3509,7 @@ html, body { overflow-x: hidden; }
 @keyframes destiny-stem { to { height: 12px; } }
 @keyframes destiny-bar { to { width: 156px; } }
 @keyframes destiny-side { to { height: 54px; } }
-@keyframes destiny-card { to { opacity: 1; transform: none; } }
+@keyframes destiny-card { to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes destiny-text { from { opacity: 0; letter-spacing: 0.4em; } to { opacity: 1; } }
 .brand-egg.is-open .destiny-card { animation: destiny-card 320ms 860ms cubic-bezier(0.16, 0.84, 0.32, 1) forwards, destiny-glow 1.6s 1.2s ease-in-out infinite alternate; }
 @keyframes destiny-glow {
@@ -3592,7 +3591,7 @@ html, body { overflow-x: hidden; }
   .brand-egg.is-open .destiny-side { height: 54px; }
   .brand-egg.is-open .destiny-card,
   .brand-egg.is-open .destiny-xiang,
-  .brand-egg.is-closing .destiny-card { opacity: 1; transform: none; }
+  .brand-egg.is-closing .destiny-card { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @media (min-width: 1024px) {
@@ -3765,10 +3764,20 @@ html, body { overflow-x: hidden; }
   font-size: 13px;
   line-height: 1.4 !important;
 }
-.shell[data-bg="lantern"]::before {
-  background:
-    linear-gradient(180deg, rgba(16, 8, 24, 0.2), rgba(16, 8, 24, 0.28)),
-    url("/scenes/lantern.webp") center/cover no-repeat !important;
+.shell[data-bg="lantern"]:not([data-bg="desk"])::before {
+  background-color: #140c18 !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-image:
+    linear-gradient(180deg, rgba(16, 8, 24, 0.18), rgba(16, 8, 24, 0.28)),
+    url("/scenes/lantern.jpg") !important;
+  background-image:
+    linear-gradient(180deg, rgba(16, 8, 24, 0.18), rgba(16, 8, 24, 0.28)),
+    image-set(
+      url("/scenes/lantern.webp") type("image/webp"),
+      url("/scenes/lantern.jpg") type("image/jpeg")
+    ) !important;
 }
 .pray-page .wish-lantern .lamp-silk { opacity: 1 !important; }
 .pray-page .wish-lantern .flame {
@@ -3839,7 +3848,7 @@ html, body { overflow-x: hidden; }
   left: 0;
   right: 0;
   top: calc(var(--bar-h, 88px) + 8px);
-  height: 96px;
+  height: 112px;
   z-index: 0 !important;
   overflow: hidden;
   pointer-events: none;
@@ -3859,6 +3868,18 @@ html, body { overflow-x: hidden; }
   .pray-sky span:nth-child(4) { top: 36px !important; animation-duration: 18s !important; }
   .pray-sky span:nth-child(3) { animation-delay: -4.5s !important; }
   .pray-sky span:nth-child(4) { animation-delay: -13.5s !important; }
+  .pray-sky span:nth-child(n + 5) { display: none !important; }
+}
+@media (min-width: 1024px) {
+  .pray-sky span { animation-duration: 18s !important; }
+  .pray-sky span:nth-child(1),
+  .pray-sky span:nth-child(2) { top: 8px !important; }
+  .pray-sky span:nth-child(1),
+  .pray-sky span:nth-child(3) { animation-delay: 0s !important; }
+  .pray-sky span:nth-child(2),
+  .pray-sky span:nth-child(4) { animation-delay: -9s !important; }
+  .pray-sky span:nth-child(3),
+  .pray-sky span:nth-child(4) { top: 56px !important; }
   .pray-sky span:nth-child(n + 5) { display: none !important; }
 }
 .pray-sky span {
@@ -4048,5 +4069,21 @@ html, body { overflow-x: hidden; }
 .pray-page .lamp-themes > button.on .wish-lantern,
 .pray-page .lamp-themes > button:hover .wish-lantern {
   filter: drop-shadow(0 0 6px rgba(255, 196, 120, 0.45)) !important;
+}
+.glassbar .brand-egg {
+  position: relative !important;
+  width: max-content !important;
+  min-width: 0 !important;
+}
+.glassbar .destiny-drop {
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+}
+.glassbar .destiny-drop .destiny-card,
+.glassbar .destiny-drop .destiny-xiang {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
 }
 
