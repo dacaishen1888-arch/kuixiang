@@ -18,7 +18,7 @@ const LAMP_FACE = [
   { light: '#e07060', color: '#c0392b', dark: '#4a140e' },
   { light: '#f0d7a0', color: '#c4a15a', dark: '#5a4018' },
   { light: '#b7ddd4', color: '#5f9a90', dark: '#1a3834' },
-  { light: '#c48aa0', color: '#8a3a55', dark: '#3a1824' },
+  { light: '#c77aa3', color: '#8f4a76', dark: '#56294a' },
   { light: '#f0c080', color: '#e09a45', dark: '#6a3810' },
   { light: '#d4b48a', color: '#a07848', dark: '#3a2814' },
   { light: '#e09878', color: '#b85a3c', dark: '#4a2416' },
