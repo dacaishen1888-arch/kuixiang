@@ -8,6 +8,8 @@ type Env = PaymentEnv & MailEnv & SmsEnv & VisionEnv & {
   SESSION_SECRET?: string;
   /** 只放在 Worker 密钥里，不要写进仓库。未设置时本站 HMAC 通知拒绝入账。 */
   PAYMENT_WEBHOOK_SECRET?: string;
+  /** 只放在 Worker 密钥里。未设置时不能创建第一位管理员。 */
+  ADMIN_BOOTSTRAP_TOKEN?: string;
 };
 
 function unconfigured(): Response {
@@ -37,5 +39,6 @@ export const onRequest = async (context: { request: Request; env: Env }): Promis
     // WebCrypto PBKDF2。2 万次是为了留在 Worker 的 CPU 时间里；限流一起挡住在线猜测。
     iterations: 20_000,
     checkout: checkoutFor(context.env),
+    bootstrapToken: context.env.ADMIN_BOOTSTRAP_TOKEN,
   });
 };

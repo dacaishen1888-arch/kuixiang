@@ -121,12 +121,12 @@ function ProfileTools() {
 function AccountDesk() {
   const [rows, setRows] = useState<Array<{ id: string; delta: number; reason: string }>>([]);
   const [coupons, setCoupons] = useState<Array<{ id: string; name: string; status: string; expiresAt?: number | null }>>([]);
-  const [orders, setOrders] = useState<Array<{ id: string; productId?: string; status: string }>>([]);
+  const [orders, setOrders] = useState<Array<{ id: string; productId?: string; status: string; amountCents?: number; cashCents?: number; createdAt?: number; meta?: string }>>([]);
   useEffect(() => {
     void accountRequest<{ entries: Array<{ id: string; delta: number; reason: string }> }>('/api/ledger').then((result) => {
       if (result.ok) setRows(result.data.entries ?? []);
     });
-    void accountRequest<{ coupons: Array<{ id: string; name: string; status: string; expiresAt?: number | null }>; orders: Array<{ id: string; productId?: string; status: string }> }>('/api/account').then((result) => {
+    void accountRequest<{ coupons: Array<{ id: string; name: string; status: string; expiresAt?: number | null }>; orders: Array<{ id: string; productId?: string; status: string; amountCents?: number; cashCents?: number; createdAt?: number; meta?: string }> }>('/api/account').then((result) => {
       if (!result.ok) return;
       setCoupons(result.data.coupons ?? []);
       setOrders(result.data.orders ?? []);
@@ -150,9 +150,19 @@ function AccountDesk() {
         })}</ul>
       </section>
       <section>
-        <h3 className="serif">购买记录</h3>
-        {orders.length === 0 ? <p className="note">还没有订单。</p> : (
-          <ul className="board">{orders.slice(0, 8).map((item) => <li key={item.id}>{item.productId || '订单'} · {item.status}</li>)}</ul>
+        <h3 className="serif">充值记录</h3>
+        {orders.length === 0 ? <p className="note">还没有充值订单。</p> : (
+          <ul className="admin-log">
+            {orders.slice(0, 12).map((item) => (
+              <li key={item.id}>
+                <b>{item.productId || '订单'}</b>
+                <span>{((item.cashCents ?? item.amountCents ?? 0) / 100).toFixed(2)} 元</span>
+                <em>{item.status}</em>
+                <small>{item.meta || '—'}</small>
+                <small>{item.createdAt ? new Date(item.createdAt).toLocaleString('zh-CN', { hour12: false }) : ''}</small>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
     </div>
@@ -231,7 +241,7 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
     <div className={dialog ? 'member auth-dialog' : 'member realm-page'}>
       {!dialog && <button className="btn line" type="button" onClick={() => go('desk')}>返回</button>}
       {dialog && <button className="dialog-x" type="button" onClick={onClose} aria-label="关闭">×</button>}
-      <p className="lede">排盘仍在这台浏览器里完成。账户只保存登录名、象筹流水和献词，不接收出生时间。</p>
+      <p className="lede">排盘仍在这台浏览器里完成。登录之后，命例会同步到这个账户。</p>
       {phase === 'unconfigured' && <Callout>{message || '账户服务还没有接通。排盘不受影响。'}</Callout>}
       {user ? (
         <section className="panel account-home">
@@ -254,6 +264,7 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
                 </>
               )}
             <div className="actions">
+              {user.role === 'admin' && <button className="btn gold" type="button" onClick={() => go('admin')}>管理</button>}
               <button className="btn" type="button" onClick={() => go('offering')}>去献案</button>
               <button className="btn line" type="button" onClick={() => go('invite')}>引介</button>
               <button className="btn line" type="button" onClick={() => go('recharge')}>象筹</button>

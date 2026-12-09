@@ -45,6 +45,7 @@ export type PublicUser = {
   title: string;
   hasPassword: boolean;
   boardName: 'mask' | 'nick';
+  role: 'user' | 'admin';
 };
 
 export type PaymentProof = { orderId: string; providerRef: string };
@@ -64,6 +65,8 @@ export type AccountDeps = {
   /** 未提供时，短信接口返回 501，不登录，也不在页面上显示验证码。 */
   sendSms?: (phone: string, code: string) => Promise<boolean>;
   readVision?: (input: VisionRequest) => Promise<VisionResult>;
+  /** 只从环境变量读取。未设置时，引导接口拒绝创建第一位管理员。 */
+  bootstrapToken?: string;
 };
 
 type JsonRecord = Record<string, unknown>;
@@ -179,11 +182,11 @@ function sameOrigin(request: Request): boolean {
   }
 }
 
-async function readJson(request: Request): Promise<{ ok: true; value: JsonRecord } | { ok: false; response: Response }> {
+async function readJson(request: Request, limit = 8000): Promise<{ ok: true; value: JsonRecord } | { ok: false; response: Response }> {
   const type = request.headers.get('content-type') ?? '';
   if (!type.includes('application/json')) return { ok: false, response: fail('invalid', '请用 JSON 提交。', 415) };
   const raw = await request.text();
-  if (raw.length > 8000) return { ok: false, response: fail('invalid', '内容太长。', 400) };
+  if (raw.length > limit) return { ok: false, response: fail('invalid', '内容太长。', 400) };
   try {
     const value = JSON.parse(raw) as unknown;
     if (!value || typeof value !== 'object' || Array.isArray(value)) return { ok: false, response: fail('invalid', '格式不对。', 400) };
@@ -205,6 +208,7 @@ async function publicUser(store: AccountStore, user: UserRow): Promise<PublicUse
     title: titleForSpend(offeringSpend),
     hasPassword: user.passwordHash.startsWith('pbkdf2$'),
     boardName: user.boardName === 'nick' ? 'nick' : 'mask',
+    role: user.role === 'admin' ? 'admin' : 'user',
   };
 }
 
@@ -221,7 +225,9 @@ async function currentUser(request: Request, deps: AccountDeps): Promise<UserRow
   const expected = bytesFromHex(session.tokenHash);
   const actual = bytesFromHex(hash);
   if (!expected || !actual || !timingSafeEqual(expected, actual)) return null;
-  return deps.store.findUserById(session.userId);
+  const user = await deps.store.findUserById(session.userId);
+  if (!user || user.disabled) return null;
+  return user;
 }
 
 async function openSession(userId: string, request: Request, deps: AccountDeps): Promise<Headers> {
@@ -289,6 +295,9 @@ export async function handleAccountRequest(request: Request, deps: AccountDeps):
     if (method === 'POST' && path === '/api/recharge/cashier') return openCashier(request, deps);
     if (method === 'GET' && path === '/api/recharge/orders') return listOrders(request, deps);
     if (method === 'POST' && path === '/api/recharge/webhook') return webhook(request, deps);
+    if (method === 'GET' && path === '/api/charts') return readCharts(request, deps);
+    if (method === 'PUT' && path === '/api/charts') return writeCharts(request, deps);
+    if (path.startsWith('/api/admin/')) return adminRoute(request, path, method, deps);
 
     const like = /^\/api\/offerings\/([0-9a-f-]{36})\/like$/.exec(path);
     if (like && method === 'POST') return toggleLike(request, deps, like[1] ?? '');
@@ -358,7 +367,11 @@ async function login(request: Request, deps: AccountDeps): Promise<Response> {
   if (password.length > 72) return fail('unauthorized', '邮箱、手机号或密码不对。', 401);
   const email = loginId.includes('@') ? normalizeEmail(loginId) : null;
   const phone = loginId.includes('@') ? null : normalizePhone(loginId);
-  const user = email ? await deps.store.findUserByEmail(email) : phone ? await deps.store.findUserByPhone(phone) : null;
+  const user = email
+    ? await deps.store.findUserByEmail(email)
+    : phone
+      ? await deps.store.findUserByPhone(phone)
+      : await deps.store.findUserByUsername(loginId);
   const dummy = `pbkdf2$${deps.iterations}$${'00'.repeat(16)}$${'11'.repeat(32)}`;
   if (user && !user.passwordHash.startsWith('pbkdf2$')) {
     await verifyPassword(password || 'invalid-password', dummy);
@@ -366,6 +379,7 @@ async function login(request: Request, deps: AccountDeps): Promise<Response> {
   }
   const matches = user ? await verifyPassword(password, user.passwordHash) : await verifyPassword(password || 'invalid-password', dummy);
   if (!user || !matches) return fail('unauthorized', '邮箱、手机号或密码不对。', 401);
+  if (user.disabled) return fail('forbidden', '这个账户已停用。', 403);
   const headers = await openSession(user.id, request, deps);
   return json({ user: await publicUser(deps.store, user) }, 200, headers);
 }
@@ -891,4 +905,226 @@ async function palmReport(request: Request, deps: AccountDeps): Promise<Response
     return json({ ready: false, message: result.ready ? '解读没有返回文字，没有编造内容。' : result.message });
   }
   return json({ ready: true, text: result.text });
+}
+
+async function tokenMatches(presented: string, expected: string): Promise<boolean> {
+  const left = bytesFromHex(await sha256Hex(presented));
+  const right = bytesFromHex(await sha256Hex(expected));
+  return Boolean(left && right && timingSafeEqual(left, right));
+}
+
+async function requireAdmin(request: Request, deps: AccountDeps): Promise<{ ok: true; user: UserRow } | { ok: false; response: Response }> {
+  const user = await currentUser(request, deps);
+  if (!user || user.role !== 'admin') return { ok: false, response: fail('forbidden', '需要管理员。', 403) };
+  return { ok: true, user };
+}
+
+function cleanNote(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const note = value.trim();
+  if (!note || note.length > 200) return null;
+  return note;
+}
+
+function wholeAmount(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isInteger(value)) return null;
+  if (value < -1_000_000_000 || value > 1_000_000_000) return null;
+  return value;
+}
+
+async function adminRoute(request: Request, path: string, method: string, deps: AccountDeps): Promise<Response> {
+  if (method === 'POST' && path === '/api/admin/bootstrap') return bootstrapAdmin(request, deps);
+  const auth = await requireAdmin(request, deps);
+  if (!auth.ok) return auth.response;
+  if (method === 'GET' && path === '/api/admin/users') return adminUsers(request, deps);
+  if (method === 'POST' && path === '/api/admin/users') return adminCreateUser(request, deps);
+  if (method === 'GET' && path === '/api/admin/log') return adminLog(deps);
+  const userPath = /^\/api\/admin\/users\/([0-9a-f-]{36})\/(adjust|password|status)$/.exec(path);
+  if (userPath && method === 'POST') {
+    const id = userPath[1] ?? '';
+    const action = userPath[2];
+    if (action === 'adjust') return adminAdjust(request, deps, auth.user.id, id);
+    if (action === 'password') return adminResetPassword(request, deps, id);
+    return adminSetStatus(request, deps, id);
+  }
+  return fail('not_found', '没有这个管理接口。', 404);
+}
+
+async function bootstrapAdmin(request: Request, deps: AccountDeps): Promise<Response> {
+  const expected = deps.bootstrapToken ?? '';
+  if (!expected) return fail('unconfigured', '没有配置 ADMIN_BOOTSTRAP_TOKEN。', 503);
+  const header = request.headers.get('authorization') ?? '';
+  const presented = header.startsWith('Bearer ') ? header.slice('Bearer '.length).trim() : '';
+  if (!presented || !(await tokenMatches(presented, expected))) return fail('forbidden', '引导口令不对。', 403);
+  if (await deps.store.countAdmins() > 0) return fail('conflict', '已经有管理员，不能再引导。', 409);
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+  const username = typeof body.value.username === 'string' ? body.value.username.trim() : '';
+  const password = cleanPassword(body.value.password);
+  if (!/^[A-Za-z0-9._@+-]{2,64}$/.test(username)) return fail('invalid', '用户名需要 2 到 64 位，只能用字母、数字和 . _ @ + -。', 400);
+  if (!password) return fail('invalid', '密码需要 8 到 72 位。', 400);
+  const email = username.includes('@') ? normalizeEmail(username) : null;
+  const phone = !email ? normalizePhone(username) : null;
+  const user: UserRow = {
+    id: crypto.randomUUID(),
+    email,
+    phone,
+    username: email || phone ? null : username,
+    passwordHash: await hashPassword(password, deps.iterations),
+    displayName: cleanText(body.value.displayName, 16) ?? '管理员',
+    createdAt: deps.now(),
+    invitedBy: null,
+    role: 'admin',
+  };
+  const inserted = await deps.store.insertUser(user);
+  if (inserted === 'conflict') return fail('conflict', '这个用户名已经注册。', 409);
+  return json({ user: await publicUser(deps.store, user) }, 201);
+}
+
+async function adminUsers(request: Request, deps: AccountDeps): Promise<Response> {
+  const query = new URL(request.url).searchParams.get('q') ?? '';
+  const users = await deps.store.searchUsers(query);
+  const listed = await Promise.all(users.map(async (user) => ({
+    ...(await publicUser(deps.store, user)),
+    disabled: Boolean(user.disabled),
+    username: user.username ?? null,
+  })));
+  return json({ users: listed });
+}
+
+async function adminCreateUser(request: Request, deps: AccountDeps): Promise<Response> {
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+  const email = body.value.email == null || body.value.email === '' ? null : normalizeEmail(body.value.email);
+  const phone = body.value.phone == null || body.value.phone === '' ? null : normalizePhone(body.value.phone);
+  const username = typeof body.value.username === 'string' ? body.value.username.trim() : '';
+  if (body.value.email && !email) return fail('invalid', '邮箱格式不对。', 400);
+  if (body.value.phone && !phone) return fail('invalid', '请填写 11 位大陆手机号。', 400);
+  if (username && !/^[A-Za-z0-9._@+-]{2,64}$/.test(username)) return fail('invalid', '用户名格式不对。', 400);
+  if (!email && !phone && !username) return fail('invalid', '请填写手机号、邮箱或用户名。', 400);
+  const password = cleanPassword(body.value.password);
+  if (!password) return fail('invalid', '密码需要 8 到 72 位。', 400);
+  const balance = body.value.balance == null || body.value.balance === '' ? 0 : wholeAmount(body.value.balance);
+  if (balance == null) return fail('invalid', '余额要是整数。', 400);
+  const note = balance === 0 ? '开户' : cleanNote(body.value.note);
+  if (balance !== 0 && !note) return fail('invalid', '设置余额时要写说明。', 400);
+  const user: UserRow = {
+    id: crypto.randomUUID(),
+    email,
+    phone,
+    username: username || null,
+    passwordHash: await hashPassword(password, deps.iterations),
+    displayName: cleanText(body.value.displayName, 16) ?? '新用户',
+    createdAt: deps.now(),
+    invitedBy: null,
+    role: 'user',
+  };
+  const inserted = await deps.store.insertUser(user);
+  if (inserted === 'conflict') return fail('conflict', '这个邮箱、手机号或用户名已经注册。', 409);
+  if (balance !== 0 && note) {
+    await deps.store.recordAdjustment({
+      id: crypto.randomUUID(),
+      ledgerId: crypto.randomUUID(),
+      userId: user.id,
+      actorId: (await currentUser(request, deps))?.id ?? user.id,
+      delta: balance,
+      note,
+      now: deps.now(),
+    });
+  }
+  return json({ user: { ...(await publicUser(deps.store, user)), disabled: false, username: user.username ?? null } }, 201);
+}
+
+async function adminAdjust(request: Request, deps: AccountDeps, actorId: string, userId: string): Promise<Response> {
+  const user = await deps.store.findUserById(userId);
+  if (!user) return fail('not_found', '没有这个用户。', 404);
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+  const delta = wholeAmount(body.value.delta);
+  const note = cleanNote(body.value.note);
+  if (delta == null || delta === 0) return fail('invalid', '金额要是非零整数。正数是充入，负数是扣减。', 400);
+  if (!note) return fail('invalid', '请填写说明。', 400);
+  const ok = await deps.store.recordAdjustment({
+    id: crypto.randomUUID(),
+    ledgerId: crypto.randomUUID(),
+    userId,
+    actorId,
+    delta,
+    note,
+    now: deps.now(),
+  });
+  if (!ok) return fail('conflict', '这次调整没有记下。', 409);
+  return json({ balance: await deps.store.balanceOf(userId) });
+}
+
+async function adminResetPassword(request: Request, deps: AccountDeps, userId: string): Promise<Response> {
+  const user = await deps.store.findUserById(userId);
+  if (!user) return fail('not_found', '没有这个用户。', 404);
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+  const password = cleanPassword(body.value.password);
+  if (!password) return fail('invalid', '密码需要 8 到 72 位。', 400);
+  await deps.store.updateUser(userId, { passwordHash: await hashPassword(password, deps.iterations) });
+  await deps.store.deleteUserSessions(userId);
+  return json({ ok: true });
+}
+
+async function adminSetStatus(request: Request, deps: AccountDeps, userId: string): Promise<Response> {
+  const user = await deps.store.findUserById(userId);
+  if (!user) return fail('not_found', '没有这个用户。', 404);
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+  if (typeof body.value.disabled !== 'boolean') return fail('invalid', '请说明是停用还是启用。', 400);
+  if (user.role === 'admin' && body.value.disabled && await deps.store.countAdmins() < 2) {
+    return fail('conflict', '不能停用最后一位管理员。', 409);
+  }
+  await deps.store.updateUser(userId, { disabled: body.value.disabled });
+  if (body.value.disabled) await deps.store.deleteUserSessions(userId);
+  return json({ disabled: body.value.disabled });
+}
+
+async function adminLog(deps: AccountDeps): Promise<Response> {
+  const rows = await deps.store.listActivity(100);
+  const labels = new Map<string, string>();
+  for (const row of rows) {
+    for (const id of [row.userId, row.actorId]) {
+      if (labels.has(id)) continue;
+      const user = await deps.store.findUserById(id);
+      labels.set(id, user ? (user.username || user.email || user.phone || user.displayName) : id);
+    }
+  }
+  return json({
+    entries: rows.map((row) => ({
+      ...row,
+      userLabel: labels.get(row.userId) ?? row.userId,
+      actorLabel: labels.get(row.actorId) ?? row.actorId,
+    })),
+  });
+}
+
+async function readCharts(request: Request, deps: AccountDeps): Promise<Response> {
+  const auth = await requireUser(request, deps);
+  if (!auth.ok) return auth.response;
+  const raw = await deps.store.loadCharts(auth.user.id);
+  if (!raw) return json({ profiles: [], activeId: null });
+  try {
+    const parsed = JSON.parse(raw) as { profiles?: unknown; activeId?: unknown };
+    return json({
+      profiles: Array.isArray(parsed.profiles) ? parsed.profiles : [],
+      activeId: typeof parsed.activeId === 'string' ? parsed.activeId : null,
+    });
+  } catch {
+    return json({ profiles: [], activeId: null });
+  }
+}
+
+async function writeCharts(request: Request, deps: AccountDeps): Promise<Response> {
+  const auth = await requireUser(request, deps);
+  if (!auth.ok) return auth.response;
+  const body = await readJson(request, 200_000);
+  if (!body.ok) return body.response;
+  if (!Array.isArray(body.value.profiles) || body.value.profiles.length > 40) return fail('invalid', '命例需要是不超过 40 条的列表。', 400);
+  const activeId = typeof body.value.activeId === 'string' ? body.value.activeId : null;
+  await deps.store.saveCharts(auth.user.id, JSON.stringify({ profiles: body.value.profiles, activeId }), deps.now());
+  return json({ ok: true });
 }

@@ -4,7 +4,7 @@ export type PageId =
   | 'lots' | 'tarot' | 'lenormand' | 'dreams'
   | 'almanac' | 'zheri' | 'fengshui' | 'naming'
   | 'about' | 'contact' | 'faq' | 'guide' | 'sitemap' | 'terms' | 'privacy' | 'method' | 'lantern' | 'quiet'
-  | 'account' | 'invite' | 'recharge' | 'offering' | 'palm' | 'shushu' | 'records' | 'xiangwei'
+  | 'account' | 'invite' | 'recharge' | 'offering' | 'palm' | 'shushu' | 'records' | 'xiangwei' | 'admin'
   | 'destiny' | 'barrel';
 
 export type NavItem = { id: PageId; label: string; blurb: string; answers: string };
@@ -104,6 +104,7 @@ export const PAGE_TITLE: Record<PageId, string> = {
   xiangwei: '观象入微',
   destiny: '窥探命运',
   barrel: '竹筒样稿',
+  admin: '管理',
 };
 
 export const ACCOUNT_PAGES = ['account', 'invite', 'recharge', 'offering'] as const satisfies readonly PageId[];
@@ -119,7 +120,7 @@ export function groupBySlug(slug: string): NavGroup | null {
 }
 
 const INFO_PAGES = ['about', 'contact', 'faq', 'guide', 'sitemap', 'terms', 'privacy', 'method'] as const;
-const EXTRA_PAGES = ['shushu', 'records'] as const;
+const EXTRA_PAGES = ['shushu', 'records', 'admin'] as const;
 
 export const SHUSHU_IDS = ['ziwei', 'qimen', 'meihua', 'liuyao', 'liuren', 'xiaoliuren'] as const satisfies readonly PageId[];
 

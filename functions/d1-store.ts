@@ -46,6 +46,9 @@ type UserSql = {
   created_at: number;
   invited_by?: string | null;
   board_name?: string | null;
+  username?: string | null;
+  role?: string | null;
+  disabled?: number | null;
 };
 
 type OrderSql = {
@@ -85,6 +88,9 @@ function mapUser(row: UserSql): UserRow {
     createdAt: row.created_at,
     invitedBy: row.invited_by ?? null,
     boardName: row.board_name === 'nick' ? 'nick' : 'mask',
+    username: row.username ?? null,
+    role: row.role === 'admin' ? 'admin' : 'user',
+    disabled: row.disabled === 1,
   };
 }
 
@@ -105,8 +111,8 @@ export function createD1Store(db: D1Database): AccountStore {
     async insertUser(user) {
       try {
         await db.prepare(
-          'INSERT INTO users (id, email, phone, password_hash, display_name, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-        ).bind(user.id, user.email, user.phone, user.passwordHash, user.displayName, user.createdAt).run();
+          'INSERT INTO users (id, email, phone, username, password_hash, display_name, created_at, role, disabled) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        ).bind(user.id, user.email, user.phone, user.username ?? null, user.passwordHash, user.displayName, user.createdAt, user.role === 'admin' ? 'admin' : 'user', user.disabled ? 1 : 0).run();
         return 'ok';
       } catch (error) {
         const message = error instanceof Error ? error.message : '';
@@ -407,6 +413,73 @@ export function createD1Store(db: D1Database): AccountStore {
       if (patch.passwordHash != null) await db.prepare(`UPDATE users SET password_hash = ? WHERE id = ?`).bind(patch.passwordHash, id).run();
       if (patch.invitedBy != null) await db.prepare(`UPDATE users SET invited_by = ? WHERE id = ?`).bind(patch.invitedBy, id).run();
       if (patch.boardName != null) await db.prepare(`UPDATE users SET board_name = ? WHERE id = ?`).bind(patch.boardName, id).run();
+      if (patch.phone != null) await db.prepare(`UPDATE users SET phone = ? WHERE id = ?`).bind(patch.phone, id).run();
+      if (patch.username != null) await db.prepare(`UPDATE users SET username = ? WHERE id = ?`).bind(patch.username, id).run();
+      if (patch.role != null) await db.prepare(`UPDATE users SET role = ? WHERE id = ?`).bind(patch.role, id).run();
+      if (patch.disabled != null) await db.prepare(`UPDATE users SET disabled = ? WHERE id = ?`).bind(patch.disabled ? 1 : 0, id).run();
+    },
+    async findUserByUsername(username) {
+      const row = await db.prepare('SELECT * FROM users WHERE username = ?').bind(username).first<UserSql>();
+      return row ? mapUser(row) : null;
+    },
+    async searchUsers(query) {
+      const q = query.trim();
+      const like = `%${q.replace(/[%_]/g, '')}%`;
+      const result = await db.prepare(
+        `SELECT * FROM users
+         WHERE ? = '' OR id = ? OR email LIKE ? OR phone LIKE ? OR username LIKE ?
+         ORDER BY created_at DESC LIMIT 50`,
+      ).bind(q, q, like, like, like).all<UserSql>();
+      return (result.results ?? []).map(mapUser);
+    },
+    async countAdmins() {
+      const row = await db.prepare(`SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND disabled = 0`).first<{ n: number }>();
+      return row?.n ?? 0;
+    },
+    async deleteUserSessions(userId) {
+      await db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(userId).run();
+    },
+    async loadCharts(userId) {
+      const row = await db.prepare('SELECT payload FROM saved_charts WHERE user_id = ?').bind(userId).first<{ payload: string }>();
+      return row?.payload ?? null;
+    },
+    async saveCharts(userId, payload, now) {
+      await db.prepare(
+        `INSERT INTO saved_charts (user_id, payload, updated_at) VALUES (?, ?, ?)
+         ON CONFLICT(user_id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
+      ).bind(userId, payload, now).run();
+    },
+    async recordAdjustment(input) {
+      const ledgerResult = await db.prepare(
+        `INSERT INTO ledger (id, user_id, delta, reason, ref, created_at)
+         SELECT ?, ?, ?, 'adjust', ?, ?
+         WHERE NOT EXISTS (SELECT 1 FROM ledger WHERE id = ?)`,
+      ).bind(input.ledgerId, input.userId, input.delta, input.id, input.now, input.ledgerId).run();
+      if (changes(ledgerResult) < 1) return false;
+      await db.prepare(
+        'INSERT INTO adjustments (id, user_id, actor_id, delta, note, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      ).bind(input.id, input.userId, input.actorId, input.delta, input.note, input.now).run();
+      return true;
+    },
+    async listActivity(limit) {
+      const result = await db.prepare(
+        `SELECT id, kind, user_id, actor_id, amount, note, created_at FROM (
+           SELECT id, 'adjust' AS kind, user_id, actor_id, delta AS amount, note, created_at FROM adjustments
+           UNION ALL
+           SELECT id, 'recharge' AS kind, user_id, user_id AS actor_id, COALESCE(cash_cents, amount_cents) AS amount,
+                  COALESCE(NULLIF(meta, ''), sku) AS note, created_at
+           FROM orders WHERE status = 'paid'
+         ) ORDER BY created_at DESC LIMIT ?`,
+      ).bind(limit).all<{ id: string; kind: 'recharge' | 'adjust'; user_id: string; actor_id: string; amount: number; note: string; created_at: number }>();
+      return (result.results ?? []).map((row) => ({
+        id: row.id,
+        kind: row.kind,
+        userId: row.user_id,
+        actorId: row.actor_id,
+        amount: row.amount,
+        note: row.note,
+        createdAt: row.created_at,
+      }));
     },
     async expireOrders(now) {
       const due = await db.prepare(

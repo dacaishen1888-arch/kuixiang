@@ -8,6 +8,7 @@ import { XiangweiPage } from './pages/XiangweiPage.tsx';
 import { canonicalRoute, readRoute, routePath, type RouteId } from './components/nav-data.ts';
 import { applySeo } from './lib/seo.ts';
 import { AccountProvider } from './account.tsx';
+import { ChartSync } from './components/ChartSync.tsx';
 import { ProfileProvider } from './state.tsx';
 
 const BaziPage = lazy(() => import('./pages/BaziPage.tsx').then((m) => ({ default: m.BaziPage })));
@@ -36,6 +37,7 @@ const OfferingPage = lazy(() => import('./pages/MemberPages.tsx').then((m) => ({
 const PalmPage = lazy(() => import('./pages/PalmPage.tsx').then((m) => ({ default: m.PalmPage })));
 const DestinyPage = lazy(() => import('./pages/DestinyPage.tsx').then((m) => ({ default: m.DestinyPage })));
 const BarrelDemoPage = lazy(() => import('./pages/BarrelDemoPage.tsx').then((m) => ({ default: m.BarrelDemoPage })));
+const AdminPage = lazy(() => import('./pages/AdminPage.tsx').then((m) => ({ default: m.AdminPage })));
 
 function bootRoute(): RouteId {
   const hash = window.location.hash;
@@ -76,6 +78,7 @@ export default function App() {
   return (
     <ProfileProvider>
       <AccountProvider>
+      <ChartSync />
       <Shell page={page} go={go}>
         <Suspense fallback={<p className="note">正在打开这一页…</p>}>
           {page === 'desk' && <DeskPage go={go} />}
@@ -116,6 +119,7 @@ export default function App() {
           {feature === 'xiangwei' && <XiangweiPage go={go} />}
           {feature === 'destiny' && <DestinyPage go={go} />}
           {feature === 'barrel' && <BarrelDemoPage />}
+          {feature === 'admin' && <AdminPage />}
           {feature === 'unknown' && <NotFoundPage go={go} />}
         </Suspense>
       </Shell>
