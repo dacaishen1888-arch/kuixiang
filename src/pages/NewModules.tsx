@@ -217,12 +217,12 @@ export function AstroPage() {
             <summary>经度与宫制</summary>
             <label className="field">纬度<input type="number" value={lat} onChange={(e) => setLat(Number(e.target.value))} /></label>
             <label className="field">经度<input type="number" value={lon} onChange={(e) => setLon(Number(e.target.value))} /></label>
-            <label className="field">宫位
-              <select value={system} onChange={(e) => setSystem(e.target.value as HouseSystem)}>
-                <option value="whole">整宫</option>
-                <option value="placidus">普拉西德</option>
-              </select>
-            </label>
+            <div className="field">宫位
+              <div className="mx-pills" role="radiogroup" aria-label="宫位">
+                <button type="button" className={system === 'whole' ? 'on' : ''} onClick={() => setSystem('whole')}>整宫</button>
+                <button type="button" className={system === 'placidus' ? 'on' : ''} onClick={() => setSystem('placidus')}>普拉西德</button>
+              </div>
+            </div>
           </details>
         </aside>
         <ChartWheel chart={chart} />
@@ -503,11 +503,13 @@ export function ZheriPage() {
   return (
     <div className="workbench">
       <aside className="panel stack">
-        <label className="field">事项
-          <select value={activity} onChange={(e) => setActivity(e.target.value)}>
-            {ACTIVITIES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
-          </select>
-        </label>
+        <div className="field">事项
+          <div className="mx-pills" role="radiogroup" aria-label="事项">
+            {ACTIVITIES.map((item) => (
+              <button key={item.id} type="button" className={activity === item.id ? 'on' : ''} onClick={() => setActivity(item.id)}>{item.label}</button>
+            ))}
+          </div>
+        </div>
         <label className="field">范围（天）<input type="number" min={7} max={120} value={days} onChange={(e) => setDays(Number(e.target.value))} /></label>
         <label className="check"><input type="checkbox" checked={avoid} onChange={(e) => setAvoid(e.target.checked)} />避开冲年支{branch}</label>
       </aside>

@@ -75,9 +75,8 @@
   color: #f6efe2;
 }
 
-.shell button.btn:not(.line):not(.ghost),
-.shell .btn.gold:not(.line):not(.ghost),
-.home .gate-actions .btn.gold,
+.shell:not([data-bg="desk"]) button.btn:not(.line):not(.ghost),
+.shell:not([data-bg="desk"]) .btn.gold:not(.line):not(.ghost),
 .pray-submit.btn.gold,
 .lots-go.btn.gold {
   height: 52px !important;
@@ -92,10 +91,10 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(0, 0, 0, 0.35) !important;
 }
 
-.shell button.btn.line,
-.shell button.btn.ghost,
-.shell .btn-line,
-.shell .btn-ghost {
+.shell:not([data-bg="desk"]) button.btn.line,
+.shell:not([data-bg="desk"]) button.btn.ghost,
+.shell:not([data-bg="desk"]) .btn-line,
+.shell:not([data-bg="desk"]) .btn-ghost {
   background: rgba(42, 29, 48, 0.6) !important;
   border: 1px solid rgba(201, 162, 90, 0.5) !important;
   color: #e8d3a3 !important;
@@ -135,4 +134,250 @@
 .shell[data-bg="xiangwei"] .panel {
   background: rgba(42, 29, 48, 0.75) !important;
   border-color: rgba(201, 162, 90, 0.35) !important;
+}
+
+/* Mockup structure: diamond titles, pills, lantern form, donut beside its legend. */
+
+.shell:not([data-bg="desk"]) .panel h2.serif,
+.shell:not([data-bg="desk"]) .energy-head h2.serif,
+.shell:not([data-bg="desk"]) .section-title {
+  text-align: left !important;
+  justify-content: flex-start !important;
+}
+
+.shell:not([data-bg="desk"]) .panel h2.serif::before,
+.shell:not([data-bg="desk"]) .energy-head h2.serif::before,
+.shell:not([data-bg="desk"]) .section-title h2.serif::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 10px;
+  border: 1px solid var(--acc, #e7c98a);
+  transform: rotate(45deg);
+  vertical-align: 2px;
+}
+
+.pray-page h2.serif::before { content: none !important; }
+
+.mx-dia {
+  width: 6px;
+  height: 6px;
+  border: 1px solid #e3a3c0;
+  transform: rotate(45deg);
+  display: inline-block;
+  flex: 0 0 auto;
+}
+
+.mx-pills, .mx-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.mx-pills button, .mx-seg button {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(201, 162, 90, 0.35);
+  background: rgba(18, 12, 22, 0.35);
+  color: #e8d3a3;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mx-seg { gap: 0; }
+
+.mx-seg button { border-radius: 0; }
+
+.mx-seg button:first-child { border-radius: 10px 0 0 10px; }
+
+.mx-seg button:last-child { border-radius: 0 10px 10px 0; }
+
+.mx-pills button.on, .mx-seg button.on {
+  background: linear-gradient(180deg, var(--btn-a, #8a5a86), var(--btn-c, #5e3a62)) !important;
+  border-color: #e9cf8e !important;
+  color: #fff3d6 !important;
+}
+
+.frame:has(.pray-page) .page-banner { display: flex !important; }
+
+.pray-page { padding-top: 0 !important; }
+
+.pray-page .pray-sky.sky-field {
+  position: static !important;
+  inset: auto !important;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  overflow: hidden !important;
+  margin: 4px 0 16px !important;
+  pointer-events: none;
+}
+
+.pray-page .mx-chiprow {
+  display: flex;
+  gap: 12px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.pray-page .mx-chiprow:nth-child(2) { padding-left: 42px; }
+
+.pray-page .pray-sky span {
+  animation: none !important;
+  position: static !important;
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(201, 162, 90, 0.35);
+  background: rgba(18, 12, 22, 0.45);
+  color: #e8d3a3;
+  font-size: 13px;
+  letter-spacing: 1px;
+  display: inline-flex !important;
+  align-items: center;
+  white-space: nowrap;
+  top: auto !important;
+  left: auto !important;
+}
+
+.pray-page .pray-title,
+.pray-page .shrine > h2 {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  gap: 10px !important;
+  font-size: 18px !important;
+  letter-spacing: 4px !important;
+  line-height: 1.2 !important;
+  color: #f1dfb2 !important;
+  white-space: nowrap;
+}
+
+.pray-page .pray-fields {
+  grid-template-columns: 1fr 1fr !important;
+}
+
+.pray-page .lantern-board {
+  grid-template-columns: minmax(0, 1fr) 340px !important;
+}
+
+.pray-page .duration-cards {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+.pray-page .duration-cards > button {
+  height: auto !important;
+  max-height: none !important;
+  min-height: 72px !important;
+  flex: unset !important;
+  max-width: none !important;
+  align-items: center !important;
+  text-align: center !important;
+  border-radius: 12px !important;
+}
+
+.pray-page .duration-cards > button.on {
+  background: linear-gradient(180deg, #b0608e, #8f4a76 55%, #56294a) !important;
+  border-color: #e9cf8e !important;
+  color: #fff3d6 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+}
+
+.pray-page .pray-submit.btn.gold {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 52px !important;
+  border-radius: 12px !important;
+  letter-spacing: 4px !important;
+  margin: 8px 0 0 !important;
+  background: linear-gradient(180deg, #b0608e, #8f4a76 55%, #56294a) !important;
+  color: #f5e6c4 !important;
+  border: 1px solid rgba(233, 207, 142, 0.55) !important;
+}
+
+.pray-page .pray-records {
+  height: 38px !important;
+  padding: 0 20px !important;
+  font-size: 15px !important;
+  letter-spacing: 2px !important;
+  border-radius: 12px !important;
+  background: rgba(42, 29, 48, 0.6) !important;
+  border: 1px solid rgba(201, 162, 90, 0.5) !important;
+  color: #e8d3a3 !important;
+  box-shadow: none !important;
+}
+
+.pray-page .pray-back {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #a8916d !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  font-size: 14px !important;
+  letter-spacing: 1px !important;
+  border-radius: 0 !important;
+}
+
+.bazi-studio > .energy-card .energy-split,
+.bazi-page .energy-card .energy-split,
+.kline-page .energy-card .energy-split,
+.energy-card .energy-split {
+  display: grid !important;
+  grid-template-columns: 260px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 18px !important;
+}
+
+.bazi-page .energy-card .energy-ring,
+.kline-page .energy-card .energy-ring,
+.energy-card .energy-ring {
+  width: 240px !important;
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+@media (max-width: 900px) {
+  .pray-page .lantern-board { grid-template-columns: 1fr !important; }
+  .pray-page .duration-cards { grid-template-columns: 1fr 1fr !important; }
+  .energy-card .energy-split { grid-template-columns: 1fr !important; }
+}
+
+/* Let the existing scroll-pane flex transition run. Later grid rules were
+   pinning every pane to full width, so the fold never moved. */
+@media (min-width: 801px) {
+  .naming-stage {
+    display: flex !important;
+    align-items: stretch;
+    gap: 8px;
+    min-height: 480px;
+  }
+  .naming-stage .scroll-pane {
+    width: 76px !important;
+    min-width: 76px !important;
+    flex: 0 0 76px !important;
+    height: auto !important;
+    transition: flex-basis 520ms cubic-bezier(0.22, 0.8, 0.2, 1), width 520ms cubic-bezier(0.22, 0.8, 0.2, 1) !important;
+  }
+  .naming-stage .scroll-pane.is-open {
+    flex: 1 1 auto !important;
+    flex-basis: calc(100% - 252px) !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  .naming-stage .scroll-edge {
+    writing-mode: vertical-rl !important;
+    width: 76px !important;
+    height: auto !important;
+    flex: 0 0 76px !important;
+  }
 }

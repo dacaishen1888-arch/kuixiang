@@ -104,35 +104,41 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
   return (
     <div className="pray-page">
       {mine.map((item) => <i key={item.id} className="my-lamp" style={{ left: item.x, top: item.y }} />)}
-      <div className="pray-sky sky-field" aria-hidden="true">
-        {(rows.length
-          ? [...rows.slice(0, 4).map((row) => `${row.name} 为家人点亮${row.offeringTitle || '心灯'}`), '愿家人平安', '愿身体安康', '愿心愿得偿', '愿家宅安宁'].slice(0, 4)
-          : ['愿家人平安', '愿身体安康', '愿心愿得偿', '愿家宅安宁']
-        ).map((text, index) => (
-          <span key={`${text}-${index}`}>{text}</span>
-        ))}
-      </div>
       <div className="pray-top">
         <button className="pray-back" type="button" onClick={() => go('desk')}>← 返回揆象</button>
         <button className="pray-records" type="button" onClick={() => setShowRecords((value) => !value)}>祈福记录 {records.length}</button>
       </div>
+      <div className="pray-sky sky-field" aria-hidden="true">
+        <div className="mx-chiprow">
+          {(rows.length
+            ? rows.slice(0, 6).map((row) => `${row.name} 为家人点亮${row.offeringTitle || '心灯'}`)
+            : ['愿家人平安', '愿身体安康', '愿心愿得偿', '愿家宅安宁', '愿所求皆成', '愿长寿康宁']
+          ).map((text, index) => <span key={`a-${text}-${index}`}>{text}</span>)}
+        </div>
+        <div className="mx-chiprow">
+          {['愿长寿康宁', '愿家宅安宁', '愿所求皆成', '愿心愿得偿', '愿家人平安', '愿身体安康'].map((text, index) => (
+            <span key={`b-${text}-${index}`}>{text}</span>
+          ))}
+        </div>
+      </div>
       <form className="pray-shell" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
       <div className="lantern-board">
         <div className="panel pray-card">
-          <p className="pray-kicker-cn">一盏心灯 · 一份牵挂</p>
-          <h2 className="serif pray-title">为家人祈福</h2>
+          <h2 className="serif pray-title"><i className="mx-dia" aria-hidden="true" />为家人祈福</h2>
           <div className="pray-fields">
             <label className="field">给谁祈福
               <input value={beneficiary} maxLength={16} onChange={(event) => setBeneficiary(event.target.value)} />
             </label>
-            <label className="field">与您的关系
-              <select value={relation} onChange={(event) => setRelation(event.target.value)}>
-                {RELATIONS.map((item) => <option key={item}>{item}</option>)}
-              </select>
-            </label>
             <label className="field">祈福人姓名
               <input value={donor} maxLength={16} disabled={anonymous} onChange={(event) => setDonor(event.target.value)} />
             </label>
+          </div>
+          <div className="field">与您的关系
+            <div className="mx-pills" role="radiogroup" aria-label="与您的关系">
+              {RELATIONS.map((item) => (
+                <button key={item} type="button" className={relation === item ? 'on' : ''} onClick={() => setRelation(item)}>{item}</button>
+              ))}
+            </div>
           </div>
           <div className="lamp-themes">
             {THEMES.map(([name, line], index) => (
@@ -178,7 +184,7 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
           )}
         </div>
         <aside className="panel stack shrine">
-          <h2 className="serif">万华神龛</h2>
+          <h2 className="serif"><i className="mx-dia" aria-hidden="true" />万华神龛</h2>
           <p className="note">按献案花费排列。名字按各自的展示设置。未支付的灯不上榜。</p>
           {board == null ? (
             <div className="empty-state">

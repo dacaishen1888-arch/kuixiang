@@ -16,20 +16,20 @@ export function BirthForm({ value, onChange, children }: { value: Profile; onCha
         姓
         <input value={value.surname} maxLength={2} onChange={(e) => onChange({ surname: e.target.value.trim() })} />
       </label>
-      <label className="field">
+      <div className="field">
         性别
-        <select value={value.gender} onChange={(e) => onChange({ gender: e.target.value as Profile['gender'] })}>
-          <option value="male">男</option>
-          <option value="female">女</option>
-        </select>
-      </label>
-      <label className="field">
+        <div className="mx-seg" role="radiogroup" aria-label="性别">
+          <button type="button" className={value.gender === 'male' ? 'on' : ''} onClick={() => onChange({ gender: 'male' })}>男</button>
+          <button type="button" className={value.gender === 'female' ? 'on' : ''} onClick={() => onChange({ gender: 'female' })}>女</button>
+        </div>
+      </div>
+      <div className="field">
         历法
-        <select value={value.calendar} onChange={(e) => onChange({ calendar: e.target.value as Profile['calendar'] })}>
-          <option value="solar">公历</option>
-          <option value="lunar">农历</option>
-        </select>
-      </label>
+        <div className="mx-seg" role="radiogroup" aria-label="历法">
+          <button type="button" className={value.calendar === 'solar' ? 'on' : ''} onClick={() => onChange({ calendar: 'solar' })}>公历</button>
+          <button type="button" className={value.calendar === 'lunar' ? 'on' : ''} onClick={() => onChange({ calendar: 'lunar' })}>农历</button>
+        </div>
+      </div>
       {value.calendar === 'solar' ? (
         <SolarWhen
           year={value.year}

@@ -135,12 +135,14 @@ export function QimenPage() {
                 </div>
                 <p className="note">{data.school}</p>
               </div>
-              <label className="field">
+              <div className="field">
                 用神
-                <select value={topic} onChange={(e) => setTopic(e.target.value as QimenTopic)}>
-                  {QIMEN_TOPICS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
-                </select>
-              </label>
+                <div className="mx-pills" role="radiogroup" aria-label="用神">
+                  {QIMEN_TOPICS.map((item) => (
+                    <button key={item.id} type="button" className={topic === item.id ? 'on' : ''} onClick={() => setTopic(item.id)}>{item.label}</button>
+                  ))}
+                </div>
+              </div>
               <ReadingPanel reading={readQimen(data, topic)} />
             </div>
           </>

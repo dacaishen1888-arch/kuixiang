@@ -147,13 +147,16 @@ export function NamingPage() {
   return (
     <div className="naming-studio">
       <p className="naming-pitch">字有出处 · 音有清韵 · 名有所寓</p>
-      <div className="naming-tabs" role="tablist" aria-label="起名类别">
-        {MODES.map((item) => (
-          <button key={item.id} type="button" role="tab" aria-selected={mode === item.id} className={mode === item.id ? 'on' : ''} onClick={() => setMode(item.id)}>
-            {item.title}
-          </button>
-        ))}
-      </div>
+      <div className="naming-stage" role="tablist" aria-label="起名类别">
+        {MODES.map((item) => {
+          const open = mode === item.id;
+          return (
+            <section key={item.id} className={open ? 'scroll-pane is-open' : 'scroll-pane'} data-open={open ? '1' : '0'}>
+              <button type="button" className="scroll-edge" aria-expanded={open} onClick={() => setMode(item.id)}>
+                <b>{item.title}</b>
+                <small>{item.sub}</small>
+              </button>
+              {open && (
       <form className="naming-form stack" onSubmit={(event) => { event.preventDefault(); runNames(); }}>
             <label className="field">姓氏
               <input required value={draft.surname} maxLength={2} placeholder="必填" onChange={(event) => patchDraft({ surname: event.target.value })} />
@@ -207,6 +210,11 @@ export function NamingPage() {
             </label>
             <button className="btn gold" type="submit" disabled={!draft.surname || !advice.data}>立即起名</button>
       </form>
+              )}
+            </section>
+          );
+        })}
+      </div>
       <section className="six-dims" aria-label="六维度综合筛选">
         {sixDims(manual, advice.data).map(([label, value]) => (
           <article key={label}><b>{label}</b><span>{value}</span></article>

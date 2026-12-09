@@ -89,11 +89,13 @@ export function BaziPage() {
           <h2 className="serif">填写信息</h2>
           <p>{draft.name || '未命名'} · {draft.gender === 'male' ? '男' : '女'} · {draft.year}-{draft.month}-{draft.day}</p>
           <p className="note">{draft.cityId ? '出生地已选，可在个人档案里改。' : '出生地未选。'}</p>
-          <label className="field">本次关注方向
-            <select value={focus} onChange={(event) => setFocus(event.target.value)}>
-              {['事业', '感情', '健康', '学业', '财运'].map((item) => <option key={item}>{item}</option>)}
-            </select>
-          </label>
+          <div className="field">本次关注方向
+            <div className="mx-pills" role="radiogroup" aria-label="本次关注方向">
+              {['事业', '感情', '健康', '学业', '财运'].map((item) => (
+                <button key={item} type="button" className={focus === item ? 'on' : ''} onClick={() => setFocus(item)}>{item}</button>
+              ))}
+            </div>
+          </div>
           <label className="check"><input type="checkbox" checked={agreeChart} onChange={(event) => setAgreeChart(event.target.checked)} />我知道这是文化推演，不是诊断或决策。</label>
           <label className="check"><input type="checkbox" checked={agreePrivate} onChange={(event) => setAgreePrivate(event.target.checked)} />出生时间只在这台浏览器里排盘。</label>
         </div>

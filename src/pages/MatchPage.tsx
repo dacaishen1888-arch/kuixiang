@@ -264,12 +264,12 @@ function PersonForm({ title, value, onChange }: { title: string; value: Profile;
       <legend className="serif">{title}</legend>
       <div className="row">
         <label className="field">姓名<input value={value.name} onChange={(e) => patch({ name: e.target.value })} /></label>
-        <label className="field">性别
-          <select value={value.gender} onChange={(e) => patch({ gender: e.target.value as Profile['gender'] })}>
-            <option value="male">男</option>
-            <option value="female">女</option>
-          </select>
-        </label>
+        <div className="field">性别
+          <div className="mx-seg" role="radiogroup" aria-label="性别">
+            <button type="button" className={value.gender === 'male' ? 'on' : ''} onClick={() => patch({ gender: 'male' })}>男</button>
+            <button type="button" className={value.gender === 'female' ? 'on' : ''} onClick={() => patch({ gender: 'female' })}>女</button>
+          </div>
+        </div>
       </div>
       <SolarWhen year={value.year} month={value.month} day={value.day} hour={value.hour} minute={value.minute} onChange={patch}>
         <div className="row">

@@ -165,11 +165,13 @@ export function AlmanacPage() {
           <span className="note">{chosen.truncated ? '范围已截到 366 天。' : `找到 ${chosen.days.length} 日`}</span>
         </div>
         <div className="zheri-form">
-          <label className="field matter">事项
-            <select value={activity} onChange={(e) => setActivity(e.target.value)}>
-              {ACTIVITIES.map((item) => <option key={item.id} value={item.id}>{item.label}（{item.term}）</option>)}
-            </select>
-          </label>
+          <div className="field matter">事项
+            <div className="mx-pills" role="radiogroup" aria-label="事项">
+              {ACTIVITIES.map((item) => (
+                <button key={item.id} type="button" className={activity === item.id ? 'on' : ''} onClick={() => setActivity(item.id)}>{item.label}（{item.term}）</button>
+              ))}
+            </div>
+          </div>
           <div className="date-pair">
             <ChineseDateField label="起始日期" value={start} onChange={setStart} />
             <ChineseDateField label="截止日期" value={end} onChange={setEnd} />

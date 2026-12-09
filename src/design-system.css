@@ -4553,11 +4553,10 @@ html, body {
   --btn-b: #5a4864;
   --btn-c: #3a2e42;
 }
-.shell button.btn:not(.line):not(.ghost),
-.shell a.btn:not(.line):not(.ghost),
-.shell .btn.gold:not(.line):not(.ghost),
-.shell .btn.cinnabar,
-.home .gate-actions .btn.gold,
+.shell:not([data-bg="desk"]) button.btn:not(.line):not(.ghost),
+.shell:not([data-bg="desk"]) a.btn:not(.line):not(.ghost),
+.shell:not([data-bg="desk"]) .btn.gold:not(.line):not(.ghost),
+.shell:not([data-bg="desk"]) .btn.cinnabar,
 .pray-submit.btn.gold,
 .lots-go.btn.gold,
 form.dream-ask.panel .dream-row .btn.gold {
@@ -4588,13 +4587,13 @@ form.dream-ask.panel .dream-row .btn.gold {
   margin-right: auto !important;
 }
 .gate-actions .lantern-icon { width: 20px; height: 28px; flex: none; }
-.shell button.btn.line,
-.shell button.btn.ghost,
-.shell a.btn.line,
-.shell a.btn.ghost,
-.shell .btn-line,
-.shell .btn-ghost,
-.shell button.btn-ghost {
+.shell:not([data-bg="desk"]) button.btn.line,
+.shell:not([data-bg="desk"]) button.btn.ghost,
+.shell:not([data-bg="desk"]) a.btn.line,
+.shell:not([data-bg="desk"]) a.btn.ghost,
+.shell:not([data-bg="desk"]) .btn-line,
+.shell:not([data-bg="desk"]) .btn-ghost,
+.shell:not([data-bg="desk"]) button.btn-ghost {
   background: rgba(42, 29, 48, 0.6) !important;
   border: 1px solid rgba(201, 162, 90, 0.5) !important;
   color: #e8d3a3 !important;
