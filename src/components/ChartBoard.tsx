@@ -12,20 +12,33 @@ function EnergyRing({ scores, total, dayMaster }: { scores: Array<[string, numbe
   const inner = 46;
   const gap = 0.04;
   const point = (angle: number, radius: number) => [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius];
-  const labels: Array<{ name: string; pct: number; angle: number; radius: number }> = [];
+  const labels: Array<{ name: string; pct: number; x: number; y: number; anchor: 'start' | 'middle' | 'end' }> = [];
+  const textWidth = (name: string, pct: number) => 18 + 6 + String(pct).length * 9.4 + 14;
   scores.forEach(([name, value], index) => {
     const start = scores.slice(0, index).reduce((sum, [, item]) => sum + item, 0) / total;
     const span = value / total;
     if (span <= 0) return;
-    labels.push({ name, pct: Math.round(span * 100), angle: (start + span / 2) * Math.PI * 2 - Math.PI / 2, radius: 112 });
+    const angle = (start + span / 2) * Math.PI * 2 - Math.PI / 2;
+    const width = textWidth(name, Math.round(span * 100));
+    let radius = 108;
+    let x = 0;
+    let y = 0;
+    let anchor: 'start' | 'middle' | 'end' = 'middle';
+    for (let step = 0; step < 4; step += 1) {
+      [x, y] = point(angle, radius);
+      anchor = x < cx - 8 ? 'end' : x > cx + 8 ? 'start' : 'middle';
+      const left = anchor === 'end' ? x - width : anchor === 'start' ? x : x - width / 2;
+      const right = left + width;
+      if (left >= 6 && right <= 314 && y >= 12 && y <= 308) break;
+      if (radius <= 92) break;
+      radius -= 4;
+    }
+    if (anchor === 'end') x = Math.max(x, 6 + width);
+    else if (anchor === 'start') x = Math.min(x, 314 - width);
+    else x = Math.min(314 - width / 2, Math.max(6 + width / 2, x));
+    y = Math.min(308, Math.max(12, y));
+    labels.push({ name, pct: Math.round(span * 100), x, y, anchor });
   });
-  for (let i = 1; i < labels.length; i += 1) {
-    const prev = labels[i - 1]!;
-    const cur = labels[i]!;
-    const [px, py] = point(prev.angle, prev.radius);
-    const [x, y] = point(cur.angle, cur.radius);
-    if (Math.hypot(x - px, y - py) < 52) cur.radius += 18;
-  }
   return (
     <svg viewBox="0 0 320 320" className="energy-ring" role="img" aria-label="五行占比">
       <defs>
@@ -56,16 +69,11 @@ function EnergyRing({ scores, total, dayMaster }: { scores: Array<[string, numbe
           </g>
         );
       })}
-      {labels.map(({ name, pct, angle, radius }) => {
-        const [lx, ly] = point(angle, radius);
-        const anchor = lx < cx - 8 ? 'end' : lx > cx + 8 ? 'start' : 'middle';
-        return (
-          <text key={name} x={lx} y={ly} textAnchor={anchor} dominantBaseline="middle" fill="#f4ead2" fontSize="16" fontFamily="KX Serif, serif">{name} {pct}%</text>
-        );
-      })}
+      {labels.map(({ name, pct, x, y, anchor }) => (
+        <text key={name} x={x} y={y} textAnchor={anchor} dominantBaseline="middle" fill="#f4ead2" fontSize="16" fontFamily="KX Serif, serif">{name} {pct}%</text>
+      ))}
       <circle cx={cx} cy={cy} r={inner - 6} fill="#1a1020" />
       <circle cx={cx} cy={cy} r="28" fill="url(#ring-disc)" />
-      <path d={`M ${cx - 36} ${cy - 18} A 40 18 0 0 1 ${cx + 36} ${cy - 18}`} fill="none" stroke="#fff6d8" strokeWidth="2" opacity="0.55" />
       <text x={cx} y={cy - 6} textAnchor="middle" fill="#f4ead2" fontSize="28" fontFamily="KX Serif, serif">{dayMaster}</text>
       <text x={cx} y={cy + 26} textAnchor="middle" fill="#b7a588" fontSize="12">日主</text>
     </svg>

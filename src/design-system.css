@@ -4391,49 +4391,80 @@ html, body {
 }
 .energy-pills { flex-wrap: wrap; }
 .energy-pills span { white-space: nowrap; }
-@media (min-width: 801px) {
-  .fs-board {
-    display: grid !important;
-    grid-template-columns: 128px minmax(0, 1fr) 128px;
-    grid-template-rows: 108px minmax(0, 1fr) 108px;
-    gap: 16px;
-    aspect-ratio: 1;
-    width: min(640px, 100%) !important;
-  }
-  .fs-palace {
-    position: static !important;
-    width: 128px !important;
-    height: 108px !important;
-    min-height: 0 !important;
-    transform: none !important;
-    inset: auto !important;
-  }
-  .fs-palace[data-dir="东南"] { grid-column: 1; grid-row: 1; }
-  .fs-palace[data-dir="南"] { grid-column: 2; grid-row: 1; justify-self: center; }
-  .fs-palace[data-dir="西南"] { grid-column: 3; grid-row: 1; justify-self: end; }
-  .fs-palace[data-dir="东"] { grid-column: 1; grid-row: 2; align-self: center; }
-  .fs-palace[data-dir="西"] { grid-column: 3; grid-row: 2; align-self: center; justify-self: end; }
-  .fs-palace[data-dir="东北"] { grid-column: 1; grid-row: 3; align-self: end; }
-  .fs-palace[data-dir="北"] { grid-column: 2; grid-row: 3; justify-self: center; align-self: end; }
-  .fs-palace[data-dir="西北"] { grid-column: 3; grid-row: 3; justify-self: end; align-self: end; }
-  .fs-board { position: relative !important; }
-  .fs-compass {
-    grid-column: 2;
-    grid-row: 2;
-    position: absolute !important;
-    left: 144px !important;
-    right: 144px !important;
-    top: 124px !important;
-    bottom: 124px !important;
-    width: auto !important;
+.fs-page .fs-board {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-rows: auto auto auto !important;
+  gap: 20px !important;
+  width: min(760px, 100%) !important;
+  max-width: 760px !important;
+  aspect-ratio: auto !important;
+  margin: 8px auto 18px !important;
+  position: relative !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+.fs-page .fs-board::after { content: none !important; }
+.fs-page .fs-palace {
+  position: static !important;
+  width: min(150px, 100%) !important;
+  height: 130px !important;
+  min-height: 0 !important;
+  justify-self: center !important;
+  align-self: center !important;
+  transform: none !important;
+  inset: auto !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+}
+.fs-page .fs-palace[data-dir="东南"] { grid-column: 1; grid-row: 1; }
+.fs-page .fs-palace[data-dir="南"] { grid-column: 2; grid-row: 1; }
+.fs-page .fs-palace[data-dir="西南"] { grid-column: 3; grid-row: 1; }
+.fs-page .fs-palace[data-dir="东"] { grid-column: 1; grid-row: 2; }
+.fs-page .fs-palace[data-dir="西"] { grid-column: 3; grid-row: 2; }
+.fs-page .fs-palace[data-dir="东北"] { grid-column: 1; grid-row: 3; }
+.fs-page .fs-palace[data-dir="北"] { grid-column: 2; grid-row: 3; }
+.fs-page .fs-palace[data-dir="西北"] { grid-column: 3; grid-row: 3; }
+.fs-page .fs-compass {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  width: min(280px, 118%) !important;
+  height: auto !important;
+  transform: none !important;
+  margin: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  align-self: center !important;
+  justify-self: center !important;
+}
+.fs-page .fs-compass .note { display: none !important; }
+.fs-page .fs-compass .compass-wrap,
+.fs-page .fs-compass svg {
+  width: 100% !important;
+  height: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+}
+@media (max-width: 1024px) {
+  .fs-page .fs-compass { width: min(240px, 100%) !important; }
+}
+@media (max-width: 700px) {
+  .fs-page .fs-board { gap: 8px !important; width: 100% !important; }
+  .fs-page .fs-palace {
+    width: 100% !important;
     height: auto !important;
-    transform: none !important;
-    margin: 0 !important;
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
+    min-height: 96px !important;
+    padding: 8px 2px !important;
   }
-  .fs-compass svg { width: min(280px, 100%) !important; height: auto !important; max-height: 100% !important; }
+  .fs-page .fs-palace b { font-size: 18px !important; }
+  .fs-page .fs-compass { width: 100% !important; }
 }
 .fs-palace {
   border: 1px solid rgba(231, 201, 138, 0.45) !important;
@@ -4455,10 +4486,8 @@ html, body {
   z-index: 4;
   margin: 0;
 }
-@media (max-width: 800px) {
-  .fs-board { width: 100% !important; aspect-ratio: auto !important; }
-  .fs-compass, .fs-compass svg { width: min(280px, 100%) !important; height: auto !important; }
-  .fs-palace { width: 100% !important; height: auto !important; min-height: 84px !important; }
+.shell[data-bg="fengshui"] {
+  --scene: linear-gradient(180deg, #1a2824 0%, #14201c 48%, #101816 100%) !important;
 }
 .page-banner,
 .frame:has(.almanac-page) .page-banner,
