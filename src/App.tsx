@@ -1,12 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Shell } from './components/Shell.tsx';
 import { DeskPage } from './pages/DeskPage.tsx';
-import { GroupPage } from './pages/GroupPage.tsx';
 import { RecordsPage } from './pages/RecordsPage.tsx';
 import { ShushuPage } from './pages/ShushuPage.tsx';
 import { ContactPage, FaqPage, NotFoundPage, ProsePage, SitemapPage } from './pages/InfoPages.tsx';
 import { XiangweiPage } from './pages/XiangweiPage.tsx';
-import { readRoute, routePath, type RouteId } from './components/nav-data.ts';
+import { canonicalRoute, readRoute, routePath, type RouteId } from './components/nav-data.ts';
 import { applySeo } from './lib/seo.ts';
 import { AccountProvider } from './account.tsx';
 import { ProfileProvider } from './state.tsx';
@@ -27,7 +26,6 @@ const QuietPage = lazy(() => import('./pages/QuietPage.tsx').then((m) => ({ defa
 const MeihuaPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.MeihuaPage })));
 const LiurenPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.LiurenPage })));
 const XiaoPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.XiaoPage })));
-const LenoPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.LenoPage })));
 const AstroPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.AstroPage })));
 const ZheriPage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.ZheriPage })));
 const KlinePage = lazy(() => import('./pages/NewModules.tsx').then((m) => ({ default: m.KlinePage })));
@@ -41,12 +39,12 @@ const BarrelDemoPage = lazy(() => import('./pages/BarrelDemoPage.tsx').then((m) 
 
 function bootRoute(): RouteId {
   const hash = window.location.hash;
-  if (hash.length > 1) {
-    const route = readRoute(hash);
-    window.history.replaceState(null, '', routePath(route));
-    return route;
+  const route = readRoute(hash.length > 1 ? hash : window.location.pathname);
+  const path = routePath(route);
+  if (window.location.pathname !== path || hash.length > 1) {
+    window.history.replaceState(null, '', path + window.location.search);
   }
-  return readRoute(window.location.pathname);
+  return route;
 }
 
 export default function App() {
@@ -68,19 +66,19 @@ export default function App() {
   }, []);
   useEffect(() => { applySeo(page); }, [page]);
   function go(id: RouteId) {
-    const path = routePath(id);
+    const route = canonicalRoute(id);
+    const path = routePath(route);
     if (window.location.pathname !== path) window.history.pushState(null, '', path);
-    setPage(id);
+    setPage(route);
     window.scrollTo(0, 0);
   }
-  const feature = page.startsWith('group-') ? null : page;
+  const feature = page;
   return (
     <ProfileProvider>
       <AccountProvider>
       <Shell page={page} go={go}>
         <Suspense fallback={<p className="note">正在打开这一页…</p>}>
           {page === 'desk' && <DeskPage go={go} />}
-          {page.startsWith('group-') && <GroupPage slug={page.slice('group-'.length) as 'mingli' | 'zhanbu' | 'qianpai' | 'tangwu'} go={go} />}
           {feature === 'shushu' && <ShushuPage go={go} />}
           {feature === 'records' && <RecordsPage />}
           {feature === 'bazi' && <BaziPage />}
@@ -99,7 +97,6 @@ export default function App() {
           {feature === 'meihua' && <MeihuaPage />}
           {feature === 'liuren' && <LiurenPage />}
           {feature === 'xiaoliuren' && <XiaoPage />}
-          {feature === 'lenormand' && <LenoPage />}
           {feature === 'astro' && <AstroPage />}
           {feature === 'zheri' && <ZheriPage />}
           {feature === 'kline' && <KlinePage />}

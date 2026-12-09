@@ -5,7 +5,6 @@ import { natalChart, readNatal, cityLatitude, type HouseSystem } from '../lib/as
 import { SIGNS, pairSigns, sunSign } from '../lib/zodiac.ts';
 import { candlesOf } from '../lib/kline.ts';
 import { castLiuren, readLiuren } from '../lib/liuren.ts';
-import { LENO, drawLeno, lenoArt, readLeno } from '../lib/lenormand.ts';
 import { castByNumbers, castByText, castByTime, readMei } from '../lib/meihua.ts';
 import { readingText } from '../lib/reading.ts';
 import { chartBazi } from '../lib/bazi.ts';
@@ -160,33 +159,6 @@ export function XiaoPage() {
           {GODS.map((name) => <span key={name} className={name === cast.hour ? 'on' : ''}>{name}</span>)}
         </div>
         <article className="panel"><h2 className="serif">{cast.hour}</h2><p>月{cast.month} · 日{cast.day} · 时{cast.hour}</p></article>
-        <ReadingPanel reading={reading} />
-      </Pane>
-    </div>
-  );
-}
-
-export function LenoPage() {
-  const [spread, setSpread] = useState<'三张' | '九宫' | '全牌'>('三张');
-  const [cards, setCards] = useState(() => drawLeno(1, 3));
-  const reading = readLeno(cards, spread);
-  return (
-    <div className="stack">
-      <div className="row">
-        <button className={`btn ${spread === '三张' ? '' : 'line'}`} onClick={() => { setSpread('三张'); setCards(drawLeno(Date.now(), 3)); }}>三张</button>
-        <button className={`btn ${spread === '九宫' ? '' : 'line'}`} onClick={() => { setSpread('九宫'); setCards(drawLeno(Date.now(), 9)); }}>九宫</button>
-        <button className={`btn ${spread === '全牌' ? '' : 'line'}`} onClick={() => { setSpread('全牌'); setCards(drawLeno(Date.now(), 36)); }}>全牌</button>
-      </div>
-      <Pane text={readingText(reading)} file="揆象-雷诺曼.png">
-        <div className={spread === '九宫' ? 'house-grid' : 'hero-cards'}>
-          {cards.map((card, index) => (
-            <article key={`${card.name}${index}`}>
-              <svg viewBox="0 0 80 48" className="card-art" aria-hidden="true"><rect x="2" y="2" width="76" height="44" fill="none" stroke="#c9a464" /><path d={lenoArt(LENO.findIndex((item) => item.name === card.name))} fill="none" stroke="#e3c98d" /></svg>
-              <b className="serif">{card.name}</b>
-              <p>{card.text}</p>
-            </article>
-          ))}
-        </div>
         <ReadingPanel reading={reading} />
       </Pane>
     </div>

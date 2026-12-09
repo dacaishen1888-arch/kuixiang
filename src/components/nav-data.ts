@@ -45,7 +45,6 @@ export const GROUPS: NavGroup[] = [
     items: [
       { id: 'lots', label: '灵签', blurb: '摇签查阅，诗解在页', answers: '看一支签的诗在说什么' },
       { id: 'tarot', label: '塔罗', blurb: '牌阵正逆，当场可看', answers: '看这组牌指向哪一件事' },
-      { id: 'lenormand', label: '雷诺曼', blurb: '三十六牌，近事图像', answers: '看近事的图像怎么排列' },
       { id: 'dreams', label: '解梦', blurb: '物象检索，意象备忘', answers: '查一个物象通常怎么理解' },
     ],
   },
@@ -137,18 +136,31 @@ export function routePath(id: RouteId): string {
   return `/${id}`;
 }
 
+export function canonicalRoute(id: RouteId): RouteId {
+  if (id === 'lenormand') return 'tarot';
+  if (id === 'group-mingli') return 'bazi';
+  if (id === 'group-zhanbu') return 'liuyao';
+  if (id === 'group-qianpai') return 'lots';
+  if (id === 'group-tangwu') return 'almanac';
+  return id;
+}
+
 export function readRoute(raw: string): RouteId {
   const id = raw.replace(/^#/, '').replace(/^\/+/, '').replace(/\/+$/, '');
   if (id === '' || id === 'index.html') return 'desk';
   if (id === '404') return 'unknown';
   if (id === 'zodiac' || id === 'chart') return 'astro';
+  if (id === 'lenormand') return 'tarot';
+  if (id === 'qianpai') return 'lots';
   if (id === 'pray') return 'lantern';
   if (id === 'zen') return 'quiet';
   if (id === 'xiangwei') return 'xiangwei';
   if (id === 'destiny') return 'destiny';
   if (id === 'barrel-demo') return 'barrel';
-  const slug = /^group\/(mingli|zhanbu|qianpai|tangwu)$/.exec(id)?.[1];
-  if (slug) return `group-${slug}` as GroupRoute;
+  if (id === 'group/mingli') return 'bazi';
+  if (id === 'group/zhanbu') return 'liuyao';
+  if (id === 'group/qianpai') return 'lots';
+  if (id === 'group/tangwu') return 'almanac';
   return (['desk', ...ALL_PAGES, ...INFO_PAGES, ...ACCOUNT_PAGES, ...EXTRA_PAGES] as string[]).includes(id) ? id as PageId : 'unknown';
 }
 
