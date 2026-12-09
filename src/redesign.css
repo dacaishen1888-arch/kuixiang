@@ -122,3 +122,17 @@
   font-size: 16px !important;
   white-space: nowrap !important;
 }
+
+.shell[data-bg="shushu"] .shu-card,
+.shell[data-bg="naming"] .naming-form,
+.shell[data-bg="dreams"] form.dream-ask,
+.shell[data-bg="palm"] .panel,
+.shell[data-bg="quiet"] .panel,
+.shell[data-bg="almanac"] .panel,
+.shell[data-bg="zheri"] .panel,
+.shell[data-bg="fengshui"] .panel,
+.shell[data-bg="destiny"] .panel,
+.shell[data-bg="xiangwei"] .panel {
+  background: rgba(42, 29, 48, 0.75) !important;
+  border-color: rgba(201, 162, 90, 0.35) !important;
+}
