@@ -137,7 +137,7 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
           <div className="lamp-themes">
             {THEMES.map(([name, line], index) => (
               <button key={name} type="button" className={theme === name ? 'on' : ''} onClick={() => setTheme(name)}>
-                <WishLantern name={name} face={LAMP_FACE[index]} />
+                <WishLantern name={name} face={LAMP_FACE[index]} index={index} />
                 <small className="lamp-line">{line}</small>
               </button>
             ))}
@@ -211,9 +211,18 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
   );
 }
 
-function WishLantern({ name, face }: { name: string; face: { light: string; color: string; dark: string } }) {
+function WishLantern({ name, face, index }: { name: string; face: { light: string; color: string; dark: string }; index: number }) {
   const id = `wish-${name}`;
   return (
+    <span
+      className="lantern-sway"
+      style={{
+        ['--sway-dur' as string]: `${(5.5 + index * (2 / 6)).toFixed(2)}s`,
+        ['--sway-delay' as string]: `${(-0.65 - index * 0.93).toFixed(2)}s`,
+        ['--flame-delay' as string]: `${(-0.2 - index * 0.47).toFixed(2)}s`,
+      }}
+    >
+    <span className="lantern-hover">
     <span className="lantern-stack" style={{ ['--lamp' as string]: face.color }}>
       <span className="lamp-glass" />
       <svg className="wish-lantern" viewBox="0 0 100 228" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -247,6 +256,8 @@ function WishLantern({ name, face }: { name: string; face: { light: string; colo
         <circle cx="50" cy="225" r="2" fill="#e7c98a" />
         <circle cx="66" cy="221" r="2" fill="#e7c98a" />
       </svg>
+    </span>
+    </span>
     </span>
   );
 }
