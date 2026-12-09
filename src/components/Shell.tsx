@@ -73,6 +73,7 @@ const PAGE_LEAD: Partial<Record<RouteId, string>> = {
 };
 
 function pageLead(page: RouteId): string {
+  if (page === 'admin') return '用户、余额与流水';
   if (PAGE_LEAD[page]) return PAGE_LEAD[page];
   const item = GROUPS.flatMap((group) => group.items).find((entry) => entry.id === page);
   return item?.answers ?? '本地推算，数据不上传。';
@@ -418,7 +419,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
         <div key={page} className="page-enter">
         {page === 'desk' ? children : (
           <div className="frame">
-            {page !== 'unknown' && page !== 'xiangwei' && page !== 'destiny' && page !== 'barrel' && (
+            {page !== 'unknown' && page !== 'barrel' && (
               <PageBanner
                 page={page}
                 title={isGroupRoute(page) ? (current?.label ?? '') : featureTitle}

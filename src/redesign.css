@@ -1,0 +1,124 @@
+/* Approved inner-page redesign. Home hero, header plaque, lanterns, coins,
+   the lots tube, the fengshui dial and the five-element donut stay as drawn. */
+
+.shell[data-bg="bazi"],
+.shell[data-bg="ziwei"],
+.shell[data-bg="kline"] {
+  --btn-a: #7e4f78;
+  --btn-b: #6d3e6e;
+  --btn-c: #442b3e;
+  --tint: rgba(126, 79, 120, 0.55);
+}
+.shell[data-bg="match"] {
+  --btn-a: #b0608e;
+  --btn-b: #8f4a76;
+  --btn-c: #56294a;
+  --tint: rgba(176, 96, 142, 0.5);
+}
+.shell[data-bg="lantern"],
+.shell[data-bg="lots"] {
+  --btn-a: #8a4a6a;
+  --btn-b: #73355a;
+  --btn-c: #4a2238;
+  --tint: rgba(138, 74, 106, 0.5);
+}
+.shell[data-bg="liuyao"],
+.shell[data-bg="meihua"],
+.shell[data-bg="qimen"],
+.shell[data-bg="liuren"],
+.shell[data-bg="xiaoliuren"],
+.shell[data-bg="shushu"],
+.shell[data-bg="destiny"],
+.shell[data-bg="xiangwei"] {
+  --btn-a: #5e4f8a;
+  --btn-b: #4a3d73;
+  --btn-c: #2e2650;
+  --tint: rgba(94, 79, 138, 0.5);
+}
+.shell[data-bg="astro"],
+.shell[data-bg="tarot"] {
+  --btn-a: #5a4a7e;
+  --btn-b: #463a68;
+  --btn-c: #2a2444;
+  --tint: rgba(90, 74, 126, 0.5);
+}
+.shell[data-bg="naming"],
+.shell[data-bg="fengshui"],
+.shell[data-bg="almanac"],
+.shell[data-bg="zheri"],
+.shell[data-bg="dreams"],
+.shell[data-bg="palm"],
+.shell[data-bg="quiet"] {
+  --btn-a: #6e5a78;
+  --btn-b: #5a4864;
+  --btn-c: #3a2e42;
+  --tint: rgba(110, 90, 120, 0.48);
+}
+
+.shell[data-bg]:not([data-bg="desk"])::before {
+  background-image:
+    linear-gradient(180deg, rgba(74, 56, 92, 0.5), rgba(36, 26, 46, 0.55)),
+    radial-gradient(ellipse 1100px 900px at 50% -10%, var(--tint, rgba(90, 60, 110, 0.45)), transparent 70%),
+    var(--scene, linear-gradient(180deg, #1a1220, #2a1d30)) !important;
+}
+
+.frame:has(.lots-stage) .page-banner,
+.frame:has(.palm-page) .page-banner,
+.frame:has(.fs-page) .page-banner {
+  display: block !important;
+}
+
+.shell:not([data-bg="desk"]) .panel {
+  background: rgba(42, 29, 48, 0.75) !important;
+  border: 1px solid rgba(201, 162, 90, 0.35) !important;
+  border-radius: 12px;
+  color: #f6efe2;
+}
+
+.shell button.btn:not(.line):not(.ghost),
+.shell .btn.gold:not(.line):not(.ghost),
+.home .gate-actions .btn.gold,
+.pray-submit.btn.gold,
+.lots-go.btn.gold {
+  height: 52px !important;
+  min-height: 52px !important;
+  padding: 0 34px !important;
+  border-radius: 12px !important;
+  font-size: 18px !important;
+  letter-spacing: 5px !important;
+  color: #f5e6c4 !important;
+  border: 1px solid rgba(233, 207, 142, 0.55) !important;
+  background: linear-gradient(180deg, var(--btn-a, #7e4f78), var(--btn-b, #6d3e6e) 55%, var(--btn-c, #442b3e)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+}
+
+.shell button.btn.line,
+.shell button.btn.ghost,
+.shell .btn-line,
+.shell .btn-ghost {
+  background: rgba(42, 29, 48, 0.6) !important;
+  border: 1px solid rgba(201, 162, 90, 0.5) !important;
+  color: #e8d3a3 !important;
+  border-radius: 12px !important;
+}
+
+.style-pills button.on,
+.naming-tabs button.on,
+.seg button.on,
+.naming-form .style-pills button.on,
+.naming-form .seg button.on {
+  background: linear-gradient(180deg, var(--btn-a, #8a5a86), var(--btn-c, #5e3a62)) !important;
+  border-color: #e9cf8e !important;
+  color: #fff3d6 !important;
+}
+
+.birthbar > .btn.mobile-only {
+  grid-column: 1 / -1;
+  width: 100% !important;
+  max-width: 100%;
+  box-sizing: border-box;
+  letter-spacing: 2px !important;
+  padding: 0 12px !important;
+  font-size: 16px !important;
+  white-space: nowrap !important;
+}
