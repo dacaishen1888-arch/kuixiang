@@ -2,6 +2,7 @@ import { useRef, useState, type DragEvent, type FormEvent } from 'react';
 import { Mark } from '../components/Icon.tsx';
 import { accountRequest } from '../lib/account-client.ts';
 import { formatYuan, PRODUCTS } from '../lib/account-model.ts';
+import './palm.css';
 
 const SHOTS = [
   ['光线', '均匀，不逆光，也不用闪光灯直打。'],
@@ -68,11 +69,14 @@ export function PalmPage() {
   }
 
   return (
-    <div className="palm-page">
-      <p className="palm-banner">测试中 · 图像解读尚未接通。这里不会把未接通的结果写成报告。</p>
-      <div className="palm-layout">
-        <form className="stack" onSubmit={(event) => void submit(event)}>
-          <div className="choice-cards" role="tablist" aria-label="手相或面相">
+    <div className="pg-palm">
+      <div className="nav" aria-hidden="true" />
+      <header className="ph"><div className="bc">首页 · <b>相术</b></div><div className="tt"><h1>相术</h1><div className="seal">相</div></div><div className="sub">观纹理，察气色 · 传统文化参考</div><div className="rule"><i /><s /><i /></div></header>
+      <main className="wrap">
+      <p className="note palm-banner">测试中 · 图像解读尚未接通。这里不会把未接通的结果写成报告。</p>
+      <div className="row">
+        <form className="stack c1" onSubmit={(event) => void submit(event)}>
+          <div className="g2 choice-cards" role="tablist" aria-label="手相或面相">
             <button type="button" className={mode === 'palm' ? 'on' : ''} onClick={() => setMode('palm')}>
               <Mark id="palm" size={64} />
               <b className="serif">手相</b>
@@ -144,6 +148,8 @@ export function PalmPage() {
           )}
         </aside>
       </div>
+      </main>
+      <footer className="foot"><span>揆象 · 相由心生，言行有迹</span><span>本地处理 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }
