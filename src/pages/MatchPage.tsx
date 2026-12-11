@@ -17,6 +17,7 @@ const ANIMAL: Record<string, string> = {
 import { readMatch } from '../lib/read-match.ts';
 import { readingText } from '../lib/reading.ts';
 import { SolarWhen } from '../components/SolarWhen.tsx';
+import './match.css';
 
 function person(seed: Partial<Profile>): Profile {
   return { ...SAMPLE_PROFILE, id: 'match', ...seed };
@@ -55,7 +56,10 @@ export function MatchPage() {
     }
   }, [left, right]);
   return (
-    <div className="kx-mock-match match-page">
+    <div className="pg-match match-page">
+      <div className="nav" aria-hidden="true" />
+      <header className="ph"><div className="bc">首页 · <b>姻缘</b></div><div className="tt"><h1>姻缘</h1><div className="seal">缘</div></div><div className="sub">双人合盘，参看相处中的互补与磨合</div><div className="rule"><i /><s /><i /></div></header>
+      <main className="wrap">
       <header className="panel match-banner">
         <h2 className="serif">缘分合盘</h2>
         <p>同一套八字看年支、月支、时支、日干、五行、纳音。分数已收成 100 制。</p>
@@ -202,6 +206,8 @@ export function MatchPage() {
         <button className="btn line" type="button" onClick={() => { window.history.pushState(null, '', '/records'); window.dispatchEvent(new PopStateEvent('popstate')); }}>编辑档案</button>
         <button className="btn gold" type="button" onClick={() => void accountRequest('/api/recharge/orders', { method: 'POST', body: JSON.stringify({ productId: 'honor-plaque', meta: `${left.name}与${right.name}` }) }).then((order) => setHonorNote(order.ok ? `合盘题名已记下，${formatYuan(PRODUCTS.find((item) => item.id === 'honor-plaque')?.amountCents ?? 0)}，待支付。` : order.message))}>解锁基础合盘</button>
       </div>
+      </main>
+      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }

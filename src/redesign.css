@@ -55,7 +55,7 @@
   --tint: rgba(110, 90, 120, 0.48);
 }
 
-.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline))::before {
+.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match))::before {
   background-image:
     linear-gradient(180deg, rgba(74, 56, 92, 0.5), rgba(36, 26, 46, 0.55)),
     radial-gradient(ellipse 1100px 900px at 50% -10%, var(--tint, rgba(90, 60, 110, 0.45)), transparent 70%),
@@ -68,15 +68,15 @@
   display: block !important;
 }
 
-.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline)) .panel {
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .panel {
   background: rgba(42, 29, 48, 0.75) !important;
   border: 1px solid rgba(201, 162, 90, 0.35) !important;
   border-radius: 12px;
   color: #f6efe2;
 }
 
-.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline)) button.btn:not(.line):not(.ghost),
-.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline)) .btn.gold:not(.line):not(.ghost),
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) button.btn:not(.line):not(.ghost),
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .btn.gold:not(.line):not(.ghost),
 .pray-submit.btn.gold,
 .lots-go.btn.gold {
   height: 52px !important;
@@ -91,10 +91,10 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(0, 0, 0, 0.35) !important;
 }
 
-.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline)) button.btn.line,
-.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline)) button.btn.ghost,
-.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline)) .btn-line,
-.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline)) .btn-ghost {
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) button.btn.line,
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) button.btn.ghost,
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .btn-line,
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .btn-ghost {
   background: rgba(42, 29, 48, 0.6) !important;
   border: 1px solid rgba(201, 162, 90, 0.5) !important;
   color: #e8d3a3 !important;
@@ -138,11 +138,11 @@
 
 /* Mockup structure: diamond titles, pills, lantern form, donut beside its legend. */
 
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline)) .panel h2.serif,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline)) .panel > h2.serif,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline)) .reading > h2,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline)) .energy-head h2.serif,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline)) .section-title h2.serif {
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .panel h2.serif,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .panel > h2.serif,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .reading > h2,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .energy-head h2.serif,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .section-title h2.serif {
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
@@ -151,21 +151,21 @@
   gap: 10px !important;
 }
 
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline)) .panel h2.serif::after,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline)) .panel > h2.serif::after,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline)) .reading > h2::after,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline)) .energy-head h2.serif::after,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline)) .section-title h2.serif::after {
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .panel h2.serif::after,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .panel > h2.serif::after,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .reading > h2::after,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .energy-head h2.serif::after,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .section-title h2.serif::after {
   content: none !important;
   display: none !important;
   flex: none !important;
 }
 
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline)) .panel h2.serif::before,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline)) .panel > h2.serif::before,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline)) .reading > h2::before,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline)) .energy-head h2.serif::before,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline)) .section-title h2.serif::before {
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .panel h2.serif::before,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .panel > h2.serif::before,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .reading > h2::before,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .energy-head h2.serif::before,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .section-title h2.serif::before {
   content: "" !important;
   display: inline-block !important;
   flex: 0 0 6px !important;
@@ -351,7 +351,7 @@
 .bazi-studio > .energy-card .energy-split,
 .bazi-page:not(.kx-mock-bazi) .energy-card .energy-split,
 .kline-page .energy-card .energy-split,
-.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline)) .energy-card .energy-split {
+.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .energy-card .energy-split {
   display: grid !important;
   grid-template-columns: 260px minmax(0, 1fr) !important;
   align-items: center !important;
@@ -360,7 +360,7 @@
 
 .bazi-page:not(.kx-mock-bazi) .energy-card .energy-ring,
 .kline-page .energy-card .energy-ring,
-.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline)) .energy-card .energy-ring {
+.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .energy-card .energy-ring {
   width: 240px !important;
   max-width: 100% !important;
   height: auto !important;
@@ -369,7 +369,7 @@
 @media (max-width: 900px) {
   .pray-page .lantern-board { grid-template-columns: 1fr !important; }
   .pray-page .duration-cards { grid-template-columns: 1fr 1fr !important; }
-  .shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline)) .energy-card .energy-split { grid-template-columns: 1fr !important; }
+  .shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match)) .energy-card .energy-split { grid-template-columns: 1fr !important; }
 }
 
 /* Let the existing scroll-pane flex transition run. Later grid rules were
@@ -464,7 +464,7 @@
 .lots-stage .lots-go { width: 100% !important; }
 .lots-side { display: flex; flex-direction: column; gap: 16px; }
 .lots-side h2 { white-space: nowrap; }
-.match-page:not(.kx-mock-match) .btn.line { width: max-content; }
+.match-page:not(.kx-mock-match):not(.pg-match) .btn.line { width: max-content; }
 
 @media (min-width: 1000px) {
   .bazi-page:not(.kx-mock-bazi) .bazi-studio {
@@ -481,16 +481,16 @@
   .bazi-page:not(.kx-mock-bazi) .fig-grid > .panel:not(.god-card) { display: none !important; }
 }
 
-.match-page:not(.kx-mock-match) .match-grid { order: 0 !important; }
-.match-page:not(.kx-mock-match) .stack { display: flex; flex-direction: column; gap: 16px; }
-.match-page:not(.kx-mock-match) .overview-board,
-.match-page:not(.kx-mock-match) .star-board {
+.match-page:not(.kx-mock-match):not(.pg-match) .match-grid { order: 0 !important; }
+.match-page:not(.kx-mock-match):not(.pg-match) .stack { display: flex; flex-direction: column; gap: 16px; }
+.match-page:not(.kx-mock-match):not(.pg-match) .overview-board,
+.match-page:not(.kx-mock-match):not(.pg-match) .star-board {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) minmax(220px, 340px) minmax(0, 1fr) !important;
   align-items: center !important;
 }
-.match-page:not(.kx-mock-match) .crown-row { display: grid !important; grid-template-columns: 1fr 1.15fr 1fr !important; }
-.match-page:not(.kx-mock-match) .pair-avatars { align-items: center; }
+.match-page:not(.kx-mock-match):not(.pg-match) .crown-row { display: grid !important; grid-template-columns: 1fr 1.15fr 1fr !important; }
+.match-page:not(.kx-mock-match):not(.pg-match) .pair-avatars { align-items: center; }
 
 .dream-page .dream-cats { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 12px !important; }
 .dream-page .dream-cats > button {
@@ -559,8 +559,8 @@
   .lots-layout,
   .palm-page .palm-layout,
   .qimen-stage,
-  .match-page:not(.kx-mock-match) .overview-board,
-  .match-page:not(.kx-mock-match) .star-board,
+  .match-page:not(.kx-mock-match):not(.pg-match) .overview-board,
+  .match-page:not(.kx-mock-match):not(.pg-match) .star-board,
   .dream-page .dream-cats,
   .dream-page .dream-list,
   .mx-g3,
@@ -569,7 +569,7 @@
     grid-template-columns: 1fr !important;
   }
   .dream-page .dream-cats { grid-template-columns: 1fr 1fr !important; }
-  .content, .lots-layout, .palm-layout, .qimen-stage, .match-page:not(.kx-mock-match) { overflow-x: hidden; }
+  .content, .lots-layout, .palm-layout, .qimen-stage, .match-page:not(.kx-mock-match):not(.pg-match) { overflow-x: hidden; }
   .bar-row { grid-template-columns: 4.5em minmax(0, 1fr) 2em !important; }
   .bar-row > span { white-space: nowrap !important; writing-mode: horizontal-tb !important; }
 }
