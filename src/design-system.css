@@ -2326,7 +2326,7 @@ details[open] > .note, details[open] .note { display: block; }
 }
 .bar-left, .bar-right { overflow: hidden; min-width: 0; }
 .lots-stage .lot-tube, .lots-stage .bamboo-tube { width: 240px !important; height: 270px !important; max-height: 270px !important; }
-.frame:has(.almanac-page) .page-banner,
+.frame:has(.almanac-page, .pg-almanac) .page-banner,
 .frame:has(.lots-stage) .page-banner { display: none !important; }
 .frame:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet, .pg-naming) .page-banner { display: none; }
 .bazi-form-card .field input, .bazi-form-card .field select { height: 36px; min-height: 36px; }
@@ -2524,7 +2524,7 @@ details[open] > .note, details[open] .note { display: block; }
 .shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-row .btn.gold { min-width: 160px; width: 160px; height: 50px !important; min-height: 50px !important; flex: 0 0 160px; }
 html, body { overflow-x: hidden; }
 
-.frame:has(.almanac-page) .page-banner {
+.frame:has(.almanac-page, .pg-almanac) .page-banner {
   display: flex !important;
   height: 140px !important;
   min-height: 140px !important;
@@ -4501,7 +4501,7 @@ html, body {
   --scene: linear-gradient(180deg, #1a2824 0%, #14201c 48%, #101816 100%) !important;
 }
 .page-banner,
-.frame:has(.almanac-page) .page-banner,
+.frame:has(.almanac-page, .pg-almanac) .page-banner,
 .frame:has(.pray-page) .page-banner {
   height: auto !important;
   min-height: 0 !important;

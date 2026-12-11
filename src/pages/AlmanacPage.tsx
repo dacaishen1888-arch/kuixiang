@@ -83,127 +83,58 @@ export function AlmanacPage() {
       <div className="nav" aria-hidden="true" />
       <header className="ph"><div className="bc">首页 · <b>黄历</b></div><div className="tt"><h1>黄历</h1><div className="seal">历</div></div><div className="sub">看今日宜忌，择一日好时光</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
-      <div className="stack almanac-page">
-      <section className="panel almanac-banner">
-        <div className="date-block dbig">
-          <b>{String(todayParts?.day ?? selected.day).padStart(2, '0')}</b>
-          <span>星期{todayPage.week}</span>
-        </div>
-        <div>
-          <h2 className="serif">{todayPage.lunarText.replace(/^.*年/, '')}</h2>
-          <p>{todayPage.yearGz}年 {todayPage.monthGz}月 {todayPage.dayGz}日</p>
-          <p className="note">{todayPage.jieqi || `上一节气 ${todayPage.prevJie}`} · {clock.toLocaleTimeString('zh-CN', { hour12: false })}</p>
-        </div>
-      </section>
-      <div className="facts g2">
-        <span className="fact">公历 <b>{todayStamp}</b></span>
-        <span className="fact">农历 <b>{todayPage.lunarText}</b></span>
-        <span className="fact">干支 <b>{todayPage.dayGz}</b></span>
-        <span className="fact">节气 <b>{todayPage.jieqi || todayPage.nextJie}</b></span>
-      </div>
-      <div className="almanac-split">
-      <div>
-      <div className="section-title ptitle">
-        <h2 className="serif">{cursor.year}年{cursor.month}月</h2>
-        <div className="actions">
-          <button className="btn-ghost" onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, -12))}>上年</button>
-          <button className="btn-ghost" onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, -1))}>上月</button>
-          <button className="btn-ghost" onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, 1))}>下月</button>
-          <button className="btn-ghost" onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, 12))}>下年</button>
-          <ResultActions
-            text={`揆象黄历 ${page.lunarText}\n宜 ${page.yi.join(' ')}\n忌 ${page.ji.join(' ')}\n彭祖 ${page.pengZuGan} ${page.pengZuZhi}\n吉神 ${page.jiShen.join(' ')}\n凶煞 ${page.xiongSha.join(' ')}`}
-            onExport={() => ref.current && void exportNode(ref.current, `揆象-黄历-${iso(selected.year, selected.month, selected.day)}.png`)}
-          />
-        </div>
-      </div>
-      <div ref={ref} className="almanac-body">
-          <div className="calh">{['日', '一', '二', '三', '四', '五', '六'].map((dow) => <span key={dow}>{dow}</span>)}</div>
-          <div className="month calg">
-            {grid.map((cell) => {
-              const key = iso(cell.year, cell.month, cell.day);
-              const on = cell.year === selected.year && cell.month === selected.month && cell.day === selected.day;
-              return (
-                <button
-                  key={key}
-                  className={`cd daybtn ${cell.inMonth ? '' : 'off'} ${on ? 'on' : ''} ${key === todayStamp ? 'is-today' : ''} ${checkins.has(key) ? 'signed' : ''}`}
-                  onClick={() => setSelected({ year: cell.year, month: cell.month, day: cell.day })}
-                >
-                  <span className="n">{cell.day}</span>
-                  <span className="l"><i className={`dot ${cell.luck}`} />{cell.lunarDay}</span>
-                  {marked.has(key) && <span className="l">合择日</span>}
-                </button>
-              );
-            })}
+        <section className="panel">
+          <div className="almanac-summary">
+            <div className="dbig"><div className="almanac-date">{String(todayParts?.day ?? selected.day).padStart(2, '0')}</div><div className="muted almanac-week">星期{todayPage.week}</div></div>
+            <div className="almanac-summary-text"><div className="hd almanac-lunar">{todayPage.lunarText.replace(/^.*年/, '')}</div><div className="almanac-gz">{todayPage.yearGz}年 {todayPage.monthGz}月 {todayPage.dayGz}日</div><div className="note almanac-time">{todayPage.jieqi || `上一节气 ${todayPage.prevJie}`} · {clock.toLocaleTimeString('zh-CN', { hour12: false })}</div></div>
+            <div className="g2 almanac-facts">
+              <span className="muted">公历</span><span className="hd">{todayStamp}</span><span className="muted">农历</span><span className="hd">{todayPage.lunarText}</span><span className="muted">干支</span><span className="hd">{todayPage.dayGz}</span><span className="muted">节气</span><span className="hd">{todayPage.jieqi || todayPage.nextJie}</span>
+            </div>
           </div>
-      </div>
-      </div>
-          <div className="almanac-tri">
-            <article>
-              <h3 className="serif">宜</h3>
-              <div className="chips">{page.yi.map((item) => <span key={item} className="chip">{item}</span>)}</div>
-            </article>
-            <article>
-              <h3 className="serif">忌</h3>
-              <div className="chips">{page.ji.map((item) => <span key={item} className="chip bad">{item}</span>)}</div>
-            </article>
-            <article className="dir-card">
-              <h3 className="serif">方位</h3>
-              <MiniCompass label={page.cai} />
-              <b className="serif">{page.cai.split('（')[0]}</b>
-              <p>财神 {page.cai}<br />喜神 {page.xi}<br />福神 {page.fu}</p>
-            </article>
+        </section>
+        <div className="row almanac-layout">
+          <section className="panel c1 almanac-calendar">
+            <div className="ptitle"><h2>{cursor.year}年{cursor.month}月</h2><div className="rt"><div className="tools">
+              <button className="btn g sm" onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, -12))}>上年</button>
+              <button className="btn g sm" onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, -1))}>上月</button>
+              <button className="btn g sm" onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, 1))}>下月</button>
+              <button className="btn g sm" onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, 12))}>下年</button>
+              <ResultActions text={`揆象黄历 ${page.lunarText}\n宜 ${page.yi.join(' ')}\n忌 ${page.ji.join(' ')}\n彭祖 ${page.pengZuGan} ${page.pengZuZhi}\n吉神 ${page.jiShen.join(' ')}\n凶煞 ${page.xiongSha.join(' ')}`} onExport={() => ref.current && void exportNode(ref.current, `揆象-黄历-${iso(selected.year, selected.month, selected.day)}.png`)} />
+            </div></div></div>
+            <div ref={ref} className="almanac-calendar-body">
+              <div className="calh">{['日', '一', '二', '三', '四', '五', '六'].map((dow) => <span key={dow}>{dow}</span>)}</div>
+              <div className="calg">
+                {grid.map((cell) => {
+                  const key = iso(cell.year, cell.month, cell.day);
+                  const on = cell.year === selected.year && cell.month === selected.month && cell.day === selected.day;
+                  return <button key={key} className={`cd ${cell.inMonth ? '' : 'out'} ${key === todayStamp ? 'today' : ''} ${on ? 'sel' : ''} ${checkins.has(key) ? 'signed' : ''}`} aria-pressed={on} onClick={() => setSelected({ year: cell.year, month: cell.month, day: cell.day })}>
+                    <b>{cell.day}</b><span className="jq"><i className={`dot ${cell.luck}`} />{cell.lunarDay}</span>{marked.has(key) && <em>择</em>}
+                  </button>;
+                })}
+              </div>
+            </div>
+          </section>
+          <div className="c2 almanac-details">
+            <section className="panel"><div className="ptitle"><h2>宜</h2></div><div className="yj y">{page.yi.join('　')}</div></section>
+            <section className="panel"><div className="ptitle"><h2>忌</h2></div><div className="yj j">{page.ji.join('　')}</div></section>
+            <section className="panel dir-card"><div className="ptitle"><h2>方位</h2></div><div className="almanac-direction"><MiniCompass label={page.cai} /><div><div className="hd">{page.cai.split('（')[0]}</div><p>财神 {page.cai}<br />喜神 {page.xi}<br />福神 {page.fu}</p></div></div></section>
+            <section className="panel"><div className="ptitle"><h2>吉时</h2></div><div className="g6">
+              {page.times.map((item) => <article key={`${item.ganZhi}${item.range}`} className={`card-s hr${item.luck === '凶' ? ' ji' : ''}`}><div className="hd">{item.ganZhi}</div><div className="note">{item.range} · {item.luck}</div></article>)}
+            </div></section>
+            <section className="panel">
+              <div className="ptitle"><h2>择日</h2><div className="rt">{chosen.truncated ? '范围已截到 366 天。' : `找到 ${chosen.days.length} 日`}</div></div>
+              <div className="zheri-form">
+                <label className="f">事项<select className="in" value={activity} onChange={(event) => setActivity(event.target.value)}>{ACTIVITIES.map((item) => <option key={item.id} value={item.id}>{item.label}（{item.term}）</option>)}</select></label>
+                <div className="frow"><ChineseDateField label="起始日期" value={start} onChange={setStart} /><ChineseDateField label="截止日期" value={end} onChange={setEnd} /></div>
+                <label className="ck"><input type="checkbox" checked={avoid} onChange={(event) => setAvoid(event.target.checked)} /><i className={avoid ? 'on' : ''} />避开冲命主年支{branch ? `（${branch}）` : ''}</label>
+              </div>
+              <div className="table-scroll"><table className="t"><thead><tr><th>公历</th><th>农历</th><th>干支</th><th>冲煞</th></tr></thead><tbody>
+                {chosen.days.slice(0, 40).map((day) => <tr key={iso(day.year, day.month, day.day)}><td>{iso(day.year, day.month, day.day)} 周{day.week}</td><td>{day.lunarText}</td><td className="serif">{day.dayGz}</td><td>{day.chong} 煞{day.sha}{day.clash ? ' · 冲年支' : ''}</td></tr>)}
+              </tbody></table></div>
+              {chosen.days.length === 0 && <p className="note">这段日子里没有同时写入宜、且不在忌中的日期。可以放宽范围，或取消冲年支。</p>}
+            </section>
           </div>
-      </div>
-      <section className="panel">
-        <h2 className="serif">十二时辰</h2>
-        <div className="times">
-          {page.times.map((item) => (
-            <article key={`${item.ganZhi}${item.range}`} className="time-card">
-              <b className="serif">{item.ganZhi}</b>
-              <div>{item.range}</div>
-              <div className={item.luck === '吉' ? 'luck-吉' : 'luck-凶'}>{item.luck}</div>
-            </article>
-          ))}
         </div>
-      </section>
-      <section className="panel">
-        <div className="section-title">
-          <h2 className="serif">择日</h2>
-          <span className="note">{chosen.truncated ? '范围已截到 366 天。' : `找到 ${chosen.days.length} 日`}</span>
-        </div>
-        <div className="zheri-form">
-          <label className="field matter">事项
-            <select value={activity} onChange={(e) => setActivity(e.target.value)}>
-              {ACTIVITIES.map((item) => <option key={item.id} value={item.id}>{item.label}（{item.term}）</option>)}
-            </select>
-          </label>
-          <div className="date-pair">
-            <ChineseDateField label="起始日期" value={start} onChange={setStart} />
-            <ChineseDateField label="截止日期" value={end} onChange={setEnd} />
-          </div>
-          <label className="check">
-            <input type="checkbox" checked={avoid} onChange={(e) => setAvoid(e.target.checked)} />
-            避开冲命主年支{branch ? `（${branch}）` : ''}
-          </label>
-        </div>
-        <div className="table-scroll">
-        <table className="table">
-          <thead><tr><th>公历</th><th>农历</th><th>干支</th><th>冲煞</th></tr></thead>
-          <tbody>
-            {chosen.days.slice(0, 40).map((day) => (
-              <tr key={iso(day.year, day.month, day.day)}>
-                <td>{iso(day.year, day.month, day.day)} 周{day.week}</td>
-                <td>{day.lunarText}</td>
-                <td className="serif">{day.dayGz}</td>
-                <td>{day.chong} 煞{day.sha}{day.clash ? ' · 冲年支' : ''}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        </div>
-        {chosen.days.length === 0 && <p className="note">这段日子里没有同时写入宜、且不在忌中的日期。可以放宽范围，或取消冲年支。</p>}
-      </section>
-      </div>
       </main>
       <footer className="foot"><span>揆象 · 知时而作，顺势而行</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
