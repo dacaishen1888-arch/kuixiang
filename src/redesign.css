@@ -835,7 +835,7 @@
   height: auto !important;
   right: auto !important;
 }
-.zen-stage { width: min(320px, 70%) !important; height: min(320px, 70vw) !important; }
+.shell:not(:has(.pg-quiet)) .zen-stage { width: min(320px, 70%) !important; height: min(320px, 70vw) !important; }
 .fs-sheet {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
