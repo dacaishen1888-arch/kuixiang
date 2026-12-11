@@ -663,41 +663,19 @@ export function KlinePage() {
   return (
     <div className="pg-kline">
       <div className="nav" aria-hidden="true" />
-      <header className="ph"><div className="bc">首页 · <b>生辰</b></div><div className="tt"><h1>生辰</h1><div className="seal">生</div></div><div className="sub">人生起伏的年度走势</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc">首页 · <b>生辰</b></div><div className="tt"><h1>生辰</h1><div className="seal">运</div></div><div className="sub">把八字换成一张属于自己的年度参考图</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
-    <Pane text={text} file="揆象-人生K线.png">
-      {birth && (
-        <div className="kline-sheet">
-          <article className="panel kline-archive">
-            <h2 className="serif">个人档案</h2>
-            <div>
-              <p>命例 {draft.name || '未署名'} · {draft.gender === 'male' ? '男' : '女'}</p>
-              <p>生辰 {draft.year}-{draft.month}-{draft.day} {draft.hour}:{String(draft.minute).padStart(2, '0')}</p>
-              <p>命局 {birth.strength.label}</p>
-              <p>喜用 {birth.strength.favored.join('、')} · {luck.color} · {luck.direction} · {luck.number}</p>
-            </div>
-            <div className="kline-archive-actions">
-              <button className="btn line" type="button" onClick={() => { window.history.pushState(null, '', '/records'); window.dispatchEvent(new PopStateEvent('popstate')); }}>编辑档案</button>
-              <button className="btn gold" type="button" onClick={poster}>生成生辰海报</button>
-            </div>
-          </article>
-          <ChartBoard chart={birth} year={yearNow} trend={rows.map((row) => ({ year: row.year, close: row.close }))} />
+        {birth && <div className="row">
+          <section className="panel c1"><div className="ptitle"><h2>命主档案</h2></div><div className="kv"><dt>命例</dt><dd>{draft.name || '未命名'} · {draft.gender === 'male' ? '男' : '女'}</dd><dt>出生</dt><dd>{draft.year}-{draft.month}-{draft.day} {draft.hour}:{String(draft.minute).padStart(2, '0')}</dd><dt>日主</dt><dd>{birth.strength.dayMaster} · {birth.strength.label}</dd><dt>喜用</dt><dd>{birth.strength.favored.join('、')}</dd></div><div className="kline-archive-actions"><button className="btn g sm" type="button" onClick={() => { window.history.pushState(null, '', '/records'); window.dispatchEvent(new PopStateEvent('popstate')); }}>编辑档案</button><button className="btn p sm" type="button" onClick={poster}>生成命盘海报</button></div></section>
+          <section className="panel c1"><div className="ptitle"><h2>今年提示</h2></div><div className="note">流年 {yearNow} · {current?.ganZhi ?? '待排'}</div><div className="g2"><div className="card-s"><div className="hd">有利颜色</div><p>{luck.color}</p></div><div className="card-s"><div className="hd">有利方位</div><p>{luck.direction}</p></div><div className="card-s"><div className="hd">参考数字</div><p>{luck.number}</p></div><div className="card-s"><div className="hd">喜用五行</div><p>{birth.strength.favored.join('、')}</p></div></div><p className="note">仅供传统文化参考，不构成投资建议。</p></section>
+        </div>}
+        {birth && <section className="panel"><div className="ptitle"><h2>年度节律</h2><div className="tools"><ResultActions text={text} onExport={poster} /></div></div><div className="g4">{rows.slice(0, 8).map((row) => <article className={`card-s ${row.year === current?.year ? 'onf' : ''}`} key={row.year}><div className="hd">{row.year} · {row.ganZhi}</div><div className="bar"><i style={{ width: `${Math.max(0, Math.min(100, row.close))}%` }} /></div><p className="note">{row.reason}</p></article>)}</div><div className="pills">{birth.daYun.map((row) => <button className={`pill ${row.ganZhi && current?.ganZhi === row.ganZhi ? 'on' : ''}`} key={row.index} type="button" onClick={() => { const match = rows.findIndex((item) => item.ganZhi === row.ganZhi); if (match >= 0) setHover(match); }}>{row.ganZhi || '大运'} · {row.startAge}–{row.endAge}岁</button>)}</div><p className="note">命盘与流年用于理解个人节律，不用于判断具体投资涨跌。</p></section>}
+        <div className="row">
+          <section className="panel c1"><div className="ptitle"><h2>五行分布</h2></div>{birth && Object.entries(birth.strength.scores).map(([element, score]) => <div className="br" key={element}><span>{element}</span><div className="bar"><i style={{ width: `${Math.max(0, Math.min(100, Number(score) * 8))}%` }} /></div><b>{score}</b></div>)}<p className="note">参考命局强弱及喜用五行。</p></section>
+          <section className="panel c1"><div className="ptitle"><h2>当前流年</h2></div>{current ? <><h3 className="serif">{current.year} · {current.ganZhi}</h3><p>{current.reason}</p><p>{current.remedy}</p></> : <p className="note">完善出生资料后查看流年。</p>}</section>
         </div>
-      )}
-      <p className="note">点或悬停某一根，看当年理由与化解。导出图片含盘面和当前这一年。</p>
-      <section className="panel">
-        <h2 className="serif">流年走势</h2>
-        <YearChart rows={rows} yearNow={yearNow} yuns={birth?.daYun ?? []} hover={hover} onPick={setHover} />
-      </section>
-      {current && (
-        <article className="panel">
-          <h2 className="serif">{current.year} · {current.ganZhi}</h2>
-          <p>{current.reason}</p>
-          <p>{current.remedy}</p>
-        </article>
-      )}
-      <ReadingPanel reading={{ blocks: [{ id: 'remedy', title: '化解与趋避', body: [current?.remedy ?? '先保存命例，再看每年的开收。', '开是天干主题，收是干支合看。高是最好的流月，低是最差的流月。'] }] }} />
-    </Pane>
+        <section className="panel"><div className="ptitle"><h2>流年走势</h2><span className="rt">点击年份查看说明</span></div><p className="note">年度走势是传统命理文化参考，实际选择请结合现实信息。</p><YearChart rows={rows} yearNow={yearNow} yuns={birth?.daYun ?? []} hover={hover} onPick={setHover} /></section>
+        {current && <><div className="secdiv"><i /><b>解读</b><i /></div><div className="read"><article className="rb acc full"><h3>{current.year} · {current.ganZhi}</h3><p>{current.reason}</p><p>{current.remedy}</p></article></div><ReadingPanel reading={{ blocks: [{ id: 'remedy', title: '流年建议', body: [current.remedy, current.reason] }] }} /></>}
       </main>
       <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
