@@ -22,6 +22,7 @@ import { SolarWhen } from '../components/SolarWhen.tsx';
 import './kline.css';
 import './meihua.css';
 import './liuren.css';
+import './xiaoliuren.css';
 
 function Pane({ text, file, children }: { text: string; file: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -107,38 +108,16 @@ export function XiaoPage() {
   );
   const reading = readXiao(cast);
   return (
-    <div className="workbench">
-      <aside className="panel stack">
-        <h2 className="serif">起课</h2>
-        <div className="row">
-          <button className={`btn ${mode === 'clock' ? '' : 'line'}`} type="button" onClick={() => setMode('clock')}>月日时</button>
-          <button className={`btn ${mode === 'num' ? '' : 'line'}`} type="button" onClick={() => setMode('num')}>数字</button>
+    <div className="pg-xiaoliuren">
+      <div className="nav" aria-hidden="true" />
+      <header className="ph"><div className="bc">首页 · <b>小六壬</b></div><div className="tt"><h1>小六壬</h1><div className="seal">壬</div></div><div className="sub">三步一局，六神一转</div><div className="rule"><i /><s /><i /></div></header>
+      <main className="wrap">
+        <div className="row"><section className="panel"><div className="ptitle"><h2>起课方式</h2></div><div className="seg"><button type="button" className={mode === 'clock' ? 'on' : ''} onClick={() => setMode('clock')}>按时间</button><button type="button" className={mode === 'num' ? 'on' : ''} onClick={() => setMode('num')}>按数起课</button></div><SolarWhen year={now.getFullYear()} month={month} day={day} hour={hour} minute={0} onChange={(patch) => { if (patch.month != null) setMonth(patch.month); if (patch.day != null) setDay(patch.day); if (patch.hour != null) setHour(patch.hour); }}><div className="frow"><label className="f">月<input className="in" type="number" value={month} onChange={(e) => setMonth(Number(e.target.value))} /></label><label className="f">日<input className="in" type="number" value={day} onChange={(e) => setDay(Number(e.target.value))} /></label><label className="f">时<input className="in" type="number" value={hour} onChange={(e) => setHour(Number(e.target.value))} /></label></div></SolarWhen></section>
+<section className="panel c1"><svg width="440" height="440" viewBox="0 0 440 440" style={{ fontFamily: 'Noto Serif CJK SC', display: 'block', margin: '0 auto' }} aria-label="小六壬宫位"><defs><linearGradient id="pg-xiao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--s1)" /><stop offset="1" stopColor="var(--s2)" /></linearGradient></defs><circle cx="220" cy="220" r="128" fill="none" stroke="#c9a25a" strokeOpacity=".3" strokeDasharray="2 6" />{GODS.map((name,index) => { const points=[[220,92],[330.9,156],[330.9,284],[220,348],[109.1,284],[109.1,156]]; const [x,y]=points[index] ?? [220,92]; const selected=name===cast.hour; return <g key={name}><circle cx={x} cy={y} r="40" fill={selected ? 'url(#pg-xiao)' : 'rgba(18,12,22,.85)'} stroke={selected ? '#e9cf8e' : 'rgba(201,162,90,.4)'} strokeWidth={selected ? 1.5 : 1} /><text x={x} y={y+6} textAnchor="middle" fontSize="18" fontWeight="600" fill={selected ? '#fff3d6' : '#f1dfb2'} letterSpacing="2">{name}</text></g>; })}<text x="220" y="216" textAnchor="middle" fontSize="13" fill="#a8916d" letterSpacing="3">时间起课</text><text x="220" y="246" textAnchor="middle" fontSize="28" fontWeight="600" fill="#f1dfb2" letterSpacing="6">{cast.hour}</text></svg><div className="note" style={{ textAlign: 'center' }}>月 {cast.month} · 日 {cast.day} · 时 {cast.hour}</div></section>
         </div>
-        <SolarWhen
-          year={now.getFullYear()}
-          month={month}
-          day={day}
-          hour={hour}
-          minute={0}
-          onChange={(patch) => {
-            if (patch.month != null) setMonth(patch.month);
-            if (patch.day != null) setDay(patch.day);
-            if (patch.hour != null) setHour(patch.hour);
-          }}
-        >
-          <label className="field">月<input type="number" value={month} onChange={(e) => setMonth(Number(e.target.value))} /></label>
-          <label className="field">日<input type="number" value={day} onChange={(e) => setDay(Number(e.target.value))} /></label>
-          <label className="field">时<input type="number" value={hour} onChange={(e) => setHour(Number(e.target.value))} /></label>
-        </SolarWhen>
-      </aside>
-      <Pane text={readingText(reading)} file="揆象-小六壬.png">
-        <div className="god-ring" aria-label="小六壬六神">
-          {GODS.map((name) => <span key={name} className={name === cast.hour ? 'on' : ''}>{name}</span>)}
-          <b className="god-core serif">{cast.hour}</b>
-          <small className="god-caption">月{cast.month} · 日{cast.day} · 时{cast.hour}</small>
-        </div>
-        <ReadingPanel reading={reading} />
-      </Pane>
+        <div className="secdiv"><i /><b>解读</b><i /></div><div className="read"><article className="rb"><h3>{cast.hour}</h3><p>月 {cast.month} · 日 {cast.day} · 时 {cast.hour}</p><p>{reading.blocks?.[0]?.body?.join(' ')}</p><p className="note">按当前所选时间与起课方式排盘。</p></article><article className="rb acc"><h3>解读</h3><ReadingPanel reading={reading} /></article></div><div className="ref">内容仅供文化参考</div>
+      </main>
+      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }
