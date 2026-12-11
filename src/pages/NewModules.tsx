@@ -371,6 +371,7 @@ export function ZheriPage() {
   const [activity, setActivity] = useState('marry');
   const [days, setDays] = useState(30);
   const [avoid, setAvoid] = useState(true);
+  const resultRef = useRef<HTMLDivElement>(null);
   const branch = useMemo(() => {
     try { return chartBazi(profileToBirth(draft)).pillars[0]?.zhi ?? ''; } catch { return ''; }
   }, [draft]);
@@ -386,38 +387,29 @@ export function ZheriPage() {
       <div className="nav" aria-hidden="true" />
       <header className="ph"><div className="bc">首页 · <b>择日</b></div><div className="tt"><h1>择日</h1><div className="seal">择</div></div><div className="sub">择一日，适合办要紧的事</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
-      <div className="stack zheri-layout">
-      <aside className="panel stack">
-        <div className="field">事项
-          <div className="pills" role="radiogroup" aria-label="事项">
-            {ACTIVITIES.map((item) => (
-              <button key={item.id} type="button" className={`pill ${activity === item.id ? 'on' : ''}`} onClick={() => setActivity(item.id)}>{item.label}</button>
-            ))}
-          </div>
+      <section className="panel">
+        <div className="ptitle"><h2>事项</h2></div>
+        <div className="pills" role="radiogroup" aria-label="事项">
+          {ACTIVITIES.map((item) => <button key={item.id} type="button" className={`pill ${activity === item.id ? 'on' : ''}`} onClick={() => setActivity(item.id)}>{item.label}</button>)}
         </div>
-        <label className="field f">范围（天）<input className="in" type="number" min={7} max={120} value={days} onChange={(e) => setDays(Number(e.target.value))} /></label>
-        <label className="check"><input type="checkbox" checked={avoid} onChange={(e) => setAvoid(e.target.checked)} />避开冲年支{branch}</label>
-      </aside>
-      <Pane text={text} file="揆象-择日.png">
-        <section className="panel">
-        <h2 className="serif">吉日</h2>
-        <table className="table t zheri-table">
-          <thead><tr><th>日期</th><th>分</th><th>理由</th></tr></thead>
-          <tbody>
-            {list.map((day) => (
-              <tr key={`${day.year}${day.month}${day.day}`}>
-                <td>{day.year}-{day.month}-{day.day}</td>
-                <td className="zheri-score"><b>{day.score}</b><span className="track"><i style={{ width: `${Math.max(8, Math.min(100, day.score))}%` }} /></span></td>
-                <td>{day.reasons.join('，')}</td>
-              </tr>
-            ))}
-          </tbody>
+        <div className="zheri-filters">
+          <label className="f"><label>范围（天）</label><div className="in"><input type="number" min={7} max={120} value={days} onChange={(e) => setDays(Number(e.target.value))} /><span className="u">天</span></div></label>
+          <label className="ck"><i className={avoid ? 'on' : ''} /><input type="checkbox" checked={avoid} onChange={(e) => setAvoid(e.target.checked)} />避开冲年支{branch}</label>
+        </div>
+      </section>
+      <section className="panel" id="result">
+        <div className="ptitle"><h2>吉日</h2><div className="rt"><div className="tools"><ResultActions text={`${text}\n\n仅供文化参考`} onExport={() => resultRef.current && void exportNode(resultRef.current, '揆象-择日.png')} /></div></div></div>
+        <div ref={resultRef}>
+        <table className="t zheri-table">
+          <thead><tr><th style={{ width: 140 }}>日期</th><th style={{ width: 140 }}>分</th><th>理由</th></tr></thead>
+          <tbody>{list.map((day) => <tr key={`${day.year}${day.month}${day.day}`}><td className="hd zheri-date">{day.year}-{day.month}-{day.day}</td><td><div className="zheri-score"><b>{day.score}</b><div className="bar"><i style={{ width: `${Math.max(8, Math.min(100, day.score))}%` }} /></div></div></td><td>{day.reasons.join('，')}</td></tr>)}</tbody>
         </table>
         {list.length === 0 && <p className="note">这段日子里没有同时宜该事、又不冲所避的日子。可以放宽范围。</p>}
-        </section>
-        <ReadingPanel reading={{ blocks: [{ id: 'remedy', title: '化解与趋避', body: ['为什么：分数来自宜忌、黄黑道、建除和是否冲生辰，所以分高只是条文较顺。怎么做：优先用分高的日子，必须用低分日时把事情缩到半天，并避开日支所冲的时辰。'] }] }} />
-      </Pane>
-      </div>
+        </div>
+      </section>
+      <div className="secdiv"><i /><b>解读</b><i /></div>
+      <div className="read"><article className="rb acc full"><h3>化解与趋避</h3><p>为什么：分数来自宜忌、黄黑道、建除和是否冲生辰，所以分高只是条文较顺。怎么做：优先用分高的日子，必须用低分日时把事情缩到半天，并避开日支所冲的时辰。</p></article></div>
+      <div className="ref">仅供文化参考</div>
       </main>
       <footer className="foot"><span>揆象 · 择时而行</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
