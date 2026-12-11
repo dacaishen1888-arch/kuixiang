@@ -24,6 +24,7 @@ import './meihua.css';
 import './liuren.css';
 import './xiaoliuren.css';
 import './astro.css';
+import './zheri.css';
 
 function Pane({ text, file, children }: { text: string; file: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -381,22 +382,26 @@ export function ZheriPage() {
   }, [activity, days, avoid, branch, today]);
   const text = list.map((day) => `${day.year}-${day.month}-${day.day} ${day.score} ${day.reasons.join(' ')}`).join('\n');
   return (
-    <div className="workbench">
+    <div className="pg-zheri">
+      <div className="nav" aria-hidden="true" />
+      <header className="ph"><div className="bc">首页 · <b>择日</b></div><div className="tt"><h1>择日</h1><div className="seal">择</div></div><div className="sub">择一日，适合办要紧的事</div><div className="rule"><i /><s /><i /></div></header>
+      <main className="wrap">
+      <div className="stack zheri-layout">
       <aside className="panel stack">
         <div className="field">事项
-          <div className="mx-pills" role="radiogroup" aria-label="事项">
+          <div className="pills" role="radiogroup" aria-label="事项">
             {ACTIVITIES.map((item) => (
-              <button key={item.id} type="button" className={activity === item.id ? 'on' : ''} onClick={() => setActivity(item.id)}>{item.label}</button>
+              <button key={item.id} type="button" className={`pill ${activity === item.id ? 'on' : ''}`} onClick={() => setActivity(item.id)}>{item.label}</button>
             ))}
           </div>
         </div>
-        <label className="field">范围（天）<input type="number" min={7} max={120} value={days} onChange={(e) => setDays(Number(e.target.value))} /></label>
+        <label className="field f">范围（天）<input className="in" type="number" min={7} max={120} value={days} onChange={(e) => setDays(Number(e.target.value))} /></label>
         <label className="check"><input type="checkbox" checked={avoid} onChange={(e) => setAvoid(e.target.checked)} />避开冲年支{branch}</label>
       </aside>
       <Pane text={text} file="揆象-择日.png">
         <section className="panel">
         <h2 className="serif">吉日</h2>
-        <table className="table zheri-table">
+        <table className="table t zheri-table">
           <thead><tr><th>日期</th><th>分</th><th>理由</th></tr></thead>
           <tbody>
             {list.map((day) => (
@@ -412,6 +417,9 @@ export function ZheriPage() {
         </section>
         <ReadingPanel reading={{ blocks: [{ id: 'remedy', title: '化解与趋避', body: ['为什么：分数来自宜忌、黄黑道、建除和是否冲生辰，所以分高只是条文较顺。怎么做：优先用分高的日子，必须用低分日时把事情缩到半天，并避开日支所冲的时辰。'] }] }} />
       </Pane>
+      </div>
+      </main>
+      <footer className="foot"><span>揆象 · 择时而行</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }
