@@ -23,6 +23,7 @@ import './kline.css';
 import './meihua.css';
 import './liuren.css';
 import './xiaoliuren.css';
+import './astro.css';
 
 function Pane({ text, file, children }: { text: string; file: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -155,96 +156,17 @@ export function AstroPage() {
   ] as const;
   const sheetRef = useRef<HTMLDivElement>(null);
   return (
-    <div className="astro-studio workbench">
-        <aside className="panel stack astro-birth">
-          <div className="section-title">
-            <h2 className="serif">出生信息</h2>
-            <ResultActions text={readingText(reading)} onExport={() => sheetRef.current && void exportNode(sheetRef.current, '揆象-星盘.png')} />
-          </div>
-          <p className="note">{draft.name || '未署名'} · {draft.year}-{draft.month}-{draft.day} {String(draft.hour).padStart(2, '0')}:{String(draft.minute).padStart(2, '0')}</p>
-          <label className="field">城市
-            <CityField cityId={draft.cityId} onPick={(place) => {
-              patchDraft(place ? { cityId: place.id, longitude: place.longitude } : { cityId: null });
-              if (place) { setLat(place.latitude); setLon(place.longitude); }
-              else { const next = placeLongitude(draft.cityId); if (next != null) setLon(next); }
-            }} />
-          </label>
-          <div className="astro-coords">
-            <label className="field">纬度<input type="number" value={lat} onChange={(e) => setLat(Number(e.target.value))} /></label>
-            <label className="field">经度<input type="number" value={lon} onChange={(e) => setLon(Number(e.target.value))} /></label>
-          </div>
-          <div className="field">宫位制
-            <div className="mx-pills" role="radiogroup" aria-label="宫位">
-              <button type="button" className={system === 'whole' ? 'on' : ''} onClick={() => setSystem('whole')}>整宫</button>
-              <button type="button" className={system === 'placidus' ? 'on' : ''} onClick={() => setSystem('placidus')}>普拉西德</button>
-            </div>
-          </div>
-          <ul className="astro-brief">
-            <li>太阳 {sun?.sign ?? '—'} · 第 {sun?.house ?? '—'} 宫</li>
-            <li>月亮 {moon?.sign ?? '—'} · 第 {moon?.house ?? '—'} 宫</li>
-            <li>上升 {rising} · {Math.round(chart.asc)}°</li>
-          </ul>
-        </aside>
-        <div className="panel astro-frame"><ChartWheel chart={chart} /></div>
-      <div className="astro-tri" id="result" ref={sheetRef}>
-        <StatBars title="四元素" rows={elements} max={maxStat} />
-        <StatBars title="三方位" rows={modes} max={maxStat} />
-        <section className="panel stat-bars">
-          <h3 className="serif">相位</h3>
-          {chart.aspects.length === 0 ? <p className="note">主要相位容许度 6° 内没有成相。</p> : (
-            <ul className="aspect-list">
-              {chart.aspects.slice(0, 6).map((item) => (
-                <li key={`${item.a}${item.b}${item.name}`} className={item.name === '合' || item.name === '冲' || item.name === '刑' ? 'major' : 'soft'}>
-                  <b>{item.a}</b><em>{item.name}</em><b>{item.b}</b><span>{item.orb}°</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
-      <section className="panel">
-        <h2 className="serif">落座落宫</h2>
-        <table className="table">
-          <thead><tr><th>行星</th><th>星座</th><th>宫</th></tr></thead>
-          <tbody>
-            {chart.planets.map((item) => (
-              <tr key={item.name}><td>{item.name}</td><td>{item.sign}</td><td>第 {item.house} 宫</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-      <section className="panel">
-        <h2 className="serif">选择太阳星座</h2>
-      <div className="zodiac-grid">
-        {SIGNS.map((item) => (
-          <button key={item.name} type="button" className={item.name === picked ? 'on' : ''} onClick={() => {
-            const sample: Record<string, [number, number]> = { 白羊: [3, 21], 金牛: [4, 20], 双子: [5, 21], 巨蟹: [6, 22], 狮子: [7, 23], 处女: [8, 23], 天秤: [9, 23], 天蝎: [10, 24], 射手: [11, 23], 摩羯: [12, 22], 水瓶: [1, 20], 双鱼: [2, 19] };
-            const hit = sample[item.name];
-            if (!hit) return;
-            patchDraft({ month: hit[0], day: hit[1] });
-          }}>
-            <SignLine name={item.name} />
-            <b className="serif">{item.name}</b>
-            <small>{item.element} · {item.mode}</small>
-          </button>
-        ))}
-      </div>
-      </section>
-      <section className="panel">
-        <h2 className="serif">解读</h2>
-        <ReadingPanel reading={reading} />
-      </section>
-      <div className="fortune-row">
-        {fortunes.map(([label, item]) => (
-          <article key={label} className="panel">
-            <h3 className="serif">{label}</h3>
-            <b>{item.score} / 100</b>
-            <div className="track"><i style={{ width: `${item.score}%` }} /></div>
-            <p>{item.text}</p>
-          </article>
-        ))}
-      </div>
-      <p className="note">运势分只比较所选太阳星座和该时段太阳星座的元素，不是另造的幸运指数。</p>
+    <div className="pg-astro">
+      <div className="nav" aria-hidden="true" />
+      <header className="ph"><div className="bc">首页 · <b>星座</b></div><div className="tt"><h1>星座</h1><div className="seal">星</div></div><div className="sub">出生星盘与今日流年</div><div className="rule"><i /><s /><i /></div></header>
+      <main className="wrap">
+        <div className="row"><section className="panel c1"><div className="ptitle"><h2>出生信息</h2></div><p className="note">{draft.name || '未命名'} · {draft.year}-{draft.month}-{draft.day} {String(draft.hour).padStart(2, '0')}:{String(draft.minute).padStart(2, '0')}</p><label className="f">出生地<CityField cityId={draft.cityId} onPick={(place) => { patchDraft(place ? { cityId: place.id, longitude: place.longitude } : { cityId: null }); if (place) { setLat(place.latitude); setLon(place.longitude); } else { const next = placeLongitude(draft.cityId); if (next != null) setLon(next); } }} /></label><div className="frow"><label className="f">纬度<input className="in" type="number" value={lat} onChange={(e) => setLat(Number(e.target.value))} /></label><label className="f">经度<input className="in" type="number" value={lon} onChange={(e) => setLon(Number(e.target.value))} /></label></div><div className="f">宫位制<div className="seg"><button type="button" className={system === 'whole' ? 'on' : ''} onClick={() => setSystem('whole')}>整宫制</button><button type="button" className={system === 'placidus' ? 'on' : ''} onClick={() => setSystem('placidus')}>普拉西德</button></div></div><div className="card-s"><p>太阳 {sun?.sign ?? '—'} · 第 {sun?.house ?? '—'} 宫</p><p>月亮 {moon?.sign ?? '—'} · 第 {moon?.house ?? '—'} 宫</p><p>上升 {rising} · {Math.round(chart.asc)}°</p></div></section><section className="panel c1" ref={sheetRef}><div className="ptitle"><h2>本命星盘</h2><ResultActions text={readingText(reading)} onExport={() => sheetRef.current && void exportNode(sheetRef.current, '揆象-星盘.png')} /></div><ChartWheel chart={chart} /></section></div>
+        <div className="row"><StatBars title="四元素" rows={elements} max={maxStat} /><StatBars title="三模式" rows={modes} max={maxStat} /><section className="panel"><div className="ptitle"><h2>相位</h2></div>{chart.aspects.length === 0 ? <p className="note">主要相位（容许度 6°）暂未成相。</p> : <ul className="g">{chart.aspects.slice(0, 6).map((item) => <li className="card-s" key={`${item.a}${item.b}${item.name}`}><b>{item.a}</b> · {item.name} · <b>{item.b}</b> <span>{item.orb}°</span></li>)}</ul>}</section></div>
+        <section className="panel"><div className="ptitle"><h2>行星落宫</h2></div><table className="t"><thead><tr><th>行星</th><th>星座</th><th>宫位</th></tr></thead><tbody>{chart.planets.map((item) => <tr key={item.name}><td>{item.name}</td><td>{item.sign}</td><td>第 {item.house} 宫</td></tr>)}</tbody></table></section>
+        <section className="panel"><div className="ptitle"><h2>选择太阳星座</h2></div><div className="g6">{SIGNS.map((item) => <button key={item.name} type="button" className={`card-s ${item.name === picked ? 'onf' : ''}`} onClick={() => { const sample: Record<string,[number,number]>={白羊:[3,21],金牛:[4,20],双子:[5,21],巨蟹:[6,22],狮子:[7,23],处女:[8,23],天秤:[9,23],天蝎:[10,24],射手:[11,23],摩羯:[12,22],水瓶:[1,20],双鱼:[2,19]}; const hit=sample[item.name]; if(hit) patchDraft({month:hit[0],day:hit[1]}); }}><SignLine name={item.name} /><b>{item.name}</b><small>{item.element} · {item.mode}</small></button>)}</div></section>
+        <div className="secdiv"><i /><b>解读</b><i /></div><ReadingPanel reading={reading} /><div className="g3">{fortunes.map(([label,item]) => <article key={label} className="panel"><h3>{label}</h3><b>{item.score} / 100</b><div className="bar"><i style={{width:`${item.score}%`}} /></div><p>{item.text}</p></article>)}</div><p className="note">星座分析仅比较所选太阳星座与当前日期太阳星座。</p>
+      </main>
+      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }
