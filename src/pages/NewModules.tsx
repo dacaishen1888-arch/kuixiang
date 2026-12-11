@@ -19,6 +19,7 @@ import { useProfiles } from '../state.tsx';
 import { exportNode } from '../lib/export-png.ts';
 import { isoTime, parseIsoTime, scrollToResult } from '../lib/viewport.ts';
 import { SolarWhen } from '../components/SolarWhen.tsx';
+import './kline.css';
 
 function Pane({ text, file, children }: { text: string; file: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -660,7 +661,10 @@ export function KlinePage() {
   }
   const yearNow = new Date().getFullYear();
   return (
-    <div className="kx-mock-kline">
+    <div className="pg-kline">
+      <div className="nav" aria-hidden="true" />
+      <header className="ph"><div className="bc">首页 · <b>生辰</b></div><div className="tt"><h1>生辰</h1><div className="seal">生</div></div><div className="sub">人生起伏的年度走势</div><div className="rule"><i /><s /><i /></div></header>
+      <main className="wrap">
     <Pane text={text} file="揆象-人生K线.png">
       {birth && (
         <div className="kline-sheet">
@@ -694,6 +698,8 @@ export function KlinePage() {
       )}
       <ReadingPanel reading={{ blocks: [{ id: 'remedy', title: '化解与趋避', body: [current?.remedy ?? '先保存命例，再看每年的开收。', '开是天干主题，收是干支合看。高是最好的流月，低是最差的流月。'] }] }} />
     </Pane>
+      </main>
+      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }
