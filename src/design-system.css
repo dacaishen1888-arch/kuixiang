@@ -144,7 +144,7 @@ html { overflow-x: clip; }
   --page-max: 1160px;
 }
 .shell:not([data-bg="desk"])::after { content: none; }
-.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-naming))::before {
+.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-naming))::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -186,7 +186,7 @@ html { overflow-x: clip; }
   display: flex;
   flex-direction: column;
 }
-.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-naming)), .content-home {
+.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-naming)), .content-home {
   width: min(var(--page-max), 100%);
   margin-left: auto;
   margin-right: auto;
@@ -1432,7 +1432,7 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
 .scene-group-tangwu { background: linear-gradient(#163028, #101816); }
 
 :root { --content-w: 1120px; }
-.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-naming)), .content-home {
+.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-naming)), .content-home {
   width: min(var(--content-w), 100%);
   padding-left: 16px;
   padding-right: 16px;
@@ -1832,13 +1832,13 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
 .frame:has(.almanac-page) .page-hero { display: none; }
 .almanac-page { width: 100%; display: flex; flex-direction: column; gap: 16px; }
 .almanac-banner { max-height: 150px; margin: 0; padding: 12px 16px; }
-.almanac-page .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: 100%; margin: 0; }
-.almanac-page .fact { height: 56px; margin: 0; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(212, 176, 106, 0.4); border-radius: 12px; }
-.almanac-page .month { width: 100%; }
-.almanac-page .daybtn .n { font-size: 16px; }
-.almanac-page .daybtn .l { font-size: 12px; }
-.almanac-tri { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; }
-.almanac-tri > article { height: 190px; overflow: auto; padding: 12px 14px; border: 1px solid rgba(212, 176, 106, 0.45); border-radius: 12px; background: rgba(28, 18, 36, 0.78); }
+.shell:not(:has(.pg-almanac)) .shell:not(:has(.pg-almanac)) .almanac-page .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: 100%; margin: 0; }
+.shell:not(:has(.pg-almanac)) .almanac-page .fact { height: 56px; margin: 0; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(212, 176, 106, 0.4); border-radius: 12px; }
+.shell:not(:has(.pg-almanac)) .almanac-page .month { width: 100%; }
+.shell:not(:has(.pg-almanac)) .almanac-page .daybtn .n { font-size: 16px; }
+.shell:not(:has(.pg-almanac)) .almanac-page .daybtn .l { font-size: 12px; }
+.shell:not(:has(.pg-almanac)) .almanac-tri { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; }
+.shell:not(:has(.pg-almanac)) .almanac-tri > article { height: 190px; overflow: auto; padding: 12px 14px; border: 1px solid rgba(212, 176, 106, 0.45); border-radius: 12px; background: rgba(28, 18, 36, 0.78); }
 .almanac-tri h3 { margin: 0 0 8px; font-size: 18px; }
 .almanac-tri .chip { font-size: 13px; }
 .dir-card { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: 8px; align-content: start; }
@@ -1846,7 +1846,7 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
 .mini-compass { width: 64px; height: 64px; grid-row: 2 / span 2; }
 .dir-card > b { font-size: 28px; line-height: 1.1; color: #f4ead2; }
 .dir-card p { margin: 4px 0 0; font-size: 13px; line-height: 1.45; }
-.almanac-page .times { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; gap: 8px; }
+.shell:not(:has(.pg-almanac)) .almanac-page .times { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; gap: 8px; }
 .almanac-page .time-card { width: auto; max-width: none; min-height: 0; height: 64px; flex: none; }
 .almanac-page .zheri-form { width: 100%; grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 12px; }
 .almanac-page .date-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
@@ -1855,7 +1855,7 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
 .almanac-page .table th, .almanac-page .table td { height: 32px; padding: 4px 8px; font-size: 13px; line-height: 20px; }
 .almanac-page .table thead th { color: #e7c98a; }
 @media (max-width: 800px) {
-  .almanac-tri, .almanac-page .facts, .almanac-page .times { grid-template-columns: 1fr 1fr; }
+  .almanac-tri, .shell:not(:has(.pg-almanac)) .shell:not(:has(.pg-almanac)) .almanac-page .facts, .shell:not(:has(.pg-almanac)) .almanac-page .times { grid-template-columns: 1fr 1fr; }
   .almanac-page .zheri-form { grid-template-columns: 1fr; }
 }
 
@@ -1937,7 +1937,7 @@ body::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
   max-height: none;
   height: auto;
 }
-.almanac-tri > article { min-height: 190px; }
+.shell:not(:has(.pg-almanac)) .almanac-tri > article { min-height: 190px; }
 .dayun { display: flex; flex-wrap: wrap; }
 .shu-card { height: auto; min-height: 140px; max-height: none; }
 .shu-blurb, .shu-ask em { white-space: normal; overflow: visible; text-overflow: clip; }
@@ -2244,11 +2244,11 @@ label.check, .anon-check {
   margin-top: 6px;
 }
 .shell[data-bg="lots"] { --scene: linear-gradient(180deg, #3a5a48, #24382e 60%, #1c3028) !important; }
-.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-naming))::before {
+.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-naming))::before {
   background-color: #1a1220 !important;
   background-image: linear-gradient(180deg, rgba(26, 18, 32, 0.12), rgba(26, 18, 32, 0.28)), var(--scene, linear-gradient(180deg, #1a1220, #2a1d30)) !important;
 }
-.shell:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-naming)) .panel { background: rgba(74, 62, 88, 0.9) !important; }
+.shell:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-naming)) .panel { background: rgba(74, 62, 88, 0.9) !important; }
 .shell[data-bg="lantern"] { --scene: linear-gradient(180deg, #4a3828, #3a2a22) !important; }
 .shell[data-bg="bazi"] { --scene: linear-gradient(180deg, #3a4a58, #2a3844); }
 .shell[data-bg="dreams"] { --scene: linear-gradient(180deg, #3a4860, #2a3448) !important; }
@@ -2295,7 +2295,7 @@ form.dream-ask.panel .dream-row .btn.gold { flex: 0 0 140px; height: 68px; }
 details:not([open]) > :not(summary) { display: none !important; }
 details[open] > .note, details[open] .note { display: block; }
 
-.content:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-naming)), .content-home, .bar-wrap {
+.content:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-naming)), .content-home, .bar-wrap {
   width: min(1120px, calc(100% - 32px)) !important;
   max-width: 1120px;
   margin-left: auto !important;
@@ -2328,7 +2328,7 @@ details[open] > .note, details[open] .note { display: block; }
 .lots-stage .lot-tube, .lots-stage .bamboo-tube { width: 240px !important; height: 270px !important; max-height: 270px !important; }
 .frame:has(.almanac-page) .page-banner,
 .frame:has(.lots-stage) .page-banner { display: none !important; }
-.frame:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-naming) .page-banner { display: none; }
+.frame:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-naming) .page-banner { display: none; }
 .bazi-form-card .field input, .bazi-form-card .field select { height: 36px; min-height: 36px; }
 .lantern-board { grid-template-columns: 1fr !important; }
 .pray-card { gap: 8px; }
@@ -2349,9 +2349,9 @@ details[open] > .note, details[open] .note { display: block; }
 .pray-page .lamp-themes > button .wish-lantern,
 .pray-page .lamp-themes svg { width: 120px !important; height: 163px !important; }
 .pray-page .wish-field textarea { min-height: 48px; height: 48px; }
-.almanac-page .daybtn { height: 36px !important; min-height: 36px !important; padding: 2px; }
+.shell:not(:has(.pg-almanac)) .almanac-page .daybtn { height: 36px !important; min-height: 36px !important; padding: 2px; }
 .almanac-banner { max-height: 72px; padding: 8px 12px; }
-.almanac-page .facts { display: none; }
+.shell:not(:has(.pg-almanac)) .shell:not(:has(.pg-almanac)) .almanac-page .facts { display: none; }
 .bazi-form-card .birthbar { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .bazi-form-card .stack { gap: 4px; }
 .bazi-page .pillar { min-height: 0; padding: 8px; }
@@ -2540,12 +2540,12 @@ html, body { overflow-x: hidden; }
   position: static !important;
 }
 .almanac-banner,
-.almanac-page .facts,
+.shell:not(:has(.pg-almanac)) .shell:not(:has(.pg-almanac)) .almanac-page .facts,
 .almanac-page .section-title,
 .almanac-body,
-.almanac-page .month,
+.shell:not(:has(.pg-almanac)) .almanac-page .month,
 .almanac-tri,
-.almanac-page .times,
+.shell:not(:has(.pg-almanac)) .almanac-page .times,
 .almanac-page .panel {
   position: static !important;
   top: auto !important;
@@ -2560,20 +2560,20 @@ html, body { overflow-x: hidden; }
   max-height: none !important;
   padding: 14px 16px !important;
 }
-.almanac-page .facts {
+.shell:not(:has(.pg-almanac)) .shell:not(:has(.pg-almanac)) .almanac-page .facts {
   display: grid !important;
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   gap: 12px;
 }
-.almanac-page .fact { height: 56px !important; overflow: hidden; }
-.almanac-body { display: flex !important; flex-direction: column !important; gap: 16px !important; }
-.almanac-page .month {
+.shell:not(:has(.pg-almanac)) .almanac-page .fact { height: 56px !important; overflow: hidden; }
+.shell:not(:has(.pg-almanac)) .almanac-body { display: flex !important; flex-direction: column !important; gap: 16px !important; }
+.shell:not(:has(.pg-almanac)) .almanac-page .month {
   display: grid !important;
   grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
   gap: 6px !important;
   width: 100%;
 }
-.almanac-page .daybtn {
+.shell:not(:has(.pg-almanac)) .almanac-page .daybtn {
   display: flex !important;
   flex-direction: column !important;
   align-items: flex-start;
@@ -2586,22 +2586,22 @@ html, body { overflow-x: hidden; }
   overflow: hidden;
   line-height: 1.1;
 }
-.almanac-page .daybtn .n { display: block; font-size: 16px; line-height: 18px; }
-.almanac-page .daybtn .l { display: block; font-size: 11px; line-height: 13px; white-space: nowrap; }
-.almanac-tri {
+.shell:not(:has(.pg-almanac)) .almanac-page .daybtn .n { display: block; font-size: 16px; line-height: 18px; }
+.shell:not(:has(.pg-almanac)) .almanac-page .daybtn .l { display: block; font-size: 11px; line-height: 13px; white-space: nowrap; }
+.shell:not(:has(.pg-almanac)) .almanac-tri {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 16px !important;
   margin-top: 16px !important;
   align-items: stretch;
 }
-.almanac-tri > article {
+.shell:not(:has(.pg-almanac)) .almanac-tri > article {
   height: auto !important;
   min-height: 168px !important;
   max-height: none !important;
   overflow: visible !important;
 }
-.almanac-page .times { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+.shell:not(:has(.pg-almanac)) .almanac-page .times { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
 
 .frame:has(.pray-page) .page-banner {
   height: 128px !important;
@@ -2747,7 +2747,7 @@ html, body { overflow-x: hidden; }
 }
 
 .glassbar { padding: 0 !important; }
-.bar-wrap, .content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-naming)), .content-home {
+.bar-wrap, .content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-naming)), .content-home {
   width: min(1120px, calc(100% - 32px)) !important;
   max-width: 1120px !important;
   margin-left: auto !important;
@@ -2823,9 +2823,9 @@ html, body { overflow-x: hidden; }
 }
 .bazi-page .energy-ring { width: min(420px, 100%); height: auto; aspect-ratio: auto; }
 .shu-grid { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) !important; gap: clamp(8px, 1.4vw, 16px); }
-.almanac-page .daybtn { min-height: clamp(44px, 7vw, 64px) !important; }
-.almanac-page .daybtn .n { font-size: clamp(13px, 1.5vw, 16px); }
-.almanac-page .month { gap: clamp(2px, 0.4vw, 6px) !important; }
+.shell:not(:has(.pg-almanac)) .almanac-page .daybtn { min-height: clamp(44px, 7vw, 64px) !important; }
+.shell:not(:has(.pg-almanac)) .almanac-page .daybtn .n { font-size: clamp(13px, 1.5vw, 16px); }
+.shell:not(:has(.pg-almanac)) .almanac-page .month { gap: clamp(2px, 0.4vw, 6px) !important; }
 
 @media (min-width: 1024px) and (max-width: 1060px) {
   .pray-page .lamp-themes { padding-right: 84px !important; box-sizing: border-box; }
@@ -2863,7 +2863,7 @@ html, body { overflow-x: hidden; }
   .glass-right { gap: 4px !important; }
   .glassbar .account-chip { min-width: 52px !important; padding: 0 8px !important; }
 }
-.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-naming)), .content-home { padding-bottom: 88px !important; }
+.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-naming)), .content-home { padding-bottom: 88px !important; }
 
 @media (max-width: 430px) {
   .brand.plaque .lockup-words,
@@ -3789,7 +3789,7 @@ html, body { overflow-x: hidden; }
 }
 .barrel-stack img { filter: none !important; mix-blend-mode: normal !important; }
 @media (max-width: 1023px) {
-  .content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-naming)), .content-home {
+  .content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-naming)), .content-home {
     padding-bottom: calc(128px + env(safe-area-inset-bottom)) !important;
   }
 }
@@ -4392,8 +4392,8 @@ html, body {
 .bazi-side .energy-card { overflow: visible; }
 .bazi-side .energy-split { grid-template-columns: 1fr; }
 .energy-legend { width: 100%; max-width: 100%; }
-.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-naming)) .energy-legend li { min-width: 0; width: 100%; grid-template-columns: 12px 1.6em 3.2em minmax(0, 1fr) !important; }
-.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-naming)) .energy-legend em { font-style: normal !important; font-weight: 600; }
+.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-naming)) .energy-legend li { min-width: 0; width: 100%; grid-template-columns: 12px 1.6em 3.2em minmax(0, 1fr) !important; }
+.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-naming)) .energy-legend em { font-style: normal !important; font-weight: 600; }
 .energy-legend .track { min-width: 0; max-width: 100%; }
 .energy-side > p {
   white-space: normal !important;

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChineseDateField } from '../components/ChineseDate.tsx';
-import { BrandCaption } from '../components/Logo.tsx';
 import { ResultActions } from '../components/ResultActions.tsx';
 import { ACTIVITIES, chooseDays, dayPage, iso, monthGrid } from '../lib/almanac.ts';
 import { chartBazi } from '../lib/bazi.ts';
 import { exportNode } from '../lib/export-png.ts';
 import { profileToBirth } from '../lib/profile.ts';
 import { useProfiles } from '../state.tsx';
+import './almanac.css';
 import { readCheckinDays, todayKey } from '../lib/checkin.ts';
 
 function MiniCompass({ label }: { label: string }) {
@@ -79,9 +79,13 @@ export function AlmanacPage() {
   const todayPage = useMemo(() => (todayParts ? dayPage(todayParts.year, todayParts.month, todayParts.day) : page), [todayParts, page]);
 
   return (
-    <div className="stack almanac-page">
-      <section className="almanac-banner">
-        <div className="date-block">
+    <div className="pg-almanac">
+      <div className="nav" aria-hidden="true" />
+      <header className="ph"><div className="bc">首页 · <b>黄历</b></div><div className="tt"><h1>黄历</h1><div className="seal">历</div></div><div className="sub">看今日宜忌，择一日好时光</div><div className="rule"><i /><s /><i /></div></header>
+      <main className="wrap">
+      <div className="stack almanac-page">
+      <section className="panel almanac-banner">
+        <div className="date-block dbig">
           <b>{String(todayParts?.day ?? selected.day).padStart(2, '0')}</b>
           <span>星期{todayPage.week}</span>
         </div>
@@ -91,7 +95,7 @@ export function AlmanacPage() {
           <p className="note">{todayPage.jieqi || `上一节气 ${todayPage.prevJie}`} · {clock.toLocaleTimeString('zh-CN', { hour12: false })}</p>
         </div>
       </section>
-      <div className="facts">
+      <div className="facts g2">
         <span className="fact">公历 <b>{todayStamp}</b></span>
         <span className="fact">农历 <b>{todayPage.lunarText}</b></span>
         <span className="fact">干支 <b>{todayPage.dayGz}</b></span>
@@ -99,7 +103,7 @@ export function AlmanacPage() {
       </div>
       <div className="almanac-split">
       <div>
-      <div className="section-title">
+      <div className="section-title ptitle">
         <h2 className="serif">{cursor.year}年{cursor.month}月</h2>
         <div className="actions">
           <button className="btn-ghost" onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, -12))}>上年</button>
@@ -113,16 +117,15 @@ export function AlmanacPage() {
         </div>
       </div>
       <div ref={ref} className="almanac-body">
-          <BrandCaption kicker="黄历" detail="宜忌按节气月柱" />
-          <div className="month">
-            {['日', '一', '二', '三', '四', '五', '六'].map((dow) => <div key={dow} className="dow">{dow}</div>)}
+          <div className="calh">{['日', '一', '二', '三', '四', '五', '六'].map((dow) => <span key={dow}>{dow}</span>)}</div>
+          <div className="month calg">
             {grid.map((cell) => {
               const key = iso(cell.year, cell.month, cell.day);
               const on = cell.year === selected.year && cell.month === selected.month && cell.day === selected.day;
               return (
                 <button
                   key={key}
-                  className={`daybtn ${cell.inMonth ? '' : 'off'} ${on ? 'on' : ''} ${key === todayStamp ? 'is-today' : ''} ${checkins.has(key) ? 'signed' : ''}`}
+                  className={`cd daybtn ${cell.inMonth ? '' : 'off'} ${on ? 'on' : ''} ${key === todayStamp ? 'is-today' : ''} ${checkins.has(key) ? 'signed' : ''}`}
                   onClick={() => setSelected({ year: cell.year, month: cell.month, day: cell.day })}
                 >
                   <span className="n">{cell.day}</span>
@@ -200,6 +203,9 @@ export function AlmanacPage() {
         </div>
         {chosen.days.length === 0 && <p className="note">这段日子里没有同时写入宜、且不在忌中的日期。可以放宽范围，或取消冲年支。</p>}
       </section>
+      </div>
+      </main>
+      <footer className="foot"><span>揆象 · 知时而作，顺势而行</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }
