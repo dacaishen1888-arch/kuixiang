@@ -19,7 +19,7 @@ function StarBits({ stars, major = false }: { stars: StarView[]; major?: boolean
         <span className={major ? 'star serif' : 'mini'} key={`${star.name}${index}`}>
           {star.name}
           {star.brightness && <i className="bright">{star.brightness}</i>}
-          {star.mutagen && <i className={`mu mu-${star.mutagen}`}>{star.mutagen}</i>}
+          {star.mutagen && <i className="hua">{star.mutagen}</i>}
         </span>
       ))}
     </>
@@ -35,19 +35,19 @@ function PalaceCard({ palace, flow, decadal, triad, onPick }: { palace: PalaceVi
   const place = BRANCH_GRID[palace.branch] ?? { row: 1, col: 1 };
   return (
     <article
-      className={`palace ${palace.name === '命宫' ? 'soul' : ''} ${flow ? 'flow' : ''} ${decadal ? 'decadal' : ''} ${triad ? 'triad' : ''}`}
+      className={`zc ${flow ? 'flow' : ''} ${decadal ? 'decadal' : ''} ${triad ? 'triad' : ''}`}
       style={{ gridRow: place.row, gridColumn: place.col }}
       onClick={onPick}
     >
-      <div className="majors">
+      <div className="zm">
         {palace.major.length > 0 ? <StarBits stars={palace.major} major /> : <span className="muted">无主星</span>}
       </div>
-      <div className="minors">
+      <div className="zn">
         <StarBits stars={[...palace.minor, ...palace.adjective]} />
       </div>
-      <div className="foot">
+      <div className="zf">
         <span>{palace.decadal[0]}–{palace.decadal[1]}</span>
-        <b className="pname">{palace.name}{palace.isBody ? '·身' : ''}</b>
+        <b className="zp">{palace.name}{palace.isBody ? '·身' : ''}</b>
         <span className="serif">{palace.stem}{palace.branch}</span>
       </div>
     </article>
@@ -97,11 +97,11 @@ export function ZiweiPage() {
             <div className="phone-note">左右滑动查看十二宫。</div>
             <div className="ziwei-scroll" ref={ref}>
               <BrandCaption kicker="紫微斗数" detail={chart.solarDate + ' ' + chart.time} />
-              <div className="ziwei">
+              <div className="zg">
                 {chart.palaces.map((palace, index) => (
                   <PalaceCard key={palace.branch} palace={palace} flow={index === chart.flow.index} decadal={index === chart.flow.decadalIndex} triad={sanFangSiZheng(focus).includes(palace.branch)} onPick={() => setFocus(palace.branch)} />
                 ))}
-                <div className="center-card">
+                <div className="zcen">
                   <div className="note">{draft.name} · {draft.gender === 'male' ? '男' : '女'} · {chart.zodiac}</div>
                   <h3 className="serif">{chart.fiveElements}</h3>
                   <dl className="kv">
@@ -121,7 +121,7 @@ export function ZiweiPage() {
           </>}
         </section>
       </main>
-      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
+      <footer className="zf"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }
