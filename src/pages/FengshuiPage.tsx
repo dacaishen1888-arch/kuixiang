@@ -17,10 +17,13 @@ import { BrandCaption } from '../components/Logo.tsx';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { readHouse } from '../lib/read-extra.ts';
 import { readingText } from '../lib/reading.ts';
+import './fengshui.css';
 
 const PALACE_OF: Record<string, number> = {
   北: 1, 西南: 2, 东: 3, 东南: 4, 西北: 6, 西: 7, 东北: 8, 南: 9,
 };
+
+const DIRECTION_GRID: Record<string, string> = { 西南: '1 / 1', 南: '1 / 2', 东南: '1 / 3', 西: '2 / 1', 东: '2 / 3', 西北: '3 / 1', 北: '3 / 2', 东北: '3 / 3' };
 
 const FLY_TINT = ['', '#e8e4dc', '#d2cdc4', '#7dcea0', '#a8d07a', '#e7c98a', '#f4efe6', '#f0a090', '#f6efe2', '#e0b8ee'];
 
@@ -73,12 +76,10 @@ export function FengshuiPage() {
   const [step, setStep] = useState(0);
 
   return (
-    <div className="fs-page">
-      <svg className="fs-ridges" viewBox="0 0 1200 320" aria-hidden="true">
-        <path d="M0 150 C140 70 260 120 400 60 C540 8 680 90 820 40 C960 0 1080 70 1200 36 L1200 320 L0 320 Z" fill="rgba(70,110,100,.28)" />
-        <path d="M0 190 C180 130 340 170 520 120 C700 70 860 140 1200 100 L1200 320 L0 320 Z" fill="rgba(28,58,52,.45)" />
-        <path d="M0 240 C220 190 420 220 640 180 C860 140 1000 190 1200 160 L1200 320 L0 320 Z" fill="rgba(12,24,22,.55)" />
-      </svg>
+    <div className="pg-fengshui">
+      <div className="nav" aria-hidden="true" />
+      <header className="ph"><div className="bc">首页 · <b>风水</b></div><div className="tt"><h1>风水</h1><div className="seal">宅</div></div><div className="sub">先定坐山，再看家宅与流年方位</div><div className="rule"><i /><s /><i /></div></header>
+      <main className="wrap">
       <div ref={ref} className="panel fs-sheet">
       <div className="fs-steps actions" role="tablist" aria-label="阅读顺序">
         {steps.map((label, index) => (
@@ -94,7 +95,7 @@ export function FengshuiPage() {
             onExport={() => ref.current && void exportNode(ref.current, `揆象-户型-${house.mountain.name}.png`)}
           />
         </div>
-        <div className="fs-board" aria-label="罗盘与九宫">
+        <div className="fgrid" aria-label="罗盘与九宫">
           {house.directions.map((dir) => {
             const fly = stars.byPalace[PALACE_OF[dir.direction] ?? 0];
             return (
@@ -103,17 +104,18 @@ export function FengshuiPage() {
                 type="button"
                 data-palace={dir.trigram}
                 data-dir={dir.direction}
-                className={`fs-palace ${dir.luck === '吉' ? 'is-good' : 'is-bad'}${dir.trigram === house.trigram ? ' is-sit' : ''}${picked === dir.direction ? ' is-on' : ''}`}
+                className={`fc fs-palace ${dir.luck === '吉' ? 'is-good' : 'is-bad'}${dir.trigram === house.trigram ? ' is-sit' : ''}${picked === dir.direction ? ' is-on' : ''}`}
+                style={{ gridArea: DIRECTION_GRID[dir.direction] }}
                 onClick={() => choose(dir.direction)}
               >
-                <b className="serif">{dir.trigram}</b>
-                <span>{dir.direction}</span>
-                <em>{dir.star}</em>
+                <div className="fch"><b className="serif">{dir.trigram}</b><span>{dir.direction}</span></div>
+                <div className="fcs"><span className="hd">{dir.star}</span><span className={`tag ${dir.luck === '吉' ? 'grn' : 'red'}`}>{dir.alias}</span></div>
+                <div className="fcf"><i style={{ background: FLY_TINT[fly?.star ?? 0] }} />{dir.luck}<b style={{ color: FLY_TINT[fly?.star ?? 0] }}>{fly?.name}</b></div>
                 <small style={{ color: FLY_TINT[fly?.star ?? 0] }}>{fly?.name}</small>
               </button>
             );
           })}
-          <div className={`fs-compass${picked === '中' ? ' on' : ''}`}>
+          <div className={`fs-compass${picked === '中' ? ' on' : ''}`} style={{ gridArea: '2 / 2' }}>
             <Compass mountain={mountain} onChange={(name) => { setMountain(name); if (follow) setManualTop(chartHouse(name).mountain.bearing); }} />
             <button type="button" className="fs-center-hit" data-palace="中" onClick={() => choose('中')}>
               中宫 · {stars.centerName}
@@ -222,6 +224,8 @@ export function FengshuiPage() {
         </div>
         <p className="note">命主属{person.gua ? `${person.gua.group}（${houseGroup(person.gua.trigram)}）` : '—'}。户型图只在这一页使用，不写入命例。</p>
       </section>
+      </main>
+      <footer className="foot"><span>揆象 · 观宅察势，知所进退</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }
