@@ -55,7 +55,7 @@
   --tint: rgba(110, 90, 120, 0.48);
 }
 
-.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua))::before {
+.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen))::before {
   background-image:
     linear-gradient(180deg, rgba(74, 56, 92, 0.5), rgba(36, 26, 46, 0.55)),
     radial-gradient(ellipse 1100px 900px at 50% -10%, var(--tint, rgba(90, 60, 110, 0.45)), transparent 70%),
@@ -68,15 +68,15 @@
   display: block !important;
 }
 
-.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .panel {
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .panel {
   background: rgba(42, 29, 48, 0.75) !important;
   border: 1px solid rgba(201, 162, 90, 0.35) !important;
   border-radius: 12px;
   color: #f6efe2;
 }
 
-.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) button.btn:not(.line):not(.ghost),
-.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .btn.gold:not(.line):not(.ghost),
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) button.btn:not(.line):not(.ghost),
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .btn.gold:not(.line):not(.ghost),
 .pray-submit.btn.gold,
 .lots-go.btn.gold {
   height: 52px !important;
@@ -91,10 +91,10 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(0, 0, 0, 0.35) !important;
 }
 
-.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) button.btn.line,
-.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) button.btn.ghost,
-.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .btn-line,
-.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .btn-ghost {
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) button.btn.line,
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) button.btn.ghost,
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .btn-line,
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .btn-ghost {
   background: rgba(42, 29, 48, 0.6) !important;
   border: 1px solid rgba(201, 162, 90, 0.5) !important;
   color: #e8d3a3 !important;
@@ -138,11 +138,11 @@
 
 /* Mockup structure: diamond titles, pills, lantern form, donut beside its legend. */
 
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .panel h2.serif,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .panel > h2.serif,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .reading > h2,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .energy-head h2.serif,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .section-title h2.serif {
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .panel h2.serif,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .panel > h2.serif,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .reading > h2,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .energy-head h2.serif,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .section-title h2.serif {
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
@@ -151,21 +151,21 @@
   gap: 10px !important;
 }
 
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .panel h2.serif::after,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .panel > h2.serif::after,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .reading > h2::after,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .energy-head h2.serif::after,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .section-title h2.serif::after {
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .panel h2.serif::after,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .panel > h2.serif::after,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .reading > h2::after,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .energy-head h2.serif::after,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .section-title h2.serif::after {
   content: none !important;
   display: none !important;
   flex: none !important;
 }
 
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .panel h2.serif::before,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .panel > h2.serif::before,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .reading > h2::before,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .energy-head h2.serif::before,
-.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .section-title h2.serif::before {
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .panel h2.serif::before,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .panel > h2.serif::before,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .reading > h2::before,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .energy-head h2.serif::before,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .section-title h2.serif::before {
   content: "" !important;
   display: inline-block !important;
   flex: 0 0 6px !important;
@@ -351,7 +351,7 @@
 .bazi-studio > .energy-card .energy-split,
 .bazi-page:not(.kx-mock-bazi) .energy-card .energy-split,
 .kline-page .energy-card .energy-split,
-.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .energy-card .energy-split {
+.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .energy-card .energy-split {
   display: grid !important;
   grid-template-columns: 260px minmax(0, 1fr) !important;
   align-items: center !important;
@@ -360,7 +360,7 @@
 
 .bazi-page:not(.kx-mock-bazi) .energy-card .energy-ring,
 .kline-page .energy-card .energy-ring,
-.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .energy-card .energy-ring {
+.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .energy-card .energy-ring {
   width: 240px !important;
   max-width: 100% !important;
   height: auto !important;
@@ -369,7 +369,7 @@
 @media (max-width: 900px) {
   .pray-page .lantern-board { grid-template-columns: 1fr !important; }
   .pray-page .duration-cards { grid-template-columns: 1fr 1fr !important; }
-  .shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua)) .energy-card .energy-split { grid-template-columns: 1fr !important; }
+  .shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen)) .energy-card .energy-split { grid-template-columns: 1fr !important; }
 }
 
 /* Let the existing scroll-pane flex transition run. Later grid rules were
