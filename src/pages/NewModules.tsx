@@ -20,6 +20,7 @@ import { exportNode } from '../lib/export-png.ts';
 import { isoTime, parseIsoTime, scrollToResult } from '../lib/viewport.ts';
 import { SolarWhen } from '../components/SolarWhen.tsx';
 import './kline.css';
+import './meihua.css';
 
 function Pane({ text, file, children }: { text: string; file: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -44,45 +45,23 @@ export function MeihuaPage() {
   }, [mode, a, b, text]);
   const reading = chart ? readMei(chart) : null;
   return (
-    <div className="workbench mei-shell panel">
-      <aside className="panel stack">
-        <button className={`btn ${mode === 'time' ? '' : 'line'}`} onClick={() => setMode('time')}>时间起卦</button>
-        <button className={`btn ${mode === 'num' ? '' : 'line'}`} onClick={() => setMode('num')}>数字起卦</button>
-        <button className={`btn ${mode === 'text' ? '' : 'line'}`} onClick={() => setMode('text')}>汉字笔画</button>
-        {mode === 'num' && (
-          <div className="row">
-            <label className="field">上数<input type="number" value={a} onChange={(e) => setA(Number(e.target.value))} /></label>
-            <label className="field">下数<input type="number" value={b} onChange={(e) => setB(Number(e.target.value))} /></label>
-          </div>
-        )}
-        {mode === 'text' && <label className="field">字<input value={text} onChange={(e) => setText(e.target.value)} /></label>}
-      </aside>
-      {chart && reading && (
-        <Pane text={readingText(reading)} file="揆象-梅花.png">
-          <div className="mx-g3 mei-hexes">
-            <article className="panel hex-card">
-              <p className="note">本卦</p>
-              <h2 className="serif">{chart.original.name}</h2>
-              <HexFig upper={chart.upper} lower={chart.lower} moving={chart.moving} />
-              <p className="note">上卦{chart.upper} · 下卦{chart.lower} · 动爻{chart.moving}</p>
-            </article>
-            <article className="panel hex-card">
-              <p className="note">互卦</p>
-              <h2 className="serif">{chart.mutual.name}</h2>
-              <HexFig upper={chart.mutual.upper} lower={chart.mutual.lower} />
-              <p className="note">二三四与三四五爻</p>
-            </article>
-            <article className="panel hex-card">
-              <p className="note">变卦</p>
-              <h2 className="serif">{chart.changed.name}</h2>
-              <HexFig upper={chart.changed.upper} lower={chart.changed.lower} />
-              <p className="note">动爻 {chart.moving}</p>
-            </article>
-          </div>
-          <p className="note">体{chart.body} · 用{chart.use} · {chart.relation}</p>
-          <ReadingPanel reading={reading} />
-        </Pane>
-      )}
+    <div className="pg-meihua">
+      <div className="nav" aria-hidden="true" />
+      <header className="ph"><div className="bc">首页 · <b>梅花</b></div><div className="tt"><h1>梅花</h1><div className="seal">梅</div></div><div className="sub">数起卦，象由心</div><div className="rule"><i /><s /><i /></div></header>
+      <main className="wrap">
+        <section className="panel">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><div className="seg"><button className={mode === 'time' ? 'on' : ''} onClick={() => setMode('time')}>时间起卦</button><button className={mode === 'num' ? 'on' : ''} onClick={() => setMode('num')}>数字起卦</button><button className={mode === 'text' ? 'on' : ''} onClick={() => setMode('text')}>文字起卦</button></div>{chart && reading && <ResultActions text={readingText(reading)} onExport={() => { const node = document.querySelector('.pg-meihua .g3'); if (node) void exportNode(node as HTMLElement, '揆象-梅花.png'); }} />}</div>
+          {mode === 'num' && <div className="frow"><label className="f">上卦数字<input className="in" type="number" value={a} onChange={(e) => setA(Number(e.target.value))} /></label><label className="f">下卦数字<input className="in" type="number" value={b} onChange={(e) => setB(Number(e.target.value))} /></label></div>}
+          {mode === 'text' && <label className="f">输入文字<input className="in" value={text} onChange={(e) => setText(e.target.value)} /></label>}
+          {chart && <><div className="g3">
+            <article className="card-s"><div className="muted">本卦</div><div className="hd">{chart.original.name}</div><div className="hxw"><HexFig upper={chart.upper} lower={chart.lower} moving={chart.moving} /></div><div className="note">上卦 {chart.upper} · 下卦 {chart.lower} · 动爻 {chart.moving}</div></article>
+            <article className="card-s"><div className="muted">互卦</div><div className="hd">{chart.mutual.name}</div><div className="hxw"><HexFig upper={chart.mutual.upper} lower={chart.mutual.lower} /></div><div className="note">本卦中间四爻组成互卦</div></article>
+            <article className="card-s"><div className="muted">变卦</div><div className="hd">{chart.changed.name}</div><div className="hxw"><HexFig upper={chart.changed.upper} lower={chart.changed.lower} /></div><div className="note">动爻 {chart.moving}</div></article>
+          </div><div style={{ display: 'flex', gap: 10, marginTop: 18 }}><span className="tag f">体 {chart.body}</span><span className="tag">用 {chart.use}</span><span className="tag">生克关系 · {chart.relation}</span></div></>}
+        </section>
+        {chart && reading && <><div className="secdiv"><i /><b>解读</b><i /></div><ReadingPanel reading={reading} /><div className="ref">内容仅供文化参考</div></>}
+      </main>
+      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }
