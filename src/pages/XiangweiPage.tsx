@@ -1,12 +1,13 @@
 import type { RouteId } from '../components/nav-data.ts';
+import './xiangwei.css';
 
 export function XiangweiPage({ go }: { go: (id: RouteId) => void }) {
   return (
-    <section className="xiangwei">
-      <span className="entry-seal serif" aria-hidden="true">微</span>
-      <h2 className="serif">此境尚在构思中</h2>
-      <p>观象入微还没有铺开。先回到案头，把眼前这一卦看完。</p>
-      <button className="destiny-back" type="button" onClick={() => go('desk')}>← 返回揆象</button>
-    </section>
+    <div className="pg-xiangwei">
+      <div className="nav" aria-hidden="true" />
+      <header className="ph"><div className="bc">首页 · <b>观象入微</b></div><div className="tt"><h1>观象入微</h1><div className="seal">微</div></div><div className="sub">以象窥微入观</div><div className="rule"><i /><s /><i /></div></header>
+      <main className="wrap"><section className="panel"><div className="seal">微</div><h2 className="hd">此境尚在构思中</h2><p>观象入微还没有铺开。先回到案头，把眼前这一卦看完。</p><div><button className="btn p" type="button" onClick={() => go('desk')}>返回揆象</button></div></section></main>
+      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
+    </div>
   );
 }
