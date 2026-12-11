@@ -144,7 +144,7 @@ html { overflow-x: clip; }
   --page-max: 1160px;
 }
 .shell:not([data-bg="desk"])::after { content: none; }
-.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu))::before {
+.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny))::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -186,7 +186,7 @@ html { overflow-x: clip; }
   display: flex;
   flex-direction: column;
 }
-.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu)), .content-home {
+.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny)), .content-home {
   width: min(var(--page-max), 100%);
   margin-left: auto;
   margin-right: auto;
@@ -1432,7 +1432,7 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
 .scene-group-tangwu { background: linear-gradient(#163028, #101816); }
 
 :root { --content-w: 1120px; }
-.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu)), .content-home {
+.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny)), .content-home {
   width: min(var(--content-w), 100%);
   padding-left: 16px;
   padding-right: 16px;
@@ -2244,11 +2244,11 @@ label.check, .anon-check {
   margin-top: 6px;
 }
 .shell[data-bg="lots"] { --scene: linear-gradient(180deg, #3a5a48, #24382e 60%, #1c3028) !important; }
-.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu))::before {
+.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny))::before {
   background-color: #1a1220 !important;
   background-image: linear-gradient(180deg, rgba(26, 18, 32, 0.12), rgba(26, 18, 32, 0.28)), var(--scene, linear-gradient(180deg, #1a1220, #2a1d30)) !important;
 }
-.shell:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu)) .panel { background: rgba(74, 62, 88, 0.9) !important; }
+.shell:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny)) .panel { background: rgba(74, 62, 88, 0.9) !important; }
 .shell[data-bg="lantern"] { --scene: linear-gradient(180deg, #4a3828, #3a2a22) !important; }
 .shell[data-bg="bazi"] { --scene: linear-gradient(180deg, #3a4a58, #2a3844); }
 .shell[data-bg="dreams"] { --scene: linear-gradient(180deg, #3a4860, #2a3448) !important; }
@@ -2295,7 +2295,7 @@ form.dream-ask.panel .dream-row .btn.gold { flex: 0 0 140px; height: 68px; }
 details:not([open]) > :not(summary) { display: none !important; }
 details[open] > .note, details[open] .note { display: block; }
 
-.content:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu)), .content-home, .bar-wrap {
+.content:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny)), .content-home, .bar-wrap {
   width: min(1120px, calc(100% - 32px)) !important;
   max-width: 1120px;
   margin-left: auto !important;
@@ -2328,7 +2328,7 @@ details[open] > .note, details[open] .note { display: block; }
 .lots-stage .lot-tube, .lots-stage .bamboo-tube { width: 240px !important; height: 270px !important; max-height: 270px !important; }
 .frame:has(.almanac-page) .page-banner,
 .frame:has(.lots-stage) .page-banner { display: none !important; }
-.frame:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu) .page-banner { display: none; }
+.frame:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny) .page-banner { display: none; }
 .bazi-form-card .field input, .bazi-form-card .field select { height: 36px; min-height: 36px; }
 .lantern-board { grid-template-columns: 1fr !important; }
 .pray-card { gap: 8px; }
@@ -2747,7 +2747,7 @@ html, body { overflow-x: hidden; }
 }
 
 .glassbar { padding: 0 !important; }
-.bar-wrap, .content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu)), .content-home {
+.bar-wrap, .content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny)), .content-home {
   width: min(1120px, calc(100% - 32px)) !important;
   max-width: 1120px !important;
   margin-left: auto !important;
@@ -2863,7 +2863,7 @@ html, body { overflow-x: hidden; }
   .glass-right { gap: 4px !important; }
   .glassbar .account-chip { min-width: 52px !important; padding: 0 8px !important; }
 }
-.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu)), .content-home { padding-bottom: 88px !important; }
+.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny)), .content-home { padding-bottom: 88px !important; }
 
 @media (max-width: 430px) {
   .brand.plaque .lockup-words,
@@ -3789,7 +3789,7 @@ html, body { overflow-x: hidden; }
 }
 .barrel-stack img { filter: none !important; mix-blend-mode: normal !important; }
 @media (max-width: 1023px) {
-  .content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu)), .content-home {
+  .content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny)), .content-home {
     padding-bottom: calc(128px + env(safe-area-inset-bottom)) !important;
   }
 }
@@ -4392,8 +4392,8 @@ html, body {
 .bazi-side .energy-card { overflow: visible; }
 .bazi-side .energy-split { grid-template-columns: 1fr; }
 .energy-legend { width: 100%; max-width: 100%; }
-.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu)) .energy-legend li { min-width: 0; width: 100%; grid-template-columns: 12px 1.6em 3.2em minmax(0, 1fr) !important; }
-.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu)) .energy-legend em { font-style: normal !important; font-weight: 600; }
+.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny)) .energy-legend li { min-width: 0; width: 100%; grid-template-columns: 12px 1.6em 3.2em minmax(0, 1fr) !important; }
+.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny)) .energy-legend em { font-style: normal !important; font-weight: 600; }
 .energy-legend .track { min-width: 0; max-width: 100%; }
 .energy-side > p {
   white-space: normal !important;
