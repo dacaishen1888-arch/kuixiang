@@ -21,6 +21,7 @@ import { isoTime, parseIsoTime, scrollToResult } from '../lib/viewport.ts';
 import { SolarWhen } from '../components/SolarWhen.tsx';
 import './kline.css';
 import './meihua.css';
+import './liuren.css';
 
 function Pane({ text, file, children }: { text: string; file: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -67,6 +68,7 @@ export function MeihuaPage() {
 }
 
 export function LiurenPage() {
+  const ref = useRef<HTMLDivElement>(null);
   const now = new Date();
   const [hour, setHour] = useState(now.getHours());
   const { draft } = useProfiles();
@@ -76,53 +78,19 @@ export function LiurenPage() {
   }, [draft, hour]);
   const reading = readLiuren(chart);
   return (
-    <div className="workbench">
-      <aside className="panel">
-        <h2 className="serif">起课</h2>
-        <div className="solar-when">
-          <label className="field mobile-when">时辰
-            <input type="time" value={isoTime(hour, 0)} onChange={(e) => { const next = parseIsoTime(e.target.value); if (next) setHour(next.hour); }} onBlur={() => scrollToResult()} />
-          </label>
-          <div className="desktop-when">
-            <label className="field">时辰（点）<input type="number" min={0} max={23} value={hour} onChange={(e) => setHour(Number(e.target.value))} /></label>
-            <label className="field">课体<input readOnly value={chart.transmit.name} /></label>
-          </div>
-        </div>
-        <p className="note">日课用当前命例的日柱，月将用月支。可先在八字页保存生辰。</p>
-      </aside>
-      <Pane text={readingText(reading)} file="揆象-大六壬.png">
-        <section className="panel">
-          <h2 className="serif">四课</h2>
-          <div className="lr-grid lr-four">
-            {chart.lessons.map((item, index) => (
-              <article key={`${item.lower}${item.upper}${index}`}>
-                <b className="serif">{item.upper}</b>
-                <small>乘</small>
-                <b className="serif">{item.lower}</b>
-                <em>{item.ke || '比'}</em>
-              </article>
-            ))}
-          </div>
+    <div className="pg-liuren">
+      <div className="nav" aria-hidden="true" />
+      <header className="ph"><div className="bc">首页 · <b>大六壬</b></div><div className="tt"><h1>大六壬</h1><div className="seal">壬</div></div><div className="sub">从四课开始，落到三传</div><div className="rule"><i /><s /><i /></div></header>
+      <main className="wrap">
+        <section className="panel"><div className="ptitle"><h2>起课时间</h2></div><div className="frow"><label className="f">时辰<input className="in" type="number" min={0} max={23} value={hour} onChange={(e) => { setHour(Number(e.target.value)); scrollToResult(); }} /></label><label className="f">月将<input className="in" readOnly value={chart.transmit.name} /></label><p className="note">按当前时间与命主出生信息排盘。时辰可调整。</p></div></section>
+        <section className="panel" id="result"><div className="ptitle"><h2>四课 · 三传 · 十二天将</h2><div className="rt"><ResultActions text={readingText(reading)} onExport={() => { const node = document.querySelector('.pg-liuren .g6'); if (node) void exportNode(node as HTMLElement, '揆象-大六壬.png'); }} /></div></div>
+          <div className="frow"><div className="g4">{chart.lessons.map((item,index) => <article className="card-s" key={`${item.lower}${item.upper}${index}`}><div className="muted">第 {index+1} 课</div><div className="hd serif">{item.upper} · {item.lower}</div><p className="note">{item.ke || '课'}</p></article>)}</div><div className="g"><span className="tag f">日干 {chart.dayGan}</span><span className="tag">日支 {chart.dayBranch}</span><span className="tag">月将 {chart.transmit.name}</span></div></div>
+          <div className="ptitle"><h2>三传 · {chart.transmit.name}</h2></div><div className="g3">{chart.transmit.branches.map((branch,index) => <article className="card-s" key={branch+index}><div className="muted">{['初传','中传','末传'][index]}</div><div className="hd serif">{branch}</div><p className="note">{chart.transmit.note}</p></article>)}</div>
+          <div className="lb">十二天将</div><div className="g6">{Object.entries(chart.generals).map(([branch,name]) => <article className="card-s" key={branch}><div className="muted">{branch}</div><div className="hd">{name}</div></article>)}</div>
+          <div ref={ref}><div className="secdiv"><i /><b>解读</b><i /></div><ReadingPanel reading={reading} /><div className="ref">内容仅供文化参考</div></div>
         </section>
-        <section className="panel">
-          <h2 className="serif">三传 · {chart.transmit.name}</h2>
-          <div className="lr-grid lr-three">
-            {chart.transmit.branches.map((branch, index) => (
-              <article key={branch + index}><small>{['初', '中', '末'][index]}</small><b className="serif">{branch}</b></article>
-            ))}
-          </div>
-          <p className="note">{chart.transmit.note}</p>
-        </section>
-        <section className="panel">
-          <h2 className="serif">十二神</h2>
-          <div className="lr-grid lr-twelve">
-            {Object.entries(chart.generals).map(([branch, name]) => (
-              <article key={branch}><b className="serif">{branch}</b><span>{name}</span></article>
-            ))}
-          </div>
-        </section>
-        <ReadingPanel reading={reading} />
-      </Pane>
+      </main>
+      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }
