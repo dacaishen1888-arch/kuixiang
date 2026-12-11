@@ -9,6 +9,7 @@ import { readingText } from '../lib/reading.ts';
 import { DECK, SPREADS, drawTarot, type Drawn } from '../lib/tarot.ts';
 import { TAROT_LAYOUT, type SpreadId } from '../lib/tarot-layout.ts';
 import { playTone } from '../lib/sound.ts';
+import './tarot.css';
 
 const PRICE = PRODUCTS.find((item) => item.id === 'tarot-key');
 const LOG = 'kuixiang-tarot-log';
@@ -101,83 +102,15 @@ export function TarotPage() {
   const layout = TAROT_LAYOUT[current.id];
 
   return (
-    <div className="tarot-sheet">
-      <section className="panel tarot-ask">
-        <h2 className="serif">要问的事</h2>
-        <label className="field">要问的事
-          <input maxLength={300} value={question} placeholder="写成一句具体的事" onChange={(event) => setQuestion(event.target.value.slice(0, 300))} />
-        </label>
-        <p className="note tarot-count">{question.length}/300</p>
-        <div className="tarot-act">
-          <button className="btn gold" type="button" disabled={shuffling || question.trim().length < 1} onClick={() => void draw()}>{shuffling ? '洗牌中' : '开始占卜'}</button>
-          <button className="btn line" type="button" onClick={() => void buyKey()}>购买解惑之钥{PRICE ? ` ${formatYuan(PRICE.amountCents)}` : ''}</button>
-        </div>
-        {note && <p className="callout">{note}</p>}
-        {buying && <p className="note">订单只在登录后记下，状态保持待支付，牌不会提前算成已抽的付费牌。</p>}
-      </section>
-      <section className="panel tarot-pick">
-        <h2 className="serif">选择牌阵 <span className="note">解惑之钥 {keys} 枚 · 牌组 {DECK.length} 张</span></h2>
-        <div className="spread-pick" role="tablist" aria-label="牌阵">
-          {SPREADS.map((item) => (
-            <button key={item.id} type="button" className={spread === item.id ? 'on' : ''} onClick={() => pickSpread(item.id)}>
-              <SpreadMark id={item.id} />
-              <b>{item.name}</b>
-            </button>
-          ))}
-        </div>
-      </section>
-      <section ref={slotRef} className={`panel tarot-slots${flash ? ' is-focus' : ''}`} aria-busy={shuffling}>
-        <h2 className="serif">{current.name}</h2>
-        {current.id === 'moon' && <p className="tarot-blurb">对称新月：顶端恐惧，左为潜意识与显意识，右为直觉与遮蔽，顶端正下是显化。牌下是这一位的含义。</p>}
-        {shuffling && <p className="note">正在洗牌。牌序用这一次的随机数，不重复上一阵。</p>}
-        <div className="tarot-deck-stage">
-        <div
-          className={`tarot-grid tarot-board spread-${current.id}`}
-          data-spread={current.id}
-          style={{ ['--bw' as string]: layout.w, ['--bh' as string]: layout.h }}
-        >
-          {current.slots.map((slot, index) => {
-            const point = layout.slots[index];
-            const item = drawn[index];
-            const state = item ? (item.reversed ? '逆位' : '正位') : '待翻';
-            return (
-              <article
-                key={slot}
-                className={`${item?.reversed ? 'reversed' : ''} ${point.turn ? 'is-cross' : ''} ${item ? '' : 'tarot-empty'}`}
-                data-i={index}
-                data-x={point.x}
-                data-y={point.y}
-                style={{
-                  ['--x' as string]: point.x,
-                  ['--y' as string]: point.y,
-                  ['--cw' as string]: layout.cardW,
-                  ['--ch' as string]: layout.cardH,
-                }}
-              >
-                <CardBack faceW={layout.faceW} faceH={layout.faceH} />
-                <b className="serif slot-name">{slot}</b>
-                <span className="slot-state">{state}</span>
-              </article>
-            );
-          })}
-        </div>
-        </div>
-        {drawn.length > 0 && (
-          <>
-            <ReadingPanel reading={readTarot(drawn)} />
-            <div className="actions">
-              <button className="btn line" type="button" onClick={save}>保存到记录</button>
-              <button className="btn line" type="button" onClick={() => void copyText(shareText()).then(() => setNote('解读已复制，可以分享。'))}>复制分享</button>
-            </div>
-          </>
-        )}
-        {saved.length > 0 && (
-          <details>
-            <summary>这台浏览器里的占卜记录</summary>
-            {saved.slice(0, 4).map((item) => <p key={item.slice(0, 24)} className="note">{item.split('\n')[0]}</p>)}
-          </details>
-        )}
-      </section>
+    <div className="pg-tarot">
+      <div className="nav" aria-hidden="true" />
+      <header className="ph"><div className="bc">首页 · <b>塔罗</b></div><div className="tt"><h1>塔罗</h1><div className="seal">牌</div></div><div className="sub">把问题指向一张牌</div><div className="rule"><i /><s /><i /></div></header>
+      <main className="wrap">
+        <section className="panel"><div className="ptitle"><h2>要问的事</h2></div><div className="frow"><label className="f">写下具体问题<input className="in" maxLength={300} value={question} placeholder="写成一句具体的事" onChange={(event) => setQuestion(event.target.value.slice(0, 300))} /></label><span className="btn g sm">{question.length}/300</span></div><div className="tools"><button className="btn p" type="button" disabled={shuffling || question.trim().length < 1} onClick={() => void draw()}>{shuffling ? '洗牌中' : '开始占卜'}</button><button className="btn g" type="button" onClick={() => void buyKey()}>购买解惑之钥 {PRICE ? formatYuan(PRICE.amountCents) : ''}</button></div>{note && <p className="note">{note}</p>}{buying && <p className="note">订单在登录后记下，牌不会提前算成已抽的付费牌。</p>}</section>
+        <section className="panel"><div className="ptitle"><h2>选择牌阵</h2><span className="rt">解惑之钥 {keys} 枚 · 牌组 {DECK.length} 张</span></div><div className="g6">{SPREADS.map((item) => <button key={item.id} type="button" className={`card-s sp ${spread === item.id ? 'on' : ''}`} onClick={() => pickSpread(item.id)}><span className="spi"><SpreadMark id={item.id} /></span><b>{item.name}</b></button>)}</div></section>
+        <section ref={slotRef} className={`panel ${flash ? 'on' : ''}`} aria-busy={shuffling}><div className="ptitle"><h2>{current.name}</h2><span className="rt">{keys} 枚钥匙 · {current.count} 张牌</span></div>{current.id === 'moon' && <p className="note">对称新月：顶端恐惧，左右分别是潜意识与显意识，直觉与遮蔽。</p>}{shuffling && <p className="note">正在洗牌。本次使用随机顺序。</p>}<div className="g" style={{ position: 'relative', width: layout.w, height: layout.h, margin: '0 auto' }}>{current.slots.map((slot,index) => { const point=layout.slots[index];const item=drawn[index];const turn=Boolean(point.turn);const width=turn ? layout.cardH*.72 : layout.cardW;const height=turn ? layout.cardW*.62 : layout.cardH;return <article key={slot} className="card-s" style={{ position:'absolute',left:point.x,top:point.y,width,height,transform:turn?'rotate(90deg)':undefined,opacity:item?1:.7,display:'flex',alignItems:'center',justifyContent:'center' }}><CardBack faceW={layout.faceW} faceH={layout.faceH} /><b className="serif" style={{ position:'absolute',bottom:4 }}>{slot}</b><span className="note" style={{ position:'absolute',top:4 }}>{item ? `${item.card.name} · ${item.reversed ? '逆位' : '正位'}` : '待翻'}</span></article>; })}</div>{drawn.length > 0 && <><ReadingPanel reading={readTarot(drawn)} /><div className="tools"><button className="btn g sm" type="button" onClick={save}>保存到记录</button><button className="btn g sm" type="button" onClick={() => void copyText(shareText()).then(() => setNote('解读已复制，可以分享。'))}>复制分享</button></div></>}{saved.length > 0 && <details><summary>这台浏览器里的占卜记录</summary>{saved.slice(0,4).map((item) => <p key={item.slice(0,24)} className="note">{item.split('\n')[0]}</p>)}</details>}</section>
+      </main>
+      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }
