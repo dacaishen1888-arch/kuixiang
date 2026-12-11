@@ -7,7 +7,6 @@ import { ResultActions } from '../components/ResultActions.tsx';
 import { BRANCH_GRID, chartZiwei, formatMutagen, listSihua, locateNamedStars, sanFangSiZheng, type PalaceView, type StarView, type ZiweiChart } from '../lib/ziwei.ts';
 import { readZiwei } from '../lib/read-ziwei.ts';
 import { readingText } from '../lib/reading.ts';
-import { BrandCaption } from '../components/Logo.tsx';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { useProfiles } from '../state.tsx';
 import './ziwei.css';
@@ -85,7 +84,7 @@ export function ZiweiPage() {
           <div className="ptitle"><h2>出生信息</h2></div>
           <BirthForm value={draft} onChange={patchDraft}>
             <label className="field">流年<input type="number" value={flowYear} onChange={(event) => setFlowYear(Number(event.target.value))} /></label>
-            <label className="check span-2"><input type="checkbox" checked={fixLeap} onChange={(event) => setFixLeap(event.target.checked)} /><span>闰月分上、下月</span></label>
+            <label className="ck span-2"><input type="checkbox" checked={fixLeap} onChange={(event) => setFixLeap(event.target.checked)} /><span>闰月分上、下月</span></label>
             <p className="note">紫微按农历排星，正月初一换年。夜子时按所选日柱规则排盘。</p>
           </BirthForm>
         </section>
@@ -95,8 +94,7 @@ export function ZiweiPage() {
             <div className="ptitle"><h2>{chart.fiveElements} · 命宫 {chart.soulPalace}</h2><ResultActions text={ziweiText(chart) + '\n\n' + readingText(readZiwei(chart))} onExport={() => ref.current && void exportNode(ref.current, '揆象-紫微-' + draft.name + '.png')} /></div>
             <p className="note">紫微按农历安星，正月初一换年。八字以立春换年。夜子时依出生信息排盘，建议按相同口径对照。</p>
             <div className="phone-note">左右滑动查看十二宫。</div>
-            <div className="ziwei-scroll" ref={ref}>
-              <BrandCaption kicker="紫微斗数" detail={chart.solarDate + ' ' + chart.time} />
+            <div ref={ref}>
               <div className="zg">
                 {chart.palaces.map((palace, index) => (
                   <PalaceCard key={palace.branch} palace={palace} flow={index === chart.flow.index} decadal={index === chart.flow.decadalIndex} triad={sanFangSiZheng(focus).includes(palace.branch)} onPick={() => setFocus(palace.branch)} />
@@ -116,10 +114,10 @@ export function ZiweiPage() {
                   </dl>
                 </div>
               </div>
-              <ReadingPanel reading={readZiwei(chart)} />
             </div>
           </>}
         </section>
+        {chart && <><div className="secdiv"><i /><b>解读</b><i /></div><ReadingPanel reading={readZiwei(chart)} /></>}
       </main>
       <footer className="zf"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
