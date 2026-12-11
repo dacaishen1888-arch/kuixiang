@@ -55,7 +55,7 @@ export function MatchPage() {
     }
   }, [left, right]);
   return (
-    <div className="match-page">
+    <div className="kx-mock-match match-page">
       <header className="panel match-banner">
         <h2 className="serif">缘分合盘</h2>
         <p>同一套八字看年支、月支、时支、日干、五行、纳音。分数已收成 100 制。</p>

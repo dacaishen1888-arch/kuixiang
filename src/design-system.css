@@ -144,7 +144,7 @@ html { overflow-x: clip; }
   --page-max: 1160px;
 }
 .shell:not([data-bg="desk"])::after { content: none; }
-.shell[data-bg]:not([data-bg="desk"])::before {
+.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match))::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -180,6 +180,7 @@ html { overflow-x: clip; }
   .shell[data-bg]::before { animation: none; }
 }
 .shell { padding-top: calc(var(--bar-h, 88px) + 12px); }
+.shell:has(.kx-mock-bazi), .shell:has(.kx-mock-ziwei), .shell:has(.kx-mock-kline), .shell:has(.kx-mock-match) { padding-top: 0; }
 .content, .content-home {
   width: min(var(--page-max), 100%);
   margin-left: auto;
@@ -871,7 +872,7 @@ html { overflow-x: clip; }
   gap: 16px;
 }
 @media (max-width: 900px) {
-  .workbench { grid-template-columns: none !important; }
+  .workbench:not(.kx-mock-ziwei) { grid-template-columns: none !important; }
 }
 .workbench > aside, .split-layout > *, .palm-layout > form, .palm-layout > aside { width: 100%; max-width: 100%; }
 .page-title, .hero-copy, .mast-kicker, .mast-lead, .section-head, .group-page .lede, .zen-intro, .zen-hint, .empty-state, .site-foot, .lots-head, .match-banner, .actions {
@@ -1432,7 +1433,7 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
   padding-right: 16px;
   box-sizing: border-box;
 }
-.frame, .frame > .page-hero, .frame > * {
+.frame:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match)), .frame > .page-hero, .frame > * {
   width: 100%;
   max-width: 100%;
   margin-left: 0;
@@ -2238,27 +2239,27 @@ label.check, .anon-check {
   margin-top: 6px;
 }
 .shell[data-bg="lots"] { --scene: linear-gradient(180deg, #3a5a48, #24382e 60%, #1c3028) !important; }
-.shell[data-bg]:not([data-bg="desk"])::before {
+.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match))::before {
   background-color: #1a1220 !important;
   background-image: linear-gradient(180deg, rgba(26, 18, 32, 0.12), rgba(26, 18, 32, 0.28)), var(--scene, linear-gradient(180deg, #1a1220, #2a1d30)) !important;
 }
-.panel { background: rgba(74, 62, 88, 0.9) !important; }
+.shell:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match)) .panel { background: rgba(74, 62, 88, 0.9) !important; }
 .shell[data-bg="lantern"] { --scene: linear-gradient(180deg, #4a3828, #3a2a22) !important; }
-.shell[data-bg="bazi"] { --scene: linear-gradient(180deg, #3a4a58, #2a3844) !important; }
+.shell[data-bg="bazi"] { --scene: linear-gradient(180deg, #3a4a58, #2a3844); }
 .shell[data-bg="dreams"] { --scene: linear-gradient(180deg, #3a4860, #2a3448) !important; }
 .shell[data-bg="quiet"] { --scene: linear-gradient(180deg, #2a4444, #1e3434) !important; }
 .shell[data-bg="tarot"] { --scene: linear-gradient(180deg, #3a3058, #2a2440) !important; }
 
 .bazi-studio {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr) !important;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
   gap: 16px;
   width: 100%;
-  max-height: none !important;
-  height: auto !important;
-  overflow: visible !important;
+  max-height: none;
+  height: auto;
+  overflow: visible;
 }
-@media (max-width: 1099px) { .bazi-studio { grid-template-columns: 1fr !important; } }
+@media (max-width: 1099px) { .bazi-studio { grid-template-columns: 1fr; } }
 
 .liuyao-page .hex-col { min-height: 0 !important; padding: 8px 8px 10px; }
 .liuyao-page .hex-col header b { font-size: 16px; }
@@ -2289,7 +2290,7 @@ form.dream-ask.panel .dream-row .btn.gold { flex: 0 0 140px; height: 68px; }
 details:not([open]) > :not(summary) { display: none !important; }
 details[open] > .note, details[open] .note { display: block; }
 
-.content, .content-home, .bar-wrap {
+.content:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match)), .content-home, .bar-wrap {
   width: min(1120px, calc(100% - 32px)) !important;
   max-width: 1120px;
   margin-left: auto !important;
@@ -2298,7 +2299,7 @@ details[open] > .note, details[open] .note { display: block; }
   padding-right: 0 !important;
   box-sizing: border-box;
 }
-.frame, .page-banner { width: 100% !important; max-width: none; }
+.frame:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match)), .page-banner { width: 100% !important; max-width: none; }
 @media (min-width: 1024px) {
   .glassbar, .bar-left, .bar-right { height: 88px !important; min-height: 88px !important; }
 }
@@ -2355,19 +2356,19 @@ details[open] > .note, details[open] .note { display: block; }
 .zen-actions .btn { height: 44px; min-height: 44px; }
 .bazi-page { display: flex; flex-direction: column; gap: 16px; position: static; }
 .bazi-studio {
-  display: grid !important;
-  grid-template-columns: 1fr !important;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 16px;
   align-items: start;
   position: static;
 }
 @media (min-width: 1100px) {
-  .bazi-studio { grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr) !important; }
+  .bazi-studio { grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr); }
 }
 .bazi-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; position: static; }
-.bazi-page .energy-card { position: static !important; top: auto; right: auto; width: auto; max-height: none !important; overflow: visible; }
-.bazi-page .energy-split { grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) !important; gap: 12px; align-items: center; }
-.bazi-page .energy-ring { width: 420px !important; height: auto !important; max-width: 100%; }
+.bazi-page .energy-card { position: static; top: auto; right: auto; width: auto; max-height: none; overflow: visible; }
+.bazi-page .energy-split { grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 12px; align-items: center; }
+.bazi-page .energy-ring { width: 420px; height: auto; max-width: 100%; }
 .bazi-side .fig-grid { display: block; }
 .bazi-side .fig-grid > article:not(.god-card) { display: none; }
 .bazi-side .god-card { width: 100%; }
@@ -2484,8 +2485,8 @@ details[open] > .note, details[open] .note { display: block; }
 #result.stack:has(.kline-chart) .kline-chart {
   grid-column: 1;
   grid-row: 1;
-  width: 100% !important;
-  height: auto !important;
+  width: 100%;
+  height: auto;
   max-height: none;
   min-height: 0;
 }
@@ -2503,7 +2504,7 @@ details[open] > .note, details[open] .note { display: block; }
 }
 
 .match-page { display: flex; flex-direction: column; }
-.match-grid { order: -1; display: grid !important; grid-template-columns: 1fr 1fr; gap: 20px; }
+.match-grid { order: -1; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 
 .fs-ridges { display: none; }
 .fs-steps .btn { height: 44px; min-height: 44px; }
@@ -2812,9 +2813,9 @@ html, body { overflow-x: hidden; }
 .tarot-deck-stage { width: min(100%, 70vw, 720px) !important; }
 .tarot-deck-stage:has(.spread-one) { width: min(100%, 26vw, 240px) !important; }
 @media (min-width: 1100px) {
-  .bazi-studio { grid-template-columns: minmax(0, 1.15fr) minmax(min(100%, 240px), 0.85fr) !important; }
+  .bazi-studio { grid-template-columns: minmax(0, 1.15fr) minmax(min(100%, 240px), 0.85fr); }
 }
-.bazi-page .energy-ring { width: min(420px, 100%) !important; height: auto !important; aspect-ratio: auto; }
+.bazi-page .energy-ring { width: min(420px, 100%); height: auto; aspect-ratio: auto; }
 .shu-grid { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) !important; gap: clamp(8px, 1.4vw, 16px); }
 .almanac-page .daybtn { min-height: clamp(44px, 7vw, 64px) !important; }
 .almanac-page .daybtn .n { font-size: clamp(13px, 1.5vw, 16px); }
@@ -3843,10 +3844,10 @@ html, body { overflow-x: hidden; }
 .shell[data-bg="shushu"]:not([data-bg="desk"])::before,
 .shell[data-bg="bazi"]:not([data-bg="desk"])::before,
 .shell[data-bg="naming"]:not([data-bg="desk"])::before {
-  background-color: #1a1220 !important;
-  background-repeat: no-repeat !important;
-  background-position: center !important;
-  background-size: cover !important;
+  background-color: #1a1220;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
 }
 .shell[data-bg="lantern"]:not([data-bg="desk"])::before {
   background-image:
@@ -3866,14 +3867,14 @@ html, body { overflow-x: hidden; }
   background-image:
     linear-gradient(180deg, rgba(26, 18, 32, 0.28), rgba(42, 29, 48, 0.42)),
     url("/scenes/mountains.jpg"),
-    linear-gradient(180deg, #1a1220, #2a1d30) !important;
+    linear-gradient(180deg, #1a1220, #2a1d30);
   background-image:
     linear-gradient(180deg, rgba(26, 18, 32, 0.28), rgba(42, 29, 48, 0.42)),
     image-set(
       url("/scenes/mountains.webp") type("image/webp"),
       url("/scenes/mountains.jpg") type("image/jpeg")
     ),
-    linear-gradient(180deg, #1a1220, #2a1d30) !important;
+    linear-gradient(180deg, #1a1220, #2a1d30);
 }
 .shell[data-bg="naming"]:not([data-bg="desk"])::before {
   background-image:
@@ -4344,14 +4345,14 @@ html, body {
 }
 .bazi-studio > .energy-card { grid-column: 1 / -1; width: 100%; }
 .bazi-studio > .energy-card .energy-split {
-  display: grid !important;
-  grid-template-columns: 1fr !important;
+  display: grid;
+  grid-template-columns: 1fr;
   justify-items: center;
 }
 .bazi-studio > .energy-card .energy-side { width: min(720px, 100%); }
-.bazi-page .energy-card .energy-ring { width: 420px !important; height: auto !important; max-width: none !important; aspect-ratio: auto; }
+.bazi-page .energy-card .energy-ring { width: 420px; height: auto; max-width: none; aspect-ratio: auto; }
 @media (max-width: 520px) {
-  .bazi-page .energy-card .energy-ring { width: 340px !important; }
+  .bazi-page .energy-card .energy-ring { width: 340px; }
 }
 .naming-tabs {
   display: flex;
@@ -4382,8 +4383,8 @@ html, body {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
-.bazi-side .energy-card { overflow: visible !important; }
-.bazi-side .energy-split { grid-template-columns: 1fr !important; }
+.bazi-side .energy-card { overflow: visible; }
+.bazi-side .energy-split { grid-template-columns: 1fr; }
 .energy-legend { width: 100%; max-width: 100%; }
 .energy-legend li { min-width: 0; width: 100%; grid-template-columns: 12px 1.6em 3.2em minmax(0, 1fr) !important; }
 .energy-legend em { font-style: normal !important; font-weight: 600; }

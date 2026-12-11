@@ -71,7 +71,7 @@ export function ZiweiPage() {
   const chart = result.chart;
 
   return (
-    <div className="workbench">
+    <div className="kx-mock-ziwei workbench">
       <aside className="panel stack no-print">
         <h2 className="serif">出生信息</h2>
         <BirthForm value={draft} onChange={patchDraft}>

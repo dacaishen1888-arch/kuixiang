@@ -82,7 +82,7 @@ export function BaziPage() {
   }, [chart, draft, year]);
 
   return (
-    <div className="bazi-page">
+    <div className="kx-mock-bazi bazi-page">
       <section className="bazi-studio">
       <aside className="panel no-print bazi-form-card">
         <div className="stack">

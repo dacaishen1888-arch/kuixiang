@@ -660,6 +660,7 @@ export function KlinePage() {
   }
   const yearNow = new Date().getFullYear();
   return (
+    <div className="kx-mock-kline">
     <Pane text={text} file="揆象-人生K线.png">
       {birth && (
         <div className="kline-sheet">
@@ -693,5 +694,6 @@ export function KlinePage() {
       )}
       <ReadingPanel reading={{ blocks: [{ id: 'remedy', title: '化解与趋避', body: [current?.remedy ?? '先保存命例，再看每年的开收。', '开是天干主题，收是干支合看。高是最好的流月，低是最差的流月。'] }] }} />
     </Pane>
+    </div>
   );
 }
