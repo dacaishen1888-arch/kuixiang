@@ -144,7 +144,7 @@ html { overflow-x: clip; }
   --page-max: 1160px;
 }
 .shell:not([data-bg="desk"])::after { content: none; }
-.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot))::before {
+.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-naming))::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -165,7 +165,7 @@ html { overflow-x: clip; }
 .shell[data-bg="kline"] { --scene: radial-gradient(circle at 50% 40%, rgba(196, 161, 90, 0.16), transparent 32%), linear-gradient(#16141c, #101018); }
 .shell[data-bg="tarot"] { --scene: linear-gradient(180deg, #1a1430, #120c20 50%, #1a1020); }
 .shell[data-bg="match"] { --scene: radial-gradient(circle at 30% 20%, rgba(168, 90, 98, 0.2), transparent 28%), linear-gradient(#241420, #140c14); }
-.shell[data-bg="naming"] { --scene: linear-gradient(180deg, #142018, #101610); }
+.shell:not(:has(.pg-naming))[data-bg="naming"] { --scene: linear-gradient(180deg, #142018, #101610); }
 .shell[data-bg="palm"] { --scene: radial-gradient(circle at 80% 30%, rgba(168, 120, 88, 0.22), transparent 24%), linear-gradient(#1a1410, #120e0c); }
 .shell[data-bg="fengshui"] { --scene: radial-gradient(circle at 50% 42%, rgba(212, 176, 106, 0.38), transparent 18%), linear-gradient(180deg, #24343c 0%, #1a2824 34%, #101816 70%, #0c1412 100%); }
 .shell[data-bg="liuyao"] { --scene: radial-gradient(circle at 50% 70%, rgba(196, 161, 90, 0.2), transparent 30%), linear-gradient(#1a140e, #120e0c); }
@@ -186,7 +186,7 @@ html { overflow-x: clip; }
   display: flex;
   flex-direction: column;
 }
-.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)), .content-home {
+.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-naming)), .content-home {
   width: min(var(--page-max), 100%);
   margin-left: auto;
   margin-right: auto;
@@ -1432,7 +1432,7 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
 .scene-group-tangwu { background: linear-gradient(#163028, #101816); }
 
 :root { --content-w: 1120px; }
-.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)), .content-home {
+.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-naming)), .content-home {
   width: min(var(--content-w), 100%);
   padding-left: 16px;
   padding-right: 16px;
@@ -1459,7 +1459,7 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
 .shell[data-bg="kline"] { --scene: radial-gradient(circle at 50% 40%, rgba(232, 196, 120, 0.28), transparent 36%), linear-gradient(#2a2634, #1c1a24); }
 .shell[data-bg="tarot"] { --scene: linear-gradient(180deg, #322450, #241838 50%, #2a1c38); }
 .shell[data-bg="match"] { --scene: radial-gradient(circle at 30% 20%, rgba(200, 120, 128, 0.35), transparent 30%), linear-gradient(#3a2430, #24141c); }
-.shell[data-bg="naming"] { --scene: linear-gradient(180deg, #24382c, #18241c); }
+.shell:not(:has(.pg-naming))[data-bg="naming"] { --scene: linear-gradient(180deg, #24382c, #18241c); }
 .shell[data-bg="palm"] { --scene: radial-gradient(circle at 80% 24%, rgba(200, 150, 110, 0.35), transparent 28%), linear-gradient(#3a2c24, #241c16); }
 .shell[data-bg="fengshui"] { --scene: radial-gradient(circle at 50% 40%, rgba(232, 196, 120, 0.42), transparent 22%), linear-gradient(180deg, #2c4448, #1c3030 50%, #142420); }
 .shell[data-bg="liuyao"] { --scene: radial-gradient(circle at 50% 70%, rgba(232, 196, 120, 0.32), transparent 32%), linear-gradient(#3a3024, #241c14); }
@@ -2244,11 +2244,11 @@ label.check, .anon-check {
   margin-top: 6px;
 }
 .shell[data-bg="lots"] { --scene: linear-gradient(180deg, #3a5a48, #24382e 60%, #1c3028) !important; }
-.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot))::before {
+.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-naming))::before {
   background-color: #1a1220 !important;
   background-image: linear-gradient(180deg, rgba(26, 18, 32, 0.12), rgba(26, 18, 32, 0.28)), var(--scene, linear-gradient(180deg, #1a1220, #2a1d30)) !important;
 }
-.shell:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .panel { background: rgba(74, 62, 88, 0.9) !important; }
+.shell:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-naming)) .panel { background: rgba(74, 62, 88, 0.9) !important; }
 .shell[data-bg="lantern"] { --scene: linear-gradient(180deg, #4a3828, #3a2a22) !important; }
 .shell[data-bg="bazi"] { --scene: linear-gradient(180deg, #3a4a58, #2a3844); }
 .shell[data-bg="dreams"] { --scene: linear-gradient(180deg, #3a4860, #2a3448) !important; }
@@ -2295,7 +2295,7 @@ form.dream-ask.panel .dream-row .btn.gold { flex: 0 0 140px; height: 68px; }
 details:not([open]) > :not(summary) { display: none !important; }
 details[open] > .note, details[open] .note { display: block; }
 
-.content:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)), .content-home, .bar-wrap {
+.content:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-naming)), .content-home, .bar-wrap {
   width: min(1120px, calc(100% - 32px)) !important;
   max-width: 1120px;
   margin-left: auto !important;
@@ -2328,7 +2328,7 @@ details[open] > .note, details[open] .note { display: block; }
 .lots-stage .lot-tube, .lots-stage .bamboo-tube { width: 240px !important; height: 270px !important; max-height: 270px !important; }
 .frame:has(.almanac-page) .page-banner,
 .frame:has(.lots-stage) .page-banner { display: none !important; }
-.frame:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot) .page-banner { display: none; }
+.frame:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-naming) .page-banner { display: none; }
 .bazi-form-card .field input, .bazi-form-card .field select { height: 36px; min-height: 36px; }
 .lantern-board { grid-template-columns: 1fr !important; }
 .pray-card { gap: 8px; }
@@ -2381,7 +2381,7 @@ details[open] > .note, details[open] .note { display: block; }
 .bazi-page .chart-shell { gap: 12px; }
 .shell[data-bg="shushu"] { --scene: linear-gradient(180deg, #6a5a88, #524868) !important; }
 .shell[data-bg="almanac"], .shell[data-bg="zheri"] { --scene: linear-gradient(180deg, #7a6848, #5a4834) !important; }
-.shell[data-bg="naming"] { --scene: linear-gradient(180deg, #4e6a58, #3a5244) !important; }
+.shell:not(:has(.pg-naming))[data-bg="naming"] { --scene: linear-gradient(180deg, #4e6a58, #3a5244) !important; }
 .shell[data-bg="desk"] { --scene: linear-gradient(180deg, #6a5888, #5a4878) !important; }
 .home .hero.gate::after {
   content: "";
@@ -2461,7 +2461,7 @@ details[open] > .note, details[open] .note { display: block; }
 .palm-page .drop-well { min-height: 160px; }
 .palm-page .choice-cards > button { min-height: 100px; }
 
-.naming-stage {
+.shell:not(:has(.pg-naming)) .naming-stage {
   display: grid !important;
   grid-template-columns: minmax(0, 700px) 280px;
   gap: 16px;
@@ -2469,10 +2469,10 @@ details[open] > .note, details[open] .note { display: block; }
   width: 100%;
   align-items: start;
 }
-.naming-stage .scroll-pane { min-height: 0 !important; width: 100%; height: auto; flex: none; }
-.naming-stage .scroll-pane.is-open { grid-column: 1; grid-row: 1 / span 4; }
-.naming-stage .scroll-pane:not(.is-open) { grid-column: 2; }
-.naming-stage .scroll-edge {
+.shell:not(:has(.pg-naming)) .naming-stage .scroll-pane { min-height: 0 !important; width: 100%; height: auto; flex: none; }
+.shell:not(:has(.pg-naming)) .naming-stage .scroll-pane.is-open { grid-column: 1; grid-row: 1 / span 4; }
+.shell:not(:has(.pg-naming)) .naming-stage .scroll-pane:not(.is-open) { grid-column: 2; }
+.shell:not(:has(.pg-naming)) .naming-stage .scroll-edge {
   writing-mode: horizontal-tb !important;
   width: 100%;
   min-height: 48px;
@@ -2703,22 +2703,22 @@ html, body { overflow-x: hidden; }
 .lots-head h2 { margin: 0 !important; }
 .lots-ask { margin: 0 auto !important; width: min(420px, 100%); }
 
-.shell[data-bg="naming"] { --scene: linear-gradient(180deg, #1a1220 0%, #2a1d30 100%) !important; }
+.shell:not(:has(.pg-naming))[data-bg="naming"] { --scene: linear-gradient(180deg, #1a1220 0%, #2a1d30 100%) !important; }
 .shell[data-bg="shushu"] { --scene: linear-gradient(180deg, #1a1220 0%, #2a1d30 100%) !important; }
-.shell[data-bg="naming"] .panel,
-.shell[data-bg="naming"] .naming-form,
-.naming-stage .scroll-pane {
+.shell:not(:has(.pg-naming))[data-bg="naming"] .panel,
+.shell:not(:has(.pg-naming))[data-bg="naming"] .naming-form,
+.shell:not(:has(.pg-naming)) .naming-stage .scroll-pane {
   background: rgba(42, 29, 48, 0.75) !important;
   border: 1px solid rgba(231, 201, 138, 0.72) !important;
   color: #f6efe2;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
-.naming-stage .scroll-edge,
-.naming-stage .scroll-edge b,
-.naming-stage .scroll-edge small { color: #e7c98a; }
-.naming-form .style-pills button.on,
-.naming-form .seg button.on {
+.shell:not(:has(.pg-naming)) .naming-stage .scroll-edge,
+.shell:not(:has(.pg-naming)) .naming-stage .scroll-edge b,
+.shell:not(:has(.pg-naming)) .naming-stage .scroll-edge small { color: #e7c98a; }
+.shell:not(:has(.pg-naming)) .naming-form .style-pills button.on,
+.shell:not(:has(.pg-naming)) .naming-form .seg button.on {
   background: var(--gold) !important;
   color: #2a160c !important;
   border-color: var(--gold) !important;
@@ -2747,7 +2747,7 @@ html, body { overflow-x: hidden; }
 }
 
 .glassbar { padding: 0 !important; }
-.bar-wrap, .content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)), .content-home {
+.bar-wrap, .content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-naming)), .content-home {
   width: min(1120px, calc(100% - 32px)) !important;
   max-width: 1120px !important;
   margin-left: auto !important;
@@ -2863,7 +2863,7 @@ html, body { overflow-x: hidden; }
   .glass-right { gap: 4px !important; }
   .glassbar .account-chip { min-width: 52px !important; padding: 0 8px !important; }
 }
-.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)), .content-home { padding-bottom: 88px !important; }
+.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-naming)), .content-home { padding-bottom: 88px !important; }
 
 @media (max-width: 430px) {
   .brand.plaque .lockup-words,
@@ -3789,7 +3789,7 @@ html, body { overflow-x: hidden; }
 }
 .barrel-stack img { filter: none !important; mix-blend-mode: normal !important; }
 @media (max-width: 1023px) {
-  .content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)), .content-home {
+  .content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-naming)), .content-home {
     padding-bottom: calc(128px + env(safe-area-inset-bottom)) !important;
   }
 }
@@ -3849,7 +3849,7 @@ html, body { overflow-x: hidden; }
 .shell[data-bg="lantern"]:not([data-bg="desk"])::before,
 .shell[data-bg="shushu"]:not([data-bg="desk"])::before,
 .shell[data-bg="bazi"]:not([data-bg="desk"])::before,
-.shell[data-bg="naming"]:not([data-bg="desk"])::before {
+.shell:not(:has(.pg-naming))[data-bg="naming"]:not([data-bg="desk"])::before {
   background-color: #1a1220;
   background-repeat: no-repeat;
   background-position: center;
@@ -3882,7 +3882,7 @@ html, body { overflow-x: hidden; }
     ),
     linear-gradient(180deg, #1a1220, #2a1d30);
 }
-.shell[data-bg="naming"]:not([data-bg="desk"])::before {
+.shell:not(:has(.pg-naming))[data-bg="naming"]:not([data-bg="desk"])::before {
   background-image:
     linear-gradient(180deg, rgba(26, 18, 32, 0.35), rgba(42, 29, 48, 0.5)),
     url("/scenes/paper.jpg"),
@@ -4381,8 +4381,8 @@ html, body {
   color: #2a160c;
   border-color: var(--gold);
 }
-.naming-stage { display: block !important; }
-.naming-form {
+.shell:not(:has(.pg-naming)) .naming-stage { display: block !important; }
+.shell:not(:has(.pg-naming)) .naming-form {
   background: rgba(42, 29, 48, 0.75) !important;
   border: 1px solid rgba(231, 201, 138, 0.55) !important;
   border-radius: 12px;
@@ -4392,8 +4392,8 @@ html, body {
 .bazi-side .energy-card { overflow: visible; }
 .bazi-side .energy-split { grid-template-columns: 1fr; }
 .energy-legend { width: 100%; max-width: 100%; }
-.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .energy-legend li { min-width: 0; width: 100%; grid-template-columns: 12px 1.6em 3.2em minmax(0, 1fr) !important; }
-.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .energy-legend em { font-style: normal !important; font-weight: 600; }
+.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-naming)) .energy-legend li { min-width: 0; width: 100%; grid-template-columns: 12px 1.6em 3.2em minmax(0, 1fr) !important; }
+.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-naming)) .energy-legend em { font-style: normal !important; font-weight: 600; }
 .energy-legend .track { min-width: 0; max-width: 100%; }
 .energy-side > p {
   white-space: normal !important;
@@ -4616,12 +4616,12 @@ form.dream-ask.panel .dream-row .btn.gold {
   color: #e8d3a3 !important;
   box-shadow: none !important;
 }
-.style-pills button.on,
-.seg button.on,
-.naming-tabs button.on,
-.naming-form .style-pills button.on,
-.naming-form .seg button.on,
-.segmented button.on,
+.shell:not(:has(.pg-naming)) .style-pills button.on,
+.shell:not(:has(.pg-naming)) .seg button.on,
+.shell:not(:has(.pg-naming)) .naming-tabs button.on,
+.shell:not(:has(.pg-naming)) .naming-form .style-pills button.on,
+.shell:not(:has(.pg-naming)) .naming-form .seg button.on,
+.shell:not(:has(.pg-naming)) .segmented button.on,
 .auth-dialog .segmented button.on {
   background: linear-gradient(180deg, #8a5a86, #5e3a62) !important;
   border-color: #e9cf8e !important;
