@@ -511,7 +511,7 @@ export function KlinePage() {
   return (
     <div className="pg-kline">
       <div className="nav" aria-hidden="true" />
-      <header className="ph"><div className="bc">首页 · <b>生辰</b></div><div className="tt"><h1>生辰</h1><div className="seal">运</div></div><div className="sub">流年 · 看哪几年宜进、哪几年宜守</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc">首页 · <b>生辰</b></div><div className="tt"><h1>生辰</h1><div className="seal">生</div></div><div className="sub">流年 · 看哪几年宜进、哪几年宜守</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         {birth && <div className="row">
           <section className="panel c1"><div className="ptitle"><h2>命主档案</h2></div><div className="kv"><dt>命例</dt><dd>{draft.name || '未命名'} · {draft.gender === 'male' ? '男' : '女'}</dd><dt>出生</dt><dd>{draft.year}-{draft.month}-{draft.day} {draft.hour}:{String(draft.minute).padStart(2, '0')}</dd><dt>日主</dt><dd>{birth.strength.dayMaster} · {birth.strength.label}</dd><dt>喜用</dt><dd>{birth.strength.favored.join('、')}</dd></div><div className="kline-archive-actions"><button className="btn g sm" type="button" onClick={() => { window.history.pushState(null, '', '/records'); window.dispatchEvent(new PopStateEvent('popstate')); }}>编辑档案</button><button className="btn p sm" type="button" onClick={poster}>生成命盘海报</button></div></section>
