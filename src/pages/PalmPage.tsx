@@ -95,15 +95,15 @@ export function PalmPage() {
           <section className="panel">
           <h2 className="serif">上传照片</h2>
           <div
-            className={`drop-well ${over ? 'over' : ''} ${image ? 'has' : ''}`}
+            className={`drop ${over ? 'over' : ''} ${image ? 'has' : ''}`}
             onDragOver={(event) => { event.preventDefault(); setOver(true); }}
             onDragLeave={() => setOver(false)}
             onDrop={onDrop}
           >
             <input ref={fileRef} type="file" accept="image/*" hidden onChange={(event) => take(event.target.files?.[0])} />
-            {image ? <img src={image} alt="已选照片预览" /> : <DropMark />}
-            <p>{image ? fileName || '已读入一张照片' : '点击或拖入照片'}</p>
-            <button className="btn line" type="button" onClick={() => fileRef.current?.click()}>{image ? '更换' : '选择照片'}</button>
+            {image ? <img src={image} alt="已选照片预览" /> : <><DropMark /><span>点击或拖入照片</span></>}
+            {image && <span>{fileName || '已读入一张照片'}</span>}
+            <button className="btn g sm" type="button" onClick={() => fileRef.current?.click()}>{image ? '更换' : '选择照片'}</button>
           </div>
           <label className="check">
             <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
@@ -137,9 +137,9 @@ export function PalmPage() {
 
 function DropMark() {
   return (
-    <svg viewBox="0 0 48 48" className="drop-mark" aria-hidden="true">
-      <rect x="8" y="10" width="32" height="28" rx="3" fill="none" stroke="currentColor" strokeWidth="1.4" strokeDasharray="3 3" />
-      <path d="M24 18v12M18 24h12" fill="none" stroke="currentColor" strokeWidth="1.4" />
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M20 28V10m-7 7 7-7 7 7" fill="none" stroke="#c9a25a" strokeWidth="1.5" />
+      <path d="M6 26v6h28v-6" fill="none" stroke="#c9a25a" strokeWidth="1.5" />
     </svg>
   );
 }
