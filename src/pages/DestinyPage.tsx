@@ -1,20 +1,13 @@
 import type { RouteId } from '../components/nav-data.ts';
+import './destiny.css';
 
 export function DestinyPage({ go }: { go: (id: RouteId) => void }) {
   return (
-    <div className="destiny-page">
-      <button className="destiny-back" type="button" onClick={() => go('desk')}>← 返回揆象</button>
-      <div className="destiny-stage">
-        <div className="destiny-rings" aria-hidden="true">
-          <i className="ring ring-a"><b /></i>
-          <i className="ring ring-b"><b /><b className="alt" /></i>
-          <i className="ring ring-c"><b /></i>
-          <i className="ring ring-d" />
-        </div>
-        <b className="serif destiny-char">命</b>
-        <h2 className="serif destiny-title">窥探命运</h2>
-        <p className="destiny-sub">此项尚在酝酿中</p>
-      </div>
+    <div className="pg-destiny">
+      <div className="nav" aria-hidden="true" />
+      <header className="ph"><div className="bc">首页 · <b>窥探命运</b></div><div className="tt"><h1>窥探命运</h1><div className="seal">命</div></div><div className="sub">关于命运的另一种视角</div><div className="rule"><i /><s /><i /></div></header>
+      <main className="wrap"><section className="panel"><div className="seal">命</div><h2 className="hd">窥探命运</h2><p>此项尚在酝酿中</p><button className="btn p" type="button" onClick={() => go('desk')}>返回揆象</button></section></main>
+      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }

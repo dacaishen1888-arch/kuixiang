@@ -49,6 +49,8 @@ function sealOf(page: string): string {
 }
 
 const PAGE_LEAD: Partial<Record<RouteId, string>> = {
+  lantern: '一盏心灯 · 一份牵挂',
+  lots: '有求必应灵签 · 摇签查阅，诗解在页',
   palm: '手相或面相，照片只用于这一次。',
   astro: '行星黄经来自天文库，宫位随时刻与地点而定。',
   fengshui: '先定坐山，再看八宅与流年飞星。',
@@ -73,6 +75,7 @@ const PAGE_LEAD: Partial<Record<RouteId, string>> = {
 };
 
 function pageLead(page: RouteId): string {
+  if (page === 'admin') return '用户、余额与流水';
   if (PAGE_LEAD[page]) return PAGE_LEAD[page];
   const item = GROUPS.flatMap((group) => group.items).find((entry) => entry.id === page);
   return item?.answers ?? '本地推算，数据不上传。';
@@ -418,7 +421,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
         <div key={page} className="page-enter">
         {page === 'desk' ? children : (
           <div className="frame">
-            {page !== 'unknown' && page !== 'xiangwei' && page !== 'destiny' && page !== 'barrel' && (
+            {page !== 'unknown' && page !== 'barrel' && (
               <PageBanner
                 page={page}
                 title={isGroupRoute(page) ? (current?.label ?? '') : featureTitle}

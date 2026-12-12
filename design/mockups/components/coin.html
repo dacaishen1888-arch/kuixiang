@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:radial-gradient(ellipse at 50% 30%,#4a3550,#2a1d30 70%);width:900px;height:420px;font-family:"Noto Serif CJK SC";color:#e8d3a3;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.row{display:flex;gap:56px}.c{display:flex;flex-direction:column;align-items:center;gap:14px}
+.l{font-size:15px;letter-spacing:4px;color:#cdb68a}.t{margin-top:30px;font-size:14px;letter-spacing:3px;color:#b9a27c}
+svg{filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+</style></head><body><div class="row">
+<!--FRONT-->
+<script>
+function coin(front){return `<svg width="190" height="190" viewBox="0 0 200 200">
+<defs>
+<radialGradient id="b${front}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#e9cf8e"/><stop offset=".45" stop-color="#b8904c"/><stop offset=".8" stop-color="#7d5a2a"/><stop offset="1" stop-color="#5a3f1c"/></radialGradient>
+<radialGradient id="p${front}" cx="70%" cy="75%" r="45%"><stop offset="0" stop-color="#4f7a5e" stop-opacity=".45"/><stop offset="1" stop-color="#4f7a5e" stop-opacity="0"/></radialGradient>
+<linearGradient id="r${front}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2ad"/><stop offset=".5" stop-color="#9c7538"/><stop offset="1" stop-color="#4e3517"/></linearGradient>
+</defs>
+<circle cx="100" cy="100" r="96" fill="url(#r${front})"/>
+<circle cx="100" cy="100" r="86" fill="url(#b${front})"/>
+<circle cx="100" cy="100" r="86" fill="url(#p${front})"/>
+<circle cx="100" cy="100" r="86" fill="none" stroke="#5a3f1c" stroke-width="1.5" opacity=".7"/>
+<rect x="78" y="78" width="44" height="44" fill="none" stroke="url(#r${front})" stroke-width="7"/>
+<rect x="82" y="82" width="36" height="36" fill="#1c1320"/>
+<rect x="82" y="82" width="36" height="36" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="2"/>
+${front?`<g font-family="Noto Serif CJK SC" font-weight="900" font-size="30" fill="#4a3213" text-anchor="middle" style="paint-order:stroke" stroke="#f0d896" stroke-width=".8">
+<text x="100" y="66">揆</text><text x="100" y="158">象</text><text x="146" y="111">通</text><text x="54" y="111">宝</text></g>`:
+`<path d="M70 60 A34 34 0 0 0 130 60" fill="none" stroke="#5a3f1c" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+<circle cx="100" cy="148" r="4" fill="#5a3f1c" opacity=".75"/>`}
+<ellipse cx="72" cy="58" rx="30" ry="14" fill="#fff" opacity=".12" transform="rotate(-30 72 58)"/>
+</svg>`}
+const r=document.currentScript.parentNode;
+[['字面',1],['背面',0],['字面',1]].forEach(([n,f])=>{const d=document.createElement('div');d.className='c';d.innerHTML=coin(f)+`<div class="l">${n}</div>`;r.appendChild(d)});
+</script></div><div class="t">第 0 / 6 爻 · 点击掷钱</div></body></html>

@@ -7,9 +7,9 @@ import { ResultActions } from '../components/ResultActions.tsx';
 import { BRANCH_GRID, chartZiwei, formatMutagen, listSihua, locateNamedStars, sanFangSiZheng, type PalaceView, type StarView, type ZiweiChart } from '../lib/ziwei.ts';
 import { readZiwei } from '../lib/read-ziwei.ts';
 import { readingText } from '../lib/reading.ts';
-import { BrandCaption } from '../components/Logo.tsx';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { useProfiles } from '../state.tsx';
+import './ziwei.css';
 
 function StarBits({ stars, major = false }: { stars: StarView[]; major?: boolean }) {
   return (
@@ -18,7 +18,7 @@ function StarBits({ stars, major = false }: { stars: StarView[]; major?: boolean
         <span className={major ? 'star serif' : 'mini'} key={`${star.name}${index}`}>
           {star.name}
           {star.brightness && <i className="bright">{star.brightness}</i>}
-          {star.mutagen && <i className={`mu mu-${star.mutagen}`}>{star.mutagen}</i>}
+          {star.mutagen && <i className="hua">{star.mutagen}</i>}
         </span>
       ))}
     </>
@@ -34,19 +34,19 @@ function PalaceCard({ palace, flow, decadal, triad, onPick }: { palace: PalaceVi
   const place = BRANCH_GRID[palace.branch] ?? { row: 1, col: 1 };
   return (
     <article
-      className={`palace ${palace.name === '命宫' ? 'soul' : ''} ${flow ? 'flow' : ''} ${decadal ? 'decadal' : ''} ${triad ? 'triad' : ''}`}
+      className={`zc ${palace.name === '命宫' ? 'ming' : ''} ${flow ? 'flow' : ''} ${decadal ? 'decadal' : ''} ${triad ? 'triad' : ''}`}
       style={{ gridRow: place.row, gridColumn: place.col }}
       onClick={onPick}
     >
-      <div className="majors">
+      <div className="zm">
         {palace.major.length > 0 ? <StarBits stars={palace.major} major /> : <span className="muted">无主星</span>}
       </div>
-      <div className="minors">
+      <div className="zn">
         <StarBits stars={[...palace.minor, ...palace.adjective]} />
       </div>
-      <div className="foot">
+      <div className="zf">
         <span>{palace.decadal[0]}–{palace.decadal[1]}</span>
-        <b className="pname">{palace.name}{palace.isBody ? '·身' : ''}</b>
+        <b className="zp">{palace.name}{palace.isBody ? '·身' : ''}</b>
         <span className="serif">{palace.stem}{palace.branch}</span>
       </div>
     </article>
@@ -70,68 +70,52 @@ export function ZiweiPage() {
   }, [draft, flowYear, fixLeap]);
   const chart = result.chart;
 
+  const reading = chart ? readZiwei(chart) : null;
   return (
-    <div className="workbench">
-      <aside className="panel stack no-print">
-        <BirthForm value={draft} onChange={patchDraft}>
-          <label className="field">
-            流年
-            <input type="number" value={flowYear} onChange={(e) => setFlowYear(Number(e.target.value))} />
-          </label>
-          <label className="check span-2">
-            <input type="checkbox" checked={fixLeap} onChange={(e) => setFixLeap(e.target.checked)} />
-            <span title="闰月前半个月归上月，后半个月归下月。">闰月分上下月</span>
-          </label>
-          <button type="button" className="hint" title="紫微按农历排，正月初一换年。夜子时若选算次日，23点之后按下一天排。">说明</button>
-        </BirthForm>
-      </aside>
-      <div id="result">
-        {result.error && <div className="error">{result.error}</div>}
-        {chart && (
-          <>
-            <div className="section-title">
-              <h2 className="serif">{chart.fiveElements} · 命宫{chart.soulPalace}</h2>
-              <ResultActions text={`${ziweiText(chart)}\n\n${readingText(readZiwei(chart))}`} onExport={() => ref.current && void exportNode(ref.current, `揆象-紫微-${draft.name}.png`)} />
+    <div className="pg-ziwei">
+      <div className="nav" aria-hidden="true" />
+      <header className="ph">
+        <div className="bc">首页 · <b>紫微</b></div>
+        <div className="tt"><h1>紫微</h1><div className="seal">星</div></div>
+        <div className="sub">看十二宫和四化落在哪里</div>
+        <div className="rule"><i /><s /><i /></div>
+      </header>
+      <main className="wrap">
+        <section className="panel ziwei-profile">
+          <div className="ptitle"><h2>出生信息</h2></div>
+          <BirthForm value={draft} onChange={patchDraft}>
+            <label className="field"><span>流年</span><input type="number" value={flowYear} onChange={(event) => setFlowYear(Number(event.target.value))} /></label>
+            <label className="check"><input type="checkbox" checked={fixLeap} onChange={(event) => setFixLeap(event.target.checked)} /><span>闰月分上、下月</span></label>
+            <p className="note">紫微按农历排星，正月初一换年。夜子时按所选日柱规则排盘。</p>
+          </BirthForm>
+        </section>
+        <section className="panel ziwei-result" id="result">
+          {result.error && <div className="error">{result.error}</div>}
+          {chart && <>
+            <div className="ptitle"><h2>{chart.fiveElements} · 命宫 {chart.soulPalace}</h2><ResultActions text={ziweiText(chart) + '\n\n' + readingText(reading!)} onExport={() => ref.current && void exportNode(ref.current, '揆象-紫微-' + draft.name + '.png')} /></div>
+            <div className="note ziwei-note">紫微按农历安星，正月初一换年。八字以立春换年。夜子时依出生信息排盘，建议按相同口径对照。</div>
+            <div className="phone-note">左右滑动查看十二宫。</div>
+            <div className="zg" ref={ref}>
+              {chart.palaces.map((palace, index) => <PalaceCard key={palace.branch} palace={palace} flow={index === chart.flow.index} decadal={index === chart.flow.decadalIndex} triad={sanFangSiZheng(focus).includes(palace.branch)} onPick={() => setFocus(palace.branch)} />)}
+              <section className="zcen">
+                <div className="ziwei-center-head"><div><div className="note">命盘 · 紫微斗数</div><div className="hd">{chart.fiveElements}</div></div><div className="note ziwei-center-meta">{draft.name} · {draft.gender === 'male' ? '男' : '女'} · {chart.zodiac}<br />{draft.year}-{draft.month}-{draft.day} · {chart.time}</div></div>
+                <dl className="kv ziwei-kv">
+                  <dt>农历</dt><dd>{chart.lunarDate}</dd><dt>时辰</dt><dd>{chart.time} {chart.timeRange}</dd>
+                  <dt>四柱</dt><dd>{chart.chineseDate}</dd><dt>{chart.flow.year}流年</dt><dd>{chart.flow.stem}{chart.flow.branch}</dd>
+                  <dt>命主</dt><dd>{chart.soul}</dd><dt>身主</dt><dd>{chart.body}</dd>
+                  <dt>命宫</dt><dd>{chart.soulPalace}</dd><dt>身宫</dt><dd>{chart.bodyBranch}</dd>
+                  <dt>三方四正</dt><dd>{sanFangSiZheng(focus).join('')}</dd><dt>大限</dt><dd>{chart.flow.decadalStem}{chart.flow.decadalBranch} {formatMutagen(chart.flow.decadalMutagen)}</dd>
+                </dl>
+                <div className="ziwei-center-sihua"><span className="muted">生年四化</span><span>{listSihua(chart.palaces).map((item) => `${item.star}化${item.mutagen}在${item.palace}`).join('、')}</span><span className="muted">流年四化</span><span>{locateNamedStars(chart.palaces, chart.flow.mutagen).map((item) => `${item.star}化${item.mutagen}在${item.palace}`).join('、')}</span><span className="muted">焦点宫位</span><span>{chart.palaces.find((palace) => palace.branch === focus)?.name ?? focus}</span></div>
+              </section>
             </div>
-            <p className="note">紫微按农历安星，正月初一换年。八字以立春换年。夜子时若选算次日，23点后按下一天。两盘对照时先看这个口径。</p>
-            <p className="phone-note">左右滑动查看十二宫。</p>
-            <div className="ziwei-scroll" ref={ref}>
-              <BrandCaption kicker="紫微斗数" detail={`${chart.solarDate} ${chart.time}`} />
-              <div className="ziwei">
-                {chart.palaces.map((palace, index) => (
-                  <PalaceCard
-                    key={palace.branch}
-                    palace={palace}
-                    flow={index === chart.flow.index}
-                    decadal={index === chart.flow.decadalIndex}
-                    triad={sanFangSiZheng(focus).includes(palace.branch)}
-                    onPick={() => setFocus(palace.branch)}
-                  />
-                ))}
-                <div className="center-card">
-                  <div className="note">{draft.name} · {draft.gender === 'male' ? '男' : '女'} · {chart.zodiac}</div>
-                  <h3 className="serif">{chart.fiveElements}</h3>
-                  <div className="kv">
-                    <span>农历</span><b>{chart.lunarDate}</b>
-                    <span>四柱</span><b className="serif">{chart.chineseDate}</b>
-                    <span>时辰</span><b>{chart.time} {chart.timeRange}</b>
-                    <span>命主</span><b>{chart.soul}</b>
-                    <span>身主</span><b>{chart.body}</b>
-                    <span>命宫</span><b>{chart.soulPalace}</b>
-                    <span>身宫</span><b>{chart.bodyBranch}</b>
-                    <span>{chart.flow.year}流年</span><b>{chart.flow.stem}{chart.flow.branch}</b>
-                    <span>生年四化</span><b>{listSihua(chart.palaces).map((item) => `${item.star}化${item.mutagen}在${item.palace}`).join(' ')}</b>
-                    <span>流年四化</span><b>{locateNamedStars(chart.palaces, chart.flow.mutagen).map((item) => `${item.star}化${item.mutagen}在${item.palace}`).join(' ')}</b>
-                    <span>三方四正</span><b>{sanFangSiZheng(focus).join('')}</b>
-                    <span>大限</span><b>{chart.flow.decadalStem}{chart.flow.decadalBranch} {formatMutagen(chart.flow.decadalMutagen)}</b>
-                  </div>
-                </div>
-              </div>
-              <ReadingPanel reading={readZiwei(chart)} />
-            </div>
-          </>
-        )}
-      </div>
+          </>}
+        </section>
+        {chart && <><div className="secdiv"><i /><b>解读</b><i /></div><div className="read">
+          {reading!.blocks.map((item) => <article key={item.id} className={`rb${item.id === 'palaces' || item.id === 'remedy' ? ' full' : ''}${item.id === 'remedy' ? ' acc' : ''}`}><h3>{item.title}</h3>{item.body.map((line, index) => <p key={`${item.id}-${index}`}>{line}</p>)}</article>)}
+        </div><div className="ref">紫微斗数文化参考</div></>}
+      </main>
+      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }

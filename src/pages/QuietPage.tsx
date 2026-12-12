@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import './quiet.css';
 
 const CYCLE = 14000;
 const DURATIONS = [1, 3, 5, 10] as const;
@@ -244,77 +245,44 @@ export function QuietPage() {
   }
 
   return (
-    <div className="zen zen-center">
-      <header className="zen-intro">
-        <h2 className="serif">心斋 · 静心呼吸</h2>
-        <p>心斋是计时呼吸：选 1 到 10 分钟，跟着圆圈吸气、停住、呼气，钟声可以关掉。这里不排盘，也不记命例。</p>
-        <p className="note">名字借自《庄子·人间世》。这一页只做这段安静时间。</p>
-      </header>
-      <aside className="panel zen-note">
-        <h2 className="serif">什么是心斋</h2>
-        <p>把耳朵里的事放下，跟着自己的呼吸坐一会儿。圆圈只提醒节奏，跟不上就按自己的来。</p>
-      </aside>
-      <div className={`zen-stage ${ring}`} aria-hidden="true">
-        <i /><i /><i />
-        <b>{phase}</b>
-      </div>
-      <p className="zen-clock" aria-live="polite">{status === 'idle' ? clock(total) : clock(left)}</p>
-      <p className="zen-hint">
-        {status === 'done' ? '这一段到这里。可以先停一会儿，再回到原来的事。' : '吸气四拍，停四拍，呼气六拍。'}
-      </p>
-      <div className="zen-durs" role="group" aria-label="时长">
-        {DURATIONS.map((item) => (
-          <button
-            key={item}
-            type="button"
-            className={`btn ${minutes === item ? 'gold' : 'line'}`}
-            disabled={status === 'run' || status === 'pause'}
-            onClick={() => setMinutes(item)}
-          >
-            {item} 分钟
-          </button>
-        ))}
-      </div>
-      <div className="zen-toggles">
-        <button type="button" className={`btn line ${bell ? 'on' : ''}`} aria-pressed={bell} onClick={() => void toggleBell()}>
-          {bell ? '钟声开' : '钟声关'}
-        </button>
-        <button
-          type="button"
-          className={`btn line ${ambient ? 'on' : ''}`}
-          aria-pressed={ambient}
-          onClick={() => void toggleAmbient()}
-        >
-          {ambient ? '环境音开' : '环境音关'}
-        </button>
-      </div>
-      <label className="field zen-volume">音量 {Math.round(volume * 100)}
-        <input type="range" min={0} max={1} step={0.01} value={volume} aria-label="音量" onChange={(event) => setVolume(Number(event.target.value))} />
-      </label>
-      <div className="zen-actions">
-        {status !== 'run' && status !== 'pause' && <button className="btn gold" type="button" onClick={() => void begin()}>开始</button>}
-        {status === 'run' && <button className="btn line" type="button" onClick={() => { setStatus('pause'); stopBed(rigRef.current); }}>暂停</button>}
-        {status === 'pause' && <button className="btn gold" type="button" onClick={() => { setStatus('run'); if (ambientRef.current && rigRef.current) startBed(rigRef.current); }}>继续</button>}
-        {(status === 'run' || status === 'pause') && <button className="btn line" type="button" onClick={() => setStatus('done')}>结束</button>}
-      </div>
-      <section className="zen-steps" aria-label="心斋五步">
-        <h2 className="serif">心斋五步</h2>
-        <ol>
-          {STEPS.map(([title, line], index) => (
-            <li key={title} className={index === stepOn ? 'is-on' : index < stepOn ? 'is-past' : ''}>
-              <b>{index + 1}</b>
-              <div>
-                <strong className="serif">{title}</strong>
-                <p>{line}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-      <aside className="zen-remind">
-        <h3 className="serif">练习提醒</h3>
-        <p>坐下来是为了把肩松开，不是为了把自己逼成一片静。念头来了就由它去，不必追，也不必赶。圆圈只是节拍，跟不上就按自己的呼吸来。</p>
-      </aside>
+    <div className="pg-quiet">
+      <div className="nav" aria-hidden="true" />
+      <header className="ph"><div className="bc">首页 · <b>心斋</b></div><div className="tt"><h1>心斋</h1><div className="seal">斋</div></div><div className="sub">跟着圆圈吸气、停住、呼气</div><div className="rule"><i /><s /><i /></div></header>
+      <main className="wrap">
+        <section className="panel quiet-main">
+          <div className="ptitle"><h2>心斋 · 静心呼吸</h2></div>
+          <div className="quiet-timer">
+            <div className="br0"><div className="br1"><div className="br2">
+              <div className={`zen-stage ${ring}`} aria-hidden="true"><i /><i /><i /></div>
+              <div className="quiet-phase">{phase}</div><div className="quiet-clock">{status === 'idle' ? clock(total) : clock(left)}</div>
+            </div></div></div>
+            <p className="quiet-hint" aria-live="polite">{status === 'done' ? '这一段到这里。可以先停一会儿，再回到原来的事。' : '吸气四拍，停四拍，呼气六拍。'}</p>
+            <div className="pills zen-durs" role="group" aria-label="时长">
+              {DURATIONS.map((item) => <button key={item} type="button" className={`pill ${minutes === item ? 'on' : ''}`} disabled={status === 'run' || status === 'pause'} onClick={() => setMinutes(item)}>{item} 分钟</button>)}
+            </div>
+            <div className="quiet-controls">
+              <button type="button" className="sw" aria-pressed={bell} onClick={() => void toggleBell()}><i className={bell ? 'on' : ''} />钟声</button>
+              <button type="button" className="sw" aria-pressed={ambient} onClick={() => void toggleAmbient()}><i className={ambient ? 'on' : ''} />环境音</button>
+              <label className="rng">音量 {Math.round(volume * 100)}%<input type="range" min={0} max={1} step={0.01} value={volume} aria-label="音量" onChange={(event) => setVolume(Number(event.target.value))} /></label>
+            </div>
+            <div className="quiet-actions">
+              {status !== 'run' && status !== 'pause' && <button className="btn gold" type="button" onClick={() => void begin()}>开始</button>}
+              {status === 'run' && <button className="btn line" type="button" onClick={() => { setStatus('pause'); stopBed(rigRef.current); }}>暂停</button>}
+              {status === 'pause' && <button className="btn gold" type="button" onClick={() => { setStatus('run'); if (ambientRef.current && rigRef.current) startBed(rigRef.current); }}>继续</button>}
+              {(status === 'run' || status === 'pause') && <button className="btn line" type="button" onClick={() => setStatus('done')}>结束</button>}
+            </div>
+            <p className="note quiet-caption">心斋借名于《庄子·人间世》。圆圈只提示节奏，跟不上时按自己的呼吸来。</p>
+          </div>
+        </section>
+        <div className="row quiet-lower">
+          <section className="panel c2 quiet-steps" aria-label="心斋五步">
+            <div className="ptitle"><h2>心斋五步</h2></div>
+            {STEPS.map(([title, line], index) => <div key={title} className={`quiet-step${index === stepOn ? ' is-on' : index < stepOn ? ' is-past' : ''}`}><span className="num">{index + 1}</span><div><div className="hd">{title}</div><p>{line}</p></div></div>)}
+          </section>
+          <aside className="panel c1 quiet-remind"><div className="ptitle"><h2>练习提醒</h2></div><p>坐下来是为了把肩松开，不是为了把自己逼成一片静。念头来了就由它去，不必追，也不必赶。圆圈只是节拍，跟不上就按自己的呼吸来。</p></aside>
+        </div>
+      </main>
+      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地计时 · 不记录命例</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }

@@ -6,11 +6,11 @@ import { generateNames, nameAdvice, scoreName, type NameScore } from '../lib/nam
 import { profileToBirth } from '../lib/profile.ts';
 import { kangxiStrokes } from '../lib/strokes.ts';
 import { useProfiles } from '../state.tsx';
-import { BrandCaption } from '../components/Logo.tsx';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { readNaming } from '../lib/read-extra.ts';
 import { readingText } from '../lib/reading.ts';
 import { scrollToResult } from '../lib/viewport.ts';
+import './naming.css';
 
 function ScoreBlock({ score }: { score: NameScore }) {
   return (
@@ -144,17 +144,8 @@ export function NamingPage() {
     scrollToResult();
   }
 
-  return (
-    <div className="naming-studio">
-      <p className="naming-pitch">字有出处 · 音有清韵 · 名有所寓</p>
-      <div className="naming-tabs" role="tablist" aria-label="起名类别">
-        {MODES.map((item) => (
-          <button key={item.id} type="button" role="tab" aria-selected={mode === item.id} className={mode === item.id ? 'on' : ''} onClick={() => setMode(item.id)}>
-            {item.title}
-          </button>
-        ))}
-      </div>
-      <form className="naming-form stack" onSubmit={(event) => { event.preventDefault(); runNames(); }}>
+  const namingForm = (
+          <form className="naming-form stack" onSubmit={(event) => { event.preventDefault(); runNames(); }}>
             <label className="field">姓氏
               <input required value={draft.surname} maxLength={2} placeholder="必填" onChange={(event) => patchDraft({ surname: event.target.value })} />
             </label>
@@ -206,7 +197,30 @@ export function NamingPage() {
               <textarea rows={3} maxLength={80} value={expect} placeholder="例如 想要清、安" onChange={(event) => setExpect(event.target.value)} />
             </label>
             <button className="btn gold" type="submit" disabled={!draft.surname || !advice.data}>立即起名</button>
-      </form>
+          </form>
+  );
+  return (
+    <div className="pg-naming">
+      <div className="nav" aria-hidden="true" />
+      <header className="ph">
+        <div className="bc">首页 · <b>起名</b></div>
+        <div className="tt"><h1>起名</h1><div className="seal">名</div></div>
+        <div className="sub">看名字的笔画和五行</div>
+        <div className="rule"><i /><s /><i /></div>
+      </header>
+      <main className="wrap">
+        <p className="naming-pitch">字有出处 · 音有清韵 · 名有所寓</p>
+        <section className="panel naming-fold">
+          <div className="naming-stage" role="tablist" aria-label="起名类别">
+            {MODES.map((item) => {
+              const open = mode === item.id;
+              return <div key={item.id} className={`scroll-pane ${open ? 'is-open' : ''}`} data-open={open ? 1 : 0}>
+                <button type="button" className={open ? 'scroll-edge on' : 'scroll-edge'} aria-expanded={open} onClick={() => setMode(item.id)}><b>{item.title}</b><small>{item.sub}</small></button>
+                {open && namingForm}
+              </div>;
+            })}
+          </div>
+        </section>
       <section className="six-dims" aria-label="六维度综合筛选">
         {sixDims(manual, advice.data).map(([label, value]) => (
           <article key={label}><b>{label}</b><span>{value}</span></article>
@@ -215,6 +229,7 @@ export function NamingPage() {
       <p className="note">六维来自五格、三才、五行、音律和这张盘的喜用、笔画。{expect ? `补充期待：${expect}。` : ''}风格「{style}」只在已算出的名字里筛选五行。</p>
       <div className="stack" id="result" ref={ref}>
         {advice.error && <div className="error">{advice.error}</div>}
+        <div className="naming-pair">
         {advice.data && (
           <section className="panel">
             <h2 className="serif">{advice.data.dayMaster} · {advice.data.label}</h2>
@@ -230,7 +245,6 @@ export function NamingPage() {
               onExport={() => ref.current && void exportNode(ref.current, `揆象-起名-${draft.surname}.png`)}
             />
           </div>
-          <BrandCaption kicker="起名" detail={draft.surname || '未填姓'} />
           {results.length === 0 && <p className="note">按下生成后，这里列出分数较高的名字。</p>}
           <div className="names">
             {results.map((item) => (
@@ -248,6 +262,7 @@ export function NamingPage() {
             ))}
           </div>
         </section>
+        </div>
         {favs.length > 0 && advice.data && (
           <section className="panel">
             <h2 className="serif">收藏对比</h2>
@@ -303,6 +318,9 @@ export function NamingPage() {
           {advice.data && <ReadingPanel reading={readNaming(advice.data, manual)} />}
         </section>
       </div>
+
+      </main>
+      <footer className="foot"><span>揆象 · 愿看名的人，心有所安</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }

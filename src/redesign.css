@@ -1,0 +1,1038 @@
+/* Approved inner-page redesign. Home hero, header plaque, lanterns, coins,
+   the lots tube, the fengshui dial and the five-element donut stay as drawn. */
+
+.shell[data-bg="bazi"]:not(:has(.kx-mock-bazi)),
+.shell[data-bg="ziwei"]:not(:has(.kx-mock-ziwei)),
+.shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) {
+  --btn-a: #7e4f78;
+  --btn-b: #6d3e6e;
+  --btn-c: #442b3e;
+  --tint: rgba(126, 79, 120, 0.55);
+}
+.shell[data-bg="match"]:not(:has(.kx-mock-match)) {
+  --btn-a: #b0608e;
+  --btn-b: #8f4a76;
+  --btn-c: #56294a;
+  --tint: rgba(176, 96, 142, 0.5);
+}
+.shell[data-bg="lantern"],
+.shell[data-bg="lots"] {
+  --btn-a: #8a4a6a;
+  --btn-b: #73355a;
+  --btn-c: #4a2238;
+  --tint: rgba(138, 74, 106, 0.5);
+}
+.shell[data-bg="liuyao"],
+.shell[data-bg="meihua"],
+.shell[data-bg="qimen"],
+.shell[data-bg="liuren"],
+.shell[data-bg="xiaoliuren"],
+.shell[data-bg="shushu"],
+.shell[data-bg="destiny"],
+.shell[data-bg="xiangwei"] {
+  --btn-a: #5e4f8a;
+  --btn-b: #4a3d73;
+  --btn-c: #2e2650;
+  --tint: rgba(94, 79, 138, 0.5);
+}
+.shell[data-bg="astro"],
+.shell[data-bg="tarot"] {
+  --btn-a: #5a4a7e;
+  --btn-b: #463a68;
+  --btn-c: #2a2444;
+  --tint: rgba(90, 74, 126, 0.5);
+}
+.shell[data-bg="naming"],
+.shell[data-bg="fengshui"],
+.shell[data-bg="almanac"],
+.shell[data-bg="zheri"],
+.shell[data-bg="dreams"],
+.shell[data-bg="palm"],
+.shell[data-bg="quiet"] {
+  --btn-a: #6e5a78;
+  --btn-b: #5a4864;
+  --btn-c: #3a2e42;
+  --tint: rgba(110, 90, 120, 0.48);
+}
+
+.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot))::before {
+  background-image:
+    linear-gradient(180deg, rgba(74, 56, 92, 0.5), rgba(36, 26, 46, 0.55)),
+    radial-gradient(ellipse 1100px 900px at 50% -10%, var(--tint, rgba(90, 60, 110, 0.45)), transparent 70%),
+    var(--scene, linear-gradient(180deg, #1a1220, #2a1d30)) !important;
+}
+
+.frame:has(.lots-stage) .page-banner,
+.frame:has(.palm-page) .page-banner,
+.frame:has(.fs-page) .page-banner {
+  display: block !important;
+}
+
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .panel {
+  background: rgba(42, 29, 48, 0.75) !important;
+  border: 1px solid rgba(201, 162, 90, 0.35) !important;
+  border-radius: 12px;
+  color: #f6efe2;
+}
+
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) button.btn:not(.line):not(.ghost),
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .btn.gold:not(.line):not(.ghost),
+.pray-submit.btn.gold,
+.lots-go.btn.gold {
+  height: 52px !important;
+  min-height: 52px !important;
+  padding: 0 34px !important;
+  border-radius: 12px !important;
+  font-size: 18px !important;
+  letter-spacing: 5px !important;
+  color: #f5e6c4 !important;
+  border: 1px solid rgba(233, 207, 142, 0.55) !important;
+  background: linear-gradient(180deg, var(--btn-a, #7e4f78), var(--btn-b, #6d3e6e) 55%, var(--btn-c, #442b3e)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+}
+
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) button.btn.line,
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) button.btn.ghost,
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .btn-line,
+.shell:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .btn-ghost {
+  background: rgba(42, 29, 48, 0.6) !important;
+  border: 1px solid rgba(201, 162, 90, 0.5) !important;
+  color: #e8d3a3 !important;
+  border-radius: 12px !important;
+}
+
+.style-pills button.on,
+.naming-tabs button.on,
+.seg button.on,
+.naming-form .style-pills button.on,
+.naming-form .seg button.on {
+  background: linear-gradient(180deg, var(--btn-a, #8a5a86), var(--btn-c, #5e3a62)) !important;
+  border-color: #e9cf8e !important;
+  color: #fff3d6 !important;
+}
+
+.birthbar > .btn.mobile-only {
+  grid-column: 1 / -1;
+  width: 100% !important;
+  max-width: 100%;
+  box-sizing: border-box;
+  letter-spacing: 2px !important;
+  padding: 0 12px !important;
+  font-size: 16px !important;
+  white-space: nowrap !important;
+}
+
+.shell[data-bg="shushu"] .shu-card,
+.shell[data-bg="naming"] .naming-form,
+.shell[data-bg="dreams"] form.dream-ask,
+.shell[data-bg="palm"] .panel,
+.shell[data-bg="quiet"] .panel,
+.shell[data-bg="almanac"] .panel,
+.shell[data-bg="zheri"] .panel,
+.shell[data-bg="fengshui"] .panel,
+.shell[data-bg="destiny"] .panel,
+.shell[data-bg="xiangwei"] .panel {
+  background: rgba(42, 29, 48, 0.75) !important;
+  border-color: rgba(201, 162, 90, 0.35) !important;
+}
+
+/* Mockup structure: diamond titles, pills, lantern form, donut beside its legend. */
+
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .panel h2.serif,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .panel > h2.serif,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .reading > h2,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .energy-head h2.serif,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .section-title h2.serif {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  width: auto !important;
+  gap: 10px !important;
+}
+
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .panel h2.serif::after,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .panel > h2.serif::after,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .reading > h2::after,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .energy-head h2.serif::after,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .section-title h2.serif::after {
+  content: none !important;
+  display: none !important;
+  flex: none !important;
+}
+
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .panel h2.serif::before,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .panel > h2.serif::before,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .reading > h2::before,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .energy-head h2.serif::before,
+.shell:not([data-bg="desk"]):not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .section-title h2.serif::before {
+  content: "" !important;
+  display: inline-block !important;
+  flex: 0 0 6px !important;
+  width: 6px !important;
+  height: 6px !important;
+  max-width: 6px !important;
+  margin: 0 !important;
+  background: none !important;
+  border: 1px solid var(--acc, #e7c98a) !important;
+  transform: rotate(45deg) !important;
+}
+
+.pray-page h2.serif::before { content: none !important; }
+
+.mx-dia {
+  width: 6px;
+  height: 6px;
+  border: 1px solid #e3a3c0;
+  transform: rotate(45deg);
+  display: inline-block;
+  flex: 0 0 auto;
+}
+
+.mx-pills, .mx-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.mx-pills button, .mx-seg button {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(201, 162, 90, 0.35);
+  background: rgba(18, 12, 22, 0.35);
+  color: #e8d3a3;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mx-seg { gap: 0; }
+
+.mx-seg button { border-radius: 0; }
+
+.mx-seg button:first-child { border-radius: 10px 0 0 10px; }
+
+.mx-seg button:last-child { border-radius: 0 10px 10px 0; }
+
+.mx-pills button.on, .mx-seg button.on {
+  background: linear-gradient(180deg, var(--btn-a, #8a5a86), var(--btn-c, #5e3a62)) !important;
+  border-color: #e9cf8e !important;
+  color: #fff3d6 !important;
+}
+
+.frame:has(.pray-page) .page-banner { display: flex !important; }
+
+.pray-page { padding-top: 0 !important; }
+
+.pray-page .pray-sky.sky-field {
+  position: static !important;
+  inset: auto !important;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  overflow: hidden !important;
+  margin: 4px 0 16px !important;
+  pointer-events: none;
+}
+
+.pray-page .mx-chiprow {
+  display: flex;
+  gap: 12px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.pray-page .mx-chiprow:nth-child(2) { padding-left: 42px; }
+
+.pray-page .pray-sky span {
+  animation: none !important;
+  position: static !important;
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(201, 162, 90, 0.35);
+  background: rgba(18, 12, 22, 0.45);
+  color: #e8d3a3;
+  font-size: 13px;
+  letter-spacing: 1px;
+  display: inline-flex !important;
+  align-items: center;
+  white-space: nowrap;
+  top: auto !important;
+  left: auto !important;
+}
+
+.pray-page .pray-title,
+.pray-page .shrine > h2 {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  gap: 10px !important;
+  font-size: 18px !important;
+  letter-spacing: 4px !important;
+  line-height: 1.2 !important;
+  color: #f1dfb2 !important;
+  white-space: nowrap;
+}
+
+.pray-page .pray-fields {
+  grid-template-columns: 1fr 1fr !important;
+}
+
+.pray-page .lantern-board {
+  grid-template-columns: minmax(0, 1fr) 340px !important;
+}
+
+.pray-page .duration-cards {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+.pray-page .duration-cards > button {
+  height: auto !important;
+  max-height: none !important;
+  min-height: 72px !important;
+  flex: unset !important;
+  max-width: none !important;
+  align-items: center !important;
+  text-align: center !important;
+  border-radius: 12px !important;
+}
+
+.pray-page .duration-cards > button.on {
+  background: linear-gradient(180deg, #b0608e, #8f4a76 55%, #56294a) !important;
+  border-color: #e9cf8e !important;
+  color: #fff3d6 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+}
+
+.pray-page .pray-submit.btn.gold {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 52px !important;
+  border-radius: 12px !important;
+  letter-spacing: 4px !important;
+  margin: 8px 0 0 !important;
+  background: linear-gradient(180deg, #b0608e, #8f4a76 55%, #56294a) !important;
+  color: #f5e6c4 !important;
+  border: 1px solid rgba(233, 207, 142, 0.55) !important;
+}
+
+.pray-page .pray-records {
+  height: 38px !important;
+  padding: 0 20px !important;
+  font-size: 15px !important;
+  letter-spacing: 2px !important;
+  border-radius: 12px !important;
+  background: rgba(42, 29, 48, 0.6) !important;
+  border: 1px solid rgba(201, 162, 90, 0.5) !important;
+  color: #e8d3a3 !important;
+  box-shadow: none !important;
+}
+
+.pray-page .pray-back {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #a8916d !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  font-size: 14px !important;
+  letter-spacing: 1px !important;
+  border-radius: 0 !important;
+}
+
+.bazi-studio > .energy-card .energy-split,
+.bazi-page:not(.kx-mock-bazi) .energy-card .energy-split,
+.kline-page .energy-card .energy-split,
+.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .energy-card .energy-split {
+  display: grid !important;
+  grid-template-columns: 260px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 18px !important;
+}
+
+.bazi-page:not(.kx-mock-bazi) .energy-card .energy-ring,
+.kline-page .energy-card .energy-ring,
+.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .energy-card .energy-ring {
+  width: 240px !important;
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+@media (max-width: 900px) {
+  .pray-page .lantern-board { grid-template-columns: 1fr !important; }
+  .pray-page .duration-cards { grid-template-columns: 1fr 1fr !important; }
+  .shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot)) .energy-card .energy-split { grid-template-columns: 1fr !important; }
+}
+
+/* Let the existing scroll-pane flex transition run. Later grid rules were
+   pinning every pane to full width, so the fold never moved. */
+.naming-fold .naming-stage {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  width: 100% !important;
+}
+.naming-fold .scroll-edge {
+  writing-mode: horizontal-tb !important;
+  flex: 1 1 0 !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 56px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  border: 0 !important;
+  border-right: 1px solid rgba(201, 162, 90, 0.35) !important;
+  background: transparent !important;
+  color: #e8d3a3 !important;
+  transition: flex-grow 520ms cubic-bezier(0.22, 0.8, 0.2, 1), background 520ms cubic-bezier(0.22, 0.8, 0.2, 1) !important;
+}
+.naming-fold .scroll-edge.on {
+  flex-grow: 1.4 !important;
+  background: linear-gradient(180deg, var(--btn-a, #6e5a78), var(--btn-c, #3a2e42)) !important;
+  color: #fff3d6 !important;
+}
+.naming-fold .naming-form { padding-top: 16px; }
+.naming-pair { display: grid !important; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) !important; gap: 16px !important; align-items: start !important; }
+.naming-form .seg button { height: 34px !important; min-height: 34px !important; padding: 0 10px !important; font-size: 14px !important; }
+.spread-pick svg, .spread-fig { width: 54px !important; height: 40px !important; display: block !important; }
+.bazi-page:not(.kx-mock-bazi) .bazi-go-row .bazi-go { width: auto !important; min-width: 148px !important; margin-left: auto !important; }
+.bazi-page:not(.kx-mock-bazi) .bazi-studio { grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.8fr) !important; }
+.zen.zen-center { display: flex !important; flex-direction: column !important; width: 100% !important; }
+.zen-intro { width: 100% !important; }
+.zen-lower, .zen.zen-center > .zen-steps, .zen.zen-center > .zen-remind { width: 100%; }
+.lots-stage .lots-go { position: relative; z-index: 3; }
+.lots-stage .bamboo-tube, .lots-stage .lot-tube { position: relative !important; z-index: 1; }
+@media (max-width: 800px) {
+  .lots-layout { display: grid !important; grid-template-columns: 1fr !important; }
+  .lots-side { position: static !important; width: 100% !important; }
+}
+.almanac-page .almanac-split {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 300px !important;
+  gap: 18px !important;
+  align-items: start !important;
+}
+.almanac-page .almanac-split .almanac-tri {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  width: 100% !important;
+  margin: 0 !important;
+  gap: 12px !important;
+}
+.almanac-page .almanac-split .month { width: 100% !important; max-width: 100% !important; }
+.zheri-score { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.zheri-score .track { display: inline-block; width: 72px; height: 8px; background: rgba(201,162,90,.25); border-radius: 99px; vertical-align: middle; }
+.zheri-score .track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #6e5a78, #8f4a76); }
+
+/* Column layouts taken from the approved mockups. */
+
+.mx-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.mx-row { display: flex; gap: 16px; align-items: stretch; }
+.mx-row > * { min-width: 0; }
+
+.lots-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 300px !important;
+  gap: 16px !important;
+  align-items: start !important;
+}
+.lots-stage {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  padding: 16px !important;
+  border: 1px solid rgba(201, 162, 90, 0.35) !important;
+  border-radius: 12px !important;
+  background: rgba(42, 29, 48, 0.72) !important;
+}
+.lots-stage .lots-go { width: 100% !important; }
+.lots-side { display: flex; flex-direction: column; gap: 16px; }
+.lots-side h2 { white-space: nowrap; }
+.match-page:not(.kx-mock-match):not(.pg-match) .btn.line { width: max-content; }
+
+@media (min-width: 1000px) {
+  .bazi-page:not(.kx-mock-bazi) .bazi-studio {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 320px !important;
+    align-items: start !important;
+  }
+  .bazi-page:not(.kx-mock-bazi) .bazi-form-card { grid-column: 1; grid-row: 1; }
+  .bazi-page:not(.kx-mock-bazi) .bazi-side,
+  .bazi-page:not(.kx-mock-bazi) .fig-grid { display: contents; }
+  .bazi-page:not(.kx-mock-bazi) .bazi-rail { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 16px; align-self: start; }
+  .bazi-page:not(.kx-mock-bazi) .god-card { grid-column: 2; grid-row: 2; align-self: start; }
+  .bazi-page:not(.kx-mock-bazi) .energy-card { grid-column: 1; grid-row: 2; }
+  .bazi-page:not(.kx-mock-bazi) .fig-grid > .panel:not(.god-card) { display: none !important; }
+}
+
+.match-page:not(.kx-mock-match):not(.pg-match) .match-grid { order: 0 !important; }
+.match-page:not(.kx-mock-match):not(.pg-match) .stack { display: flex; flex-direction: column; gap: 16px; }
+.match-page:not(.kx-mock-match):not(.pg-match) .overview-board,
+.match-page:not(.kx-mock-match):not(.pg-match) .star-board {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 340px) minmax(0, 1fr) !important;
+  align-items: center !important;
+}
+.match-page:not(.kx-mock-match):not(.pg-match) .crown-row { display: grid !important; grid-template-columns: 1fr 1.15fr 1fr !important; }
+.match-page:not(.kx-mock-match):not(.pg-match) .pair-avatars { align-items: center; }
+
+.dream-page .dream-cats { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 12px !important; }
+.dream-page .dream-cats > button {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  width: 100% !important;
+  max-width: none !important;
+  flex: unset !important;
+  writing-mode: horizontal-tb !important;
+  text-align: left !important;
+  padding: 14px !important;
+}
+.dream-page .dream-list { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 0 24px !important; }
+.dream-page .dream-hot { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.palm-page .palm-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 300px !important;
+  gap: 16px !important;
+  align-items: stretch !important;
+}
+.palm-page .palm-stage { position: static !important; height: auto !important; min-height: 100% !important; }
+.palm-page .choice-cards > button { width: 100% !important; max-width: none !important; flex: none !important; }
+.palm-page .choice-cards,
+.palm-page .shot-card ul { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
+.palm-page .shot-card li { max-width: none !important; flex: none !important; }
+.palm-page .btn.gold { width: 100%; }
+
+.qimen-stage { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.6fr); gap: 16px; align-items: start; }
+.qimen-side { display: flex; flex-direction: column; gap: 12px; }
+
+.shell[data-bg="meihua"] .workbench { display: flex !important; flex-direction: column !important; }
+.shell[data-bg="meihua"] .workbench > aside { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+.mei-hexes h2 { text-align: center !important; }
+
+.shu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+
+.destiny-page, .xiangwei {
+  width: min(420px, 100%) !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 28px auto !important;
+  padding: 42px 24px 28px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  text-align: center;
+  background: rgba(42, 29, 48, 0.72);
+  border: 1px solid rgba(201, 162, 90, 0.35);
+  border-radius: 12px;
+  position: relative !important;
+}
+.destiny-back { position: static !important; border: 0 !important; order: 5; }
+
+@media (min-width: 900px) {
+  .zen.zen-center { display: grid !important; grid-template-columns: minmax(0, 1.3fr) minmax(240px, 0.7fr); gap: 16px; align-items: start; }
+  .zen-intro, .zen-note, .zen-stage, .zen-clock, .zen-hint, .zen-durs, .zen-toggles, .zen-volume, .zen-actions { grid-column: 1 / -1; }
+  .zen-steps { grid-column: 1; }
+  .zen-remind { grid-column: 2; margin-top: 0; }
+}
+
+@media (max-width: 800px) {
+  .lots-layout,
+  .palm-page .palm-layout,
+  .qimen-stage,
+  .match-page:not(.kx-mock-match):not(.pg-match) .overview-board,
+  .match-page:not(.kx-mock-match):not(.pg-match) .star-board,
+  .dream-page .dream-cats,
+  .dream-page .dream-list,
+  .mx-g3,
+  .bazi-page:not(.kx-mock-bazi) .bazi-studio,
+  .shu-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .dream-page .dream-cats { grid-template-columns: 1fr 1fr !important; }
+  .content, .lots-layout, .palm-layout, .qimen-stage, .match-page:not(.kx-mock-match):not(.pg-match) { overflow-x: hidden; }
+  .bar-row { grid-template-columns: 4.5em minmax(0, 1fr) 2em !important; }
+  .bar-row > span { white-space: nowrap !important; writing-mode: horizontal-tb !important; }
+}
+
+.bazi-go-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+.bazi-page:not(.kx-mock-bazi) .bazi-go { width: auto !important; min-width: 160px; }
+.mei-hexes h2.serif::before, .mei-hexes h2.serif::after { content: none !important; display: none !important; flex: none !important; }
+.bazi-page:not(.kx-mock-bazi) .birthbar > .btn.mobile-only { display: none !important; }
+@media (max-width: 700px) {
+  .bazi-page:not(.kx-mock-bazi) .birthbar > .btn.mobile-only { display: inline-flex !important; width: 100% !important; }
+}
+.bazi-page:not(.kx-mock-bazi) .panel { box-shadow: none !important; }
+.bazi-page:not(.kx-mock-bazi) .panel::after { content: none !important; }
+
+.lots-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px) !important; }
+.lots-log-panel { min-height: 280px; }
+.lot-lookup { display: flex; gap: 8px; align-items: center; }
+.lot-lookup input { flex: 1; min-width: 0; }
+.lot-lookup .btn { flex: none; }
+
+.almanac-page .almanac-split {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.25fr) 260px !important;
+  gap: 16px !important;
+  align-items: start !important;
+}
+.almanac-page .times { display: grid !important; grid-template-columns: repeat(7, minmax(0, 1fr)) !important; }
+.almanac-page .zheri-form { display: grid !important; grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1fr) !important; align-items: end !important; }
+.almanac-body { display: block !important; }
+.almanac-body .month { grid-column: 1; }
+.almanac-body .almanac-tri { grid-column: 2; display: flex; flex-direction: column; gap: 12px; }
+.almanac-body .almanac-tri > article { background: rgba(42, 29, 48, 0.72); border: 1px solid rgba(201, 162, 90, 0.35); border-radius: 12px; padding: 12px; }
+.almanac-page .times { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; }
+.almanac-body > .panel { grid-column: 1 / -1; }
+
+.shell[data-bg="match"] .fit-score b { color: #f3d5e6 !important; }
+.shell[data-bg="match"] .axis-bars em,
+.shell[data-bg="match"] .track > span,
+.shell[data-bg="match"] .track > i {
+  background: linear-gradient(90deg, #b0608e, #8f4a76) !important;
+}
+.shell[data-bg="match"] .avatar b,
+.shell[data-bg="match"] .crown { border-color: rgba(176, 96, 142, 0.7); }
+
+.shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) #result.stack:has(.kline-chart),
+.shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .kline-sheet {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+}
+.shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .kline-archive {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 16px !important;
+}
+.shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .bazi-board {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 16px !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .bazi-board > .energy-card { grid-column: 1; grid-row: 1; }
+.shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .bazi-board > section:nth-child(2) { grid-column: 2; grid-row: 1; }
+.shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .bazi-board > section:nth-child(3) { grid-column: 1 / -1; }
+.shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .bazi-board > section:nth-child(4) { grid-column: 1; }
+.shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .bazi-board > section:nth-child(5) { grid-column: 2; }
+.bar-row { grid-template-columns: minmax(5em, max-content) minmax(0, 1fr) 2.4em !important; }
+.bar-row > span { white-space: nowrap !important; writing-mode: horizontal-tb !important; }
+
+.ziwei-page .birthbar,
+.workbench .birthbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.shell[data-bg="qimen"] .workbench { display: block !important; }
+.shell[data-bg="qimen"] button.btn.mobile-only,
+.shell[data-bg="qimen"] button.btn.mobile-only:not(.line):not(.ghost) { display: none !important; }
+@media (max-width: 700px) {
+  .shell[data-bg="qimen"] button.btn.mobile-only { display: inline-flex !important; width: 100% !important; }
+}
+.shell[data-bg="qimen"] aside .actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+.shell[data-bg="liuren"] .lesson-row { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.shell[data-bg="liuren"] aside .solar-when,
+.shell[data-bg="liuren"] aside .desktop-when { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.shell[data-bg="xiaoliuren"] .workbench,
+.shell[data-bg="liuren"] .workbench {
+  display: grid !important;
+  grid-template-columns: 280px minmax(0, 1fr) !important;
+  align-items: start !important;
+}
+.shell[data-bg="ziwei"]:not(:has(.kx-mock-ziwei)) .workbench { display: flex !important; flex-direction: column !important; }
+.shell[data-bg="ziwei"]:not(:has(.kx-mock-ziwei)) .birthbar { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.shell[data-bg="xiaoliuren"] .god-ring {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+.shell[data-bg="xiaoliuren"] .god-ring span {
+  min-height: 72px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(201, 162, 90, 0.45);
+  border-radius: 12px;
+}
+.lr-grid { display: grid; gap: 10px; }
+.lr-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lr-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lr-twelve { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.lr-grid article { border: 1px solid rgba(201, 162, 90, 0.35); border-radius: 10px; padding: 10px; text-align: center; }
+.shell[data-bg="liuren"] aside .desktop-when,
+.shell[data-bg="liuren"] aside .solar-when { display: grid !important; grid-template-columns: 1fr 1fr !important; }
+
+.fs-page .fs-sides { display: grid !important; grid-template-columns: 1fr 1fr !important; }
+.fs-page .fs-sheet { padding: 16px; }
+.fs-page > section.panel { grid-column: 1 / -1; }
+
+.entry-seal {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 8px;
+  border: 2px solid #a8322a;
+  background: #a8322a;
+  color: #f6efe2;
+  font-size: 22px;
+  transform: rotate(-8deg);
+}
+.shu-card { position: relative; text-align: left; }
+.shu-card .entry-seal { position: absolute; top: 12px; right: 12px; margin: 0; width: 28px; height: 28px; font-size: 14px; }
+.shu-card .shu-enter {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: #f5e6c4;
+  background: linear-gradient(180deg, #5e4f8a, #4a3d73 55%, #2e2650);
+}
+
+.dream-page .dream-box { width: 100%; min-height: 88px; margin-top: 8px; }
+.dream-page .dream-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.dream-page .dream-go { margin-left: auto; }
+
+.tarot-ask .field input { width: 100%; }
+.tarot-deck-stage .spread-three,
+.tarot-slots .spread-three {
+  position: static !important;
+  height: auto !important;
+  padding: 0 !important;
+  background: transparent !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+.tarot-deck-stage .spread-three article {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  left: auto !important;
+  top: auto !important;
+  background: rgba(42, 29, 48, 0.55) !important;
+}
+.hex-board article:nth-child(2) { background: rgba(74, 42, 64, 0.72) !important; }
+.mei-hexes .hex-fig { width: 120px; height: auto; display: block; margin: 8px auto; }
+.mei-hexes h2 { justify-content: center !important; }
+.mei-hexes h2::before, .mei-hexes h2::after { display: none !important; content: none !important; }
+
+.zheri-bars { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.zheri-bars li { display: grid; grid-template-columns: 8em minmax(0, 1fr) 3em; gap: 8px; align-items: center; }
+.zheri-bars .track { height: 8px; background: rgba(201, 162, 90, 0.2); border-radius: 99px; }
+.zheri-bars .track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #6e5a78, #c9a25a); }
+
+.palm-page .choice-cards > button { min-height: 112px !important; height: 112px; }
+.destiny-page .destiny-back, .xiangwei .destiny-back {
+  background: none; border: 0; color: #a8916d; margin-top: 12px;
+}
+
+@media (max-width: 800px) {
+  .almanac-body,
+  .shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .bazi-board,
+  .fs-page,
+  .shell[data-bg="xiaoliuren"] .workbench { grid-template-columns: 1fr !important; }
+  .almanac-page .times { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .lots-layout { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; }
+  .lots-side { position: static !important; width: auto !important; }
+  .almanac-page .almanac-split { grid-template-columns: 1fr !important; }
+  .zen-lower { grid-template-columns: 1fr !important; }
+  .spread-pick { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+.shell[data-bg="ziwei"]:not(:has(.kx-mock-ziwei)) .workbench {
+  display: flex !important;
+  flex-direction: column !important;
+  width: min(1040px, 100%) !important;
+}
+.shell[data-bg="ziwei"]:not(:has(.kx-mock-ziwei)) .workbench > aside { width: 100% !important; max-width: none !important; }
+.shell[data-bg="ziwei"]:not(:has(.kx-mock-ziwei)) .birthbar {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  width: 100% !important;
+}
+.shell[data-bg="ziwei"]:not(:has(.kx-mock-ziwei)) .birthbar .solar-when,
+.shell[data-bg="ziwei"]:not(:has(.kx-mock-ziwei)) .birthbar .desktop-when { display: contents !important; }
+.shell[data-bg="ziwei"]:not(:has(.kx-mock-ziwei)) .birthbar > .span-2 { grid-column: span 2 !important; }
+
+.astro-studio.workbench {
+  display: grid !important;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr) !important;
+  align-items: start !important;
+}
+.astro-studio.workbench > aside.astro-birth { grid-column: 1 !important; grid-row: 1 !important; width: auto !important; }
+.astro-studio.workbench > .astro-frame { grid-column: 2 !important; grid-row: 1 !important; width: 100% !important; }
+.astro-studio.workbench > .astro-lights { display: none !important; grid-row: auto !important; }
+.astro-studio.workbench > section,
+.astro-studio.workbench > .astro-tri,
+.astro-studio.workbench > .fortune-row { grid-column: 1 / -1 !important; grid-row: auto !important; }
+.astro-brief { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; color: #e8d3a3; font-size: 14px; }
+
+.shell[data-bg="liuren"] .workbench {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+}
+.shell[data-bg="liuren"] .workbench > aside,
+.shell[data-bg="liuren"] .workbench > .stack { width: 100% !important; max-width: none !important; }
+
+.destiny-page .destiny-title,
+.destiny-page .destiny-sub,
+.destiny-page .entry-seal {
+  position: static !important;
+  top: auto !important;
+  inset: auto !important;
+  animation: none !important;
+}
+.naming-studio #result.stack { display: flex !important; flex-direction: column !important; width: 100% !important; }
+.naming-studio .naming-pair {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  width: 100% !important;
+  gap: 16px !important;
+}
+.zen-lower {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.3fr) minmax(240px, 0.7fr) !important;
+  gap: 16px !important;
+  width: 100% !important;
+  align-items: stretch !important;
+}
+.zen-lower > .zen-steps,
+.zen-lower > .zen-remind {
+  margin-top: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  align-self: stretch !important;
+}
+.zen-lower > .zen-steps { grid-column: 1 !important; grid-row: 1 !important; }
+.zen-lower > .zen-remind { grid-column: 2 !important; grid-row: 1 !important; max-height: none !important; }
+.zen-remind {
+  position: static !important;
+  max-height: none !important;
+  height: auto !important;
+  right: auto !important;
+}
+.shell:not(:has(.pg-quiet)) .zen-stage { width: min(320px, 70%) !important; height: min(320px, 70vw) !important; }
+.fs-sheet {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  width: 100% !important;
+  gap: 16px !important;
+}
+.fs-sheet > .fs-steps,
+.fs-sheet > .note,
+.fs-sheet > .section-title,
+.fs-sheet > .fs-board,
+.fs-sheet > p,
+.fs-sheet > .brand { grid-column: 1 / -1 !important; }
+.fs-sheet .fs-sides { display: contents !important; }
+.fs-sheet .fs-focus { grid-column: auto !important; min-width: 0; }
+.fs-page > section.panel { display: block !important; width: 100% !important; }
+.shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .bar-row > span {
+  white-space: nowrap !important;
+  writing-mode: horizontal-tb !important;
+  width: auto !important;
+  min-width: 6.5em !important;
+}
+.bazi-form-card .bazi-go-row { display: flex !important; justify-content: flex-end !important; width: 100% !important; }
+.bazi-form-card button.bazi-go { width: auto !important; max-width: 220px !important; flex: 0 0 auto !important; align-self: flex-end !important; }
+.almanac-split > :first-child {
+  border: 1px solid rgba(201, 162, 90, 0.35);
+  border-radius: 12px;
+  padding: 12px;
+  background: rgba(42, 29, 48, 0.45);
+  min-width: 0;
+}
+.god-ring {
+  position: relative !important;
+  display: block !important;
+  width: min(440px, 100%) !important;
+  height: 440px !important;
+  margin: 12px auto !important;
+}
+.god-ring span {
+  position: absolute !important;
+  width: 88px !important;
+  height: 88px !important;
+  border-radius: 50% !important;
+  display: grid !important;
+  place-items: center !important;
+}
+.god-ring span:nth-child(1) { left: 50%; top: 6%; transform: translateX(-50%); }
+.god-ring span:nth-child(2) { right: 10%; top: 24%; }
+.god-ring span:nth-child(3) { right: 10%; bottom: 24%; }
+.god-ring span:nth-child(4) { left: 50%; bottom: 6%; transform: translateX(-50%); }
+.god-ring span:nth-child(5) { left: 10%; bottom: 24%; }
+.god-ring span:nth-child(6) { left: 10%; top: 24%; }
+.god-core { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); font-size: 32px; color: #f4ead2; }
+.god-caption { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); color: #e8d3a3; white-space: nowrap; }
+.spread-pick { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.spread-pick .spread-fig { width: 64px !important; height: 48px !important; display: block !important; overflow: visible !important; }
+.tarot-sheet .spread-pick {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+.tarot-sheet .spread-pick > button {
+  flex: none !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 112px !important;
+  grid-column: auto !important;
+  box-sizing: border-box !important;
+}
+.zen.zen-center {
+  display: flex !important;
+  flex-direction: column !important;
+  max-width: none !important;
+  width: min(1040px, 100%) !important;
+  align-items: stretch !important;
+}
+.zen-lower {
+  display: grid !important;
+  width: 100% !important;
+  grid-column: 1 / -1 !important;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr) !important;
+}
+.shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .bazi-board {
+  grid-template-columns: minmax(0, 0.8fr) minmax(420px, 1.2fr) !important;
+}
+.shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .bazi-board > section:nth-child(5) .bar-row {
+  grid-template-columns: minmax(7em, max-content) minmax(48px, 1fr) max-content !important;
+}
+.shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .bar-row {
+  display: grid !important;
+  grid-template-columns: minmax(7em, max-content) minmax(48px, 1fr) max-content !important;
+}
+.shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .bar-row > span,
+.shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .bar-row > em {
+  white-space: nowrap !important;
+  writing-mode: horizontal-tb !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: max-content !important;
+}
+@media (min-width: 900px) {
+  .zen.zen-center {
+    display: flex !important;
+    flex-direction: column !important;
+    max-width: none !important;
+    width: min(1040px, 100%) !important;
+  }
+}
+@media (max-width: 800px) {
+  .astro-studio.workbench { grid-template-columns: 1fr !important; }
+  .astro-studio.workbench > aside.astro-birth,
+  .astro-studio.workbench > .astro-frame { grid-column: 1 !important; grid-row: auto !important; }
+  .zen-lower { grid-template-columns: 1fr !important; }
+  .zen-lower > .zen-steps,
+  .zen-lower > .zen-remind {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    width: 100% !important;
+  }
+  .shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .kline-sheet,
+  .shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .bazi-board { grid-template-columns: 1fr !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; }
+  .shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .bazi-board > * {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .bar-row { min-width: 0 !important; max-width: 100% !important; }
+  .shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .kline-archive {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .kline-archive > h2.serif {
+    flex: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+    writing-mode: horizontal-tb !important;
+  }
+  .shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .kline-archive-actions {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  .shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .kline-archive-actions > button.btn.gold:not(.line),
+  .shell[data-bg="kline"]:not(:has(.kx-mock-kline, .pg-kline)) .kline-archive-actions > button.btn.line {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    padding: 0 16px !important;
+    letter-spacing: 2px !important;
+    white-space: nowrap !important;
+  }
+  .tarot-sheet .spread-pick {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .tarot-sheet .spread-pick > button {
+    height: auto !important;
+    min-height: 92px !important;
+    padding: 10px 6px 8px !important;
+    gap: 6px !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(201, 162, 90, 0.28) !important;
+    background: rgba(18, 12, 22, 0.45) !important;
+    color: #e8d3a3 !important;
+    box-shadow: none !important;
+  }
+  .tarot-sheet .spread-pick > button.on {
+    background: linear-gradient(180deg, var(--btn-a, #5a4a7e), var(--btn-b, #463a68)) !important;
+    border-color: #e9cf8e !important;
+    color: #fff3d6 !important;
+    box-shadow: inset 0 0 0 1px #e9cf8e !important;
+  }
+  .tarot-sheet .spread-pick .spread-fig {
+    width: min(72px, 100%) !important;
+    height: 32px !important;
+  }
+  .tarot-sheet .spread-pick b {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+    letter-spacing: 0 !important;
+    white-space: nowrap !important;
+  }
+}

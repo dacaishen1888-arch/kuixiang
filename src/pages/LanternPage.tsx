@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { accountRequest } from '../lib/account-client.ts';
 import { formatYuan, PRODUCTS } from '../lib/account-model.ts';
 import type { RouteId } from '../components/nav-data.ts';
+import './lantern.css';
 
 const LAMPS = PRODUCTS.filter((item) => ['lamp-month', 'lamp-hundred', 'lamp-year', 'lamp-life'].includes(item.id));
 const RELATIONS = ['自己', '父母', '伴侣', '子女', '友人', '其他'];
@@ -18,7 +19,7 @@ const LAMP_FACE = [
   { light: '#e07060', color: '#c0392b', dark: '#4a140e' },
   { light: '#f0d7a0', color: '#c4a15a', dark: '#5a4018' },
   { light: '#b7ddd4', color: '#5f9a90', dark: '#1a3834' },
-  { light: '#c48aa0', color: '#8a3a55', dark: '#3a1824' },
+  { light: '#c77aa3', color: '#8f4a76', dark: '#56294a' },
   { light: '#f0c080', color: '#e09a45', dark: '#6a3810' },
   { light: '#d4b48a', color: '#a07848', dark: '#3a2814' },
   { light: '#e09878', color: '#b85a3c', dark: '#4a2416' },
@@ -54,159 +55,31 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
       if (!live) return;
       setBoard(result.ok && Array.isArray(result.data?.offerings) ? result.data.offerings : []);
     }).finally(() => window.clearTimeout(timer));
-    return () => {
-      live = false;
-      controller.abort();
-      window.clearTimeout(timer);
-    };
-  }, []);
-
-  useEffect(() => {
-    void accountRequest<{ orders?: SavedOrder[] }>('/api/account').then((result) => {
-      if (!result.ok) return;
-      const lamps = (result.data.orders ?? []).filter((item) => item.productId?.startsWith('lamp-'));
-      setSaved(lamps.map((item) => ({
-        id: item.id,
-        text: `${PRODUCTS.find((product) => product.id === item.productId)?.name ?? '祈福灯'} · ${item.meta || '祈福'}`,
-        status: ORDER_STATUS[item.status] ?? item.status,
-      })));
-    });
-  }, []);
-
-  async function submit() {
-    const meta = `${anonymous ? '匿名' : donor || '未留名'}为${relation}${beneficiary || '亲人'}祈${theme} · ${wish}`.slice(0, 80);
-    const result = await accountRequest<{ order: { id: string; status: string } }>('/api/recharge/orders', {
-      method: 'POST',
-      body: JSON.stringify({ productId: lamp, meta }),
-    });
-    if (!result.ok) {
-      setNote(result.message);
-      return;
-    }
-    setFresh((prev) => [{ id: result.data.order.id, text: `${chosen?.name ?? ''} · ${meta}`, status: '待支付' }, ...prev]);
-    setShowRecords(true);
-    setNote('灯单已记下，三十分钟内未支付会取消。付清之前，灯不会出现在神龛上。');
-    setWish('');
-  }
-
-  async function like(id: string) {
-    const result = await accountRequest<{ likes: number }>(`/api/offerings/${id}/like`, { method: 'POST', body: '{}' });
-    if (!result.ok) {
-      setNote(result.message);
-      return;
-    }
-    setBoard((prev) => prev?.map((row) => row.id === id ? { ...row, likes: result.data.likes } : row) ?? prev);
-  }
-
-  const rows = board ?? [];
-  const records = [...fresh, ...saved.filter((item) => !fresh.some((row) => row.id === item.id))];
-
-  return (
-    <div className="pray-page">
-      {mine.map((item) => <i key={item.id} className="my-lamp" style={{ left: item.x, top: item.y }} />)}
-      <div className="pray-sky sky-field" aria-hidden="true">
-        {(rows.length
-          ? [...rows.slice(0, 4).map((row) => `${row.name} 为家人点亮${row.offeringTitle || '心灯'}`), '愿家人平安', '愿身体安康', '愿心愿得偿', '愿家宅安宁'].slice(0, 4)
-          : ['愿家人平安', '愿身体安康', '愿心愿得偿', '愿家宅安宁']
-        ).map((text, index) => (
-          <span key={`${text}-${index}`}>{text}</span>
-        ))}
-      </div>
-      <div className="pray-top">
-        <button className="pray-back" type="button" onClick={() => go('desk')}>← 返回揆象</button>
-        <button className="pray-records" type="button" onClick={() => setShowRecords((value) => !value)}>祈福记录 {records.length}</button>
-      </div>
-      <form className="pray-shell" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
-      <div className="lantern-board">
-        <div className="panel pray-card">
-          <p className="pray-kicker-cn">一盏心灯 · 一份牵挂</p>
-          <h2 className="serif pray-title">为家人祈福</h2>
-          <div className="pray-fields">
-            <label className="field">给谁祈福
-              <input value={beneficiary} maxLength={16} onChange={(event) => setBeneficiary(event.target.value)} />
-            </label>
-            <label className="field">与您的关系
-              <select value={relation} onChange={(event) => setRelation(event.target.value)}>
-                {RELATIONS.map((item) => <option key={item}>{item}</option>)}
-              </select>
-            </label>
-            <label className="field">祈福人姓名
-              <input value={donor} maxLength={16} disabled={anonymous} onChange={(event) => setDonor(event.target.value)} />
-            </label>
-          </div>
-          <div className="lamp-themes">
-            {THEMES.map(([name, line], index) => (
-              <button key={name} type="button" className={theme === name ? 'on' : ''} onClick={() => setTheme(name)}>
-                <WishLantern name={name} face={LAMP_FACE[index]} index={index} />
-                <small className="lamp-line">{line}</small>
-              </button>
-            ))}
-          </div>
-          <label className="field wish-field">愿望
-            <textarea rows={2} value={wish} maxLength={40} placeholder="写下这一愿" onChange={(event) => setWish(event.target.value)} />
-          </label>
-          <label className="check anon-check">
-            <input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} />
-            <span>不落姓名</span>
-          </label>
-          <div className="duration-cards" role="radiogroup" aria-label="供奉时长">
-            {LAMPS.map((item) => (
-              <button key={item.id} type="button" role="radio" aria-checked={lamp === item.id} className={lamp === item.id ? 'on' : ''} onClick={() => setLamp(item.id)}>
-                <b className="serif">{item.name.replace('祈福灯·', '')}</b>
-                <strong>{formatYuan(item.amountCents)}</strong>
-              </button>
-            ))}
-          </div>
-          <button className="btn gold pray-submit" type="submit" onClick={(event) => {
-            if (wish.trim().length < 2 || beneficiary.trim().length < 1) {
-              event.preventDefault();
-              setNote('先写给谁祈福，再写下这一愿。');
-              return;
-            }
-            const id = Date.now();
-            setMine((prev) => [...prev, { id, x: event.clientX, y: event.clientY }]);
-            window.setTimeout(() => setMine((prev) => prev.filter((row) => row.id !== id)), 4200);
-          }}>记下这一盏 · {formatYuan(chosen.amountCents)}</button>
-          {note && <p className="callout">{note}</p>}
-          {showRecords && (
-            <section id="lamp-records">
-              <h3 className="serif">祈福记录</h3>
-              {records.length === 0 ? <p className="note">登录后这里列出账户里的祈福订单。未登录时只保留这次写下的灯单。</p> : (
-                <ul className="order-list">{records.map((item) => <li key={item.id}><b>{item.text}</b><em>{item.status}</em></li>)}</ul>
-              )}
-            </section>
-          )}
+    return (
+    <div className="pg-lantern">
+      <div className="nav" aria-hidden="true" />
+      <header className="ph"><div className="bc">首页 · <b>祈福</b></div><div className="tt"><h1>祈福</h1><div className="seal">灯</div></div><div className="sub">一盏心灯 · 一份牵挂</div><div className="rule"><i /><s /><i /></div></header>
+      <main className="wrap">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span className="note">为家人点一盏心灯</span><button className="btn g sm" type="button" onClick={() => setShowRecords((value) => !value)}>祈福记录 {records.length}</button></div>
+        {mine.map((item) => <i key={item.id} className="my-lamp" style={{ left: item.x, top: item.y }} />)}
+        <div className="drift"><div className="dl">{(rows.length ? rows.slice(0, 6).map((row) => `${row.name} 为家人点亮${row.offeringTitle || '心灯'}`) : ['愿家人平安', '愿身体安康', '愿心愿得偿', '愿家宅安宁', '愿所求皆成', '愿长寿康宁']).map((text, index) => <span key={`a-${index}`}>{text}</span>)}</div><div className="dl">{['愿长寿康宁', '愿家宅安宁', '愿所求皆成', '愿心愿得偿', '愿家人平安', '愿身体安康'].map((text, index) => <span key={`b-${index}`}>{text}</span>)}</div></div>
+        <div className="row">
+          <form className="panel c1" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
+            <div className="ptitle"><h2>为家人祈福</h2></div>
+            <div className="frow"><label className="f">给谁祈福<input className="in" value={beneficiary} maxLength={16} onChange={(event) => setBeneficiary(event.target.value)} /></label><label className="f">祈福人姓名<input className="in" value={donor} maxLength={16} disabled={anonymous} onChange={(event) => setDonor(event.target.value)} /></label></div>
+            <div className="f">与您的关系<div className="pills">{RELATIONS.map((item) => <button key={item} type="button" className={`pill ${relation === item ? 'on' : ''}`} onClick={() => setRelation(item)}>{item}</button>)}</div></div>
+            <div className="lamp-themes">{THEMES.map(([name, line], index) => <button key={name} type="button" className={theme === name ? 'on' : ''} onClick={() => setTheme(name)}><WishLantern name={name} face={LAMP_FACE[index]} index={index} /><small className="lamp-line">{line}</small></button>)}</div>
+            <label className="f">心愿<textarea className="ta" rows={2} value={wish} maxLength={40} placeholder="写下这一愿" onChange={(event) => setWish(event.target.value)} /></label>
+            <label className="ck"><input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} /><span>不落姓名</span></label>
+            <div className="g4">{LAMPS.map((item) => <button key={item.id} type="button" className={`card-s ${lamp === item.id ? 'onf' : ''}`} aria-pressed={lamp === item.id} onClick={() => setLamp(item.id)}><b className="serif">{item.name.replace('祈福灯', '')}</b><strong>{formatYuan(item.amountCents)}</strong></button>)}</div>
+            <button className="btn p wide" type="submit" onClick={(event) => { if (wish.trim().length < 2 || beneficiary.trim().length < 1) { event.preventDefault(); setNote('先写给谁祈福，再写下这一愿。'); return; } const id = Date.now(); setMine((prev) => [...prev, { id, x: event.clientX, y: event.clientY }]); window.setTimeout(() => setMine((prev) => prev.filter((row) => row.id !== id)), 4200); }}>记下这一愿 · {formatYuan(chosen.amountCents)}</button>
+            {note && <p className="note">{note}</p>}
+            {showRecords && <section id="lamp-records"><div className="ptitle"><h3>祈福记录</h3></div>{records.length === 0 ? <p className="note">登录后列出账户里的祈福订单。未登录时只保留本次写下的灯单。</p> : <div className="g2">{records.map((item) => <article className="card-s" key={item.id}><b>{item.text}</b><em>{item.status}</em></article>)}</div>}</section>}
+          </form>
+          <aside className="panel"><div className="ptitle"><h2>万华神龛</h2></div><p className="note">按供案花费排列。名字按各自的展示设置。未支付的灯不上榜。</p>{board == null ? <div className="empty"><Censer /><p>正在读取……</p></div> : rows.length === 0 ? <div className="empty"><Censer /><p className="serif">虚位以待</p><p>还没有付清并写上案的祈愿。</p></div> : <ol className="g shrine-list">{rows.slice(0, 8).map((row) => <li key={row.id} className={row.rank <= 3 ? `top medal-${row.rank}` : ''}><b>{row.rank}</b><span>{row.name}<small>{row.offeringTitle}</small></span><em>{row.title}</em><span>{row.spend}</span><button type="button" onClick={() => void like(row.id)}>赞 {row.likes}</button></li>)}</ol>}</aside>
         </div>
-        <aside className="panel stack shrine">
-          <h2 className="serif">万华神龛</h2>
-          <p className="note">按献案花费排列。名字按各自的展示设置。未支付的灯不上榜。</p>
-          {board == null ? (
-            <div className="empty-state">
-              <Censer />
-              <p className="note">正在读取…</p>
-            </div>
-          ) : rows.length === 0 ? (
-            <div className="empty-state">
-              <Censer />
-              <p className="serif">虚位以待</p>
-              <p>还没有付清并写上案的祈愿。</p>
-            </div>
-          ) : (
-            <ol className="shrine-list">
-              {rows.slice(0, 8).map((row) => (
-                <li key={row.id} className={row.rank <= 3 ? `top medal-${row.rank}` : ''}>
-                  <b>{row.rank}</b>
-                  <span>{row.name}<small>{row.offeringTitle}</small></span>
-                  <em>{row.title}</em>
-                  <span>{row.spend}</span>
-                  <button type="button" onClick={() => void like(row.id)}>赞 {row.likes}</button>
-                </li>
-              ))}
-            </ol>
-          )}
-        </aside>
-      </div>
-      </form>
+      </main>
+      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }

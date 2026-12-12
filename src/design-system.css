@@ -144,7 +144,7 @@ html { overflow-x: clip; }
   --page-max: 1160px;
 }
 .shell:not([data-bg="desk"])::after { content: none; }
-.shell[data-bg]:not([data-bg="desk"])::before {
+.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet, .pg-naming))::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -165,7 +165,7 @@ html { overflow-x: clip; }
 .shell[data-bg="kline"] { --scene: radial-gradient(circle at 50% 40%, rgba(196, 161, 90, 0.16), transparent 32%), linear-gradient(#16141c, #101018); }
 .shell[data-bg="tarot"] { --scene: linear-gradient(180deg, #1a1430, #120c20 50%, #1a1020); }
 .shell[data-bg="match"] { --scene: radial-gradient(circle at 30% 20%, rgba(168, 90, 98, 0.2), transparent 28%), linear-gradient(#241420, #140c14); }
-.shell[data-bg="naming"] { --scene: linear-gradient(180deg, #142018, #101610); }
+.shell:not(:has(.pg-naming))[data-bg="naming"] { --scene: linear-gradient(180deg, #142018, #101610); }
 .shell[data-bg="palm"] { --scene: radial-gradient(circle at 80% 30%, rgba(168, 120, 88, 0.22), transparent 24%), linear-gradient(#1a1410, #120e0c); }
 .shell[data-bg="fengshui"] { --scene: radial-gradient(circle at 50% 42%, rgba(212, 176, 106, 0.38), transparent 18%), linear-gradient(180deg, #24343c 0%, #1a2824 34%, #101816 70%, #0c1412 100%); }
 .shell[data-bg="liuyao"] { --scene: radial-gradient(circle at 50% 70%, rgba(196, 161, 90, 0.2), transparent 30%), linear-gradient(#1a140e, #120e0c); }
@@ -180,7 +180,13 @@ html { overflow-x: clip; }
   .shell[data-bg]::before { animation: none; }
 }
 .shell { padding-top: calc(var(--bar-h, 88px) + 12px); }
+.shell:has(.kx-mock-bazi), .shell:has(.kx-mock-ziwei), .shell:has(.kx-mock-kline), .shell:has(.kx-mock-match) { padding-top: 0; }
 .content, .content-home {
+  min-height: calc(100dvh - var(--bar-h, 88px));
+  display: flex;
+  flex-direction: column;
+}
+.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet, .pg-naming)), .content-home {
   width: min(var(--page-max), 100%);
   margin-left: auto;
   margin-right: auto;
@@ -871,7 +877,7 @@ html { overflow-x: clip; }
   gap: 16px;
 }
 @media (max-width: 900px) {
-  .workbench { grid-template-columns: none !important; }
+  .workbench:not(.kx-mock-ziwei) { grid-template-columns: none !important; }
 }
 .workbench > aside, .split-layout > *, .palm-layout > form, .palm-layout > aside { width: 100%; max-width: 100%; }
 .page-title, .hero-copy, .mast-kicker, .mast-lead, .section-head, .group-page .lede, .zen-intro, .zen-hint, .empty-state, .site-foot, .lots-head, .match-banner, .actions {
@@ -889,7 +895,7 @@ html { overflow-x: clip; }
 }
 .compass-wrap svg { width: min(520px, 100%); }
 .dream-page { width: min(1040px, 100%); margin: 0 auto; }
-form.dream-ask.panel {
+.shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -899,7 +905,7 @@ form.dream-ask.panel {
   padding: 8px 14px 8px;
   box-sizing: border-box;
 }
-form.dream-ask.panel .dream-head {
+.shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-head {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -915,7 +921,7 @@ form.dream-ask h2 {
 }
 form.dream-ask h2::before,
 form.dream-ask h2::after { content: none; display: none; }
-form.dream-ask.panel .dream-samples {
+.shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-samples {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -923,7 +929,7 @@ form.dream-ask.panel .dream-samples {
   flex: 1 1 auto;
   min-width: 0;
 }
-form.dream-ask.panel .dream-samples button {
+.shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-samples button {
   height: 24px;
   min-height: 24px;
   padding: 0 8px;
@@ -934,16 +940,16 @@ form.dream-ask.panel .dream-samples button {
   font-size: 12px;
   line-height: 1;
 }
-form.dream-ask.panel .dream-samples button.on { border-color: var(--gold); color: var(--type-title); }
-form.dream-ask.panel .dream-count {
+.shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-samples button.on { border-color: var(--gold); color: var(--type-title); }
+.shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-count {
   margin-left: auto;
   flex: none;
   font-size: 12px;
   line-height: 1;
   color: var(--type-aux, #8c7d68);
 }
-form.dream-ask.panel .dream-row { display: flex; align-items: stretch; gap: 10px; }
-form.dream-ask.panel .dream-row textarea {
+.shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-row { display: flex; align-items: stretch; gap: 10px; }
+.shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-row textarea {
   flex: 1 1 auto;
   width: auto;
   height: 68px;
@@ -953,7 +959,7 @@ form.dream-ask.panel .dream-row textarea {
   resize: vertical;
   box-sizing: border-box;
 }
-form.dream-ask.panel .dream-row .btn.gold {
+.shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-row .btn.gold {
   flex: 0 0 172px;
   width: 172px;
   min-width: 160px;
@@ -966,7 +972,7 @@ form.dream-ask.panel .dream-row .btn.gold {
   line-height: 1;
   box-sizing: border-box;
 }
-form.dream-ask.panel .dream-meta {
+.shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-meta {
   margin: 0;
   font-size: 12px;
   line-height: 1.2;
@@ -976,12 +982,12 @@ form.dream-ask.panel .dream-meta {
   text-overflow: ellipsis;
 }
 @media (max-width: 700px) {
-  form.dream-ask.panel .dream-head { flex-wrap: wrap; }
-  form.dream-ask.panel .dream-samples { flex: 1 0 100%; order: 2; flex-wrap: wrap; }
-  form.dream-ask.panel .dream-count { order: 1; }
-  form.dream-ask.panel .dream-row { flex-direction: column; }
-  form.dream-ask.panel .dream-row .btn.gold { width: 100%; max-width: none; flex-basis: auto; }
-  form.dream-ask.panel .dream-meta { white-space: normal; }
+  .shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-head { flex-wrap: wrap; }
+  .shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-samples { flex: 1 0 100%; order: 2; flex-wrap: wrap; }
+  .shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-count { order: 1; }
+  .shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-row { flex-direction: column; }
+  .shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-row .btn.gold { width: 100%; max-width: none; flex-basis: auto; }
+  .shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-meta { white-space: normal; }
 }
 .stack, .naming-form.stack, .pray-card.stack, .workbench > aside.panel { gap: 8px; }
 form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 16px; }
@@ -1426,13 +1432,13 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
 .scene-group-tangwu { background: linear-gradient(#163028, #101816); }
 
 :root { --content-w: 1120px; }
-.content, .content-home {
+.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet, .pg-naming)), .content-home {
   width: min(var(--content-w), 100%);
   padding-left: 16px;
   padding-right: 16px;
   box-sizing: border-box;
 }
-.frame, .frame > .page-hero, .frame > * {
+.frame:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match)), .frame > .page-hero, .frame > * {
   width: 100%;
   max-width: 100%;
   margin-left: 0;
@@ -1453,7 +1459,7 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
 .shell[data-bg="kline"] { --scene: radial-gradient(circle at 50% 40%, rgba(232, 196, 120, 0.28), transparent 36%), linear-gradient(#2a2634, #1c1a24); }
 .shell[data-bg="tarot"] { --scene: linear-gradient(180deg, #322450, #241838 50%, #2a1c38); }
 .shell[data-bg="match"] { --scene: radial-gradient(circle at 30% 20%, rgba(200, 120, 128, 0.35), transparent 30%), linear-gradient(#3a2430, #24141c); }
-.shell[data-bg="naming"] { --scene: linear-gradient(180deg, #24382c, #18241c); }
+.shell:not(:has(.pg-naming))[data-bg="naming"] { --scene: linear-gradient(180deg, #24382c, #18241c); }
 .shell[data-bg="palm"] { --scene: radial-gradient(circle at 80% 24%, rgba(200, 150, 110, 0.35), transparent 28%), linear-gradient(#3a2c24, #241c16); }
 .shell[data-bg="fengshui"] { --scene: radial-gradient(circle at 50% 40%, rgba(232, 196, 120, 0.42), transparent 22%), linear-gradient(180deg, #2c4448, #1c3030 50%, #142420); }
 .shell[data-bg="liuyao"] { --scene: radial-gradient(circle at 50% 70%, rgba(232, 196, 120, 0.32), transparent 32%), linear-gradient(#3a3024, #241c14); }
@@ -1676,7 +1682,7 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
   .bazi-form { border-right: 0; border-bottom: 1px solid rgba(231, 201, 138, 0.45); }
 }
 
-.frame:has(.zen) .page-hero { display: none; }
+.frame:has(.zen, .pg-quiet) .page-hero { display: none; }
 .zen.zen-center {
   display: flex;
   flex-direction: column;
@@ -1826,13 +1832,13 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
 .frame:has(.almanac-page) .page-hero { display: none; }
 .almanac-page { width: 100%; display: flex; flex-direction: column; gap: 16px; }
 .almanac-banner { max-height: 150px; margin: 0; padding: 12px 16px; }
-.almanac-page .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: 100%; margin: 0; }
-.almanac-page .fact { height: 56px; margin: 0; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(212, 176, 106, 0.4); border-radius: 12px; }
-.almanac-page .month { width: 100%; }
-.almanac-page .daybtn .n { font-size: 16px; }
-.almanac-page .daybtn .l { font-size: 12px; }
-.almanac-tri { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; }
-.almanac-tri > article { height: 190px; overflow: auto; padding: 12px 14px; border: 1px solid rgba(212, 176, 106, 0.45); border-radius: 12px; background: rgba(28, 18, 36, 0.78); }
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: 100%; margin: 0; }
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .fact { height: 56px; margin: 0; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(212, 176, 106, 0.4); border-radius: 12px; }
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .month { width: 100%; }
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .daybtn .n { font-size: 16px; }
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .daybtn .l { font-size: 12px; }
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-tri { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; }
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-tri > article { height: 190px; overflow: auto; padding: 12px 14px; border: 1px solid rgba(212, 176, 106, 0.45); border-radius: 12px; background: rgba(28, 18, 36, 0.78); }
 .almanac-tri h3 { margin: 0 0 8px; font-size: 18px; }
 .almanac-tri .chip { font-size: 13px; }
 .dir-card { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: 8px; align-content: start; }
@@ -1840,7 +1846,7 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
 .mini-compass { width: 64px; height: 64px; grid-row: 2 / span 2; }
 .dir-card > b { font-size: 28px; line-height: 1.1; color: #f4ead2; }
 .dir-card p { margin: 4px 0 0; font-size: 13px; line-height: 1.45; }
-.almanac-page .times { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; gap: 8px; }
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .times { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; gap: 8px; }
 .almanac-page .time-card { width: auto; max-width: none; min-height: 0; height: 64px; flex: none; }
 .almanac-page .zheri-form { width: 100%; grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 12px; }
 .almanac-page .date-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
@@ -1849,7 +1855,7 @@ form.panel, .pray-card, .naming-form, .workbench > aside.panel { padding: 14px 1
 .almanac-page .table th, .almanac-page .table td { height: 32px; padding: 4px 8px; font-size: 13px; line-height: 20px; }
 .almanac-page .table thead th { color: #e7c98a; }
 @media (max-width: 800px) {
-  .almanac-tri, .almanac-page .facts, .almanac-page .times { grid-template-columns: 1fr 1fr; }
+  .almanac-tri, .shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .facts, .shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .times { grid-template-columns: 1fr 1fr; }
   .almanac-page .zheri-form { grid-template-columns: 1fr; }
 }
 
@@ -1931,7 +1937,7 @@ body::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
   max-height: none;
   height: auto;
 }
-.almanac-tri > article { min-height: 190px; }
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-tri > article { min-height: 190px; }
 .dayun { display: flex; flex-wrap: wrap; }
 .shu-card { height: auto; min-height: 140px; max-height: none; }
 .shu-blurb, .shu-ask em { white-space: normal; overflow: visible; text-overflow: clip; }
@@ -2238,27 +2244,27 @@ label.check, .anon-check {
   margin-top: 6px;
 }
 .shell[data-bg="lots"] { --scene: linear-gradient(180deg, #3a5a48, #24382e 60%, #1c3028) !important; }
-.shell[data-bg]:not([data-bg="desk"])::before {
+.shell[data-bg]:not([data-bg="desk"]):not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet, .pg-naming))::before {
   background-color: #1a1220 !important;
   background-image: linear-gradient(180deg, rgba(26, 18, 32, 0.12), rgba(26, 18, 32, 0.28)), var(--scene, linear-gradient(180deg, #1a1220, #2a1d30)) !important;
 }
-.panel { background: rgba(74, 62, 88, 0.9) !important; }
+.shell:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet, .pg-naming)) .panel { background: rgba(74, 62, 88, 0.9) !important; }
 .shell[data-bg="lantern"] { --scene: linear-gradient(180deg, #4a3828, #3a2a22) !important; }
-.shell[data-bg="bazi"] { --scene: linear-gradient(180deg, #3a4a58, #2a3844) !important; }
+.shell[data-bg="bazi"] { --scene: linear-gradient(180deg, #3a4a58, #2a3844); }
 .shell[data-bg="dreams"] { --scene: linear-gradient(180deg, #3a4860, #2a3448) !important; }
 .shell[data-bg="quiet"] { --scene: linear-gradient(180deg, #2a4444, #1e3434) !important; }
 .shell[data-bg="tarot"] { --scene: linear-gradient(180deg, #3a3058, #2a2440) !important; }
 
 .bazi-studio {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr) !important;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
   gap: 16px;
   width: 100%;
-  max-height: none !important;
-  height: auto !important;
-  overflow: visible !important;
+  max-height: none;
+  height: auto;
+  overflow: visible;
 }
-@media (max-width: 1099px) { .bazi-studio { grid-template-columns: 1fr !important; } }
+@media (max-width: 1099px) { .bazi-studio { grid-template-columns: 1fr; } }
 
 .liuyao-page .hex-col { min-height: 0 !important; padding: 8px 8px 10px; }
 .liuyao-page .hex-col header b { font-size: 16px; }
@@ -2275,21 +2281,21 @@ label.check, .anon-check {
 .sku-grid .note { font-size: 12px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 @media (max-height: 760px) {
-  .zen-stage { width: 88px !important; height: 88px !important; }
+  .shell:not(:has(.pg-quiet)) .zen-stage { width: 88px !important; height: 88px !important; }
   .zen-intro, .zen-hint, .zen-volume, .zen-toggles { display: none !important; }
   .zen-clock { font-size: 18px; margin: 0; }
   .zen-durs .btn { height: 32px; min-height: 32px; padding: 0 8px; }
 }
 
-form.dream-ask.panel .dream-row { display: flex !important; flex-direction: row !important; align-items: stretch; gap: 10px; }
-form.dream-ask.panel .dream-row .btn.gold { flex: 0 0 140px; height: 68px; }
+.shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-row { display: flex !important; flex-direction: row !important; align-items: stretch; gap: 10px; }
+.shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-row .btn.gold { flex: 0 0 140px; height: 68px; }
 
 .god-card svg, .god-card rect { display: none; }
 
 details:not([open]) > :not(summary) { display: none !important; }
 details[open] > .note, details[open] .note { display: block; }
 
-.content, .content-home, .bar-wrap {
+.content:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match, .pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet, .pg-naming)), .content-home, .bar-wrap {
   width: min(1120px, calc(100% - 32px)) !important;
   max-width: 1120px;
   margin-left: auto !important;
@@ -2298,7 +2304,7 @@ details[open] > .note, details[open] .note { display: block; }
   padding-right: 0 !important;
   box-sizing: border-box;
 }
-.frame, .page-banner { width: 100% !important; max-width: none; }
+.frame:not(:has(.kx-mock-bazi, .kx-mock-ziwei, .kx-mock-kline, .kx-mock-match)), .page-banner { width: 100% !important; max-width: none; }
 @media (min-width: 1024px) {
   .glassbar, .bar-left, .bar-right { height: 88px !important; min-height: 88px !important; }
 }
@@ -2320,8 +2326,9 @@ details[open] > .note, details[open] .note { display: block; }
 }
 .bar-left, .bar-right { overflow: hidden; min-width: 0; }
 .lots-stage .lot-tube, .lots-stage .bamboo-tube { width: 240px !important; height: 270px !important; max-height: 270px !important; }
-.frame:has(.almanac-page) .page-banner,
+.frame:has(.almanac-page, .pg-almanac) .page-banner,
 .frame:has(.lots-stage) .page-banner { display: none !important; }
+.frame:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet, .pg-naming) .page-banner { display: none; }
 .bazi-form-card .field input, .bazi-form-card .field select { height: 36px; min-height: 36px; }
 .lantern-board { grid-template-columns: 1fr !important; }
 .pray-card { gap: 8px; }
@@ -2342,39 +2349,39 @@ details[open] > .note, details[open] .note { display: block; }
 .pray-page .lamp-themes > button .wish-lantern,
 .pray-page .lamp-themes svg { width: 120px !important; height: 163px !important; }
 .pray-page .wish-field textarea { min-height: 48px; height: 48px; }
-.almanac-page .daybtn { height: 36px !important; min-height: 36px !important; padding: 2px; }
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .daybtn { height: 36px !important; min-height: 36px !important; padding: 2px; }
 .almanac-banner { max-height: 72px; padding: 8px 12px; }
-.almanac-page .facts { display: none; }
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .facts { display: none; }
 .bazi-form-card .birthbar { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .bazi-form-card .stack { gap: 4px; }
 .bazi-page .pillar { min-height: 0; padding: 8px; }
 .almanac-page { margin-top: 8px; }
-.zen-intro p, .zen-hint, .zen-volume { display: none !important; }
+.shell:not(:has(.pg-quiet)) .zen-intro p, .shell:not(:has(.pg-quiet)) .zen-hint, .shell:not(:has(.pg-quiet)) .zen-volume { display: none !important; }
 .zen-intro h2 { margin: 0; font-size: 20px; }
-.zen-stage { width: 150px !important; height: 150px !important; }
+.shell:not(:has(.pg-quiet)) .zen-stage { width: 150px !important; height: 150px !important; }
 .zen-actions .btn { height: 44px; min-height: 44px; }
 .bazi-page { display: flex; flex-direction: column; gap: 16px; position: static; }
 .bazi-studio {
-  display: grid !important;
-  grid-template-columns: 1fr !important;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 16px;
   align-items: start;
   position: static;
 }
 @media (min-width: 1100px) {
-  .bazi-studio { grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr) !important; }
+  .bazi-studio { grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr); }
 }
 .bazi-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; position: static; }
-.bazi-page .energy-card { position: static !important; top: auto; right: auto; width: auto; max-height: none !important; overflow: visible; }
-.bazi-page .energy-split { grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) !important; gap: 12px; align-items: center; }
-.bazi-page .energy-ring { width: 420px !important; height: auto !important; max-width: 100%; }
+.bazi-page .energy-card { position: static; top: auto; right: auto; width: auto; max-height: none; overflow: visible; }
+.bazi-page .energy-split { grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 12px; align-items: center; }
+.bazi-page .energy-ring { width: 420px; height: auto; max-width: 100%; }
 .bazi-side .fig-grid { display: block; }
 .bazi-side .fig-grid > article:not(.god-card) { display: none; }
 .bazi-side .god-card { width: 100%; }
 .bazi-page .chart-shell { gap: 12px; }
 .shell[data-bg="shushu"] { --scene: linear-gradient(180deg, #6a5a88, #524868) !important; }
 .shell[data-bg="almanac"], .shell[data-bg="zheri"] { --scene: linear-gradient(180deg, #7a6848, #5a4834) !important; }
-.shell[data-bg="naming"] { --scene: linear-gradient(180deg, #4e6a58, #3a5244) !important; }
+.shell:not(:has(.pg-naming))[data-bg="naming"] { --scene: linear-gradient(180deg, #4e6a58, #3a5244) !important; }
 .shell[data-bg="desk"] { --scene: linear-gradient(180deg, #6a5888, #5a4878) !important; }
 .home .hero.gate::after {
   content: "";
@@ -2450,11 +2457,11 @@ details[open] > .note, details[open] .note { display: block; }
 .liuyao-page .hex-board { grid-template-columns: repeat(3, minmax(0, 352px)); justify-content: center; }
 .liuyao-page .hex-col { max-width: 352px; }
 
-.palm-layout { display: grid !important; grid-template-columns: minmax(0, 700px) 280px !important; gap: 28px; justify-content: center; width: 100%; }
+.shell:not(:has(.pg-palm, .pg-quiet)) .palm-layout { display: grid !important; grid-template-columns: minmax(0, 700px) 280px !important; gap: 28px; justify-content: center; width: 100%; }
 .palm-page .drop-well { min-height: 160px; }
 .palm-page .choice-cards > button { min-height: 100px; }
 
-.naming-stage {
+.shell:not(:has(.pg-naming)) .naming-stage {
   display: grid !important;
   grid-template-columns: minmax(0, 700px) 280px;
   gap: 16px;
@@ -2462,10 +2469,10 @@ details[open] > .note, details[open] .note { display: block; }
   width: 100%;
   align-items: start;
 }
-.naming-stage .scroll-pane { min-height: 0 !important; width: 100%; height: auto; flex: none; }
-.naming-stage .scroll-pane.is-open { grid-column: 1; grid-row: 1 / span 4; }
-.naming-stage .scroll-pane:not(.is-open) { grid-column: 2; }
-.naming-stage .scroll-edge {
+.shell:not(:has(.pg-naming)) .naming-stage .scroll-pane { min-height: 0 !important; width: 100%; height: auto; flex: none; }
+.shell:not(:has(.pg-naming)) .naming-stage .scroll-pane.is-open { grid-column: 1; grid-row: 1 / span 4; }
+.shell:not(:has(.pg-naming)) .naming-stage .scroll-pane:not(.is-open) { grid-column: 2; }
+.shell:not(:has(.pg-naming)) .naming-stage .scroll-edge {
   writing-mode: horizontal-tb !important;
   width: 100%;
   min-height: 48px;
@@ -2484,8 +2491,8 @@ details[open] > .note, details[open] .note { display: block; }
 #result.stack:has(.kline-chart) .kline-chart {
   grid-column: 1;
   grid-row: 1;
-  width: 100% !important;
-  height: auto !important;
+  width: 100%;
+  height: auto;
   max-height: none;
   min-height: 0;
 }
@@ -2503,21 +2510,21 @@ details[open] > .note, details[open] .note { display: block; }
 }
 
 .match-page { display: flex; flex-direction: column; }
-.match-grid { order: -1; display: grid !important; grid-template-columns: 1fr 1fr; gap: 20px; }
+.match-grid { order: -1; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 
 .fs-ridges { display: none; }
 .fs-steps .btn { height: 44px; min-height: 44px; }
 .frame:has(.fs-page) .page-banner,
-.frame:has(.palm-page) .page-banner { display: none !important; }
+.frame:has(.palm-page, .pg-palm, .pg-quiet) .page-banner { display: none !important; }
 .fs-page .section-title, .fs-page .caption, .palm-banner { display: none; }
 .fs-board { width: min(640px, 100%) !important; margin-top: 0; }
 
-form.dream-ask.panel { max-width: 900px; margin-inline: auto; padding: 22px; }
-form.dream-ask.panel .dream-row textarea { height: 50px !important; min-height: 50px !important; }
-form.dream-ask.panel .dream-row .btn.gold { min-width: 160px; width: 160px; height: 50px !important; min-height: 50px !important; flex: 0 0 160px; }
+.shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel { max-width: 900px; margin-inline: auto; padding: 22px; }
+.shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-row textarea { height: 50px !important; min-height: 50px !important; }
+.shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-row .btn.gold { min-width: 160px; width: 160px; height: 50px !important; min-height: 50px !important; flex: 0 0 160px; }
 html, body { overflow-x: hidden; }
 
-.frame:has(.almanac-page) .page-banner {
+.frame:has(.almanac-page, .pg-almanac) .page-banner {
   display: flex !important;
   height: 140px !important;
   min-height: 140px !important;
@@ -2533,12 +2540,12 @@ html, body { overflow-x: hidden; }
   position: static !important;
 }
 .almanac-banner,
-.almanac-page .facts,
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .facts,
 .almanac-page .section-title,
 .almanac-body,
-.almanac-page .month,
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .month,
 .almanac-tri,
-.almanac-page .times,
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .times,
 .almanac-page .panel {
   position: static !important;
   top: auto !important;
@@ -2553,20 +2560,20 @@ html, body { overflow-x: hidden; }
   max-height: none !important;
   padding: 14px 16px !important;
 }
-.almanac-page .facts {
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .facts {
   display: grid !important;
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   gap: 12px;
 }
-.almanac-page .fact { height: 56px !important; overflow: hidden; }
-.almanac-body { display: flex !important; flex-direction: column !important; gap: 16px !important; }
-.almanac-page .month {
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .fact { height: 56px !important; overflow: hidden; }
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-body { display: flex !important; flex-direction: column !important; gap: 16px !important; }
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .month {
   display: grid !important;
   grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
   gap: 6px !important;
   width: 100%;
 }
-.almanac-page .daybtn {
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .daybtn {
   display: flex !important;
   flex-direction: column !important;
   align-items: flex-start;
@@ -2579,22 +2586,22 @@ html, body { overflow-x: hidden; }
   overflow: hidden;
   line-height: 1.1;
 }
-.almanac-page .daybtn .n { display: block; font-size: 16px; line-height: 18px; }
-.almanac-page .daybtn .l { display: block; font-size: 11px; line-height: 13px; white-space: nowrap; }
-.almanac-tri {
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .daybtn .n { display: block; font-size: 16px; line-height: 18px; }
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .daybtn .l { display: block; font-size: 11px; line-height: 13px; white-space: nowrap; }
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-tri {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 16px !important;
   margin-top: 16px !important;
   align-items: stretch;
 }
-.almanac-tri > article {
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-tri > article {
   height: auto !important;
   min-height: 168px !important;
   max-height: none !important;
   overflow: visible !important;
 }
-.almanac-page .times { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .times { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
 
 .frame:has(.pray-page) .page-banner {
   height: 128px !important;
@@ -2696,22 +2703,22 @@ html, body { overflow-x: hidden; }
 .lots-head h2 { margin: 0 !important; }
 .lots-ask { margin: 0 auto !important; width: min(420px, 100%); }
 
-.shell[data-bg="naming"] { --scene: linear-gradient(180deg, #1a1220 0%, #2a1d30 100%) !important; }
+.shell:not(:has(.pg-naming))[data-bg="naming"] { --scene: linear-gradient(180deg, #1a1220 0%, #2a1d30 100%) !important; }
 .shell[data-bg="shushu"] { --scene: linear-gradient(180deg, #1a1220 0%, #2a1d30 100%) !important; }
-.shell[data-bg="naming"] .panel,
-.shell[data-bg="naming"] .naming-form,
-.naming-stage .scroll-pane {
+.shell:not(:has(.pg-naming))[data-bg="naming"] .panel,
+.shell:not(:has(.pg-naming))[data-bg="naming"] .naming-form,
+.shell:not(:has(.pg-naming)) .naming-stage .scroll-pane {
   background: rgba(42, 29, 48, 0.75) !important;
   border: 1px solid rgba(231, 201, 138, 0.72) !important;
   color: #f6efe2;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
-.naming-stage .scroll-edge,
-.naming-stage .scroll-edge b,
-.naming-stage .scroll-edge small { color: #e7c98a; }
-.naming-form .style-pills button.on,
-.naming-form .seg button.on {
+.shell:not(:has(.pg-naming)) .naming-stage .scroll-edge,
+.shell:not(:has(.pg-naming)) .naming-stage .scroll-edge b,
+.shell:not(:has(.pg-naming)) .naming-stage .scroll-edge small { color: #e7c98a; }
+.shell:not(:has(.pg-naming)) .naming-form .style-pills button.on,
+.shell:not(:has(.pg-naming)) .naming-form .seg button.on {
   background: var(--gold) !important;
   color: #2a160c !important;
   border-color: var(--gold) !important;
@@ -2740,7 +2747,7 @@ html, body { overflow-x: hidden; }
 }
 
 .glassbar { padding: 0 !important; }
-.bar-wrap, .content, .content-home {
+.bar-wrap, .content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet, .pg-naming)), .content-home {
   width: min(1120px, calc(100% - 32px)) !important;
   max-width: 1120px !important;
   margin-left: auto !important;
@@ -2812,13 +2819,13 @@ html, body { overflow-x: hidden; }
 .tarot-deck-stage { width: min(100%, 70vw, 720px) !important; }
 .tarot-deck-stage:has(.spread-one) { width: min(100%, 26vw, 240px) !important; }
 @media (min-width: 1100px) {
-  .bazi-studio { grid-template-columns: minmax(0, 1.15fr) minmax(min(100%, 240px), 0.85fr) !important; }
+  .bazi-studio { grid-template-columns: minmax(0, 1.15fr) minmax(min(100%, 240px), 0.85fr); }
 }
-.bazi-page .energy-ring { width: min(420px, 100%) !important; height: auto !important; aspect-ratio: auto; }
+.bazi-page .energy-ring { width: min(420px, 100%); height: auto; aspect-ratio: auto; }
 .shu-grid { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) !important; gap: clamp(8px, 1.4vw, 16px); }
-.almanac-page .daybtn { min-height: clamp(44px, 7vw, 64px) !important; }
-.almanac-page .daybtn .n { font-size: clamp(13px, 1.5vw, 16px); }
-.almanac-page .month { gap: clamp(2px, 0.4vw, 6px) !important; }
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .daybtn { min-height: clamp(44px, 7vw, 64px) !important; }
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .daybtn .n { font-size: clamp(13px, 1.5vw, 16px); }
+.shell:not(:has(.pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet)) .almanac-page .month { gap: clamp(2px, 0.4vw, 6px) !important; }
 
 @media (min-width: 1024px) and (max-width: 1060px) {
   .pray-page .lamp-themes { padding-right: 84px !important; box-sizing: border-box; }
@@ -2856,7 +2863,7 @@ html, body { overflow-x: hidden; }
   .glass-right { gap: 4px !important; }
   .glassbar .account-chip { min-width: 52px !important; padding: 0 8px !important; }
 }
-.content, .content-home { padding-bottom: 88px !important; }
+.content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet, .pg-naming)), .content-home { padding-bottom: 88px !important; }
 
 @media (max-width: 430px) {
   .brand.plaque .lockup-words,
@@ -3782,7 +3789,7 @@ html, body { overflow-x: hidden; }
 }
 .barrel-stack img { filter: none !important; mix-blend-mode: normal !important; }
 @media (max-width: 1023px) {
-  .content, .content-home {
+  .content:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet, .pg-naming)), .content-home {
     padding-bottom: calc(128px + env(safe-area-inset-bottom)) !important;
   }
 }
@@ -3842,11 +3849,11 @@ html, body { overflow-x: hidden; }
 .shell[data-bg="lantern"]:not([data-bg="desk"])::before,
 .shell[data-bg="shushu"]:not([data-bg="desk"])::before,
 .shell[data-bg="bazi"]:not([data-bg="desk"])::before,
-.shell[data-bg="naming"]:not([data-bg="desk"])::before {
-  background-color: #1a1220 !important;
-  background-repeat: no-repeat !important;
-  background-position: center !important;
-  background-size: cover !important;
+.shell:not(:has(.pg-naming))[data-bg="naming"]:not([data-bg="desk"])::before {
+  background-color: #1a1220;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
 }
 .shell[data-bg="lantern"]:not([data-bg="desk"])::before {
   background-image:
@@ -3866,16 +3873,16 @@ html, body { overflow-x: hidden; }
   background-image:
     linear-gradient(180deg, rgba(26, 18, 32, 0.28), rgba(42, 29, 48, 0.42)),
     url("/scenes/mountains.jpg"),
-    linear-gradient(180deg, #1a1220, #2a1d30) !important;
+    linear-gradient(180deg, #1a1220, #2a1d30);
   background-image:
     linear-gradient(180deg, rgba(26, 18, 32, 0.28), rgba(42, 29, 48, 0.42)),
     image-set(
       url("/scenes/mountains.webp") type("image/webp"),
       url("/scenes/mountains.jpg") type("image/jpeg")
     ),
-    linear-gradient(180deg, #1a1220, #2a1d30) !important;
+    linear-gradient(180deg, #1a1220, #2a1d30);
 }
-.shell[data-bg="naming"]:not([data-bg="desk"])::before {
+.shell:not(:has(.pg-naming))[data-bg="naming"]:not([data-bg="desk"])::before {
   background-image:
     linear-gradient(180deg, rgba(26, 18, 32, 0.35), rgba(42, 29, 48, 0.5)),
     url("/scenes/paper.jpg"),
@@ -4344,14 +4351,14 @@ html, body {
 }
 .bazi-studio > .energy-card { grid-column: 1 / -1; width: 100%; }
 .bazi-studio > .energy-card .energy-split {
-  display: grid !important;
-  grid-template-columns: 1fr !important;
+  display: grid;
+  grid-template-columns: 1fr;
   justify-items: center;
 }
 .bazi-studio > .energy-card .energy-side { width: min(720px, 100%); }
-.bazi-page .energy-card .energy-ring { width: 420px !important; height: auto !important; max-width: none !important; aspect-ratio: auto; }
+.bazi-page .energy-card .energy-ring { width: 420px; height: auto; max-width: none; aspect-ratio: auto; }
 @media (max-width: 520px) {
-  .bazi-page .energy-card .energy-ring { width: 340px !important; }
+  .bazi-page .energy-card .energy-ring { width: 340px; }
 }
 .naming-tabs {
   display: flex;
@@ -4374,19 +4381,19 @@ html, body {
   color: #2a160c;
   border-color: var(--gold);
 }
-.naming-stage { display: block !important; }
-.naming-form {
+.shell:not(:has(.pg-naming)) .naming-stage { display: block !important; }
+.shell:not(:has(.pg-naming)) .naming-form {
   background: rgba(42, 29, 48, 0.75) !important;
   border: 1px solid rgba(231, 201, 138, 0.55) !important;
   border-radius: 12px;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
-.bazi-side .energy-card { overflow: visible !important; }
-.bazi-side .energy-split { grid-template-columns: 1fr !important; }
+.bazi-side .energy-card { overflow: visible; }
+.bazi-side .energy-split { grid-template-columns: 1fr; }
 .energy-legend { width: 100%; max-width: 100%; }
-.energy-legend li { min-width: 0; width: 100%; grid-template-columns: 12px 1.6em 3.2em minmax(0, 1fr) !important; }
-.energy-legend em { font-style: normal !important; font-weight: 600; }
+.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet, .pg-naming)) .energy-legend li { min-width: 0; width: 100%; grid-template-columns: 12px 1.6em 3.2em minmax(0, 1fr) !important; }
+.shell:not(:has(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lots, .pg-lantern, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren, .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-fengshui, .pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet, .pg-naming)) .energy-legend em { font-style: normal !important; font-weight: 600; }
 .energy-legend .track { min-width: 0; max-width: 100%; }
 .energy-side > p {
   white-space: normal !important;
@@ -4494,7 +4501,7 @@ html, body {
   --scene: linear-gradient(180deg, #1a2824 0%, #14201c 48%, #101816 100%) !important;
 }
 .page-banner,
-.frame:has(.almanac-page) .page-banner,
+.frame:has(.almanac-page, .pg-almanac) .page-banner,
 .frame:has(.pray-page) .page-banner {
   height: auto !important;
   min-height: 0 !important;
@@ -4553,14 +4560,13 @@ html, body {
   --btn-b: #5a4864;
   --btn-c: #3a2e42;
 }
-.shell button.btn:not(.line):not(.ghost),
-.shell a.btn:not(.line):not(.ghost),
-.shell .btn.gold:not(.line):not(.ghost),
-.shell .btn.cinnabar,
-.home .gate-actions .btn.gold,
+.shell:not([data-bg="desk"]) button.btn:not(.line):not(.ghost),
+.shell:not([data-bg="desk"]) a.btn:not(.line):not(.ghost),
+.shell:not([data-bg="desk"]) .btn.gold:not(.line):not(.ghost),
+.shell:not([data-bg="desk"]) .btn.cinnabar,
 .pray-submit.btn.gold,
 .lots-go.btn.gold,
-form.dream-ask.panel .dream-row .btn.gold {
+.shell:not(:has(.pg-dreams, .pg-palm, .pg-quiet)) form.dream-ask.panel .dream-row .btn.gold {
   box-sizing: border-box !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -4588,13 +4594,13 @@ form.dream-ask.panel .dream-row .btn.gold {
   margin-right: auto !important;
 }
 .gate-actions .lantern-icon { width: 20px; height: 28px; flex: none; }
-.shell button.btn.line,
-.shell button.btn.ghost,
-.shell a.btn.line,
-.shell a.btn.ghost,
-.shell .btn-line,
-.shell .btn-ghost,
-.shell button.btn-ghost {
+.shell:not([data-bg="desk"]) button.btn.line,
+.shell:not([data-bg="desk"]) button.btn.ghost,
+.shell:not([data-bg="desk"]) a.btn.line,
+.shell:not([data-bg="desk"]) a.btn.ghost,
+.shell:not([data-bg="desk"]) .btn-line,
+.shell:not([data-bg="desk"]) .btn-ghost,
+.shell:not([data-bg="desk"]) button.btn-ghost {
   background: rgba(42, 29, 48, 0.6) !important;
   border: 1px solid rgba(201, 162, 90, 0.5) !important;
   color: #e8d3a3 !important;
@@ -4610,12 +4616,12 @@ form.dream-ask.panel .dream-row .btn.gold {
   color: #e8d3a3 !important;
   box-shadow: none !important;
 }
-.style-pills button.on,
-.seg button.on,
-.naming-tabs button.on,
-.naming-form .style-pills button.on,
-.naming-form .seg button.on,
-.segmented button.on,
+.shell:not(:has(.pg-naming)) .style-pills button.on,
+.shell:not(:has(.pg-naming)) .seg button.on,
+.shell:not(:has(.pg-naming)) .naming-tabs button.on,
+.shell:not(:has(.pg-naming)) .naming-form .style-pills button.on,
+.shell:not(:has(.pg-naming)) .naming-form .seg button.on,
+.shell:not(:has(.pg-naming)) .segmented button.on,
 .auth-dialog .segmented button.on {
   background: linear-gradient(180deg, #8a5a86, #5e3a62) !important;
   border-color: #e9cf8e !important;

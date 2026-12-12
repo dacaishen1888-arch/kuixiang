@@ -4,6 +4,7 @@ import { DREAMS, DREAM_CATEGORIES, searchDreams, type DreamCategory, type DreamE
 import { formatYuan, PRODUCTS } from '../lib/account-model.ts';
 import { accountRequest } from '../lib/account-client.ts';
 import { dreamAction, dreamModern } from '../lib/read-advice.ts';
+import './dreams.css';
 
 const PRICE = PRODUCTS.find((item) => item.id === 'dream-extra');
 const SAMPLES = ['水', '桥', '蛇', '坠落', '牙齿', '飞翔'];
@@ -58,37 +59,40 @@ export function DreamsPage() {
   }
 
   return (
-    <div className="page stack dream-page">
-      <form className="dream-ask panel" onSubmit={(event) => { event.preventDefault(); const first = rows[0]; if (first) openEntry(first); }}>
-        <div className="dream-head">
-          <h2 className="serif">梦里看见什么</h2>
-          <div className="dream-samples">
+    <div className="pg-dreams">
+      <div className="nav" aria-hidden="true" />
+      <header className="ph"><div className="bc">首页 · <b>解梦</b></div><div className="tt"><h1>解梦</h1><div className="seal">梦</div></div><div className="sub">查一个物象通常怎么理解</div><div className="rule"><i /><s /><i /></div></header>
+      <main className="wrap">
+      <div className="stack">
+      <form className="panel" onSubmit={(event) => { event.preventDefault(); const first = rows[0]; if (first) openEntry(first); }}>
+        <div className="ptitle"><h2>梦里看见什么</h2></div>
+        <div style={{ position: 'relative' }}><textarea className="in ta ph-t" style={{ height: 96 }} value={query} maxLength={80} rows={3} placeholder="写成你看见的物象，例如水、桥、蛇" onChange={(event) => { setQuery(event.target.value.slice(0, 80)); setOpened(null); }} /><span className="u dream-counter">{query.length}/80</span></div>
+        <div className="dream-submit-row">
+          <div className="pills">
             {SAMPLES.map((word) => (
-              <button key={word} type="button" className={query === word ? 'on' : ''} onClick={() => { setQuery(word); setOpened(null); }}>{word}</button>
+              <button key={word} type="button" className={`pill ${query === word ? 'on' : ''}`} onClick={() => { setQuery(word); setOpened(null); }}>{word}</button>
             ))}
           </div>
-          <span className="dream-count">{query.length}/80</span>
+          <span className="dream-spacer" />
+          <button className="btn p" type="submit">立即解梦</button>
         </div>
-        <div className="dream-row">
-          <textarea value={query} maxLength={80} rows={2} placeholder="写成你看见的物象，例如水、桥、蛇" onChange={(event) => { setQuery(event.target.value.slice(0, 80)); setOpened(null); }} />
-          <button className="btn gold dream-go" type="submit">立即解梦</button>
-        </div>
-        <p className="dream-meta">词条 {DREAMS.length} 条 · {freeLeft ? '今日还可免费解梦 1 次' : `今日免费已用，下次 ${PRICE ? formatYuan(PRICE.amountCents) : ''}`}。文化意象，不是诊断。</p>
+        <p className="note dream-meta">词条 {DREAMS.length} 条 · {freeLeft ? '今日还可免费解梦 1 次' : `今日免费已用，下次 ${PRICE ? formatYuan(PRICE.amountCents) : ''}`}。文化意象，不是诊断。</p>
       </form>
-      <h2 className="serif">按类查梦</h2>
-      <div className="dream-cats">
+      <section className="panel">
+      <div className="ptitle"><h2>按类查梦</h2></div>
+      <div className="g6 dream-cats">
         {DREAM_CATEGORIES.map((item) => {
           const sample = DREAMS.find((entry) => entry.category === item);
           return (
-            <button key={item} type="button" className={category === item ? 'on' : ''} onClick={() => chooseCategory(category === item ? '' : item)}>
-              <CatIcon name={item} />
-              <b>{item}</b>
-              <small>{CAT_LINE[item]}</small>
-              <em>{sample ? `例：${sample.word}` : ''}</em>
+            <button key={item} type="button" className={`card-s dream-category ${category === item ? 'onf' : ''}`} onClick={() => chooseCategory(category === item ? '' : item)}>
+              <div className="hd dream-category-name">{item}</div>
+              <div className="dream-category-line">{CAT_LINE[item]}</div>
+              <div className="note dream-category-example">例：{sample?.word ?? ''}</div>
             </button>
           );
         })}
       </div>
+      </section>
       {opened && (
         <article className="dream-result panel">
           <h2 className="serif">{opened.word}</h2>
@@ -97,24 +101,25 @@ export function DreamsPage() {
           <p><b>可以怎么做</b> {dreamAction(opened.category)}</p>
         </article>
       )}
-      <h2 className="serif">热门梦境</h2>
-      <div className="dream-hot">
+      <section className="panel">
+      <div className="ptitle"><h2>热门梦境</h2></div>
+      <div className="pills">
         {hot.map((item) => (
-          <button key={`${item.category}-${item.word}`} className="btn line" type="button" onClick={() => openEntry(item)}>{item.word}</button>
+          <button key={`${item.category}-${item.word}`} className={`pill ${opened?.word === item.word ? 'on' : ''}`} type="button" onClick={() => openEntry(item)}>{item.word}</button>
         ))}
       </div>
       {note && <p className="callout">{note}</p>}
       {rows.length === 0 && <p className="note">没有对上的词条，换一个更常见的物象。</p>}
-      <ul className="dream-list">
+      <ul className="g2 dream-list">
         {rows.map((item) => {
           const on = opened?.word === item.word && opened.category === item.category;
           return (
-            <li key={`${item.category}-${item.word}`} className="dream-card">
-              <div>
-                <b className="serif">{item.word}</b>
-                <p>{item.text}</p>
+            <li key={`${item.category}-${item.word}`} className="dr">
+              <div className="dream-row-copy">
+                <div className="hd dream-row-title">{item.word}</div>
+                <div className="note">{item.text}</div>
               </div>
-              <button className="btn line" type="button" onClick={() => openEntry(item)}>查看</button>
+              <button className="btn g sm" type="button" onClick={() => openEntry(item)}>查看</button>
               {on && (
                 <div className="stack">
                   <p><b>传统说法</b> {item.text}</p>
@@ -127,6 +132,10 @@ export function DreamsPage() {
         })}
       </ul>
       {!freeLeft && <button className="btn gold" type="button" onClick={() => void orderExtra()}>记下续看订单</button>}
+      </section>
+      </div>
+      </main>
+      <footer className="foot"><span>揆象 · 梦境是心念的回声</span><span>本地检索 · 数据不上</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }
