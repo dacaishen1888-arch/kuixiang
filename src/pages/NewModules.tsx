@@ -385,7 +385,7 @@ export function ZheriPage() {
   return (
     <div className="pg-zheri">
       <div className="nav" aria-hidden="true" />
-      <header className="ph"><div className="bc">首页 · <b>择日</b></div><div className="tt"><h1>择日</h1><div className="seal">择</div></div><div className="sub">看哪一天适合办这件事</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc">首页 · <b>择日</b></div><div className="tt"><h1>择日</h1><div className="seal">日</div></div><div className="sub">看哪一天适合办这件事</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
       <section className="panel">
         <div className="ptitle"><h2>事项</h2></div>
