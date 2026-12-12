@@ -99,7 +99,6 @@ export function AlmanacPage() {
               <button className="btn g sm" onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, -1))}>上月</button>
               <button className="btn g sm" onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, 1))}>下月</button>
               <button className="btn g sm" onClick={() => setCursor(shiftMonth(cursor.year, cursor.month, 12))}>下年</button>
-              <ResultActions text={`揆象黄历 ${page.lunarText}\n宜 ${page.yi.join(' ')}\n忌 ${page.ji.join(' ')}\n彭祖 ${page.pengZuGan} ${page.pengZuZhi}\n吉神 ${page.jiShen.join(' ')}\n凶煞 ${page.xiongSha.join(' ')}`} onExport={() => ref.current && void exportNode(ref.current, `揆象-黄历-${iso(selected.year, selected.month, selected.day)}.png`)} />
             </div></div></div>
             <div ref={ref} className="almanac-calendar-body">
               <div className="calh">{['日', '一', '二', '三', '四', '五', '六'].map((dow) => <span key={dow}>{dow}</span>)}</div>
@@ -113,6 +112,7 @@ export function AlmanacPage() {
                 })}
               </div>
             </div>
+            <div className="almanac-calendar-actions"><span className="note">揆象 · 黄历 · 宜忌按节气月柱</span><ResultActions text={`揆象黄历 ${page.lunarText}\n宜 ${page.yi.join(' ')}\n忌 ${page.ji.join(' ')}\n彭祖 ${page.pengZuGan} ${page.pengZuZhi}\n吉神 ${page.jiShen.join(' ')}\n凶煞 ${page.xiongSha.join(' ')}`} onExport={() => ref.current && void exportNode(ref.current, `揆象-黄历-${iso(selected.year, selected.month, selected.day)}.png`)} /></div>
           </section>
           <div className="c2 almanac-details">
             <section className="panel"><div className="ptitle"><h2>宜</h2></div><div className="yj y">{page.yi.join('　')}</div></section>
