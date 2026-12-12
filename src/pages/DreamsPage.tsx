@@ -85,10 +85,9 @@ export function DreamsPage() {
           const sample = DREAMS.find((entry) => entry.category === item);
           return (
             <button key={item} type="button" className={`card-s ${category === item ? 'on' : ''}`} onClick={() => chooseCategory(category === item ? '' : item)}>
-              <CatIcon name={item} />
-              <b>{item}</b>
-              <small>{CAT_LINE[item]}</small>
-              <em>{sample ? `例：${sample.word}` : ''}</em>
+              <div className="hd dream-category-name">{item}</div>
+              <div className="dream-category-line">{CAT_LINE[item]}</div>
+              <div className="note dream-category-example">例：{sample?.word ?? ''}</div>
             </button>
           );
         })}
@@ -104,23 +103,23 @@ export function DreamsPage() {
       )}
       <section className="panel">
       <h2 className="serif">热门梦境</h2>
-      <div className="dream-hot">
+      <div className="pills">
         {hot.map((item) => (
-          <button key={`${item.category}-${item.word}`} className="btn line" type="button" onClick={() => openEntry(item)}>{item.word}</button>
+          <button key={`${item.category}-${item.word}`} className={`pill ${opened?.word === item.word ? 'on' : ''}`} type="button" onClick={() => openEntry(item)}>{item.word}</button>
         ))}
       </div>
       {note && <p className="callout">{note}</p>}
       {rows.length === 0 && <p className="note">没有对上的词条，换一个更常见的物象。</p>}
-      <ul className="dream-list">
+      <ul className="g2 dream-list">
         {rows.map((item) => {
           const on = opened?.word === item.word && opened.category === item.category;
           return (
-            <li key={`${item.category}-${item.word}`} className="dream-card">
-              <div>
-                <b className="serif">{item.word}</b>
-                <p>{item.text}</p>
+            <li key={`${item.category}-${item.word}`} className="dr">
+              <div className="dream-row-copy">
+                <div className="hd dream-row-title">{item.word}</div>
+                <div className="note">{item.text}</div>
               </div>
-              <button className="btn line" type="button" onClick={() => openEntry(item)}>查看</button>
+              <button className="btn g sm" type="button" onClick={() => openEntry(item)}>查看</button>
               {on && (
                 <div className="stack">
                   <p><b>传统说法</b> {item.text}</p>
