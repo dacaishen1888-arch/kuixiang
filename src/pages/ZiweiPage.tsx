@@ -77,7 +77,7 @@ export function ZiweiPage() {
       <header className="ph">
         <div className="bc">首页 · <b>紫微</b></div>
         <div className="tt"><h1>紫微</h1><div className="seal">星</div></div>
-        <div className="sub">以农历安星，观命宫与十二宫格局</div>
+        <div className="sub">看十二宫和四化落在哪里</div>
         <div className="rule"><i /><s /><i /></div>
       </header>
       <main className="wrap">
