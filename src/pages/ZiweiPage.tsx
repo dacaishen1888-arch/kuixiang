@@ -34,7 +34,7 @@ function PalaceCard({ palace, flow, decadal, triad, onPick }: { palace: PalaceVi
   const place = BRANCH_GRID[palace.branch] ?? { row: 1, col: 1 };
   return (
     <article
-      className={`zc ${flow ? 'flow' : ''} ${decadal ? 'decadal' : ''} ${triad ? 'triad' : ''}`}
+      className={`zc ${palace.name === '命宫' ? 'ming' : ''} ${flow ? 'flow' : ''} ${decadal ? 'decadal' : ''} ${triad ? 'triad' : ''}`}
       style={{ gridRow: place.row, gridColumn: place.col }}
       onClick={onPick}
     >
