@@ -83,7 +83,7 @@ export function LiurenPage() {
   return (
     <div className="pg-liuren">
       <div className="nav" aria-hidden="true" />
-      <header className="ph"><div className="bc">首页 · <b>大六壬</b></div><div className="tt"><h1>大六壬</h1><div className="seal">壬</div></div><div className="sub">从四课开始，落到三传</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc">首页 · <b>大六壬</b></div><div className="tt"><h1>大六壬</h1><div className="seal">壬</div></div><div className="sub">看三传从哪开始、落到哪</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <section className="panel"><div className="ptitle"><h2>起课时间</h2></div><div className="frow"><label className="f">时辰<input className="in" type="number" min={0} max={23} value={hour} onChange={(e) => { setHour(Number(e.target.value)); scrollToResult(); }} /></label><label className="f">月将<input className="in" readOnly value={chart.transmit.name} /></label><p className="note">按当前时间与命主出生信息排盘。时辰可调整。</p></div></section>
         <section className="panel" id="result"><div className="ptitle"><h2>四课 · 三传 · 十二天将</h2><div className="rt"><ResultActions text={readingText(reading)} onExport={() => { const node = document.querySelector('.pg-liuren .g6'); if (node) void exportNode(node as HTMLElement, '揆象-大六壬.png'); }} /></div></div>
