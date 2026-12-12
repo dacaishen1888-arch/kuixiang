@@ -23,3 +23,4 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 .pg-match .star-board{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:16px;align-items:center}
 .pg-match .dock{display:flex;justify-content:center;gap:16px;margin-top:32px}
 .pg-match .ptitle h2{color:#f1dfb2}
+.pg-match .match-intro-people{display:flex;align-items:center;justify-content:center;gap:40px}.pg-match .match-person{text-align:center}.pg-match .match-person .hd{margin-top:8px}.pg-match .match-plus{font-size:22px}.pg-match .match-add{border:0;background:none;padding:0;color:inherit;cursor:pointer}.pg-match .match-add .muted{margin-top:8px}
