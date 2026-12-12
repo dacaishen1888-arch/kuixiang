@@ -51,7 +51,7 @@ export function MeihuaPage() {
   return (
     <div className="pg-meihua">
       <div className="nav" aria-hidden="true" />
-      <header className="ph"><div className="bc">首页 · <b>梅花</b></div><div className="tt"><h1>梅花</h1><div className="seal">梅</div></div><div className="sub">数起卦，象由心</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc">首页 · <b>梅花</b></div><div className="tt"><h1>梅花</h1><div className="seal">梅</div></div><div className="sub">看体用谁占上风</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <section className="panel">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><div className="seg"><button className={mode === 'time' ? 'on' : ''} onClick={() => setMode('time')}>时间起卦</button><button className={mode === 'num' ? 'on' : ''} onClick={() => setMode('num')}>数字起卦</button><button className={mode === 'text' ? 'on' : ''} onClick={() => setMode('text')}>文字起卦</button></div>{chart && reading && <ResultActions text={readingText(reading)} onExport={() => { const node = document.querySelector('.pg-meihua .g3'); if (node) void exportNode(node as HTMLElement, '揆象-梅花.png'); }} />}</div>
