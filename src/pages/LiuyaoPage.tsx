@@ -86,7 +86,7 @@ export function LiuyaoPage() {
   return (
     <div className="pg-liuyao">
       <div className="nav" aria-hidden="true" />
-      <header className="ph"><div className="bc">首页 · <b>六爻</b></div><div className="tt"><h1>六爻</h1><div className="seal">卦</div></div><div className="sub">把心中所问写下来，再起一卦</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc">首页 · <b>六爻</b></div><div className="tt"><h1>六爻</h1><div className="seal">卦</div></div><div className="sub">看这件事此刻宜进还是宜等</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <div className="row">
           <section className="panel c1">
