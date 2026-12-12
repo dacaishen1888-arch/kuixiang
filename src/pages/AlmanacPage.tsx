@@ -118,7 +118,7 @@ export function AlmanacPage() {
             <section className="panel"><div className="ptitle"><h2>宜</h2></div><div className="yj y">{page.yi.join('　')}</div></section>
             <section className="panel"><div className="ptitle"><h2>忌</h2></div><div className="yj j">{page.ji.join('　')}</div></section>
             <section className="panel dir-card"><div className="ptitle"><h2>方位</h2></div><div className="almanac-direction"><MiniCompass label={page.cai} /><div><div className="hd">{page.cai.split('（')[0]}</div><p>财神 {page.cai}<br />喜神 {page.xi}<br />福神 {page.fu}</p></div></div></section>
-            <section className="panel"><div className="ptitle"><h2>吉时</h2></div><div className="g6">
+            <section className="panel"><div className="ptitle"><h2>十二时辰</h2></div><div className="g6">
               {page.times.map((item) => <article key={`${item.ganZhi}${item.range}`} className={`card-s hr${item.luck === '凶' ? ' ji' : ''}`}><div className="hd">{item.ganZhi}</div><div className="note">{item.range} · {item.luck}</div></article>)}
             </div></section>
             <section className="panel">
