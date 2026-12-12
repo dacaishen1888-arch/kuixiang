@@ -81,7 +81,7 @@ export function AlmanacPage() {
   return (
     <div className="pg-almanac">
       <div className="nav" aria-hidden="true" />
-      <header className="ph"><div className="bc">首页 · <b>黄历</b></div><div className="tt"><h1>黄历</h1><div className="seal">历</div></div><div className="sub">看今日宜忌，择一日好时光</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc">首页 · <b>黄历</b></div><div className="tt"><h1>黄历</h1><div className="seal">历</div></div><div className="sub">看今天宜做什么、忌做什么</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <section className="panel">
           <div className="almanac-summary">
