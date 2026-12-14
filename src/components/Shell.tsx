@@ -114,7 +114,7 @@ function todayLine() {
     date: `${page.month}月${page.day}日 · 农历${lunar}`,
     dateLine,
     yi,
-    detail: `${dateLine} · ${yi}`,
+    detail: `${lunar}·${solar}周${page.week}·宜${page.yi.slice(0, 1).join('、')}`,
   };
 }
 
@@ -297,8 +297,10 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
               <svg className="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1.5" /><path d="M8 3.5v3M16 3.5v3M4 9.5h16" /></svg>
               <span className="today-copy">
                 <b>今日黄历</b>
-                <small className="today-date">{today.dateLine}</small>
-                <small className="today-yi" title={today.yi}>{today.yi}</small>
+                <small className="today-solar">{today.solar}</small>
+                <small className="today-lunar">{today.date}</small>
+                <small>{today.yi}</small>
+                <small className="today-detail">{today.detail}</small>
               </span>
             </button>
             <i className="edge-rule" aria-hidden="true" />

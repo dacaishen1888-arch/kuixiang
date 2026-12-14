@@ -7,7 +7,6 @@ import { ResultActions } from '../components/ResultActions.tsx';
 import { BRANCH_GRID, chartZiwei, formatMutagen, listSihua, locateNamedStars, sanFangSiZheng, type PalaceView, type StarView, type ZiweiChart } from '../lib/ziwei.ts';
 import { readZiwei } from '../lib/read-ziwei.ts';
 import { readingText } from '../lib/reading.ts';
-import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { useProfiles } from '../state.tsx';
 import './ziwei.css';
 
@@ -73,7 +72,6 @@ export function ZiweiPage() {
   const reading = chart ? readZiwei(chart) : null;
   return (
     <div className="pg-ziwei">
-      <div className="nav" aria-hidden="true" />
       <header className="ph">
         <div className="bc">首页 · <b>紫微</b></div>
         <div className="tt"><h1>紫微</h1><div className="seal">星</div></div>
@@ -83,10 +81,12 @@ export function ZiweiPage() {
       <main className="wrap">
         <section className="panel ziwei-profile">
           <div className="ptitle"><h2>出生信息</h2></div>
-          <BirthForm value={draft} onChange={patchDraft}>
-            <label className="field"><span>流年</span><input type="number" value={flowYear} onChange={(event) => setFlowYear(Number(event.target.value))} /></label>
-            <label className="check"><input type="checkbox" checked={fixLeap} onChange={(event) => setFixLeap(event.target.checked)} /><span>闰月分上、下月</span></label>
-            <p className="note">紫微按农历排星，正月初一换年。夜子时按所选日柱规则排盘。</p>
+          <BirthForm variant="mock" value={draft} onChange={patchDraft}>
+            <div className="frow" style={{ marginTop: 16 }}>
+              <div className="f" style={{ maxWidth: 240 }}><label>流年</label><div className="in"><input type="number" value={flowYear} onChange={(event) => setFlowYear(Number(event.target.value))} /><span className="u">年</span></div></div>
+              <div className="f" style={{ flex: 3 }}><label>说明</label><div className="note" style={{ paddingTop: 8 }}>紫微按农历排星，正月初一换年。夜子时按所选日柱规则排盘。</div></div>
+            </div>
+            <div style={{ marginTop: 16 }}><label className="ck"><input type="checkbox" checked={fixLeap} onChange={(event) => setFixLeap(event.target.checked)} /><span>闰月分上、下月</span></label></div>
           </BirthForm>
         </section>
         <section className="panel ziwei-result" id="result">

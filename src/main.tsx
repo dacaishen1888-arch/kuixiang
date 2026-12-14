@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import './design-system.css'
 import './redesign.css'
-import './pages/mockup-four.css'
 import App from './App.tsx'
 import { NARROW } from './lib/viewport.ts'
 

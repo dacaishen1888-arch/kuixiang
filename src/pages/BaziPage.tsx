@@ -84,7 +84,6 @@ export function BaziPage() {
 
   return (
     <div className="pg-bazi">
-      <div className="nav" aria-hidden="true" />
       <header className="ph">
         <div className="bc">首页 · <b>八字</b></div>
         <div className="tt"><h1>八字</h1><div className="seal">命</div></div>
@@ -102,13 +101,13 @@ export function BaziPage() {
               </div></div>
             </div>
             <p className="note" style={{ margin: '8px 0 20px' }}>{draft.cityId ? '出生地已选，可在个人档案里改。' : '出生地未选，可继续填写。'}</p>
-            <BirthForm value={draft} onChange={patchDraft} />
-            <div className="pg-bazi-checks">
+            <BirthForm variant="mock" value={draft} onChange={patchDraft} />
+            <div className="pg-bazi-consent"><div className="pg-bazi-checks">
               <label className="ck"><i className={agreeChart ? 'on' : ''} /><input type="checkbox" checked={agreeChart} onChange={(event) => setAgreeChart(event.target.checked)} />我知道这是文化推演，不是诊断或决策</label>
               <label className="ck"><i className={agreePrivate ? 'on' : ''} /><input type="checkbox" checked={agreePrivate} onChange={(event) => setAgreePrivate(event.target.checked)} />出生时间只在这台浏览器里排盘</label>
             </div>
-            <div className="pg-bazi-divider" />
-            <div className="pg-bazi-submit"><span className="note">{problems.length ? problems.join('，') : '资料仅用于本地排盘，可随时修改。'}</span><button className="btn p" type="button" onClick={() => document.getElementById('result')?.scrollIntoView({ block: 'start' })}>开始解读</button></div>
+              <button className="btn p" type="button" onClick={() => document.getElementById('result')?.scrollIntoView({ block: 'start' })}>开始解读</button></div>
+            {problems.length > 0 && <p className="note" style={{ marginTop: 12 }}>{problems.join('，')}</p>}
           </section>
           <aside className="pg-bazi-rail">
             <section className="panel">

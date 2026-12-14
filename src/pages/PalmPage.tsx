@@ -69,7 +69,6 @@ export function PalmPage() {
 
   return (
     <div className="pg-palm">
-      <div className="nav" aria-hidden="true" />
       <header className="ph"><div className="bc">首页 · <b>相术</b></div><div className="tt"><h1>相术</h1><div className="seal">相</div></div><div className="sub">手相或面相，报告另计 · 测试中</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
       <div className="row">

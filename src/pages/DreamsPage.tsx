@@ -60,7 +60,6 @@ export function DreamsPage() {
 
   return (
     <div className="pg-dreams">
-      <div className="nav" aria-hidden="true" />
       <header className="ph"><div className="bc">首页 · <b>解梦</b></div><div className="tt"><h1>解梦</h1><div className="seal">梦</div></div><div className="sub">查一个物象通常怎么理解</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
       <div className="stack">
@@ -85,7 +84,7 @@ export function DreamsPage() {
           const sample = DREAMS.find((entry) => entry.category === item);
           return (
             <button key={item} type="button" className={`card-s dream-category ${category === item ? 'onf' : ''}`} onClick={() => chooseCategory(category === item ? '' : item)}>
-              <div className="hd dream-category-name">{item}</div>
+              <CatIcon name={item} /><div className="hd dream-category-name">{item}</div>
               <div className="dream-category-line">{CAT_LINE[item]}</div>
               <div className="note dream-category-example">例：{sample?.word ?? ''}</div>
             </button>

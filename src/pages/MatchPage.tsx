@@ -56,7 +56,6 @@ export function MatchPage() {
   }, [left, right]);
   return (
     <div className="pg-match">
-      <div className="nav" aria-hidden="true" />
       <header className="ph"><div className="bc">首页 · <b>姻缘</b></div><div className="tt"><h1>姻缘</h1><div className="seal">缘</div></div><div className="sub">合盘 · 看两人的五行与年支</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <section className="panel"><div className="ptitle"><h2>缘分合盘</h2></div><p className="note" style={{ margin: '-6px 0 20px' }}>同一套八字看年支、月支、时支、日干、五行、纳音。分数已收成 100 制。</p><div className="match-intro-people"><div className="match-person"><div className="av">{left.name.slice(0, 1) || '甲'}</div><div className="hd">我 · {left.name || '甲'}</div></div><div className="gold match-plus">＋</div><button className="match-person match-add" type="button" onClick={() => document.getElementById('match-right')?.scrollIntoView({ block: 'center' })}><div className="av add">＋</div><div className="muted">添加对方</div></button></div></section>

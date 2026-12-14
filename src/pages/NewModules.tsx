@@ -8,7 +8,6 @@ import { castLiuren, readLiuren } from '../lib/liuren.ts';
 import { castByNumbers, castByText, castByTime, readMei } from '../lib/meihua.ts';
 import { readingText } from '../lib/reading.ts';
 import { chartBazi } from '../lib/bazi.ts';
-import { ChartBoard } from '../components/ChartBoard.tsx';
 import { profileToBirth } from '../lib/profile.ts';
 import { CityField } from '../components/CityField.tsx';
 import { placeLongitude } from '../lib/cities.ts';
@@ -17,7 +16,7 @@ import { pickDays } from '../lib/zheri.ts';
 import { ACTIVITIES } from '../lib/almanac.ts';
 import { useProfiles } from '../state.tsx';
 import { exportNode } from '../lib/export-png.ts';
-import { isoTime, parseIsoTime, scrollToResult } from '../lib/viewport.ts';
+import { scrollToResult } from '../lib/viewport.ts';
 import { SolarWhen } from '../components/SolarWhen.tsx';
 import './kline.css';
 import './meihua.css';
@@ -25,16 +24,6 @@ import './liuren.css';
 import './xiaoliuren.css';
 import './astro.css';
 import './zheri.css';
-
-function Pane({ text, file, children }: { text: string; file: string; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  return (
-    <div ref={ref} className="stack" id="result">
-      <ResultActions text={`${text}\n\n仅供文化参考`} onExport={() => ref.current && void exportNode(ref.current, file)} />
-      {children}
-    </div>
-  );
-}
 
 export function MeihuaPage() {
   const [mode, setMode] = useState<'time' | 'num' | 'text'>('time');
@@ -50,7 +39,6 @@ export function MeihuaPage() {
   const reading = chart ? readMei(chart) : null;
   return (
     <div className="pg-meihua">
-      <div className="nav" aria-hidden="true" />
       <header className="ph"><div className="bc">首页 · <b>梅花</b></div><div className="tt"><h1>梅花</h1><div className="seal">梅</div></div><div className="sub">看体用谁占上风</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <section className="panel">
@@ -82,12 +70,11 @@ export function LiurenPage() {
   const reading = readLiuren(chart);
   return (
     <div className="pg-liuren">
-      <div className="nav" aria-hidden="true" />
       <header className="ph"><div className="bc">首页 · <b>大六壬</b></div><div className="tt"><h1>大六壬</h1><div className="seal">壬</div></div><div className="sub">看三传从哪开始、落到哪</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <section className="panel"><div className="ptitle"><h2>起课时间</h2></div><div className="frow"><label className="f">时辰<input className="in" type="number" min={0} max={23} value={hour} onChange={(e) => { setHour(Number(e.target.value)); scrollToResult(); }} /></label><label className="f">月将<input className="in" readOnly value={chart.transmit.name} /></label><p className="note">按当前时间与命主出生信息排盘。时辰可调整。</p></div></section>
         <section className="panel" id="result"><div className="ptitle"><h2>四课 · 三传 · 十二天将</h2><div className="rt"><ResultActions text={readingText(reading)} onExport={() => { const node = document.querySelector('.pg-liuren .g6'); if (node) void exportNode(node as HTMLElement, '揆象-大六壬.png'); }} /></div></div>
-          <div className="frow"><div className="g4">{chart.lessons.map((item,index) => <article className="card-s" key={`${item.lower}${item.upper}${index}`}><div className="muted">第 {index+1} 课</div><div className="hd serif">{item.upper} · {item.lower}</div><p className="note">{item.ke || '课'}</p></article>)}</div><div className="g"><span className="tag f">日干 {chart.dayGan}</span><span className="tag">日支 {chart.dayBranch}</span><span className="tag">月将 {chart.transmit.name}</span></div></div>
+          <div className="frow"><div className="g4">{chart.lessons.map((item,index) => <article className="card-s" key={`${item.lower}${item.upper}${index}`}><div className="muted">第 {index+1} 课</div><div className="hd serif">{item.upper} · {item.lower}</div><p className="note">{item.ke || '课'}</p></article>)}</div><div className="g"><span className="tag f">日干 {chart.dayStem}</span><span className="tag">日支 {chart.dayBranch}</span><span className="tag">月将 {chart.transmit.name}</span></div></div>
           <div className="ptitle"><h2>三传 · {chart.transmit.name}</h2></div><div className="g3">{chart.transmit.branches.map((branch,index) => <article className="card-s" key={branch+index}><div className="muted">{['初传','中传','末传'][index]}</div><div className="hd serif">{branch}</div><p className="note">{chart.transmit.note}</p></article>)}</div>
           <div className="lb">十二天将</div><div className="g6">{Object.entries(chart.generals).map(([branch,name]) => <article className="card-s" key={branch}><div className="muted">{branch}</div><div className="hd">{name}</div></article>)}</div>
           <div ref={ref}><div className="secdiv"><i /><b>解读</b><i /></div><ReadingPanel reading={reading} /><div className="ref">内容仅供文化参考</div></div>
@@ -111,7 +98,6 @@ export function XiaoPage() {
   const reading = readXiao(cast);
   return (
     <div className="pg-xiaoliuren">
-      <div className="nav" aria-hidden="true" />
       <header className="ph"><div className="bc">首页 · <b>小六壬</b></div><div className="tt"><h1>小六壬</h1><div className="seal">课</div></div><div className="sub">看眼下这一步落在哪一课</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <div className="row"><section className="panel"><div className="ptitle"><h2>起课方式</h2></div><div className="seg"><button type="button" className={mode === 'clock' ? 'on' : ''} onClick={() => setMode('clock')}>按时间</button><button type="button" className={mode === 'num' ? 'on' : ''} onClick={() => setMode('num')}>按数起课</button></div><SolarWhen year={now.getFullYear()} month={month} day={day} hour={hour} minute={0} onChange={(patch) => { if (patch.month != null) setMonth(patch.month); if (patch.day != null) setDay(patch.day); if (patch.hour != null) setHour(patch.hour); }}><div className="frow"><label className="f">月<input className="in" type="number" value={month} onChange={(e) => setMonth(Number(e.target.value))} /></label><label className="f">日<input className="in" type="number" value={day} onChange={(e) => setDay(Number(e.target.value))} /></label><label className="f">时<input className="in" type="number" value={hour} onChange={(e) => setHour(Number(e.target.value))} /></label></div></SolarWhen></section>
@@ -158,7 +144,6 @@ export function AstroPage() {
   const sheetRef = useRef<HTMLDivElement>(null);
   return (
     <div className="pg-astro">
-      <div className="nav" aria-hidden="true" />
       <header className="ph"><div className="bc">首页 · <b>星座</b></div><div className="tt"><h1>星座</h1><div className="seal">星</div></div><div className="sub">行星黄经来自天文库，宫位随时刻与地点而定。</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <div className="row"><section className="panel astro-profile"><div className="ptitle"><h2>出生信息</h2></div><p className="note">{draft.name || '未命名'} · {draft.year}-{draft.month}-{draft.day} {String(draft.hour).padStart(2, '0')}:{String(draft.minute).padStart(2, '0')}</p><label className="f">出生地<CityField cityId={draft.cityId} onPick={(place) => { patchDraft(place ? { cityId: place.id, longitude: place.longitude } : { cityId: null }); if (place) { setLat(place.latitude); setLon(place.longitude); } else { const next = placeLongitude(draft.cityId); if (next != null) setLon(next); } }} /></label><div className="frow"><label className="f">纬度<input className="in" type="number" value={lat} onChange={(e) => setLat(Number(e.target.value))} /></label><label className="f">经度<input className="in" type="number" value={lon} onChange={(e) => setLon(Number(e.target.value))} /></label></div><div className="f">宫位制<div className="seg"><button type="button" className={system === 'whole' ? 'on' : ''} onClick={() => setSystem('whole')}>整宫制</button><button type="button" className={system === 'placidus' ? 'on' : ''} onClick={() => setSystem('placidus')}>普拉西德</button></div></div><div className="card-s"><p>太阳 {sun?.sign ?? '—'} · 第 {sun?.house ?? '—'} 宫</p><p>月亮 {moon?.sign ?? '—'} · 第 {moon?.house ?? '—'} 宫</p><p>上升 {rising} · {Math.round(chart.asc)}°</p></div></section><section className="panel c1" ref={sheetRef}><div className="ptitle"><h2>本命星盘</h2><ResultActions text={readingText(reading)} onExport={() => sheetRef.current && void exportNode(sheetRef.current, '揆象-星盘.png')} /></div><ChartWheel chart={chart} /></section></div>
@@ -385,7 +370,6 @@ export function ZheriPage() {
   const text = list.map((day) => `${day.year}-${day.month}-${day.day} ${day.score} ${day.reasons.join(' ')}`).join('\n');
   return (
     <div className="pg-zheri">
-      <div className="nav" aria-hidden="true" />
       <header className="ph"><div className="bc">首页 · <b>择日</b></div><div className="tt"><h1>择日</h1><div className="seal">日</div></div><div className="sub">看哪一天适合办这件事</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
       <section className="panel">
@@ -524,7 +508,6 @@ export function KlinePage() {
   const yearNow = new Date().getFullYear();
   return (
     <div className="pg-kline">
-      <div className="nav" aria-hidden="true" />
       <header className="ph"><div className="bc">首页 · <b>生辰</b></div><div className="tt"><h1>生辰</h1><div className="seal">生</div></div><div className="sub">流年 · 看哪几年宜进、哪几年宜守</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         {birth && <div className="row kline-profile-row"><section className="panel c1 kline-profile"><div className="ptitle"><h2>个人档案</h2><div className="rt"><ResultActions text={`个人档案 ${draft.name || '未署名'} · ${birth.lunarText}\n${birth.pillars.map((pillar) => `${pillar.label} ${pillar.ganZhi}`).join(' ')}`} onExport={poster} /></div></div><div className="kline-profile-inner"><dl className="kv"><dt>命例</dt><dd>{draft.name || '未署名'} · {draft.gender === 'male' ? '男' : '女'}</dd><dt>生辰</dt><dd>{birth.clockText}</dd><dt>命局</dt><dd>{birth.strength.label}</dd><dt>喜用</dt><dd>{birth.strength.favored.join('、')} · {luck.color} · {luck.direction} · {luck.number}</dd></dl><div className="kline-profile-actions"><button className="btn g wide" type="button" onClick={() => { window.history.pushState(null, '', '/records'); window.dispatchEvent(new PopStateEvent('popstate')); }}>编辑档案</button><button className="btn p wide" type="button" onClick={poster}>生成生辰海报</button></div></div><p className="note kline-profile-note">盘在这一页现算，价目里没有生辰折扣，所以不标划线价。</p></section></div>}

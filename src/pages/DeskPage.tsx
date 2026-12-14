@@ -5,6 +5,7 @@ import { sayingFor } from '../lib/daily.ts';
 import { LogoMark } from '../components/Logo.tsx';
 import { SceneSlot } from '../components/PageScene.tsx';
 import { markChartScroll } from '../lib/viewport.ts';
+import './home.css';
 
 const HOME_CARDS: Array<{ id: PageId; tag: string; title: string; line: string }> = [
   { id: 'lantern', tag: '祈福', title: '为家人点一盏', line: '写下给谁、点多久。未支付的灯不会亮。' },

@@ -30,6 +30,15 @@ function polar(cx: number, cy: number, radius: number, bearing: number, shift: n
   return [cx + radius * Math.sin(rad), cy - radius * Math.cos(rad)];
 }
 
+function DropMark() {
+  return (
+    <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true" style={{ opacity: 0.75 }}>
+      <rect x="10" y="10" width="52" height="52" fill="none" stroke="#c9a25a" strokeWidth="1.5" strokeDasharray="5 4" />
+      <path d="M36 24v24M24 36h24" stroke="#e8d3a3" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
 export function FengshuiPage() {
   const { draft } = useProfiles();
   const ref = useRef<HTMLDivElement>(null);
@@ -77,7 +86,6 @@ export function FengshuiPage() {
   const reading = readHouse(house, person.gua);
   return (
     <div className="pg-fengshui">
-      <div className="nav" aria-hidden="true" />
       <header className="ph"><div className="bc">首页 · <b>风水</b></div><div className="tt"><h1>风水</h1><div className="seal">宅</div></div><div className="sub">先定坐山，再看八宅与流年飞星。</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <div className="step" role="tablist" aria-label="阅读顺序">
