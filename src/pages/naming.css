@@ -34,3 +34,37 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
   .pg-naming #result{gap:20px}
   .pg-naming #result .row{gap:20px}
 }
+
+/* fix11：卷轴空白修复。
+   病根：721–900px 时 stage 已切纵向、卷轴边 width:100%，但 scroll-pane
+   仍是横向 flex，展开边占满整行并被表单高度撑成一大片浅紫，表单被挤出
+   pane 右侧裁掉（900 宽实测边 784×1206、表单只剩 48 宽）。
+   修：≤900 pane 改纵向（边在上 56px、表单在下满宽）；各宽度 stage 不再
+   设 min-height，高度只随表单内容；展开边改深紫（紫色为主）不再是浅紫
+   空板，桌面边签靠上排；表单首行去掉占位空列、行距收紧，消右侧/底部空白。
+   桌面横向折叠动画（flex-basis 520ms）不动。 */
+.pg-naming .naming-fold .naming-stage{min-height:0!important;height:auto!important}
+/* 展开宽用可过渡的 flex-basis（原 flex:1 1 auto 切换时瞬跳，动画没跑起来） */
+@media(min-width:901px){
+  .pg-naming .naming-fold .scroll-pane{flex:0 0 76px;transition:flex-basis 520ms cubic-bezier(.22,.8,.2,1)}
+  .pg-naming .naming-fold .scroll-pane.is-open{flex:0 0 calc(100% - 252px)}
+}
+.pg-naming .naming-fold .scroll-edge.on{background:linear-gradient(180deg,#4a3560,#2c1e3e 70%)!important;color:#f5e6c4!important}
+.pg-naming .naming-form{padding:20px 24px}
+.pg-naming .naming-form .frow{margin-top:12px!important}
+.pg-naming .naming-form .frow:first-child{margin-top:0!important}
+.pg-naming .naming-form>div,.pg-naming .naming-form>.f{margin-top:12px!important}
+.pg-naming .naming-form .frow:first-child>div:last-child{display:none}
+.pg-naming .naming-form .frow:first-child>.f:first-child{max-width:none!important;flex:1.2}
+.pg-naming .naming-form .seg button{flex:1;justify-content:center}
+.pg-naming .naming-form .ta{height:72px}
+@media(min-width:901px){
+  .pg-naming .naming-fold .scroll-edge{justify-content:flex-start!important;padding-top:30px}
+}
+@media(max-width:900px){
+  .pg-naming .naming-fold .naming-stage{flex-direction:column!important;gap:8px!important}
+  .pg-naming .naming-fold .scroll-pane{flex-direction:column!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important}
+  .pg-naming .naming-fold .scroll-edge{writing-mode:horizontal-tb!important;flex:0 0 56px!important;width:100%!important;height:56px!important;min-height:56px!important;justify-content:center!important;padding-top:0}
+  .pg-naming .naming-form{width:100%;padding:18px}
+  .pg-naming .naming-form .frow{flex-wrap:wrap}
+}

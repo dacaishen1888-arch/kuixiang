@@ -86,7 +86,7 @@ export function LiuyaoPage() {
 
   return (
     <div className="pg-liuyao">
-      <header className="ph"><div className="bc">首页 · <b>六爻</b></div><div className="tt"><h1>六爻</h1><SealMark char="卦" /></div><div className="sub">看这件事此刻宜进还是宜等</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc"><button type="button" className="bc-home" onClick={() => { window.history.pushState(null, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); window.scrollTo(0, 0); }}>首页</button> · <b>六爻</b></div><div className="tt"><h1>六爻</h1><SealMark char="卦" /></div><div className="sub">看这件事此刻宜进还是宜等</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <div className="row">
           <section className="panel c1 liuyao-casting">
@@ -98,7 +98,7 @@ export function LiuyaoPage() {
             <div className="liuyao-actions"><button className="btn p" type="button" onClick={shake} disabled={busy}>{busy ? '摇动中' : '摇卦'}</button><button className="btn g" type="button" onClick={byClock} disabled={busy}>按此刻起卦</button><span className="liuyao-spacer" /><button className="btn g" type="button" disabled={question.trim().length < 2} onClick={() => void accountRequest('/api/recharge/orders', { method: 'POST', body: JSON.stringify({ productId: 'liuyao-note', meta: question.trim() }) }).then((result) => setNote(result.ok ? `专问已记下，${NOTE_PRICE ? formatYuan(NOTE_PRICE.amountCents) : ''}，待支付。本地起卦结果不变。` : result.message))}>为这问记一单</button></div>
             {note && <p className="note">{note}</p>}
           </section>
-          <aside className="panel liuyao-preview"><div className="ptitle"><h2>卦象预览</h2></div>{YAO_NAME.map((name, index) => { const row = coins[index]; const value = row ? coinsToValue(row) : 0; const yang = value % 2 === 1; return <div className="yl" key={name}><span className="muted">{name}</span><span className="ybar"><i style={{ width: row ? '100%' : '0%', borderStyle: row ? 'solid' : 'dashed' }} /></span><span className="note">{row ? (yang ? '阳爻' : '阴爻') : '待摇'}</span></div>; })}</aside>
+          <aside className="panel liuyao-preview"><div className="ptitle"><h2>卦象预览</h2></div>{YAO_NAME.map((name, index) => { const row = coins[index]; const line = chart?.lines[index]; const yang = row ? coinsToValue(row) % 2 === 1 : line?.yang; const done = Boolean(row || line); return <div className="yl" key={name}><span className="muted">{name}</span><span className="ybar"><i style={{ width: done ? '100%' : '0%', borderStyle: done ? 'solid' : 'dashed' }} /></span><span className="note">{done ? (yang ? '阳爻' : '阴爻') : '待摇'}</span></div>; })}</aside>
         </div>
         <div className="g3 liuyao-hexes"><HexColumn role="本卦" name={chart?.original.name ?? '待起'} sub={chart ? `${chart.palace}宫 · 日干${chart.dayStem}` : '六神 · 爻象 · 六亲 · 纳甲 · 世应'} annotated={Boolean(chart)} lines={originalLines} /><HexColumn role="变卦" name={chart?.changed.name ?? '待起'} sub={chart ? `${chart.changed.upper} · ${chart.changed.lower}` : '动爻变化之后'} lines={chart ? plainLines(chart.changed) : blankLines()} /><HexColumn role="互卦" name={chart?.mutual.name ?? '待起'} sub={chart ? `${chart.mutual.upper} · ${chart.mutual.lower}` : '二三四与三四五爻'} lines={chart ? plainLines(chart.mutual) : blankLines()} /></div>
         <div className="secdiv"><i /><b>解读</b><i /></div>
@@ -113,46 +113,68 @@ function CashCoin({ front, id }: { front: boolean; id: string }) {
   const rim = `r${id}`;
   const body = `b${id}`;
   const patina = `p${id}`;
+  const hole = `h${id}`;
+  const sheen = `s${id}`;
   return (
-    <svg viewBox="0 0 200 200" aria-hidden="true">
+    <svg viewBox="0 0 200 200" aria-hidden="true" style={{ filter: 'drop-shadow(0 14px 18px rgba(0,0,0,.55))' }}>
       <defs>
-        <radialGradient id={body} cx="38%" cy="32%" r="75%">
-          <stop offset="0" stopColor="#e9cf8e" />
-          <stop offset=".45" stopColor="#b8904c" />
-          <stop offset=".8" stopColor="#7d5a2a" />
-          <stop offset="1" stopColor="#5a3f1c" />
+        <radialGradient id={body} cx="36%" cy="30%" r="78%">
+          <stop offset="0" stopColor="#f7e3ac" />
+          <stop offset=".32" stopColor="#dcb96e" />
+          <stop offset=".62" stopColor="#a87f3d" />
+          <stop offset=".86" stopColor="#77531f" />
+          <stop offset="1" stopColor="#543a16" />
         </radialGradient>
-        <radialGradient id={patina} cx="70%" cy="75%" r="45%">
-          <stop offset="0" stopColor="#4f7a5e" stopOpacity=".45" />
+        <radialGradient id={patina} cx="72%" cy="78%" r="48%">
+          <stop offset="0" stopColor="#4f7a5e" stopOpacity=".38" />
           <stop offset="1" stopColor="#4f7a5e" stopOpacity="0" />
         </radialGradient>
         <linearGradient id={rim} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f6e2ad" />
-          <stop offset=".5" stopColor="#9c7538" />
-          <stop offset="1" stopColor="#4e3517" />
+          <stop offset="0" stopColor="#fff0c0" />
+          <stop offset=".35" stopColor="#c9a25a" />
+          <stop offset=".68" stopColor="#7d5a2a" />
+          <stop offset="1" stopColor="#3f2a10" />
+        </linearGradient>
+        <linearGradient id={hole} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#3a2440" />
+          <stop offset=".55" stopColor="#221228" />
+          <stop offset="1" stopColor="#140a1c" />
+        </linearGradient>
+        <linearGradient id={sheen} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity=".20" />
+          <stop offset=".45" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
       </defs>
+      <circle cx="100" cy="103" r="95" fill="#2e1e0c" />
       <circle cx="100" cy="100" r="96" fill={`url(#${rim})`} />
-      <circle cx="100" cy="100" r="86" fill={`url(#${body})`} />
-      <circle cx="100" cy="100" r="86" fill={`url(#${patina})`} />
-      <circle cx="100" cy="100" r="86" fill="none" stroke="#5a3f1c" strokeWidth="1.5" opacity=".7" />
-      <rect x="78" y="78" width="44" height="44" fill="none" stroke={`url(#${rim})`} strokeWidth="7" />
-      <rect x="82" y="82" width="36" height="36" fill="#1c1320" />
-      <rect x="82" y="82" width="36" height="36" fill="none" stroke="#000" strokeOpacity=".5" strokeWidth="2" />
+      <circle cx="100" cy="100" r="90" fill="none" stroke="#3f2a10" strokeWidth="2" opacity=".65" />
+      <circle cx="100" cy="100" r="87" fill={`url(#${body})`} />
+      <circle cx="100" cy="100" r="87" fill={`url(#${patina})`} />
+      <circle cx="100" cy="100" r="87" fill={`url(#${sheen})`} />
+      <circle cx="100" cy="100" r="80" fill="none" stroke="#f0d896" strokeWidth="1.2" opacity=".35" />
+      <rect x="74" y="74" width="52" height="52" fill="none" stroke={`url(#${rim})`} strokeWidth="8" />
+      <rect x="79" y="79" width="42" height="42" fill={`url(#${hole})`} />
+      <rect x="79" y="79" width="42" height="7" fill="#000" opacity=".38" />
+      <rect x="79" y="114" width="42" height="7" fill="#e9cf8e" opacity=".20" />
+      <rect x="79" y="79" width="42" height="42" fill="none" stroke="#f6e2ad" strokeOpacity=".55" strokeWidth="1.4" />
       {front ? (
-        <g fill="#4a3213" stroke="#f0d896" strokeWidth=".8" fontFamily="KX Serif, Noto Serif SC, serif" fontWeight="900" fontSize="30" textAnchor="middle" style={{ paintOrder: 'stroke' }}>
-          <text x="100" y="66">揆</text>
-          <text x="100" y="158">象</text>
-          <text x="146" y="111">通</text>
-          <text x="54" y="111">宝</text>
-        </g>
+        <>
+          <g fill="#2e1e0c" fontFamily="KX Serif, Noto Serif SC, serif" fontWeight="900" fontSize="31" textAnchor="middle" opacity=".75" transform="translate(0 1.6)">
+            <text x="100" y="66">揆</text><text x="100" y="160">象</text><text x="148" y="112">通</text><text x="52" y="112">宝</text>
+          </g>
+          <g fill="#6b4a1e" stroke="#ffe9b0" strokeWidth=".7" fontFamily="KX Serif, Noto Serif SC, serif" fontWeight="900" fontSize="31" textAnchor="middle" style={{ paintOrder: 'stroke' }}>
+            <text x="100" y="66">揆</text><text x="100" y="160">象</text><text x="148" y="112">通</text><text x="52" y="112">宝</text>
+          </g>
+        </>
       ) : (
         <>
-          <path d="M70 60 A34 34 0 0 0 130 60" fill="none" stroke="#5a3f1c" strokeWidth="4" strokeLinecap="round" opacity=".75" />
-          <circle cx="100" cy="148" r="4" fill="#5a3f1c" opacity=".75" />
+          <path d="M68 62 A36 36 0 0 0 132 62" fill="none" stroke="#3f2a10" strokeWidth="5" strokeLinecap="round" opacity=".7" />
+          <path d="M68 60 A36 36 0 0 0 132 60" fill="none" stroke="#ffe9b0" strokeWidth="1.6" strokeLinecap="round" opacity=".55" />
+          <circle cx="100" cy="150" r="4.5" fill="#3f2a10" opacity=".7" />
+          <circle cx="100" cy="149" r="4.5" fill="none" stroke="#ffe9b0" strokeWidth="1" opacity=".5" />
         </>
       )}
-      <ellipse cx="72" cy="58" rx="30" ry="14" fill="#fff" opacity=".12" transform="rotate(-30 72 58)" />
+      <ellipse cx="70" cy="54" rx="34" ry="15" fill="#fff" opacity=".14" transform="rotate(-30 70 54)" />
     </svg>
   );
 }

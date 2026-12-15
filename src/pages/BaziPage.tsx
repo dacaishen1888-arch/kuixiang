@@ -86,7 +86,7 @@ export function BaziPage() {
   return (
     <div className="pg-bazi">
       <header className="ph">
-        <div className="bc">首页 · <b>八字</b></div>
+        <div className="bc"><button type="button" className="bc-home" onClick={() => { window.history.pushState(null, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); window.scrollTo(0, 0); }}>首页</button> · <b>八字</b></div>
         <div className="tt"><h1>八字</h1><SealMark char="命" /></div>
         <div className="sub">看旺衰、格局和这十年的主题</div>
         <div className="rule"><i /><s /><i /></div>

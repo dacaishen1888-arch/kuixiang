@@ -6,3 +6,11 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 @media(max-width:900px){.pg-quiet .wrap{padding-left:16px;padding-right:16px}.pg-quiet .row{flex-wrap:wrap}.pg-quiet .g2,.pg-quiet .g3,.pg-quiet .g4,.pg-quiet .g6{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-quiet .foot{height:auto;flex-wrap:wrap;gap:8px;padding:20px 16px}}
 
 .pg-quiet .tt .seal{position:static}
+
+/* 修复11：手机端钟声/环境音/音量一行总宽超出面板，滑杆左侧被切、开关字竖排。
+   改为开关一行、音量滑杆独占一行居中，桌面端不变。 */
+@media(max-width:640px){
+  .pg-quiet .quiet-controls{flex-wrap:wrap;justify-content:center;width:100%;gap:16px 28px}
+  .pg-quiet .quiet-controls .sw{white-space:nowrap}
+  .pg-quiet .quiet-controls .rng{flex:1 1 100%;width:auto;max-width:320px}
+}

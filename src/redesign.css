@@ -1934,3 +1934,108 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;min-width:0}
   .shell .page-enter,.shell .frame .wrap .rb,.shell .result-badge,.shell .modal-back,.shell .invite-shade,.shell .drawer-back,.shell .auth-dialog,.shell .invite-pop,.shell .modal-back>*,.shell .tarot-slot.turn{animation:none!important}
   .shell .frame .wrap .panel,.shell .frame .wrap .card-s,.shell .btn,.shell .nav-tile,.shell .nav-tile::after,.shell .site-drawer,.shell .scroll-pane,.shell .tarot-slot{transition:none!important}
 }
+
+/* fix10: remove regular dot-grid / grain layers, keep photo+glow+motif */
+.shell[data-bg]:not([data-bg="desk"]){
+  background-image:
+    linear-gradient(180deg,rgba(12,5,24,.38),transparent 28%,transparent 66%,rgba(8,3,18,.62)),
+    radial-gradient(ellipse 128% 108% at 50% 36%,transparent 44%,rgba(5,2,13,.74) 100%),
+    conic-gradient(from 168deg at 50% -24%,transparent 0deg,rgba(255,228,175,.13) 13deg,transparent 29deg,rgba(255,228,175,.08) 45deg,transparent 62deg),
+    var(--motif),
+    var(--pattern),
+    radial-gradient(ellipse 1180px 800px at 50% -18%,color-mix(in srgb,var(--jewel-glow) 38%,transparent),transparent 68%),
+    radial-gradient(ellipse 940px 740px at var(--jewel-x,88%) 108%,color-mix(in srgb,var(--jewel-glow2) 46%,transparent),transparent 62%),
+    radial-gradient(ellipse 780px 580px at 8% 62%,color-mix(in srgb,var(--jewel-glow2) 38%,transparent),transparent 66%),
+    linear-gradient(163deg,color-mix(in srgb,var(--jewel-1) 20%,transparent),color-mix(in srgb,var(--jewel-2) 28%,transparent) 52%,color-mix(in srgb,var(--jewel-3) 48%,transparent)),
+    var(--scene-img),
+    linear-gradient(180deg,#1e1132,#10071d);
+  background-size:cover,cover,cover,var(--motif-size,880px),var(--pattern-size,140px),cover,cover,cover,cover,var(--scene-size,cover),cover;
+  background-position:center,center,center,var(--motif-pos,center 90px),center,center,center,center,center,var(--scene-pos,center 32%),center;
+  background-repeat:no-repeat,no-repeat,no-repeat,var(--motif-repeat,no-repeat),repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat;
+  background-attachment:fixed,fixed,fixed,fixed,fixed,fixed,fixed,fixed,fixed,fixed,fixed;
+}
+.shell[data-bg]:not([data-bg="desk"])::after{
+  background-image:
+    radial-gradient(circle 90px at 0 0,rgba(255,230,180,.14),transparent 70%),
+    radial-gradient(circle 90px at 100% 0,rgba(255,230,180,.14),transparent 70%),
+    radial-gradient(circle 90px at 0 100%,rgba(255,230,180,.10),transparent 70%),
+    radial-gradient(circle 90px at 100% 100%,rgba(255,230,180,.10),transparent 70%);
+  background-size:cover,cover,cover,cover;
+}
+
+/* fix10b: background subtraction — no pattern/dot layer, motif veiled & smaller, calmer glow */
+.shell.shell[data-bg]:not([data-bg="desk"]){--motif-size:660px}
+.shell[data-bg]:not([data-bg="desk"]){
+  background-image:
+    linear-gradient(180deg,rgba(12,5,24,.42),transparent 28%,transparent 66%,rgba(8,3,18,.66)),
+    radial-gradient(ellipse 128% 108% at 50% 36%,transparent 46%,rgba(5,2,13,.76) 100%),
+    conic-gradient(from 168deg at 50% -24%,transparent 0deg,rgba(255,228,175,.07) 13deg,transparent 29deg,rgba(255,228,175,.04) 45deg,transparent 62deg),
+    linear-gradient(180deg,rgba(26,14,42,.52),rgba(26,14,42,.38)),
+    var(--motif),
+    radial-gradient(ellipse 1180px 800px at 50% -18%,color-mix(in srgb,var(--jewel-glow) 22%,transparent),transparent 68%),
+    radial-gradient(ellipse 940px 740px at var(--jewel-x,88%) 108%,color-mix(in srgb,var(--jewel-glow2) 26%,transparent),transparent 62%),
+    linear-gradient(163deg,color-mix(in srgb,var(--jewel-1) 24%,transparent),color-mix(in srgb,var(--jewel-2) 34%,transparent) 52%,color-mix(in srgb,var(--jewel-3) 54%,transparent)),
+    var(--scene-img),
+    linear-gradient(180deg,#1e1132,#10071d);
+  background-size:cover,cover,cover,cover,var(--motif-size,660px),cover,cover,cover,var(--scene-size,cover),cover;
+  background-position:center,center,center,center,var(--motif-pos,center 90px),center,center,center,var(--scene-pos,center 32%),center;
+  background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,var(--motif-repeat,no-repeat),no-repeat,no-repeat,no-repeat,no-repeat,no-repeat;
+  background-attachment:fixed,fixed,fixed,fixed,fixed,fixed,fixed,fixed,fixed,fixed;
+}
+
+/* fix10: palm scene (no peach/plum romance feel), dreams fused submit, modal seal */
+.shell.shell[data-bg="palm"]{--scene-img:url("/scenes/mountains.webp");--scene-pos:72% 30%;--scene-size:148%}
+.shell[data-bg="dreams"] .pg-dreams .dream-input-wrap{overflow:hidden;border-radius:12px}
+.shell[data-bg="dreams"] .pg-dreams textarea.dream-input{padding-right:116px!important;padding-bottom:34px!important}
+.shell[data-bg="dreams"] .pg-dreams button.btn.p.dream-submit{position:absolute;right:0;top:0;bottom:0;width:96px!important;height:auto!important;min-height:0!important;padding:6px 10px!important;border-radius:0 12px 12px 0!important;border-left:1px solid rgba(240,220,160,.65)!important;font-size:16px!important;letter-spacing:3px!important;line-height:1.6!important;white-space:normal!important;z-index:2}
+.shell[data-bg="dreams"] .pg-dreams .dream-counter{right:108px!important;bottom:10px!important}
+@media(max-width:720px){
+  .shell[data-bg="dreams"] .pg-dreams textarea.dream-input{padding-right:92px!important}
+  .shell[data-bg="dreams"] .pg-dreams button.btn.p.dream-submit{width:76px!important;font-size:15px!important}
+  .shell[data-bg="dreams"] .pg-dreams .dream-counter{right:86px!important}
+}
+.lot-modal .seal-mark{display:none!important}
+
+/* fix10: 生辰去大同心圈；大圈母题页再缩小 */
+.shell.shell[data-bg="kline"]{--motif:none;--scene-img:url("/scenes/mountains.webp");--scene-pos:50% 18%;--scene-size:cover}
+.shell.shell[data-bg="bazi"],.shell.shell[data-bg="ziwei"],.shell.shell[data-bg="shushu"],.shell.shell[data-bg="xiaoliuren"],.shell.shell[data-bg="destiny"],.shell.shell[data-bg="xiangwei"],.shell.shell[data-bg="quiet"],.shell.shell[data-bg="fengshui"]{--motif-size:520px}
+.bc-home{background:none;border:0;padding:2px 2px;margin:-2px -2px;font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;border-radius:4px;transition:color .2s ease,text-shadow .2s ease}
+.bc-home:hover{color:#ffe9b0;text-shadow:0 0 10px rgba(240,214,150,.55)}
+
+/* fix10: 全站去掉大同心圆/涟漪母题 */
+.shell.shell[data-bg]:not([data-bg="desk"]){--motif:none}
+
+/* fix10: tarot slot + astro panels tidy */
+.pg-tarot .tarot-slot{background:linear-gradient(168deg,rgba(52,32,72,.82),rgba(24,13,38,.9))!important;border:1px solid rgba(227,201,141,.42)!important;border-radius:12px!important;box-shadow:0 16px 34px rgba(4,1,10,.5),inset 0 1px 0 rgba(255,242,210,.16)!important;padding:10px 8px!important}
+.pg-tarot .tarot-slot-name{color:#f1dfb2;letter-spacing:.14em}
+.pg-tarot .tarot-card-name{color:#d9bf88;letter-spacing:.1em}
+.pg-astro .row{align-items:stretch}
+.pg-astro .row>.panel{flex:1 1 0;min-width:0}
+.pg-astro .row ul.g{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pg-astro .row ul.g li{padding:9px 12px;line-height:1.55;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.pg-astro .row ul.g li span{margin-left:auto;color:#d9bf88}
+@media(max-width:900px){.pg-astro .row{flex-direction:column}.pg-astro .row>.panel{width:100%}}
+
+/* fix10: clean background system — no circles/arcs/constellation scenes */
+.shell.shell[data-bg="bazi"]{--scene-img:url("/scenes/mountains.webp");--scene-pos:30% 16%;--scene-size:cover}
+.shell.shell[data-bg="ziwei"]{--scene-img:url("/scenes/ocean.webp");--scene-pos:70% 20%;--scene-size:cover}
+.shell.shell[data-bg="liuyao"]{--scene-img:url("/scenes/bamboo.webp");--scene-pos:18% 30%;--scene-size:cover}
+.shell.shell[data-bg="shushu"]{--scene-img:url("/scenes/mountains.webp");--scene-pos:78% 24%;--scene-size:cover}
+.shell.shell[data-bg="xiaoliuren"]{--scene-img:url("/scenes/ocean.webp");--scene-pos:24% 36%;--scene-size:cover}
+.shell.shell[data-bg="destiny"]{--scene-img:url("/scenes/ocean.webp");--scene-pos:56% 58%;--scene-size:cover}
+.shell.shell[data-bg="astro"]{--scene-img:url("/scenes/ocean.webp");--scene-pos:82% 12%;--scene-size:cover}
+.shell.shell[data-bg="qimen"]{--scene-img:url("/scenes/bamboo.webp");--scene-pos:88% 22%;--scene-size:cover}
+.shell.shell[data-bg="fengshui"]{--scene-img:url("/scenes/bamboo.webp");--scene-pos:64% 30%;--scene-size:cover}
+.shell.shell[data-bg="tarot"]{--scene-img:url("/scenes/mountains.webp");--scene-pos:84% 70%;--scene-size:cover}
+
+/* fix10: scene background always cover full viewport, no solid bands */
+.shell.shell[data-bg]:not([data-bg="desk"]){--scene-size:cover;min-height:100dvh}
+
+/* fix12: panel title squeeze on mobile */
+.shell .ptitle{flex-wrap:wrap;row-gap:8px}
+.shell .ptitle h2{white-space:nowrap;flex:none}
+.shell .ptitle .tools{flex-wrap:wrap}
+@media(max-width:640px){.shell .ptitle .tools .btn{flex:1 1 auto}}
+.shell .pg-dreams .dr{flex-wrap:wrap}
+.shell .pg-dreams .dr .stack{flex:1 1 100%;min-width:0}
+.shell .pg-dreams .dream-row-copy{flex:1 1 200px}

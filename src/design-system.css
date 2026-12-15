@@ -3383,6 +3383,10 @@ html, body { overflow-x: hidden; }
   }
   .tabbar button { min-height: 48px; border: 0; background: transparent; color: #f6e7c4; }
   .tabbar button.on { color: #e7c98a; }
+  /* 修复11：「邀」金圆钮原 bottom:16px 压住底部导航「我的」；抬到底栏（48px）上方，
+     邀请弹窗的 dock 一并抬升，弹窗仍在圆钮上方。 */
+  .invite-fab { bottom: calc(62px + env(safe-area-inset-bottom)); }
+  .invite-dock { bottom: calc(62px + env(safe-area-inset-bottom)); }
   .site-drawer {
     left: 0;
     right: auto;
@@ -3442,6 +3446,7 @@ html, body { overflow-x: hidden; }
   margin: 0 auto;
   aspect-ratio: 864 / 1152;
 }
+.barrel-stack .barrel-extra { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .barrel-stack img {
   position: absolute;
   inset: 0;

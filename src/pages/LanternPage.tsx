@@ -105,7 +105,7 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
 
   return (
     <div className="pg-lantern">
-      <header className="ph"><div className="bc">首页 · <b>祈福</b></div><div className="tt"><h1>祈福</h1><SealMark char="灯" /></div><div className="sub">一盏心灯 · 一份牵挂</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc"><button type="button" className="bc-home" onClick={() => { window.history.pushState(null, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); window.scrollTo(0, 0); }}>首页</button> · <b>祈福</b></div><div className="tt"><h1>祈福</h1><SealMark char="灯" /></div><div className="sub">一盏心灯 · 一份牵挂</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><button className="btn g sm" type="button" onClick={() => go('desk')}>← 返回揆象</button><span className="note">为家人点一盏心灯</span><button className="btn g sm" type="button" onClick={() => setShowRecords((value) => !value)}>祈福记录 {records.length}</button></div>
         {mine.map((item) => <i key={item.id} className="my-lamp" style={{ left: item.x, top: item.y }} />)}

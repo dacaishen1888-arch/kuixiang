@@ -104,7 +104,7 @@ export function TarotPage() {
 
   return (
     <div className="pg-tarot">
-      <header className="ph"><div className="bc">首页 · <b>塔罗</b></div><div className="tt"><h1>塔罗</h1><SealMark char="牌" /></div><div className="sub">看这组牌指向哪一件事</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc"><button type="button" className="bc-home" onClick={() => { window.history.pushState(null, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); window.scrollTo(0, 0); }}>首页</button> · <b>塔罗</b></div><div className="tt"><h1>塔罗</h1><SealMark char="牌" /></div><div className="sub">看这组牌指向哪一件事</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <section className="panel"><div className="ptitle"><h2>要问的事</h2></div><div className="frow"><label className="f">写下具体问题<input className="in" maxLength={300} value={question} placeholder="写成一句具体的事" onChange={(event) => setQuestion(event.target.value.slice(0, 300))} /></label><span className="btn g sm">{question.length}/300</span></div><div className="tools"><button className="btn p" type="button" disabled={shuffling || question.trim().length < 1} onClick={() => void draw()}>{shuffling ? '洗牌中' : '开始占卜'}</button><button className="btn g" type="button" onClick={() => void buyKey()}>购买解惑之钥 {PRICE ? formatYuan(PRICE.amountCents) : ''}</button></div>{note && <p className="note">{note}</p>}{buying && <p className="note">订单在登录后记下，牌不会提前算成已抽的付费牌。</p>}</section>
         <section className="panel"><div className="ptitle"><h2>选择牌阵</h2><span className="rt">解惑之钥 {keys} 枚 · 牌组 {DECK.length} 张</span></div><div className="g6">{SPREADS.map((item) => <button key={item.id} type="button" className={`card-s sp ${spread === item.id ? 'on' : ''}`} onClick={() => pickSpread(item.id)}><span className="spi"><SpreadMark id={item.id} /></span><b>{item.name}</b></button>)}</div></section>
@@ -147,10 +147,24 @@ function SpreadMark({ id }: { id: SpreadId }) {
 function CardBack({ faceW, faceH }: { faceW: number; faceH: number }) {
   return (
     <svg viewBox="0 0 80 120" className="card-art card-back" width={faceW} height={faceH} aria-hidden="true">
-      <rect x="4" y="4" width="72" height="112" rx="6" fill="#1a1020" stroke="#d4b06a" />
-      <rect x="10" y="10" width="60" height="100" rx="4" fill="none" stroke="#8a6a30" />
-      <path d="M40 36l3 8h8l-6 5 2 8-7-4-7 4 2-8-6-5h8z" fill="none" stroke="#f0dca0" />
-      <path d="M40 78c8 0 12 6 12 6s-4 8-12 8-12-8-12-8 4-6 12-6z" fill="none" stroke="#f0dca0" />
+      <defs>
+        <linearGradient id="tarot-back-g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#3a2050" /><stop offset=".55" stopColor="#241233" /><stop offset="1" stopColor="#160a24" />
+        </linearGradient>
+        <radialGradient id="tarot-back-halo" cx="50%" cy="42%" r="55%">
+          <stop offset="0" stopColor="#e9cf8e" stopOpacity=".28" /><stop offset="1" stopColor="#e9cf8e" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect x="3" y="3" width="74" height="114" rx="7" fill="url(#tarot-back-g)" stroke="#e3c98d" strokeWidth="1.6" />
+      <rect x="7.5" y="7.5" width="65" height="105" rx="5" fill="none" stroke="#c9a25a" strokeWidth=".8" opacity=".8" />
+      <rect x="11" y="11" width="58" height="98" rx="4" fill="url(#tarot-back-halo)" stroke="#8a652c" strokeWidth=".6" opacity=".9" />
+      <circle cx="40" cy="52" r="17" fill="none" stroke="#e3c98d" strokeWidth=".9" opacity=".85" />
+      <path d="M48 40a13 13 0 1 0 6 20 10.5 10.5 0 1 1-6-20z" fill="#e9cf8e" opacity=".92" />
+      <path d="M40 26l1.7 4.6L46 32l-4.3 1.4L40 38l-1.7-4.6L34 32l4.3-1.4z" fill="#fff3d6" />
+      <circle cx="24" cy="40" r="1.3" fill="#f0dca0" /><circle cx="57" cy="36" r="1.1" fill="#f0dca0" />
+      <circle cx="26" cy="68" r="1" fill="#f0dca0" opacity=".8" /><circle cx="55" cy="70" r="1.3" fill="#f0dca0" opacity=".8" />
+      <path d="M22 92h36M28 97h24" stroke="#c9a25a" strokeWidth=".8" opacity=".75" />
+      <path d="M40 84l2.4 3.4L40 90.8l-2.4-3.4z" fill="#e3c98d" />
     </svg>
   );
 }

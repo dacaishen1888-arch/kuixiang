@@ -582,3 +582,17 @@
 .shell .glassbar .bar-left::after,.shell .glassbar .bar-right::before{opacity:.75}
 .shell .glassbar .brand.plaque{padding-left:17px!important;padding-right:25px!important}
 .shell .glassbar .brand.plaque .seal{right:-3px!important}
+
+/* fix10: 心斋按钮深紫玻璃金边 */
+.shell .glassbar .head-btn.quiet-btn{
+  background:linear-gradient(165deg,rgba(88,52,110,.82),rgba(38,20,56,.9))!important;
+  border:1px solid rgba(232,201,138,.62)!important;border-radius:999px!important;
+  color:#f1dfb2!important;letter-spacing:.18em;
+  box-shadow:inset 0 1px 0 rgba(255,242,210,.32),inset 0 -8px 14px rgba(16,6,26,.5),0 6px 16px rgba(6,2,14,.45),0 0 14px rgba(154,95,150,.28)!important;
+  transition:filter .22s ease,box-shadow .3s ease,transform .18s ease;
+}
+.shell .glassbar .head-btn.quiet-btn svg,.shell .glassbar .head-btn.quiet-btn .mark{filter:drop-shadow(0 0 5px rgba(240,214,150,.75));color:#ecd08e!important}
+.shell .glassbar .head-btn.quiet-btn:hover{filter:brightness(1.14);box-shadow:inset 0 1px 0 rgba(255,242,210,.4),0 8px 20px rgba(6,2,14,.5),0 0 22px rgba(227,201,141,.42)!important}
+.shell .glassbar .head-btn.quiet-btn .quiet-label{color:#f1dfb2!important;text-shadow:0 0 8px rgba(240,214,150,.45)}
+.shell .glassbar .head-btn.quiet-btn{background:linear-gradient(160deg,rgba(90,58,120,.55),rgba(42,24,60,.75))!important;border:1px solid rgba(212,176,106,.55)!important;color:#e9cf8e!important;box-shadow:inset 0 1px 0 rgba(255,240,200,.25),0 4px 14px rgba(0,0,0,.35)!important}
+.shell .glassbar .head-btn.quiet-btn:hover{border-color:rgba(233,207,142,.9)!important;box-shadow:0 0 16px rgba(212,176,106,.35),inset 0 1px 0 rgba(255,240,200,.35)!important}

@@ -28,3 +28,22 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 @media(max-width:900px){.pg-match .wrap{padding-left:16px;padding-right:16px}.pg-match .row{flex-wrap:wrap}.pg-match .g2,.pg-match .g3,.pg-match .g4,.pg-match .g6{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-match .foot{height:auto;flex-wrap:wrap;gap:8px;padding:20px 16px}}
 
 .pg-match .tt .seal{position:static}
+
+/* 修复11：.field 不在 .frow>.f 等分规则内，手机端每个 .field 按内容撑到整行宽，
+   姓名/年被挤成 0、日/时溢出屏幕。让 .field 与 .f 一样等分收缩。 */
+.pg-match .frow>.field{flex:1 1 0;min-width:0}
+.pg-match .frow>.f{flex:1 1 0;min-width:0}
+.pg-match .field input{width:100%;min-width:0;box-sizing:border-box}
+.pg-match .mx-seg button{flex:1 1 0;min-width:0;padding:0 8px}
+/* 修复11（同页量测）：合盘总览三列在手机端两侧被挤成 0、内容溢出裁切，改单列堆叠。 */
+@media(max-width:640px){
+  .pg-match .overview-board{grid-template-columns:minmax(0,1fr)}
+  .pg-match .overview-board .radar{width:min(260px,100%);height:auto;margin:0 auto}
+  .pg-match .star-board{grid-template-columns:minmax(0,1fr)}
+}
+/* 修复11续：等分后年份框 57px 装不下四位年份（1990 显示成 199），首列加宽、行距收窄。 */
+@media(max-width:640px){
+  .pg-match .frow{gap:10px}
+  .pg-match .frow>.f:first-child{flex:1.7 1 0}
+  .pg-match .frow input{padding:0 8px}
+}

@@ -26,7 +26,10 @@ export function DreamsPage() {
   const [note, setNote] = useState('');
   const hot = DREAMS.slice(0, 8);
   const rows = useMemo(() => {
-    const found = searchDreams(query, category || undefined);
+    let found = searchDreams(query, category || undefined);
+    if (!found.length && query.trim().length > 1) {
+      found = DREAMS.filter((item) => (!category || item.category === category) && query.includes(item.word));
+    }
     const list = !query && !category
       ? found.filter((item) => !hot.some((chip) => chip.word === item.word && chip.category === item.category))
       : found;
@@ -61,10 +64,10 @@ export function DreamsPage() {
 
   return (
     <div className="pg-dreams">
-      <header className="ph"><div className="bc">首页 · <b>解梦</b></div><div className="tt"><h1>解梦</h1><SealMark char="梦" /></div><div className="sub">查一个物象通常怎么理解</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc"><button type="button" className="bc-home" onClick={() => { window.history.pushState(null, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); window.scrollTo(0, 0); }}>首页</button> · <b>解梦</b></div><div className="tt"><h1>解梦</h1><SealMark char="梦" /></div><div className="sub">查一个物象通常怎么理解</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
       <div className="stack">
-      <form className="panel" onSubmit={(event) => { event.preventDefault(); const first = rows[0]; if (first) openEntry(first); }}>
+      <form className="panel" onSubmit={(event) => { event.preventDefault(); if (!query.trim()) { setNote('先写下梦里看见的物象，例如水、桥、蛇。'); return; } const first = rows[0]; if (first) { openEntry(first); window.setTimeout(() => document.querySelector('.dream-result')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); } else setNote('没有对上的词条，换一个更常见的物象。'); }}>
         <div className="ptitle"><h2>梦里看见什么</h2></div>
         <div className="dream-input-wrap"><textarea className="in ta dream-input" value={query} maxLength={80} rows={4} placeholder="写成你看见的物象，例如水、桥、蛇" onChange={(event) => { setQuery(event.target.value.slice(0, 80)); setOpened(null); }} /><span className="u dream-counter">{query.length}/80</span><button className="btn p dream-submit" type="submit">立即解梦</button></div>
         <div className="dream-submit-row">
@@ -75,6 +78,7 @@ export function DreamsPage() {
           </div>
         </div>
         <p className="note dream-meta">词条 {DREAMS.length} 条 · {freeLeft ? '今日还可免费解梦 1 次' : `今日免费已用，下次 ${PRICE ? formatYuan(PRICE.amountCents) : ''}`}。文化意象，不是诊断。</p>
+        {note && <p className="callout">{note}</p>}
       </form>
       <section className="panel">
       <div className="ptitle"><h2>按类查梦</h2></div>
@@ -106,7 +110,7 @@ export function DreamsPage() {
           <button key={`${item.category}-${item.word}`} className={`pill ${opened?.word === item.word ? 'on' : ''}`} type="button" onClick={() => openEntry(item)}>{item.word}</button>
         ))}
       </div>
-      {note && <p className="callout">{note}</p>}
+      
       {rows.length === 0 && <p className="note">没有对上的词条，换一个更常见的物象。</p>}
       <ul className="g2 dream-list">
         {rows.map((item) => {

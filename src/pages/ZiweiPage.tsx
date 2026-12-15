@@ -74,7 +74,7 @@ export function ZiweiPage() {
   return (
     <div className="pg-ziwei">
       <header className="ph">
-        <div className="bc">首页 · <b>紫微</b></div>
+        <div className="bc"><button type="button" className="bc-home" onClick={() => { window.history.pushState(null, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); window.scrollTo(0, 0); }}>首页</button> · <b>紫微</b></div>
         <div className="tt"><h1>紫微</h1><SealMark char="星" /></div>
         <div className="sub">看十二宫和四化落在哪里</div>
         <div className="rule"><i /><s /><i /></div>

@@ -99,7 +99,7 @@ export function AlmanacPage() {
 
   return (
     <div className="pg-almanac">
-      <header className="ph"><div className="bc">首页 · <b>黄历</b></div><div className="tt"><h1>黄历</h1><SealMark char="历" /></div><div className="sub">看今天宜做什么、忌做什么</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc"><button type="button" className="bc-home" onClick={() => { window.history.pushState(null, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); window.scrollTo(0, 0); }}>首页</button> · <b>黄历</b></div><div className="tt"><h1>黄历</h1><SealMark char="历" /></div><div className="sub">看今天宜做什么、忌做什么</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <section className="panel">
           <div className="almanac-summary">

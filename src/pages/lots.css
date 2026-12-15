@@ -76,3 +76,33 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 .pg-lots .lot-num{text-combine-upright:all;-webkit-text-combine:horizontal;letter-spacing:0}
 .pg-lots .lot-poem-card{display:flex;justify-content:center}
 .pg-lots .lot-poem-vert{margin:0!important;transform:translateX(0)}
+
+/* fix10: 签诗弹窗 */
+.lot-modal-backdrop{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(24,10,34,.62);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);animation:lot-backdrop-in .35s ease both}
+@keyframes lot-backdrop-in{from{opacity:0}to{opacity:1}}
+.lot-modal{position:relative;width:min(620px,100%);max-height:min(88vh,920px);overflow-y:auto;margin:0!important;padding:28px 30px;border:1px solid rgba(227,201,141,.55)!important;border-radius:16px!important;background:linear-gradient(168deg,rgba(58,34,76,.96),rgba(30,16,44,.97))!important;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 40px rgba(126,79,120,.35);animation:lot-modal-in .55s cubic-bezier(.16,1,.3,1) both;scrollbar-width:thin}
+@keyframes lot-modal-in{from{opacity:0;transform:translateY(26px) scale(.96);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.lot-modal-close{position:absolute;top:12px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(227,201,141,.5);background:rgba(24,12,34,.55);color:#f1dfb2;font-size:20px;line-height:1;cursor:pointer;z-index:2}
+.lot-modal-close:hover{background:rgba(126,79,120,.65)}
+@media(max-width:640px){
+  .lot-modal-backdrop{padding:0;align-items:stretch}
+  .lot-modal{width:100%;max-height:100dvh;border-radius:0!important;padding:22px 18px 34px}
+}
+@media(prefers-reduced-motion:reduce){.lot-modal-backdrop,.lot-modal{animation:none!important}}
+
+.lot-modal .lot-poem-card{margin:4px auto 18px;max-width:460px;padding:26px 30px;border:1px solid rgba(201,162,90,.75);outline:1px solid rgba(122,74,150,.45);outline-offset:4px;border-radius:6px;background:linear-gradient(160deg,#f7ecd4,#efe0c2 55%,#e9d5e8);box-shadow:0 14px 34px rgba(0,0,0,.45);display:flex;justify-content:center}
+.lot-modal .lot-poem-vert{writing-mode:vertical-rl;display:block;width:fit-content;height:252px;color:#3d2440;font-size:21px;letter-spacing:6px;line-height:1.5;font-family:"Noto Serif CJK SC",serif}
+.lot-modal .lot-poem-vert>span{display:block;margin-left:30px}
+.lot-modal .lot-poem-vert>span:last-child{margin-left:0}
+.lot-modal .lot-poem-title{font-size:15px;letter-spacing:5px;color:#7a4a96;border:1px solid rgba(122,74,150,.55);border-radius:4px;padding:8px 3px;height:118px}
+.lot-modal .lot-num{text-combine-upright:all;letter-spacing:0}
+.lot-modal .lot-poem-seal{font-size:15px;letter-spacing:3px;color:#fff3d6;background:linear-gradient(150deg,#c0453a,#8e2a24);border:1px solid rgba(255,220,190,.6);border-radius:4px;padding:9px 4px;height:66px;margin-top:150px;transform:rotate(3deg)}
+.lot-modal{color:#e8d3a3;font-family:"Noto Serif CJK SC",serif}
+.lot-modal .ptitle{display:flex;align-items:center;justify-content:space-between;margin:0 0 16px}
+.lot-modal .ptitle h2{margin:0;font-size:20px;letter-spacing:4px;color:#f1dfb2}
+.lot-modal .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}
+.lot-modal .lot-facts b{color:#c9a25a}
+@media(max-width:640px){.lot-modal .lot-poem-vert{height:224px;font-size:18px}.lot-modal .lot-poem-vert>span{margin-left:18px}.lot-modal .lot-poem-card{padding:20px 14px}}
+.pg-lots .barrel-extra{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pg-lots .barrel-stack.is-shake .barrel-extra{animation:lot-sticks-jitter .16s ease-in-out .04s 8;transform-origin:50% 54%}
+@media(prefers-reduced-motion:reduce){.pg-lots .barrel-stack.is-shake .barrel-extra{animation:none!important}}

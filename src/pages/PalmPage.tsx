@@ -70,7 +70,7 @@ export function PalmPage() {
 
   return (
     <div className="pg-palm">
-      <header className="ph"><div className="bc">首页 · <b>相术</b></div><div className="tt"><h1>相术</h1><SealMark char="相" /></div><div className="sub">手相或面相，报告另计 · 测试中</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc"><button type="button" className="bc-home" onClick={() => { window.history.pushState(null, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); window.scrollTo(0, 0); }}>首页</button> · <b>相术</b></div><div className="tt"><h1>相术</h1><SealMark char="相" /></div><div className="sub">手相或面相，报告另计 · 测试中</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
       <div className="row">
         <form className="stack c1 palm-form" onSubmit={(event) => void submit(event)}>
@@ -144,11 +144,11 @@ function DropMark() {
   );
 }
 
-/* 金色线描：手掌（掌纹三线）/ 面部轮廓，左手为右手镜像。纯装饰，aria-hidden。 */
+/* 金色线描：手掌（掌纹三线）/ 面部轮廓，左手拇指在左、右手拇指在右。纯装饰，aria-hidden。 */
 function HandMark({ side, small = false }: { side: '左' | '右'; small?: boolean }) {
   return (
     <svg className={`palm-art${small ? ' palm-art-sm' : ''}`} viewBox="0 0 120 140" aria-hidden="true" focusable="false">
-      <g transform={side === '左' ? 'translate(120 0) scale(-1 1)' : undefined} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <g transform={side === '右' ? 'translate(120 0) scale(-1 1)' : undefined} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path className="art-fill" d="M40 134 L38 96 C31 88 23 76 25 65 C27 56 35 57 39 65 L43 73 L43 36 C43 27 53 27 53 36 L53 63 L55 25 C55 15 66 15 66 25 L66 61 L68 30 C68 20 79 20 79 30 L79 63 L81 42 C81 33 91 33 91 42 L91 88 C91 108 86 122 84 134 Z" />
         <path d="M43 48 L53 48 M55 40 L66 40 M68 44 L79 44 M81 54 L91 54" strokeWidth="1.2" opacity=".65" />
         <path d="M47 74 C58 84 60 102 52 124" strokeWidth="1.6" />

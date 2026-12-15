@@ -15,3 +15,5 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 .pg-liuyao .tt .seal{position:static}
 
 @media(max-width:640px){.pg-liuyao .liuyao-actions{flex-wrap:wrap}.pg-liuyao .liuyao-spacer{display:none}.pg-liuyao .liuyao-actions .btn{flex:1 1 auto}}
+.pg-liuyao .cash-coin::after{content:none!important}
+.pg-liuyao .cash-coin{background:none!important;box-shadow:none!important}

@@ -26,3 +26,28 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
   .pg-almanac .row>*{width:100%}
 }
 @media(max-width:480px){.pg-almanac .almanac-hours{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* fix10: 中间宽度不挤压、左栏不拉伸留白、宣纸卡恢复浅色 */
+.pg-almanac .almanac-layout{align-items:flex-start}
+.pg-almanac .almanac-calendar{flex:1 1 auto;min-width:0}
+.pg-almanac .almanac-details{width:340px;flex:none;min-width:0}
+body .shell .frame .pg-almanac .panel.almanac-paper{background:linear-gradient(160deg,#f3ead9,#e9dcc8 60%,#e2d2e4)!important;color:#3a2438!important;border:1px solid rgba(201,162,90,.8)!important}
+body .shell .frame .pg-almanac .panel.almanac-paper .ptitle h2{color:#5a2e52!important}
+body .shell .frame .pg-almanac .panel.almanac-paper .yj.y{color:#6d3e6e!important}
+body .shell .frame .pg-almanac .panel.almanac-paper .yj.j{color:#9c3a30!important}
+@media(max-width:1080px){
+  .pg-almanac .almanac-layout{flex-direction:column}
+  .pg-almanac .almanac-layout>*{width:100%}
+  .pg-almanac .almanac-details{width:100%}
+  .pg-almanac .almanac-hours{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pg-almanac .wrap{padding-left:16px;padding-right:16px}
+}
+@media(max-width:640px){
+  .pg-almanac .almanac-summary{flex-wrap:wrap;gap:18px}
+  .pg-almanac .almanac-facts{width:100%}
+  .pg-almanac .almanac-calendar .ptitle{flex-wrap:wrap;gap:10px}
+  .pg-almanac .almanac-calendar .ptitle h2{white-space:nowrap}
+  .pg-almanac .almanac-hours{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pg-almanac .almanac-calendar-actions{flex-wrap:wrap;gap:10px}
+}
+@media(max-width:480px){.pg-almanac .almanac-hours{grid-template-columns:repeat(2,minmax(0,1fr))}}

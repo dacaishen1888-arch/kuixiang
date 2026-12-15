@@ -9,3 +9,9 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 .pg-xiaoliuren .xiao-wheel{max-width:100%;height:auto}
 .pg-xiaoliuren .xiao-note{font-size:16px;margin-top:10px;letter-spacing:2px}
 @media(max-width:900px){.pg-xiaoliuren .row{flex-direction:column}.pg-xiaoliuren .row>.panel{width:100%}}
+
+/* 修复11：900px 上下单列时圆盘 540px 占满面板，收至 420px 居中；
+   手机端（≤640）仍自适应满宽，桌面端（>1100）不变。内联 width 需 !important 覆盖。 */
+@media(min-width:641px) and (max-width:1100px){
+  .pg-xiaoliuren .xiao-wheel{width:min(420px,78%)!important}
+}

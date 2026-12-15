@@ -198,7 +198,7 @@ export function NamingPage() {
   return (
     <div className="pg-naming">
       <header className="ph">
-        <div className="bc">首页 · <b>起名</b></div>
+        <div className="bc"><button type="button" className="bc-home" onClick={() => { window.history.pushState(null, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); window.scrollTo(0, 0); }}>首页</button> · <b>起名</b></div>
         <div className="tt"><h1>起名</h1><SealMark char="名" /></div>
         <div className="sub">看名字的笔画和五行</div>
         <div className="rule"><i /><s /><i /></div>

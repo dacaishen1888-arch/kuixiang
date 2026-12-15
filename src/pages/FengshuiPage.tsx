@@ -87,7 +87,7 @@ export function FengshuiPage() {
   const reading = readHouse(house, person.gua);
   return (
     <div className="pg-fengshui">
-      <header className="ph"><div className="bc">首页 · <b>风水</b></div><div className="tt"><h1>风水</h1><SealMark char="宅" /></div><div className="sub">先定坐山，再看八宅与流年飞星。</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc"><button type="button" className="bc-home" onClick={() => { window.history.pushState(null, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); window.scrollTo(0, 0); }}>首页</button> · <b>风水</b></div><div className="tt"><h1>风水</h1><SealMark char="宅" /></div><div className="sub">先定坐山，再看八宅与流年飞星。</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <div className="step" role="tablist" aria-label="阅读顺序">
           {steps.map((label, index) => <span key={label} role="tab" tabIndex={0} aria-selected={step === index} className={step === index ? 'onf' : ''} onClick={() => setStep(index)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') setStep(index); }}><em>{index + 1}</em>{label}</span>)}

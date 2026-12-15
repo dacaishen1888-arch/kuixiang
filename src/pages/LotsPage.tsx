@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { SealMark } from '../components/SealMark.tsx';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { allowanceFree, consumeAllowance } from '../lib/allowance.ts';
@@ -21,6 +22,7 @@ export function LotsPage() {
   const [freeLeft, setFreeLeft] = useState(() => allowanceFree('lot', Date.now()));
   const [log, setLog] = useState<string[]>([]);
   const [lookup, setLookup] = useState('');
+  const [lookupNote, setLookupNote] = useState('');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
@@ -37,24 +39,22 @@ export function LotsPage() {
     const rows = [line, ...log].slice(0, 12);
     setLog(rows);
     localStorage.setItem(LOG, JSON.stringify(rows));
-    if (reduce) scrollToFace();
+
   }
 
-  function scrollToFace() {
-    window.setTimeout(() => {
-      const result = document.querySelector('.lot-face');
-      if (!result) return;
-      const box = result.getBoundingClientRect();
-      if (box.top >= 80 && box.bottom <= window.innerHeight) return;
-      result.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    }, 60);
-  }
+  useEffect(() => {
+    if (phase !== 'open') return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPhase('idle'); };
+    window.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
+  }, [phase]);
 
   function openLot() {
     if (phase !== 'fly') return;
     playTone(587, 0.08);
     setPhase('open');
-    scrollToFace();
   }
 
   function shake() {
@@ -72,7 +72,7 @@ export function LotsPage() {
 
   return (
     <div className="pg-lots">
-      <header className="ph"><div className="bc">首页 · <b>灵签</b></div><div className="tt"><h1>灵签</h1><SealMark char="签" /></div><div className="sub">有求必应灵签 · 摇签查阅，诗解在页</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc"><button type="button" className="bc-home" onClick={() => { window.history.pushState(null, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); window.scrollTo(0, 0); }}>首页</button> · <b>灵签</b></div><div className="tt"><h1>灵签</h1><SealMark char="签" /></div><div className="sub">有求必应灵签 · 摇签查阅，诗解在页</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <div className="row">
           <section className="panel c1">
@@ -84,11 +84,11 @@ export function LotsPage() {
             {note && <p className="callout">{note}</p>}
             {!freeLeft && <button className="btn g" type="button" onClick={() => void accountRequest('/api/recharge/orders', { method: 'POST', body: JSON.stringify({ productId: 'lot-extra', meta: question }) }).then((result) => setNote(result.ok ? '再求一签的订单已记下，待支付。不会因此多摇一支。' : result.message))}>记下再求订单</button>}
             {phase === 'fly' && lot && <p className="lot-fly-hint serif">第 {lot.id} 签已升起 · 点这支签展开签诗</p>}
-            {phase === 'open' && lot && <article className="card-s lot-face is-open" data-lot={lot.id}><div className="ptitle"><h2>第 {lot.id} 签 <span className="result-badge"><i>签</i>{lot.level}</span></h2><SealMark char="签" /></div><div className="lot-poem-card"><div className="lot-poem-vert"><span className="lot-poem-title">第<span className="lot-num">{lot.id}</span>签</span>{lot.poem.split('。').filter(Boolean).map((line) => <span key={line}>{line}</span>)}<span className="lot-poem-seal">{lot.level}</span></div></div><p>{lot.explain}</p><div className="g2 lot-facts"><p><b>事业</b> {lot.work}</p><p><b>财运</b> {lot.wealth}</p><p><b>婚姻</b> {lot.marriage}</p><p><b>健康</b> {lot.health}</p><p><b>出行</b> {lot.travel}</p></div><ReadingPanel reading={readLot(lot)} /><button className="btn g" type="button" onClick={() => setPhase('idle')}>收起</button></article>}
+            {phase === 'open' && lot && createPortal(<div className="lot-modal-backdrop" role="presentation" onClick={() => setPhase('idle')}><article className="card-s lot-face is-open lot-modal" role="dialog" aria-modal="true" aria-label={`第 ${lot.id} 签签诗`} onClick={(e) => e.stopPropagation()} data-lot={lot.id}><div className="ptitle"><h2>第 {lot.id} 签 <span className="result-badge"><i>签</i>{lot.level}</span></h2><SealMark char="签" /></div><div className="lot-poem-card"><div className="lot-poem-vert"><span className="lot-poem-title">第<span className="lot-num">{lot.id}</span>签</span>{lot.poem.split('。').filter(Boolean).map((line) => <span key={line}>{line}</span>)}<span className="lot-poem-seal">{lot.level}</span></div></div><p>{lot.explain}</p><div className="g2 lot-facts"><p><b>事业</b> {lot.work}</p><p><b>财运</b> {lot.wealth}</p><p><b>婚姻</b> {lot.marriage}</p><p><b>健康</b> {lot.health}</p><p><b>出行</b> {lot.travel}</p></div><ReadingPanel reading={readLot(lot)} /><button className="btn g" type="button" onClick={() => setPhase('idle')}>收起</button><button className="lot-modal-close" type="button" aria-label="关闭签诗" onClick={() => setPhase('idle')}>×</button></article></div>, document.body)}
           </section>
           <aside style={{ width: 340, flex: 'none', display: 'flex', flexDirection: 'column', gap: 24 }}>
             <section className="panel lots-log-panel" style={{ flex: 1 }}><div className="ptitle"><h2>求签记录</h2></div>{log.length === 0 ? <div className="empty" style={{ padding: '24px 16px' }}>还没有摇过。<br />摇过的签留在这台浏览器里。</div> : log.map((item, index) => <p className="note" key={`${item}-${index}`}>{item}</p>)}</section>
-            <section className="panel"><div className="ptitle"><h2>按签号查阅</h2></div><div className="frow"><label className="f"><input className="in" type="number" min={1} max={LOTS.length} placeholder={`第 1 – ${LOTS.length} 签`} value={lookup} onChange={(event) => setLookup(event.target.value)} /></label><button className="btn g" type="button" onClick={() => { const found = lotById(Number(lookup)); if (found) { setLot(found); setPhase('open'); } }}>查阅</button></div></section>
+            <section className="panel"><div className="ptitle"><h2>按签号查阅</h2></div><div className="frow"><label className="f"><input className="in" type="number" min={1} max={LOTS.length} placeholder={`第 1 – ${LOTS.length} 签`} value={lookup} onChange={(event) => setLookup(event.target.value)} /></label><button className="btn g" type="button" onClick={() => { const found = lotById(Number(lookup)); if (found) { setLookupNote(''); setLot(found); setPhase('open'); } else setLookupNote(`签号要在 1 – ${LOTS.length} 之间。`); }}>查阅</button></div>{lookupNote && <p className="callout">{lookupNote}</p>}</section>
           </aside>
         </div>
       </main>
