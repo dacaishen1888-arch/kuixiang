@@ -59,7 +59,7 @@
   background-image:
     linear-gradient(180deg, rgba(74, 56, 92, 0.5), rgba(36, 26, 46, 0.55)),
     radial-gradient(ellipse 1100px 900px at 50% -10%, var(--tint, rgba(90, 60, 110, 0.45)), transparent 70%),
-    var(--scene, linear-gradient(180deg, #1a1220, #2a1d30)) !important;
+    var(--scene-img, linear-gradient(180deg, #1a1220, #2a1d30)) !important;
 }
 
 .frame:has(.lots-stage) .page-banner,
@@ -1035,4 +1035,902 @@
     letter-spacing: 0 !important;
     white-space: nowrap !important;
   }
+}
+
+/* ===== Global fix pass (tasks 4 / 19 / 21) =====
+   Page CSS is lazy-loaded after this file and home.css (static DeskPage
+   import) also lands after it, so overrides below use higher specificity
+   plus !important. Desktop top bar and the home starfield are untouched. */
+
+/* --- 19. Full-viewport per-page purple background ---
+   Family veil (translucent purple over the original scene texture) +
+   a per-page glow whose position/hue follows the page's function and
+   its original scene accent. data-bg is the page id (Shell). */
+.shell[data-bg]:not([data-bg="desk"]) {
+  --bg-base: #241631;
+  --veil-1: rgba(74, 48, 86, 0.8);
+  --veil-2: rgba(52, 34, 68, 0.87);
+  --veil-3: rgba(34, 22, 48, 0.93);
+  --glow: radial-gradient(ellipse 1100px 760px at 50% -12%, rgba(150, 96, 160, 0.34), transparent 70%);
+  background: var(--bg-base);
+}
+/* 本紫 bazi / ziwei / kline */
+.shell[data-bg="bazi"], .shell[data-bg="ziwei"], .shell[data-bg="kline"],
+.shell[data-bg="group-mingli"] {
+  --bg-base: #251632;
+  --veil-1: rgba(78, 48, 88, 0.8);
+  --veil-2: rgba(54, 34, 70, 0.87);
+  --veil-3: rgba(35, 22, 50, 0.93);
+}
+/* 粉紫 match */
+.shell[data-bg="match"] {
+  --bg-base: #2c1730;
+  --veil-1: rgba(100, 50, 86, 0.78);
+  --veil-2: rgba(72, 36, 68, 0.86);
+  --veil-3: rgba(44, 23, 50, 0.93);
+}
+/* 绛紫 lantern / lots */
+.shell[data-bg="lantern"], .shell[data-bg="lots"], .shell[data-bg="group-qianpai"] {
+  --bg-base: #2a152c;
+  --veil-1: rgba(86, 44, 72, 0.8);
+  --veil-2: rgba(62, 32, 60, 0.87);
+  --veil-3: rgba(38, 21, 44, 0.93);
+}
+/* 靛紫 liuyao / meihua / qimen / liuren / xiaoliuren / shushu / destiny / xiangwei */
+.shell[data-bg="liuyao"], .shell[data-bg="meihua"], .shell[data-bg="qimen"],
+.shell[data-bg="liuren"], .shell[data-bg="xiaoliuren"], .shell[data-bg="shushu"],
+.shell[data-bg="destiny"], .shell[data-bg="xiangwei"], .shell[data-bg="lenormand"],
+.shell[data-bg="group-zhanbu"] {
+  --bg-base: #1d1838;
+  --veil-1: rgba(60, 50, 100, 0.8);
+  --veil-2: rgba(44, 38, 82, 0.87);
+  --veil-3: rgba(27, 23, 56, 0.93);
+}
+/* 夜紫 astro / tarot */
+.shell[data-bg="astro"], .shell[data-bg="tarot"] {
+  --bg-base: #1b1736;
+  --veil-1: rgba(50, 44, 92, 0.8);
+  --veil-2: rgba(38, 34, 74, 0.87);
+  --veil-3: rgba(23, 21, 50, 0.93);
+}
+/* 灰紫 naming / fengshui / almanac / zheri / dreams / palm / quiet */
+.shell[data-bg="naming"], .shell[data-bg="fengshui"], .shell[data-bg="almanac"],
+.shell[data-bg="zheri"], .shell[data-bg="dreams"], .shell[data-bg="palm"],
+.shell[data-bg="quiet"], .shell[data-bg="group-tangwu"] {
+  --bg-base: #261a30;
+  --veil-1: rgba(74, 60, 90, 0.8);
+  --veil-2: rgba(56, 46, 74, 0.87);
+  --veil-3: rgba(36, 29, 50, 0.93);
+}
+/* Per-page glow: same purple family, distinct placement/accent. */
+.shell[data-bg="bazi"] { --glow: radial-gradient(ellipse 1050px 720px at 50% -10%, rgba(158, 102, 164, 0.36), transparent 70%), radial-gradient(circle at 88% 88%, rgba(110, 70, 140, 0.2), transparent 42%); }
+.shell[data-bg="ziwei"] { --glow: radial-gradient(ellipse 950px 700px at 78% -8%, rgba(128, 104, 196, 0.38), transparent 68%), radial-gradient(circle at 12% 30%, rgba(190, 160, 230, 0.16), transparent 34%); }
+.shell[data-bg="kline"] { --glow: radial-gradient(ellipse 900px 640px at 50% 34%, rgba(206, 164, 96, 0.2), transparent 62%), radial-gradient(ellipse 1100px 720px at 50% -12%, rgba(150, 96, 160, 0.32), transparent 70%); }
+.shell[data-bg="match"] { --glow: radial-gradient(circle at 28% 16%, rgba(222, 138, 184, 0.38), transparent 52%), radial-gradient(circle at 82% 86%, rgba(196, 104, 158, 0.26), transparent 48%); }
+.shell[data-bg="lantern"] { --glow: radial-gradient(ellipse 1000px 640px at 50% 104%, rgba(236, 168, 88, 0.34), transparent 62%), radial-gradient(ellipse 1000px 700px at 50% -12%, rgba(168, 88, 128, 0.3), transparent 70%); }
+.shell[data-bg="lots"] { --glow: radial-gradient(ellipse 920px 620px at 50% 82%, rgba(226, 170, 96, 0.28), transparent 60%), radial-gradient(ellipse 1000px 700px at 50% -12%, rgba(160, 84, 122, 0.3), transparent 70%); }
+.shell[data-bg="liuyao"] { --glow: radial-gradient(ellipse 900px 640px at 50% 88%, rgba(214, 176, 104, 0.22), transparent 58%), radial-gradient(ellipse 1050px 720px at 50% -12%, rgba(112, 92, 176, 0.34), transparent 70%); }
+.shell[data-bg="meihua"] { --glow: radial-gradient(circle at 16% 24%, rgba(216, 150, 176, 0.26), transparent 44%), radial-gradient(ellipse 1050px 720px at 62% -12%, rgba(104, 86, 172, 0.34), transparent 70%); }
+.shell[data-bg="qimen"] { --glow: radial-gradient(ellipse 860px 860px at 50% 42%, rgba(104, 92, 186, 0.3), transparent 64%), radial-gradient(circle at 50% -10%, rgba(150, 132, 220, 0.22), transparent 52%); }
+.shell[data-bg="liuren"] { --glow: radial-gradient(ellipse 1000px 720px at 84% 8%, rgba(118, 96, 188, 0.34), transparent 66%), radial-gradient(circle at 10% 90%, rgba(84, 68, 150, 0.24), transparent 46%); }
+.shell[data-bg="xiaoliuren"] { --glow: radial-gradient(circle at 82% 16%, rgba(188, 168, 232, 0.3), transparent 46%), radial-gradient(ellipse 1050px 720px at 34% -12%, rgba(100, 84, 168, 0.32), transparent 70%); }
+.shell[data-bg="shushu"] { --glow: radial-gradient(ellipse 980px 700px at 50% 30%, rgba(140, 116, 200, 0.32), transparent 64%), radial-gradient(circle at 50% 104%, rgba(92, 74, 156, 0.24), transparent 52%); }
+.shell[data-bg="destiny"] { --glow: radial-gradient(ellipse 820px 820px at 50% 46%, rgba(176, 92, 176, 0.3), transparent 62%), radial-gradient(circle at 50% -12%, rgba(120, 92, 196, 0.3), transparent 58%); }
+.shell[data-bg="xiangwei"] { --glow: radial-gradient(ellipse 900px 700px at 24% 20%, rgba(124, 168, 196, 0.2), transparent 54%), radial-gradient(ellipse 1050px 760px at 76% 96%, rgba(112, 92, 180, 0.3), transparent 64%); }
+.shell[data-bg="astro"] { --glow: radial-gradient(ellipse 1100px 760px at 50% -14%, rgba(108, 124, 214, 0.36), transparent 68%), radial-gradient(circle at 86% 34%, rgba(190, 200, 240, 0.16), transparent 36%); }
+.shell[data-bg="tarot"] { --glow: radial-gradient(ellipse 980px 720px at 50% -10%, rgba(156, 104, 196, 0.34), transparent 68%), radial-gradient(circle at 16% 88%, rgba(120, 84, 168, 0.24), transparent 46%); }
+.shell[data-bg="naming"] { --glow: radial-gradient(ellipse 1000px 720px at 50% -12%, rgba(146, 128, 172, 0.32), transparent 70%), radial-gradient(circle at 88% 84%, rgba(132, 168, 148, 0.16), transparent 42%); }
+.shell[data-bg="fengshui"] { --glow: radial-gradient(ellipse 880px 700px at 50% 40%, rgba(226, 192, 118, 0.24), transparent 58%), radial-gradient(ellipse 1050px 720px at 50% -12%, rgba(138, 116, 168, 0.3), transparent 70%); }
+.shell[data-bg="almanac"] { --glow: radial-gradient(ellipse 1000px 720px at 50% -12%, rgba(196, 158, 104, 0.24), transparent 66%), radial-gradient(circle at 12% 88%, rgba(140, 116, 168, 0.22), transparent 46%); }
+.shell[data-bg="zheri"] { --glow: radial-gradient(ellipse 980px 700px at 72% -10%, rgba(202, 164, 108, 0.24), transparent 64%), radial-gradient(circle at 14% 40%, rgba(146, 122, 176, 0.22), transparent 46%); }
+.shell[data-bg="dreams"] { --glow: radial-gradient(circle at 76% 14%, rgba(226, 232, 248, 0.3), transparent 40%), radial-gradient(ellipse 1050px 760px at 36% 104%, rgba(128, 110, 176, 0.28), transparent 64%); }
+.shell[data-bg="palm"] { --glow: radial-gradient(circle at 84% 26%, rgba(222, 172, 124, 0.26), transparent 46%), radial-gradient(ellipse 1050px 720px at 30% -12%, rgba(142, 118, 170, 0.3), transparent 70%); }
+.shell[data-bg="quiet"] { --glow: radial-gradient(ellipse 940px 640px at 50% 96%, rgba(140, 182, 178, 0.22), transparent 58%), radial-gradient(ellipse 1000px 720px at 50% -12%, rgba(138, 120, 170, 0.3), transparent 70%); }
+
+/* Fixed layer fills the whole viewport on every inner page (incl. the
+   .pg-* pages the older ::before rules excluded). The doubled .shell
+   class outranks those older :not(:has(...)) rules. Desk is excluded
+   so the home parallax starfield stays visible. */
+div.shell.shell[data-bg]:not([data-bg="desk"])::before {
+  content: "" !important;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background-color: var(--bg-base) !important;
+  background-image:
+    radial-gradient(ellipse 125% 95% at 50% 38%, transparent 56%, rgba(14, 7, 22, 0.36)),
+    var(--glow),
+    linear-gradient(180deg, var(--veil-1), var(--veil-2) 46%, var(--veil-3)),
+    url("/scenes/mock-bazi.png") !important;
+  background-size: cover, cover, cover, cover !important;
+  background-position: center, center, center, center top !important;
+  background-repeat: no-repeat !important;
+}
+html, body { background: #1d1329; }
+.shell { min-height: 100dvh; }
+/* Page containers no longer paint their own 1280px-wide background box
+   (black side bars on wide screens); the fixed layer above is the bg.
+   Inner .wrap keeps its own max-width, so layout is unchanged. */
+.shell .frame > :is(.pg-bazi, .pg-ziwei, .pg-kline, .pg-match, .pg-lantern,
+  .pg-lots, .pg-liuyao, .pg-meihua, .pg-qimen, .pg-liuren, .pg-xiaoliuren,
+  .pg-shushu, .pg-destiny, .pg-xiangwei, .pg-astro, .pg-tarot, .pg-naming,
+  .pg-fengshui, .pg-almanac, .pg-zheri, .pg-dreams, .pg-palm, .pg-quiet) {
+  background: transparent !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  min-height: calc(100dvh - var(--bar-h, 56px) - 12px) !important;
+}
+
+/* --- 4. Compact inner-page title block (.ph and PageBanner) ---
+   Was: padding 44/26, 44px title, ~232px tall. Now ~146px desktop. */
+.shell .frame .ph,
+.shell .frame .page-banner {
+  padding: 18px 16px 12px !important;
+  text-align: center !important;
+}
+.shell .frame .page-banner { margin-bottom: 4px !important; }
+.shell .frame .ph .bc,
+.shell .frame .page-banner .crumb {
+  margin: 0 !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+  letter-spacing: 2px !important;
+}
+.shell .frame .ph .tt {
+  margin-top: 7px !important;
+  gap: 12px !important;
+}
+.shell .frame .ph .tt h1,
+.shell .frame .page-banner .page-title {
+  margin: 0 !important;
+  font-size: 32px !important;
+  line-height: 1.2 !important;
+  letter-spacing: 10px !important;
+}
+.shell .frame .page-banner .page-title { margin-top: 7px !important; gap: 12px !important; }
+.shell .frame .ph .sub,
+.shell .frame .page-banner .mast-lead {
+  margin-top: 6px !important;
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+  letter-spacing: 2px !important;
+}
+.shell .frame .ph .rule,
+.shell .frame .page-banner .page-rule {
+  margin: 12px auto 0 !important;
+  width: min(320px, 80vw) !important;
+}
+.shell .frame .wrap { margin-top: 12px !important; }
+@media (max-width: 640px) {
+  .shell .frame .ph,
+  .shell .frame .page-banner { padding: 14px 12px 10px !important; }
+  .shell .frame .ph .tt { margin-top: 5px !important; gap: 10px !important; }
+  .shell .frame .ph .tt h1,
+  .shell .frame .page-banner .page-title {
+    font-size: 26px !important;
+    letter-spacing: 7px !important;
+  }
+  .shell .frame .page-banner .page-title { margin-top: 5px !important; gap: 10px !important; }
+  .shell .frame .ph .sub,
+  .shell .frame .page-banner .mast-lead {
+    margin-top: 4px !important;
+    font-size: 13px !important;
+    letter-spacing: 1.5px !important;
+  }
+  .shell .frame .ph .rule,
+  .shell .frame .page-banner .page-rule {
+    margin-top: 10px !important;
+    width: min(260px, 78vw) !important;
+  }
+  .shell .frame .wrap { margin-top: 10px !important; }
+}
+
+/* --- 21. Phone top bar (<=1023px): menu / brand / login only ---
+   Root cause of the squeeze: home.css forces .bar-wrap to display:grid
+   !important at every width, outranking the design-system rule that
+   hid it on phones, so the desktop bar and .phone-bar shared the bar. */
+@media (max-width: 1023px) {
+  div.shell header.glassbar {
+    height: 56px !important;
+    min-height: 56px !important;
+    padding: 0 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+  div.shell header.glassbar > div.bar-wrap { display: none !important; }
+  div.shell header.glassbar > div.phone-bar {
+    display: grid !important;
+    grid-template-columns: 40px minmax(0, 1fr) auto !important;
+    align-items: center !important;
+    gap: 10px !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .glassbar .phone-bar .menu-toggle {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    flex: none !important;
+    padding: 0 !important;
+  }
+  .glassbar .phone-brand {
+    justify-self: center !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 4px 2px !important;
+    overflow: hidden !important;
+  }
+  .glassbar .phone-brand .lockup {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    white-space: nowrap !important;
+  }
+  .glassbar .phone-brand .logo-mark { width: 24px !important; height: 24px !important; flex: none !important; }
+  .glassbar .phone-brand .lockup-words em { display: none !important; }
+  .glassbar .phone-brand .lockup-words strong { font-size: 19px !important; line-height: 1.1 !important; }
+  .glassbar .phone-bar .phone-login {
+    justify-self: end !important;
+    flex: none !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-width: 104px !important;
+    padding: 0 12px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+}
+@media (max-width: 380px) {
+  .glassbar .phone-brand .lockup-words strong { font-size: 18px !important; }
+  .glassbar .phone-bar .phone-login {
+    max-width: 88px !important;
+    padding: 0 10px !important;
+    font-size: 12.5px !important;
+  }
+}
+
+/* Per-page seal marks (motif + char) */
+.seal-mark{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;width:42px;height:42px;border-radius:7px;background:linear-gradient(145deg,#b03a30,#8e2a24);color:#f7e3c2;transform:rotate(-5deg);box-shadow:0 3px 8px rgba(0,0,0,.45),inset 0 0 0 1.5px rgba(247,227,194,.35)}
+.seal-mark svg{width:30px;height:27px}
+.seal-mark b{position:absolute;right:1px;bottom:0;font-size:10px;line-height:1.2;font-weight:700;color:#ffe9c4;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.ph .tt .seal-mark{align-self:center}
+
+/* Audit fixes round 2 */
+.frame:has(.ph) .page-banner{display:none!important}
+@media(max-width:720px){
+  .home .gate-cards,.home .gate-actions{grid-template-columns:1fr!important;width:min(640px,calc(100vw - 32px))!important}
+  .pg-naming .scroll-pane{flex-direction:column!important}
+  .pg-naming .scroll-pane form{width:100%;min-width:0}
+  .pg-almanac .alm-hero,.pg-almanac .hero-grid{grid-template-columns:1fr!important}
+  .pg-liuyao .coin,.pg-liuyao .coin3d{aspect-ratio:1!important;height:auto!important}
+  .pg-lots .row{flex-direction:column!important}
+  .pg-match .row,.pg-kline .row{flex-direction:column!important}
+  .pg-naming .frow{flex-wrap:wrap!important}
+  .pg-fengshui .fengshui-plan-grid{grid-template-columns:1fr!important}
+  .pg-almanac .tools{flex-wrap:wrap!important}
+  .pg-palm .check{flex-wrap:wrap!important;max-width:100%}
+  .pg-bazi .seg,.pg-ziwei .seg{flex-wrap:wrap!important}
+}
+@media(max-width:720px){
+  .pg-almanac .almanac-summary{grid-template-columns:1fr!important;flex-direction:column!important}
+  .pg-almanac .almanac-facts{grid-template-columns:56px minmax(0,1fr)!important;width:100%}
+  .pg-liuyao .cash-coin{flex:none!important;width:84px!important;height:84px!important}
+  .pg-liuyao .coin-stage{gap:14px!important}
+}
+.pg-qimen .tag{white-space:normal!important;max-width:100%;height:auto!important;line-height:1.6;padding-top:4px;padding-bottom:4px}
+@media(max-width:720px){
+  .pg-kline .kline-element-bars{width:100%!important;min-width:0!important}
+  .pg-match .row>*{min-width:0!important;width:100%}
+  .pg-liuyao .row{flex-wrap:wrap!important}
+  .pg-fengshui .actions{flex-wrap:wrap!important;justify-content:flex-start!important}
+  .pg-palm .check span{min-width:0;overflow-wrap:anywhere}
+}
+.pg-fengshui .fs-sheet{display:block!important}
+.pg-fengshui .fgrid{grid-column:1/-1}
+@media(max-width:720px){
+  .pg-naming .scroll-pane form .frow{flex-wrap:wrap!important}
+  .pg-naming .scroll-pane form .frow>*{flex:1 1 40%!important;min-width:0!important}
+  .pg-naming .seg{flex-wrap:wrap!important;height:auto!important}
+}
+
+/* secdiv already titles the reading; hide duplicate h2 */
+.secdiv + .reading > h2,.secdiv + div .reading > h2{display:none}
+
+/* ===== Round 3: rich per-page backgrounds (purple-dominant) + colored seals =====
+   Each page: distinct hue family around its function, purple always the
+   dominant base. Pattern layer adds motif texture (stars/rings/lines). */
+.shell[data-bg]:not([data-bg="desk"]){--pattern:radial-gradient(rgba(255,235,200,.10) 1px,transparent 1.6px)}
+div.shell.shell[data-bg]:not([data-bg="desk"])::before{
+  background-image:
+    radial-gradient(ellipse 125% 95% at 50% 38%,transparent 52%,rgba(12,5,20,.42)),
+    var(--pattern),
+    var(--glow),
+    linear-gradient(165deg,var(--veil-1),var(--veil-2) 48%,var(--veil-3)),
+    url("/scenes/mock-bazi.png")!important;
+  background-size:cover,110px 110px,cover,cover,cover!important;
+  background-position:center,center,center,center,center top!important;
+  background-repeat:no-repeat,repeat,no-repeat,no-repeat,no-repeat!important;
+}
+/* 八字 本紫金 */
+.shell[data-bg="bazi"]{--bg-base:#2b1438;--veil-1:rgba(96,52,110,.72);--veil-2:rgba(66,36,86,.84);--veil-3:rgba(38,20,56,.92);--glow:radial-gradient(ellipse 1050px 720px at 50% -10%,rgba(196,130,190,.45),transparent 70%),radial-gradient(circle at 90% 90%,rgba(226,182,96,.28),transparent 44%)}
+/* 紫微 靛紫星 */
+.shell[data-bg="ziwei"]{--bg-base:#1a1242;--veil-1:rgba(62,48,128,.74);--veil-2:rgba(44,34,98,.86);--veil-3:rgba(24,18,62,.93);--glow:radial-gradient(ellipse 950px 700px at 80% -8%,rgba(150,124,236,.5),transparent 68%),radial-gradient(circle at 10% 32%,rgba(210,190,255,.24),transparent 36%);--pattern:radial-gradient(rgba(220,210,255,.20) 1.2px,transparent 2px),radial-gradient(rgba(255,230,180,.14) 1px,transparent 1.8px)}
+/* 生辰 紫青金 */
+.shell[data-bg="kline"]{--bg-base:#221336;--veil-1:rgba(80,52,104,.72);--veil-2:rgba(54,38,80,.85);--veil-3:rgba(30,20,52,.92);--glow:radial-gradient(ellipse 920px 640px at 50% 30%,rgba(240,196,110,.34),transparent 62%),radial-gradient(ellipse 1100px 720px at 50% -12%,rgba(150,110,200,.4),transparent 70%);--pattern:repeating-linear-gradient(0deg,rgba(240,210,150,.05) 0 1px,transparent 1px 56px)}
+/* 姻缘 粉紫双晕 */
+.shell[data-bg="match"]{--bg-base:#38122e;--veil-1:rgba(128,54,104,.72);--veil-2:rgba(92,38,82,.84);--veil-3:rgba(52,22,52,.92);--glow:radial-gradient(circle at 26% 14%,rgba(255,150,200,.5),transparent 54%),radial-gradient(circle at 84% 88%,rgba(230,110,180,.4),transparent 50%);--pattern:radial-gradient(rgba(255,190,220,.16) 1.2px,transparent 2px)}
+/* 祈福 暖橙红紫灯火 */
+.shell[data-bg="lantern"]{--bg-base:#3a1220;--veil-1:rgba(120,48,62,.72);--veil-2:rgba(88,36,58,.84);--veil-3:rgba(50,20,40,.92);--glow:radial-gradient(ellipse 1050px 660px at 50% 106%,rgba(255,170,80,.52),transparent 64%),radial-gradient(circle at 18% 18%,rgba(255,120,90,.32),transparent 44%),radial-gradient(circle at 84% 24%,rgba(255,190,110,.3),transparent 42%);--pattern:radial-gradient(rgba(255,205,140,.18) 1.3px,transparent 2.2px)}
+/* 灵签 绛紫暖金 */
+.shell[data-bg="lots"]{--bg-base:#33142c;--veil-1:rgba(106,46,84,.72);--veil-2:rgba(78,34,68,.84);--veil-3:rgba(46,20,46,.92);--glow:radial-gradient(ellipse 940px 640px at 50% 84%,rgba(246,186,100,.42),transparent 62%),radial-gradient(ellipse 1000px 700px at 50% -12%,rgba(190,96,140,.4),transparent 70%);--pattern:repeating-linear-gradient(90deg,rgba(246,200,130,.05) 0 1px,transparent 1px 64px)}
+/* 六爻 靛蓝紫铜钱金 */
+.shell[data-bg="liuyao"]{--bg-base:#141a42;--veil-1:rgba(52,56,122,.74);--veil-2:rgba(40,42,96,.86);--veil-3:rgba(22,24,62,.93);--glow:radial-gradient(ellipse 920px 640px at 50% 90%,rgba(240,196,110,.36),transparent 60%),radial-gradient(ellipse 1050px 720px at 50% -12%,rgba(124,110,220,.46),transparent 70%);--pattern:repeating-linear-gradient(45deg,rgba(180,190,255,.05) 0 1px,transparent 1px 52px)}
+/* 梅花 紫梅粉 */
+.shell[data-bg="meihua"]{--bg-base:#2c1238;--veil-1:rgba(96,52,112,.72);--veil-2:rgba(68,38,88,.85);--veil-3:rgba(40,22,58,.92);--glow:radial-gradient(circle at 14% 20%,rgba(255,160,196,.42),transparent 46%),radial-gradient(ellipse 1050px 720px at 64% -12%,rgba(130,100,210,.44),transparent 70%);--pattern:radial-gradient(rgba(255,190,215,.15) 1.4px,transparent 2.4px)}
+/* 奇门 深蓝紫青 */
+.shell[data-bg="qimen"]{--bg-base:#101c3e;--veil-1:rgba(44,58,122,.74);--veil-2:rgba(34,44,96,.86);--veil-3:rgba(18,26,62,.93);--glow:radial-gradient(ellipse 880px 880px at 50% 42%,rgba(110,130,240,.42),transparent 64%),radial-gradient(circle at 50% -10%,rgba(120,220,220,.22),transparent 52%);--pattern:repeating-linear-gradient(0deg,rgba(150,200,255,.05) 0 1px,transparent 1px 72px),repeating-linear-gradient(90deg,rgba(150,200,255,.05) 0 1px,transparent 1px 72px)}
+/* 大六壬 紫蓝水纹 */
+.shell[data-bg="liuren"]{--bg-base:#181040;--veil-1:rgba(66,52,130,.74);--veil-2:rgba(48,40,102,.86);--veil-3:rgba(28,22,66,.93);--glow:radial-gradient(ellipse 1000px 720px at 86% 6%,rgba(140,120,240,.48),transparent 66%),radial-gradient(circle at 8% 92%,rgba(90,160,230,.28),transparent 48%);--pattern:repeating-radial-gradient(circle at 85% 10%,rgba(170,190,255,.07) 0 1px,transparent 1px 46px)}
+/* 小六壬 亮紫 */
+.shell[data-bg="xiaoliuren"]{--bg-base:#22104a;--veil-1:rgba(84,58,146,.72);--veil-2:rgba(60,44,112,.85);--veil-3:rgba(36,26,72,.92);--glow:radial-gradient(circle at 84% 14%,rgba(220,190,255,.44),transparent 48%),radial-gradient(ellipse 1050px 720px at 32% -12%,rgba(140,110,230,.44),transparent 70%);--pattern:radial-gradient(rgba(225,205,255,.18) 1.2px,transparent 2px)}
+/* 术数 靛紫太极 */
+.shell[data-bg="shushu"]{--bg-base:#1a1848;--veil-1:rgba(70,62,138,.74);--veil-2:rgba(52,48,108,.86);--veil-3:rgba(30,28,70,.93);--glow:radial-gradient(ellipse 980px 700px at 50% 28%,rgba(160,140,240,.46),transparent 64%),radial-gradient(circle at 50% 106%,rgba(110,200,200,.2),transparent 52%);--pattern:repeating-radial-gradient(circle at 50% 30%,rgba(200,190,255,.06) 0 1px,transparent 1px 58px)}
+/* 窥探命运 品紫 */
+.shell[data-bg="destiny"]{--bg-base:#300f3e;--veil-1:rgba(110,48,128,.72);--veil-2:rgba(80,38,100,.85);--veil-3:rgba(46,22,62,.92);--glow:radial-gradient(ellipse 840px 840px at 50% 46%,rgba(220,110,220,.42),transparent 62%),radial-gradient(circle at 50% -12%,rgba(150,110,240,.4),transparent 58%);--pattern:repeating-radial-gradient(circle at 50% 46%,rgba(255,190,255,.07) 0 1px,transparent 1px 52px)}
+/* 观象入微 青紫 */
+.shell[data-bg="xiangwei"]{--bg-base:#12253e;--veil-1:rgba(48,74,120,.74);--veil-2:rgba(38,56,96,.86);--veil-3:rgba(22,34,62,.93);--glow:radial-gradient(ellipse 920px 700px at 22% 18%,rgba(110,210,220,.32),transparent 56%),radial-gradient(ellipse 1050px 760px at 78% 98%,rgba(140,120,230,.4),transparent 64%);--pattern:repeating-radial-gradient(circle at 22% 20%,rgba(170,230,235,.07) 0 1px,transparent 1px 44px)}
+/* 星盘 深空蓝紫星点 */
+.shell[data-bg="astro"]{--bg-base:#0c133e;--veil-1:rgba(40,52,122,.74);--veil-2:rgba(32,40,98,.86);--veil-3:rgba(18,22,62,.94);--glow:radial-gradient(ellipse 1100px 760px at 50% -14%,rgba(120,150,255,.5),transparent 68%),radial-gradient(circle at 88% 32%,rgba(210,225,255,.26),transparent 38%);--pattern:radial-gradient(rgba(230,238,255,.26) 1.2px,transparent 2px),radial-gradient(rgba(255,230,190,.16) 1px,transparent 1.8px)}
+/* 塔罗 暗紫金 */
+.shell[data-bg="tarot"]{--bg-base:#280f42;--veil-1:rgba(88,52,138,.72);--veil-2:rgba(64,40,106,.85);--veil-3:rgba(38,24,68,.92);--glow:radial-gradient(ellipse 980px 720px at 50% -10%,rgba(196,140,250,.46),transparent 68%),radial-gradient(circle at 14% 90%,rgba(240,200,110,.3),transparent 48%);--pattern:radial-gradient(rgba(255,225,170,.15) 1.2px,transparent 2px)}
+/* 起名 墨紫青 */
+.shell[data-bg="naming"]{--bg-base:#1e1a34;--veil-1:rgba(72,64,110,.74);--veil-2:rgba(54,50,88,.86);--veil-3:rgba(34,32,58,.93);--glow:radial-gradient(ellipse 1000px 720px at 50% -12%,rgba(170,150,220,.42),transparent 70%),radial-gradient(circle at 90% 86%,rgba(120,210,170,.26),transparent 44%);--pattern:repeating-linear-gradient(90deg,rgba(210,200,240,.05) 0 1px,transparent 1px 68px)}
+/* 风水 青紫金罗盘 */
+.shell[data-bg="fengshui"]{--bg-base:#14283e;--veil-1:rgba(52,80,112,.74);--veil-2:rgba(42,62,92,.86);--veil-3:rgba(26,40,64,.93);--glow:radial-gradient(ellipse 900px 720px at 50% 40%,rgba(250,210,120,.38),transparent 60%),radial-gradient(ellipse 1050px 720px at 50% -12%,rgba(130,150,220,.4),transparent 70%);--pattern:repeating-radial-gradient(circle at 50% 42%,rgba(250,220,150,.07) 0 1px,transparent 1px 56px)}
+/* 黄历 暖金紫 */
+.shell[data-bg="almanac"]{--bg-base:#301a2a;--veil-1:rgba(112,68,84,.72);--veil-2:rgba(84,52,72,.85);--veil-3:rgba(52,32,50,.92);--glow:radial-gradient(ellipse 1000px 720px at 50% -12%,rgba(250,200,120,.42),transparent 66%),radial-gradient(circle at 10% 90%,rgba(190,130,200,.32),transparent 48%);--pattern:repeating-linear-gradient(0deg,rgba(250,220,170,.05) 0 1px,transparent 1px 60px)}
+/* 择日 玫瑰金紫 */
+.shell[data-bg="zheri"]{--bg-base:#2c1836;--veil-1:rgba(104,62,104,.72);--veil-2:rgba(78,48,84,.85);--veil-3:rgba(48,30,58,.92);--glow:radial-gradient(ellipse 980px 700px at 74% -10%,rgba(255,190,130,.42),transparent 64%),radial-gradient(circle at 12% 42%,rgba(230,150,210,.34),transparent 48%);--pattern:radial-gradient(rgba(255,215,190,.14) 1.2px,transparent 2px)}
+/* 解梦 月光蓝紫 */
+.shell[data-bg="dreams"]{--bg-base:#101c44;--veil-1:rgba(52,64,130,.74);--veil-2:rgba(42,50,104,.86);--veil-3:rgba(24,30,68,.93);--glow:radial-gradient(circle at 78% 12%,rgba(235,242,255,.46),transparent 42%),radial-gradient(ellipse 1050px 760px at 34% 106%,rgba(150,130,230,.4),transparent 64%);--pattern:radial-gradient(rgba(225,235,255,.2) 1.2px,transparent 2px)}
+/* 相术 黛紫暖肤金 */
+.shell[data-bg="palm"]{--bg-base:#2c1832;--veil-1:rgba(100,64,104,.72);--veil-2:rgba(76,50,84,.85);--veil-3:rgba(46,32,56,.92);--glow:radial-gradient(circle at 86% 24%,rgba(255,190,140,.4),transparent 48%),radial-gradient(ellipse 1050px 720px at 28% -12%,rgba(190,140,220,.4),transparent 70%);--pattern:radial-gradient(rgba(255,215,190,.13) 1.2px,transparent 2px)}
+/* 心斋 静谧蓝紫青 */
+.shell[data-bg="quiet"]{--bg-base:#12263e;--veil-1:rgba(54,78,118,.74);--veil-2:rgba(42,62,96,.86);--veil-3:rgba(26,40,66,.93);--glow:radial-gradient(ellipse 940px 640px at 50% 98%,rgba(130,230,220,.34),transparent 60%),radial-gradient(ellipse 1000px 720px at 50% -12%,rgba(150,140,230,.4),transparent 70%);--pattern:repeating-radial-gradient(circle at 50% 92%,rgba(180,240,235,.07) 0 1px,transparent 1px 50px)}
+
+/* --- Colored seals: per-page hue matching function/background --- */
+.shell[data-bg="bazi"] .seal-mark{background:linear-gradient(145deg,#9a4a8e,#6d2e66)}
+.shell[data-bg="ziwei"] .seal-mark{background:linear-gradient(145deg,#5a4ac8,#3a2e96)}
+.shell[data-bg="kline"] .seal-mark{background:linear-gradient(145deg,#b8862e,#8a5f1c)}
+.shell[data-bg="match"] .seal-mark{background:linear-gradient(145deg,#e06aa8,#b23e80)}
+.shell[data-bg="lantern"] .seal-mark{background:linear-gradient(145deg,#e07a2e,#b84e1e)}
+.shell[data-bg="lots"] .seal-mark{background:linear-gradient(145deg,#c84a3e,#9a2e2a)}
+.shell[data-bg="liuyao"] .seal-mark{background:linear-gradient(145deg,#3e5ac8,#2a3e96)}
+.shell[data-bg="meihua"] .seal-mark{background:linear-gradient(145deg,#d86a9e,#a83e76)}
+.shell[data-bg="qimen"] .seal-mark{background:linear-gradient(145deg,#2e7ab8,#1e5488)}
+.shell[data-bg="liuren"] .seal-mark{background:linear-gradient(145deg,#4a6ad8,#3046a8)}
+.shell[data-bg="xiaoliuren"] .seal-mark{background:linear-gradient(145deg,#8a5ae0,#6238b8)}
+.shell[data-bg="shushu"] .seal-mark{background:linear-gradient(145deg,#5e5ad0,#3e3aa0)}
+.shell[data-bg="destiny"] .seal-mark{background:linear-gradient(145deg,#b83ec0,#86288e)}
+.shell[data-bg="xiangwei"] .seal-mark{background:linear-gradient(145deg,#2e9ab8,#1e6e8a)}
+.shell[data-bg="astro"] .seal-mark{background:linear-gradient(145deg,#2e4ad8,#1e2e96)}
+.shell[data-bg="tarot"] .seal-mark{background:linear-gradient(145deg,#7a3ec0,#54288e)}
+.shell[data-bg="naming"] .seal-mark{background:linear-gradient(145deg,#3e8a6e,#28644e)}
+.shell[data-bg="fengshui"] .seal-mark{background:linear-gradient(145deg,#c89a2e,#96701c)}
+.shell[data-bg="almanac"] .seal-mark{background:linear-gradient(145deg,#d88a2e,#a8621c)}
+.shell[data-bg="zheri"] .seal-mark{background:linear-gradient(145deg,#e08a5e,#b85e3a)}
+.shell[data-bg="dreams"] .seal-mark{background:linear-gradient(145deg,#5e7ad8,#3a54a8)}
+.shell[data-bg="palm"] .seal-mark{background:linear-gradient(145deg,#c86a7a,#9a4456)}
+.shell[data-bg="quiet"] .seal-mark{background:linear-gradient(145deg,#2e9a9a,#1e6e74)}
+
+/* --- Mobile bug fixes round 3 --- */
+@media(max-width:720px){
+  /* 灵签: side column stacks below, no overlap over 签筒/面板 */
+  .pg-lots .row{flex-direction:column!important;flex-wrap:nowrap!important}
+  .pg-lots .row>aside{width:100%!important;flex:none!important}
+  .pg-lots .row>*{min-width:0!important;width:100%}
+  /* 祈福: center note no longer squeezed vertical between buttons */
+  .pg-lantern .wrap>div:first-child{flex-wrap:wrap!important;gap:10px}
+  .pg-lantern .wrap>div:first-child .note{order:-1;flex:1 1 100%;text-align:center;white-space:nowrap}
+  .pg-lantern .drift{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  /* 风水: nine-grid cards readable, compass bigger */
+  .pg-fengshui .fgrid{gap:8px!important}
+  .pg-fengshui .fgrid .fc{padding:10px 8px!important}
+  .pg-fengshui .fengshui-compass .compass-wrap{width:min(150px,100%)!important}
+  .pg-fengshui .fengshui-star{font-size:16px!important;letter-spacing:2px!important}
+}
+
+/* logo 悬停下拉：glassbar 不能裁剪，展开/收起动画 */
+.shell .glassbar{overflow:visible!important}
+.glassbar .destiny-drop{transition:opacity .32s ease,transform .32s ease}
+.glassbar .brand-egg.is-open .destiny-card,.glassbar .brand-egg.is-open .destiny-xiang{animation:destinyIn .38s ease both!important}
+.glassbar .brand-egg.is-open .destiny-xiang{animation-delay:.08s!important}
+.glassbar .brand-egg.is-closing .destiny-drop{opacity:0;transform:translateX(-50%) translateY(-6px)!important}
+@keyframes destinyIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== Round 4: jewel-tone per-page backgrounds =====
+   Root cause of round 3 looking monochrome: .shell::before is content:none
+   and each .pg-* root paints its own opaque purple. Paint the colour on
+   .shell itself and make page roots transparent so it actually shows.
+   Deep purple base + saturated jewel function colour, layered glows,
+   vignette, fine gold pattern. Desk (home starfield) untouched. */
+.shell[data-bg]:not([data-bg="desk"]){
+  background-image:
+    linear-gradient(180deg,rgba(12,5,22,.16),rgba(12,5,22,.30)),
+    radial-gradient(ellipse 130% 100% at 50% 40%,transparent 55%,rgba(8,3,16,.55)),
+    var(--pattern),
+    radial-gradient(ellipse 1150px 780px at 50% -18%,var(--jewel-glow),transparent 68%),
+    radial-gradient(ellipse 900px 700px at var(--jewel-x,88%) 108%,var(--jewel-glow2),transparent 62%),
+    linear-gradient(163deg,var(--jewel-1),var(--jewel-2) 52%,var(--jewel-3)),
+    url("/scenes/mock-bazi.png");
+  background-size:cover,cover,120px 120px,cover,cover,cover,cover;
+  background-position:center,center,center,center,center,center,center top;
+  background-repeat:no-repeat,no-repeat,repeat,no-repeat,no-repeat,no-repeat,no-repeat;
+  background-attachment:fixed,fixed,fixed,fixed,fixed,fixed,fixed;
+}
+.shell[data-bg]:not([data-bg="desk"]) .pg-bazi,.shell[data-bg]:not([data-bg="desk"]) .pg-ziwei,
+.shell[data-bg]:not([data-bg="desk"]) .pg-kline,.shell[data-bg]:not([data-bg="desk"]) .pg-match,
+.shell[data-bg]:not([data-bg="desk"]) .pg-lantern,.shell[data-bg]:not([data-bg="desk"]) .pg-lots,
+.shell[data-bg]:not([data-bg="desk"]) .pg-liuyao,.shell[data-bg]:not([data-bg="desk"]) .pg-meihua,
+.shell[data-bg]:not([data-bg="desk"]) .pg-qimen,.shell[data-bg]:not([data-bg="desk"]) .pg-liuren,
+.shell[data-bg]:not([data-bg="desk"]) .pg-xiaoliuren,.shell[data-bg]:not([data-bg="desk"]) .pg-shushu,
+.shell[data-bg]:not([data-bg="desk"]) .pg-destiny,.shell[data-bg]:not([data-bg="desk"]) .pg-xiangwei,
+.shell[data-bg]:not([data-bg="desk"]) .pg-astro,.shell[data-bg]:not([data-bg="desk"]) .pg-tarot,
+.shell[data-bg]:not([data-bg="desk"]) .pg-naming,.shell[data-bg]:not([data-bg="desk"]) .pg-fengshui,
+.shell[data-bg]:not([data-bg="desk"]) .pg-almanac,.shell[data-bg]:not([data-bg="desk"]) .pg-zheri,
+.shell[data-bg]:not([data-bg="desk"]) .pg-dreams,.shell[data-bg]:not([data-bg="desk"]) .pg-palm,
+.shell[data-bg]:not([data-bg="desk"]) .pg-quiet{background:transparent!important}
+/* panel glass + fine gold edge, keeps text readable over richer colour */
+.shell[data-bg]:not([data-bg="desk"]) .panel{
+  background:linear-gradient(168deg,rgba(30,18,44,.82),rgba(20,12,34,.88))!important;
+  border-color:rgba(222,190,120,.38)!important;
+  box-shadow:inset 0 1px 0 rgba(255,238,200,.09),0 18px 44px rgba(6,2,14,.45);
+  backdrop-filter:blur(6px);
+}
+.shell[data-bg]:not([data-bg="desk"]) .seal-mark{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -6px 12px rgba(0,0,0,.28),0 6px 16px rgba(0,0,0,.45);
+  border:1px solid rgba(255,232,190,.45);
+}
+/* 八字 紫水晶+金 */ .shell[data-bg="bazi"]{--jewel-1:rgba(122,44,128,.90);--jewel-2:rgba(84,32,104,.94);--jewel-3:rgba(44,18,66,.97);--jewel-glow:rgba(232,150,220,.62);--jewel-glow2:rgba(240,196,110,.42)}
+/* 紫微 蓝宝石紫 */ .shell[data-bg="ziwei"]{--jewel-1:rgba(58,44,160,.90);--jewel-2:rgba(44,34,124,.94);--jewel-3:rgba(24,20,74,.97);--jewel-glow:rgba(150,140,255,.66);--jewel-glow2:rgba(210,190,255,.36);--jewel-x:10%}
+/* 生辰 紫青金 */ .shell[data-bg="kline"]{--jewel-1:rgba(52,84,120,.88);--jewel-2:rgba(66,44,108,.94);--jewel-3:rgba(36,22,64,.97);--jewel-glow:rgba(120,220,210,.5);--jewel-glow2:rgba(240,196,110,.44)}
+/* 姻缘 粉晶 */ .shell[data-bg="match"]{--jewel-1:rgba(176,52,116,.90);--jewel-2:rgba(128,40,104,.94);--jewel-3:rgba(70,22,66,.97);--jewel-glow:rgba(255,150,205,.66);--jewel-glow2:rgba(255,120,180,.48);--jewel-x:12%}
+/* 祈福 琥珀橙红 */ .shell[data-bg="lantern"]{--jewel-1:rgba(176,66,44,.90);--jewel-2:rgba(130,44,66,.94);--jewel-3:rgba(68,22,48,.97);--jewel-glow:rgba(255,176,84,.72);--jewel-glow2:rgba(255,120,80,.5)}
+/* 灵签 红宝石绛紫 */ .shell[data-bg="lots"]{--jewel-1:rgba(150,44,74,.90);--jewel-2:rgba(110,36,82,.94);--jewel-3:rgba(58,20,56,.97);--jewel-glow:rgba(250,196,110,.58);--jewel-glow2:rgba(230,110,140,.44);--jewel-x:12%}
+/* 六爻 青金蓝+铜金 */ .shell[data-bg="liuyao"]{--jewel-1:rgba(36,64,150,.90);--jewel-2:rgba(48,44,122,.94);--jewel-3:rgba(24,26,72,.97);--jewel-glow:rgba(120,160,255,.6);--jewel-glow2:rgba(240,196,110,.46)}
+/* 梅花 梅粉紫 */ .shell[data-bg="meihua"]{--jewel-1:rgba(146,52,116,.90);--jewel-2:rgba(104,40,104,.94);--jewel-3:rgba(56,22,66,.97);--jewel-glow:rgba(255,166,204,.6);--jewel-glow2:rgba(160,120,240,.42);--jewel-x:12%}
+/* 奇门 祖母绿青蓝紫 */ .shell[data-bg="qimen"]{--jewel-1:rgba(24,104,110,.88);--jewel-2:rgba(40,58,124,.94);--jewel-3:rgba(20,28,70,.97);--jewel-glow:rgba(110,240,220,.5);--jewel-glow2:rgba(120,150,255,.44)}
+/* 大六壬 皇家蓝紫 */ .shell[data-bg="liuren"]{--jewel-1:rgba(52,58,168,.90);--jewel-2:rgba(56,44,132,.94);--jewel-3:rgba(28,24,76,.97);--jewel-glow:rgba(140,160,255,.62);--jewel-glow2:rgba(90,190,240,.4);--jewel-x:10%}
+/* 小六壬 亮紫水晶 */ .shell[data-bg="xiaoliuren"]{--jewel-1:rgba(110,62,196,.90);--jewel-2:rgba(78,46,150,.94);--jewel-3:rgba(42,26,86,.97);--jewel-glow:rgba(226,196,255,.62);--jewel-glow2:rgba(180,140,255,.46)}
+/* 术数 靛紫青 */ .shell[data-bg="shushu"]{--jewel-1:rgba(66,58,176,.90);--jewel-2:rgba(60,48,138,.94);--jewel-3:rgba(32,28,80,.97);--jewel-glow:rgba(170,160,255,.6);--jewel-glow2:rgba(110,230,220,.38)}
+/* 窥探命运 品红紫 */ .shell[data-bg="destiny"]{--jewel-1:rgba(152,40,164,.90);--jewel-2:rgba(106,36,128,.94);--jewel-3:rgba(56,20,74,.97);--jewel-glow:rgba(245,140,245,.6);--jewel-glow2:rgba(160,120,255,.46);--jewel-x:50%}
+/* 观象入微 青蓝紫 */ .shell[data-bg="xiangwei"]{--jewel-1:rgba(28,110,150,.88);--jewel-2:rgba(52,66,132,.94);--jewel-3:rgba(26,34,76,.97);--jewel-glow:rgba(120,230,240,.54);--jewel-glow2:rgba(150,140,255,.42);--jewel-x:12%}
+/* 星盘 深空蓝 */ .shell[data-bg="astro"]{--jewel-1:rgba(30,54,168,.90);--jewel-2:rgba(40,44,132,.94);--jewel-3:rgba(18,22,72,.97);--jewel-glow:rgba(140,180,255,.66);--jewel-glow2:rgba(210,225,255,.38)}
+/* 塔罗 紫金 */ .shell[data-bg="tarot"]{--jewel-1:rgba(104,48,168,.90);--jewel-2:rgba(76,40,128,.94);--jewel-3:rgba(42,24,76,.97);--jewel-glow:rgba(210,160,255,.6);--jewel-glow2:rgba(245,205,115,.48);--jewel-x:12%}
+/* 起名 翡翠墨紫 */ .shell[data-bg="naming"]{--jewel-1:rgba(34,116,92,.88);--jewel-2:rgba(62,66,118,.94);--jewel-3:rgba(34,32,68,.97);--jewel-glow:rgba(140,240,200,.5);--jewel-glow2:rgba(180,170,255,.4)}
+/* 风水 青绿金 */ .shell[data-bg="fengshui"]{--jewel-1:rgba(30,124,104,.88);--jewel-2:rgba(54,76,116,.94);--jewel-3:rgba(28,40,72,.97);--jewel-glow:rgba(250,214,130,.56);--jewel-glow2:rgba(120,240,200,.42);--jewel-x:50%}
+/* 黄历 琥珀金紫 */ .shell[data-bg="almanac"]{--jewel-1:rgba(168,104,44,.90);--jewel-2:rgba(122,66,84,.94);--jewel-3:rgba(64,34,58,.97);--jewel-glow:rgba(255,214,140,.64);--jewel-glow2:rgba(230,160,220,.4)}
+/* 择日 玫瑰金 */ .shell[data-bg="zheri"]{--jewel-1:rgba(186,88,84,.90);--jewel-2:rgba(134,62,104,.94);--jewel-3:rgba(70,34,66,.97);--jewel-glow:rgba(255,196,150,.6);--jewel-glow2:rgba(255,150,205,.44);--jewel-x:12%}
+/* 解梦 月光蓝 */ .shell[data-bg="dreams"]{--jewel-1:rgba(44,84,186,.90);--jewel-2:rgba(58,64,140,.94);--jewel-3:rgba(28,32,82,.97);--jewel-glow:rgba(220,238,255,.64);--jewel-glow2:rgba(160,170,255,.46)}
+/* 相术 玫瑰紫 */ .shell[data-bg="palm"]{--jewel-1:rgba(168,66,96,.90);--jewel-2:rgba(118,52,104,.94);--jewel-3:rgba(62,28,64,.97);--jewel-glow:rgba(255,196,160,.56);--jewel-glow2:rgba(240,150,200,.42)}
+/* 心斋 青玉静谧 */ .shell[data-bg="quiet"]{--jewel-1:rgba(30,128,132,.88);--jewel-2:rgba(54,78,128,.94);--jewel-3:rgba(28,40,76,.97);--jewel-glow:rgba(150,245,235,.54);--jewel-glow2:rgba(170,170,255,.42);--jewel-x:50%}
+/* dreams square submit must beat global .shell button.btn sizing */
+.shell[data-bg="dreams"] button.btn.dream-submit{width:64px!important;height:64px!important;min-height:64px!important;padding:6px!important;border-radius:12px!important;letter-spacing:2px!important;line-height:1.5!important;white-space:normal!important;flex-wrap:wrap}
+@media(max-width:720px){.shell[data-bg="dreams"] button.btn.dream-submit{width:56px!important;height:56px!important;min-height:56px!important}}
+.shell[data-bg="dreams"] .pg-dreams button.btn.p.dream-submit{width:64px!important;height:64px!important;min-height:64px!important;padding:6px!important;letter-spacing:2px!important;line-height:1.5!important;white-space:normal!important}
+@media(max-width:720px){.shell[data-bg="dreams"] .pg-dreams button.btn.p.dream-submit{width:56px!important;height:56px!important;min-height:56px!important}}
+/* round-3 ::before veil was painting purple over the shell background */
+div.shell.shell[data-bg]:not([data-bg="desk"])::before{background:transparent!important;background-image:none!important}
+
+/* ===== Round 5: visible per-page pattern motifs (not flat colour) ===== */
+.shell[data-bg]:not([data-bg="desk"]){
+  background-image:
+    linear-gradient(180deg,rgba(12,5,22,.10),rgba(12,5,22,.24)),
+    radial-gradient(ellipse 130% 100% at 50% 40%,transparent 58%,rgba(8,3,16,.5)),
+    var(--motif),
+    var(--pattern),
+    radial-gradient(ellipse 1150px 780px at 50% -18%,var(--jewel-glow),transparent 68%),
+    radial-gradient(ellipse 900px 700px at var(--jewel-x,88%) 108%,var(--jewel-glow2),transparent 62%),
+    linear-gradient(163deg,var(--jewel-1),var(--jewel-2) 52%,var(--jewel-3)),
+    url("/scenes/mock-bazi.png");
+  background-size:cover,cover,var(--motif-size,880px),var(--pattern-size,140px),cover,cover,cover,cover;
+  background-position:center,center,var(--motif-pos,center 90px),center,center,center,center,center top;
+  background-repeat:no-repeat,no-repeat,var(--motif-repeat,no-repeat),repeat,no-repeat,no-repeat,no-repeat,no-repeat;
+  background-attachment:fixed,fixed,fixed,fixed,fixed,fixed,fixed,fixed;
+}
+.shell[data-bg="bazi"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%2760%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27104%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27148%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27192%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27236%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27280%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%2782%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C200%2C240%2C.35%29%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%273%207%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27126%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C200%2C240%2C.35%29%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%273%207%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27170%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C200%2C240%2C.35%29%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%273%207%27%2F%3E%3Cpath%20d%3D%27M90%20101%20L92.4%20107.6%20L99%20110%20L92.4%20112.4%20L90%20119%20L87.6%20112.4%20L81%20110%20L87.6%20107.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M510%2081%20L512.4%2087.6%20L519%2090%20L512.4%2092.4%20L510%2099%20L507.6%2092.4%20L501%2090%20L507.6%2087.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M470%20491%20L472.4%20497.6%20L479%20500%20L472.4%20502.4%20L470%20509%20L467.6%20502.4%20L461%20500%20L467.6%20497.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M110%20471%20L112.4%20477.6%20L119%20480%20L112.4%20482.4%20L110%20489%20L107.6%20482.4%20L101%20480%20L107.6%20477.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M300%2031%20L302.4%2037.6%20L309%2040%20L302.4%2042.4%20L300%2049%20L297.6%2042.4%20L291%2040%20L297.6%2037.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3C%2Fsvg%3E");--pattern:radial-gradient(rgba(255,225,200,.34) 1.6px,transparent 2.6px);--pattern-size:150px;}
+.shell[data-bg="ziwei"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%2760%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27104%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27148%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27192%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27236%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27280%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%2782%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C200%2C240%2C.35%29%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%273%207%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27126%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C200%2C240%2C.35%29%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%273%207%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27170%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C200%2C240%2C.35%29%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%273%207%27%2F%3E%3Cpath%20d%3D%27M90%20101%20L92.4%20107.6%20L99%20110%20L92.4%20112.4%20L90%20119%20L87.6%20112.4%20L81%20110%20L87.6%20107.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M510%2081%20L512.4%2087.6%20L519%2090%20L512.4%2092.4%20L510%2099%20L507.6%2092.4%20L501%2090%20L507.6%2087.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M470%20491%20L472.4%20497.6%20L479%20500%20L472.4%20502.4%20L470%20509%20L467.6%20502.4%20L461%20500%20L467.6%20497.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M110%20471%20L112.4%20477.6%20L119%20480%20L112.4%20482.4%20L110%20489%20L107.6%20482.4%20L101%20480%20L107.6%20477.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M300%2031%20L302.4%2037.6%20L309%2040%20L302.4%2042.4%20L300%2049%20L297.6%2042.4%20L291%2040%20L297.6%2037.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3C%2Fsvg%3E");--pattern:radial-gradient(rgba(225,215,255,.4) 1.7px,transparent 2.8px),radial-gradient(rgba(255,230,180,.3) 1.3px,transparent 2.4px);--pattern-size:170px;}
+.shell[data-bg="kline"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%2760%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27104%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27148%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27192%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27236%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27280%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%2782%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C200%2C240%2C.35%29%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%273%207%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27126%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C200%2C240%2C.35%29%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%273%207%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27170%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C200%2C240%2C.35%29%27%20stroke-width%3D%271%27%20stroke-dasharray%3D%273%207%27%2F%3E%3Cpath%20d%3D%27M90%20101%20L92.4%20107.6%20L99%20110%20L92.4%20112.4%20L90%20119%20L87.6%20112.4%20L81%20110%20L87.6%20107.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M510%2081%20L512.4%2087.6%20L519%2090%20L512.4%2092.4%20L510%2099%20L507.6%2092.4%20L501%2090%20L507.6%2087.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M470%20491%20L472.4%20497.6%20L479%20500%20L472.4%20502.4%20L470%20509%20L467.6%20502.4%20L461%20500%20L467.6%20497.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M110%20471%20L112.4%20477.6%20L119%20480%20L112.4%20482.4%20L110%20489%20L107.6%20482.4%20L101%20480%20L107.6%20477.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M300%2031%20L302.4%2037.6%20L309%2040%20L302.4%2042.4%20L300%2049%20L297.6%2042.4%20L291%2040%20L297.6%2037.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3C%2Fsvg%3E");--pattern:repeating-linear-gradient(0deg,rgba(240,215,160,.16) 0 1.5px,transparent 1.5px 52px);--pattern-size:auto;}
+.shell[data-bg="match"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Ccircle%20cx%3D%27240%27%20cy%3D%27300%27%20r%3D%27150%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C190%2C225%2C.55%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27360%27%20cy%3D%27300%27%20r%3D%27150%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C215%2C170%2C.55%29%27%20stroke-width%3D%272%27%2F%3E%3Cellipse%20cx%3D%27450%27%20cy%3D%27300%27%20rx%3D%2716%27%20ry%3D%2734%27%20fill%3D%27rgba%28255%2C170%2C215%2C.30%29%27%20transform%3D%27rotate%2890%20450%20300%29%27%2F%3E%3Cellipse%20cx%3D%27406%27%20cy%3D%27406%27%20rx%3D%2716%27%20ry%3D%2734%27%20fill%3D%27rgba%28255%2C170%2C215%2C.30%29%27%20transform%3D%27rotate%28135%20406%20406%29%27%2F%3E%3Cellipse%20cx%3D%27300%27%20cy%3D%27450%27%20rx%3D%2716%27%20ry%3D%2734%27%20fill%3D%27rgba%28255%2C170%2C215%2C.30%29%27%20transform%3D%27rotate%28180%20300%20450%29%27%2F%3E%3Cellipse%20cx%3D%27194%27%20cy%3D%27406%27%20rx%3D%2716%27%20ry%3D%2734%27%20fill%3D%27rgba%28255%2C170%2C215%2C.30%29%27%20transform%3D%27rotate%28225%20194%20406%29%27%2F%3E%3Cellipse%20cx%3D%27150%27%20cy%3D%27300%27%20rx%3D%2716%27%20ry%3D%2734%27%20fill%3D%27rgba%28255%2C170%2C215%2C.30%29%27%20transform%3D%27rotate%28270%20150%20300%29%27%2F%3E%3Cellipse%20cx%3D%27194%27%20cy%3D%27194%27%20rx%3D%2716%27%20ry%3D%2734%27%20fill%3D%27rgba%28255%2C170%2C215%2C.30%29%27%20transform%3D%27rotate%28315%20194%20194%29%27%2F%3E%3Cellipse%20cx%3D%27300%27%20cy%3D%27150%27%20rx%3D%2716%27%20ry%3D%2734%27%20fill%3D%27rgba%28255%2C170%2C215%2C.30%29%27%20transform%3D%27rotate%28360%20300%20150%29%27%2F%3E%3Cellipse%20cx%3D%27406%27%20cy%3D%27194%27%20rx%3D%2716%27%20ry%3D%2734%27%20fill%3D%27rgba%28255%2C170%2C215%2C.30%29%27%20transform%3D%27rotate%28405%20406%20194%29%27%2F%3E%3C%2Fsvg%3E");--pattern:radial-gradient(rgba(255,195,228,.36) 2px,transparent 3.2px);--pattern-size:140px;}
+.shell[data-bg="lantern"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20340%27%3E%3Cline%20x1%3D%2770%27%20y1%3D%270%27%20x2%3D%2770%27%20y2%3D%2790%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.5%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cellipse%20cx%3D%2770%27%20cy%3D%27142%27%20rx%3D%2734%27%20ry%3D%2752%27%20fill%3D%27rgba%28255%2C150%2C80%2C.20%29%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.65%29%27%20stroke-width%3D%272%27%2F%3E%3Cellipse%20cx%3D%2770%27%20cy%3D%27142%27%20rx%3D%2717%27%20ry%3D%2752%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.4%29%27%20stroke-width%3D%271.2%27%2F%3E%3Cline%20x1%3D%2770%27%20y1%3D%27194%27%20x2%3D%2770%27%20y2%3D%27230%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.55%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27175%27%20y1%3D%270%27%20x2%3D%27175%27%20y2%3D%27160%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.5%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cellipse%20cx%3D%27175%27%20cy%3D%27212%27%20rx%3D%2734%27%20ry%3D%2752%27%20fill%3D%27rgba%28255%2C150%2C80%2C.20%29%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.65%29%27%20stroke-width%3D%272%27%2F%3E%3Cellipse%20cx%3D%27175%27%20cy%3D%27212%27%20rx%3D%2717%27%20ry%3D%2752%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.4%29%27%20stroke-width%3D%271.2%27%2F%3E%3Cline%20x1%3D%27175%27%20y1%3D%27264%27%20x2%3D%27175%27%20y2%3D%27300%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.55%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27280%27%20y1%3D%270%27%20x2%3D%27280%27%20y2%3D%2790%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.5%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cellipse%20cx%3D%27280%27%20cy%3D%27142%27%20rx%3D%2734%27%20ry%3D%2752%27%20fill%3D%27rgba%28255%2C150%2C80%2C.20%29%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.65%29%27%20stroke-width%3D%272%27%2F%3E%3Cellipse%20cx%3D%27280%27%20cy%3D%27142%27%20rx%3D%2717%27%20ry%3D%2752%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.4%29%27%20stroke-width%3D%271.2%27%2F%3E%3Cline%20x1%3D%27280%27%20y1%3D%27194%27%20x2%3D%27280%27%20y2%3D%27230%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.55%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27385%27%20y1%3D%270%27%20x2%3D%27385%27%20y2%3D%27160%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.5%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cellipse%20cx%3D%27385%27%20cy%3D%27212%27%20rx%3D%2734%27%20ry%3D%2752%27%20fill%3D%27rgba%28255%2C150%2C80%2C.20%29%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.65%29%27%20stroke-width%3D%272%27%2F%3E%3Cellipse%20cx%3D%27385%27%20cy%3D%27212%27%20rx%3D%2717%27%20ry%3D%2752%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.4%29%27%20stroke-width%3D%271.2%27%2F%3E%3Cline%20x1%3D%27385%27%20y1%3D%27264%27%20x2%3D%27385%27%20y2%3D%27300%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.55%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27490%27%20y1%3D%270%27%20x2%3D%27490%27%20y2%3D%2790%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.5%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cellipse%20cx%3D%27490%27%20cy%3D%27142%27%20rx%3D%2734%27%20ry%3D%2752%27%20fill%3D%27rgba%28255%2C150%2C80%2C.20%29%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.65%29%27%20stroke-width%3D%272%27%2F%3E%3Cellipse%20cx%3D%27490%27%20cy%3D%27142%27%20rx%3D%2717%27%20ry%3D%2752%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.4%29%27%20stroke-width%3D%271.2%27%2F%3E%3Cline%20x1%3D%27490%27%20y1%3D%27194%27%20x2%3D%27490%27%20y2%3D%27230%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.55%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27595%27%20y1%3D%270%27%20x2%3D%27595%27%20y2%3D%27160%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.5%29%27%20stroke-width%3D%271.4%27%2F%3E%3Cellipse%20cx%3D%27595%27%20cy%3D%27212%27%20rx%3D%2734%27%20ry%3D%2752%27%20fill%3D%27rgba%28255%2C150%2C80%2C.20%29%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.65%29%27%20stroke-width%3D%272%27%2F%3E%3Cellipse%20cx%3D%27595%27%20cy%3D%27212%27%20rx%3D%2717%27%20ry%3D%2752%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.4%29%27%20stroke-width%3D%271.2%27%2F%3E%3Cline%20x1%3D%27595%27%20y1%3D%27264%27%20x2%3D%27595%27%20y2%3D%27300%27%20stroke%3D%27rgba%28255%2C205%2C140%2C.55%29%27%20stroke-width%3D%272%27%2F%3E%3C%2Fsvg%3E");--pattern:radial-gradient(rgba(255,210,145,.42) 2px,transparent 3.4px);--pattern-size:130px;--motif-size:1280px;--motif-pos:center top;}
+.shell[data-bg="lots"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Cline%20x1%3D%2745%27%20y1%3D%270%27%20x2%3D%2745%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.34%29%27%20stroke-width%3D%273%27%2F%3E%3Cline%20x1%3D%2736%27%20y1%3D%2770%27%20x2%3D%2754%27%20y2%3D%2770%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%2736%27%20y1%3D%27188%27%20x2%3D%2754%27%20y2%3D%27188%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%2736%27%20y1%3D%27306%27%20x2%3D%2754%27%20y2%3D%27306%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%2736%27%20y1%3D%27424%27%20x2%3D%2754%27%20y2%3D%27424%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%2736%27%20y1%3D%27542%27%20x2%3D%2754%27%20y2%3D%27542%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27135%27%20y1%3D%270%27%20x2%3D%27135%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.34%29%27%20stroke-width%3D%273%27%2F%3E%3Cline%20x1%3D%27126%27%20y1%3D%2770%27%20x2%3D%27144%27%20y2%3D%2770%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27126%27%20y1%3D%27188%27%20x2%3D%27144%27%20y2%3D%27188%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27126%27%20y1%3D%27306%27%20x2%3D%27144%27%20y2%3D%27306%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27126%27%20y1%3D%27424%27%20x2%3D%27144%27%20y2%3D%27424%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27126%27%20y1%3D%27542%27%20x2%3D%27144%27%20y2%3D%27542%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27225%27%20y1%3D%270%27%20x2%3D%27225%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.34%29%27%20stroke-width%3D%273%27%2F%3E%3Cline%20x1%3D%27216%27%20y1%3D%2770%27%20x2%3D%27234%27%20y2%3D%2770%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27216%27%20y1%3D%27188%27%20x2%3D%27234%27%20y2%3D%27188%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27216%27%20y1%3D%27306%27%20x2%3D%27234%27%20y2%3D%27306%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27216%27%20y1%3D%27424%27%20x2%3D%27234%27%20y2%3D%27424%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27216%27%20y1%3D%27542%27%20x2%3D%27234%27%20y2%3D%27542%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27315%27%20y1%3D%270%27%20x2%3D%27315%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.34%29%27%20stroke-width%3D%273%27%2F%3E%3Cline%20x1%3D%27306%27%20y1%3D%2770%27%20x2%3D%27324%27%20y2%3D%2770%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27306%27%20y1%3D%27188%27%20x2%3D%27324%27%20y2%3D%27188%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27306%27%20y1%3D%27306%27%20x2%3D%27324%27%20y2%3D%27306%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27306%27%20y1%3D%27424%27%20x2%3D%27324%27%20y2%3D%27424%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27306%27%20y1%3D%27542%27%20x2%3D%27324%27%20y2%3D%27542%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27405%27%20y1%3D%270%27%20x2%3D%27405%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.34%29%27%20stroke-width%3D%273%27%2F%3E%3Cline%20x1%3D%27396%27%20y1%3D%2770%27%20x2%3D%27414%27%20y2%3D%2770%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27396%27%20y1%3D%27188%27%20x2%3D%27414%27%20y2%3D%27188%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27396%27%20y1%3D%27306%27%20x2%3D%27414%27%20y2%3D%27306%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27396%27%20y1%3D%27424%27%20x2%3D%27414%27%20y2%3D%27424%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27396%27%20y1%3D%27542%27%20x2%3D%27414%27%20y2%3D%27542%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27495%27%20y1%3D%270%27%20x2%3D%27495%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.34%29%27%20stroke-width%3D%273%27%2F%3E%3Cline%20x1%3D%27486%27%20y1%3D%2770%27%20x2%3D%27504%27%20y2%3D%2770%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27486%27%20y1%3D%27188%27%20x2%3D%27504%27%20y2%3D%27188%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27486%27%20y1%3D%27306%27%20x2%3D%27504%27%20y2%3D%27306%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27486%27%20y1%3D%27424%27%20x2%3D%27504%27%20y2%3D%27424%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27486%27%20y1%3D%27542%27%20x2%3D%27504%27%20y2%3D%27542%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27585%27%20y1%3D%270%27%20x2%3D%27585%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.34%29%27%20stroke-width%3D%273%27%2F%3E%3Cline%20x1%3D%27576%27%20y1%3D%2770%27%20x2%3D%27594%27%20y2%3D%2770%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27576%27%20y1%3D%27188%27%20x2%3D%27594%27%20y2%3D%27188%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27576%27%20y1%3D%27306%27%20x2%3D%27594%27%20y2%3D%27306%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27576%27%20y1%3D%27424%27%20x2%3D%27594%27%20y2%3D%27424%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27576%27%20y1%3D%27542%27%20x2%3D%27594%27%20y2%3D%27542%27%20stroke%3D%27rgba%28255%2C215%2C160%2C.5%29%27%20stroke-width%3D%272.4%27%2F%3E%3C%2Fsvg%3E");--pattern:radial-gradient(rgba(255,220,170,.32) 1.6px,transparent 2.8px);--pattern-size:150px;--motif-size:1100px;--motif-pos:center top;}
+.shell[data-bg="liuyao"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Crect%20x%3D%27150%27%20y%3D%27110%27%20width%3D%27300%27%20height%3D%2717%27%20rx%3D%274%27%20fill%3D%27rgba%28255%2C220%2C160%2C.34%29%27%2F%3E%3Crect%20x%3D%27150%27%20y%3D%27174%27%20width%3D%27128%27%20height%3D%2717%27%20rx%3D%274%27%20fill%3D%27rgba%28255%2C220%2C160%2C.34%29%27%2F%3E%3Crect%20x%3D%27322%27%20y%3D%27174%27%20width%3D%27128%27%20height%3D%2717%27%20rx%3D%274%27%20fill%3D%27rgba%28255%2C220%2C160%2C.34%29%27%2F%3E%3Crect%20x%3D%27150%27%20y%3D%27238%27%20width%3D%27300%27%20height%3D%2717%27%20rx%3D%274%27%20fill%3D%27rgba%28255%2C220%2C160%2C.34%29%27%2F%3E%3Crect%20x%3D%27150%27%20y%3D%27302%27%20width%3D%27300%27%20height%3D%2717%27%20rx%3D%274%27%20fill%3D%27rgba%28255%2C220%2C160%2C.34%29%27%2F%3E%3Crect%20x%3D%27150%27%20y%3D%27366%27%20width%3D%27128%27%20height%3D%2717%27%20rx%3D%274%27%20fill%3D%27rgba%28255%2C220%2C160%2C.34%29%27%2F%3E%3Crect%20x%3D%27322%27%20y%3D%27366%27%20width%3D%27128%27%20height%3D%2717%27%20rx%3D%274%27%20fill%3D%27rgba%28255%2C220%2C160%2C.34%29%27%2F%3E%3Crect%20x%3D%27150%27%20y%3D%27430%27%20width%3D%27300%27%20height%3D%2717%27%20rx%3D%274%27%20fill%3D%27rgba%28255%2C220%2C160%2C.34%29%27%2F%3E%3C%2Fsvg%3E");--pattern:repeating-linear-gradient(45deg,rgba(185,200,255,.14) 0 1.5px,transparent 1.5px 46px);--pattern-size:auto;}
+.shell[data-bg="meihua"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Crect%20x%3D%27150%27%20y%3D%27110%27%20width%3D%27300%27%20height%3D%2717%27%20rx%3D%274%27%20fill%3D%27rgba%28255%2C200%2C225%2C.30%29%27%2F%3E%3Crect%20x%3D%27150%27%20y%3D%27174%27%20width%3D%27300%27%20height%3D%2717%27%20rx%3D%274%27%20fill%3D%27rgba%28255%2C200%2C225%2C.30%29%27%2F%3E%3Crect%20x%3D%27150%27%20y%3D%27238%27%20width%3D%27128%27%20height%3D%2717%27%20rx%3D%274%27%20fill%3D%27rgba%28255%2C200%2C225%2C.30%29%27%2F%3E%3Crect%20x%3D%27322%27%20y%3D%27238%27%20width%3D%27128%27%20height%3D%2717%27%20rx%3D%274%27%20fill%3D%27rgba%28255%2C200%2C225%2C.30%29%27%2F%3E%3Crect%20x%3D%27150%27%20y%3D%27302%27%20width%3D%27300%27%20height%3D%2717%27%20rx%3D%274%27%20fill%3D%27rgba%28255%2C200%2C225%2C.30%29%27%2F%3E%3Crect%20x%3D%27150%27%20y%3D%27366%27%20width%3D%27300%27%20height%3D%2717%27%20rx%3D%274%27%20fill%3D%27rgba%28255%2C200%2C225%2C.30%29%27%2F%3E%3Crect%20x%3D%27150%27%20y%3D%27430%27%20width%3D%27300%27%20height%3D%2717%27%20rx%3D%274%27%20fill%3D%27rgba%28255%2C200%2C225%2C.30%29%27%2F%3E%3Cpath%20d%3D%27M90%20111%20L92.4%20117.6%20L99%20120%20L92.4%20122.4%20L90%20129%20L87.6%20122.4%20L81%20120%20L87.6%20117.6%20Z%27%20fill%3D%27rgba%28255%2C190%2C220%2C.6%29%27%2F%3E%3Cpath%20d%3D%27M520%20141%20L522.4%20147.6%20L529%20150%20L522.4%20152.4%20L520%20159%20L517.6%20152.4%20L511%20150%20L517.6%20147.6%20Z%27%20fill%3D%27rgba%28255%2C190%2C220%2C.6%29%27%2F%3E%3Cpath%20d%3D%27M480%20461%20L482.4%20467.6%20L489%20470%20L482.4%20472.4%20L480%20479%20L477.6%20472.4%20L471%20470%20L477.6%20467.6%20Z%27%20fill%3D%27rgba%28255%2C190%2C220%2C.6%29%27%2F%3E%3Cpath%20d%3D%27M100%20451%20L102.4%20457.6%20L109%20460%20L102.4%20462.4%20L100%20469%20L97.6%20462.4%20L91%20460%20L97.6%20457.6%20Z%27%20fill%3D%27rgba%28255%2C190%2C220%2C.6%29%27%2F%3E%3Ccircle%20cx%3D%27130%27%20cy%3D%2790%27%20r%3D%2713%27%20fill%3D%27rgba%28255%2C160%2C205%2C.35%29%27%2F%3E%3Ccircle%20cx%3D%27500%27%20cy%3D%2790%27%20r%3D%2713%27%20fill%3D%27rgba%28255%2C160%2C205%2C.35%29%27%2F%3E%3Ccircle%20cx%3D%2790%27%20cy%3D%27520%27%20r%3D%2713%27%20fill%3D%27rgba%28255%2C160%2C205%2C.35%29%27%2F%3E%3Ccircle%20cx%3D%27520%27%20cy%3D%27520%27%20r%3D%2713%27%20fill%3D%27rgba%28255%2C160%2C205%2C.35%29%27%2F%3E%3C%2Fsvg%3E");--pattern:radial-gradient(rgba(255,195,222,.36) 2.2px,transparent 3.6px);--pattern-size:150px;}
+.shell[data-bg="qimen"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Cline%20x1%3D%2730%27%20y1%3D%2730%27%20x2%3D%2730%27%20y2%3D%27570%27%20stroke%3D%27rgba%28160%2C240%2C230%2C.42%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2730%27%20y1%3D%2730%27%20x2%3D%27570%27%20y2%3D%2730%27%20stroke%3D%27rgba%28160%2C240%2C230%2C.42%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27210%27%20y1%3D%2730%27%20x2%3D%27210%27%20y2%3D%27570%27%20stroke%3D%27rgba%28160%2C240%2C230%2C.42%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2730%27%20y1%3D%27210%27%20x2%3D%27570%27%20y2%3D%27210%27%20stroke%3D%27rgba%28160%2C240%2C230%2C.42%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27390%27%20y1%3D%2730%27%20x2%3D%27390%27%20y2%3D%27570%27%20stroke%3D%27rgba%28160%2C240%2C230%2C.42%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2730%27%20y1%3D%27390%27%20x2%3D%27570%27%20y2%3D%27390%27%20stroke%3D%27rgba%28160%2C240%2C230%2C.42%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27570%27%20y1%3D%2730%27%20x2%3D%27570%27%20y2%3D%27570%27%20stroke%3D%27rgba%28160%2C240%2C230%2C.42%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2730%27%20y1%3D%27570%27%20x2%3D%27570%27%20y2%3D%27570%27%20stroke%3D%27rgba%28160%2C240%2C230%2C.42%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%2758%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.5%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%2792%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.5%29%27%20stroke-width%3D%271.6%27%2F%3E%3C%2Fsvg%3E");--pattern:repeating-linear-gradient(0deg,rgba(160,235,228,.13) 0 1.5px,transparent 1.5px 64px),repeating-linear-gradient(90deg,rgba(160,235,228,.13) 0 1.5px,transparent 1.5px 64px);--pattern-size:auto;}
+.shell[data-bg="liuren"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Cpath%20d%3D%27M-20%2070%20Q%2070%2028%20160%2070%20T%20340%2070%20T%20520%2070%20T%20700%2070%27%20fill%3D%27none%27%20stroke%3D%27rgba%28150%2C205%2C255%2C.45%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M-20%20146%20Q%2070%20104%20160%20146%20T%20340%20146%20T%20520%20146%20T%20700%20146%27%20fill%3D%27none%27%20stroke%3D%27rgba%28150%2C205%2C255%2C.45%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M-20%20222%20Q%2070%20180%20160%20222%20T%20340%20222%20T%20520%20222%20T%20700%20222%27%20fill%3D%27none%27%20stroke%3D%27rgba%28150%2C205%2C255%2C.45%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M-20%20298%20Q%2070%20256%20160%20298%20T%20340%20298%20T%20520%20298%20T%20700%20298%27%20fill%3D%27none%27%20stroke%3D%27rgba%28150%2C205%2C255%2C.45%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M-20%20374%20Q%2070%20332%20160%20374%20T%20340%20374%20T%20520%20374%20T%20700%20374%27%20fill%3D%27none%27%20stroke%3D%27rgba%28150%2C205%2C255%2C.45%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M-20%20450%20Q%2070%20408%20160%20450%20T%20340%20450%20T%20520%20450%20T%20700%20450%27%20fill%3D%27none%27%20stroke%3D%27rgba%28150%2C205%2C255%2C.45%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M-20%20526%20Q%2070%20484%20160%20526%20T%20340%20526%20T%20520%20526%20T%20700%20526%27%20fill%3D%27none%27%20stroke%3D%27rgba%28150%2C205%2C255%2C.45%29%27%20stroke-width%3D%272.4%27%2F%3E%3C%2Fsvg%3E");--pattern:radial-gradient(rgba(180,215,255,.32) 1.6px,transparent 2.8px);--pattern-size:160px;}
+.shell[data-bg="xiaoliuren"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%2770%27%20fill%3D%27none%27%20stroke%3D%27rgba%28235%2C215%2C255%2C.55%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27122%27%20fill%3D%27none%27%20stroke%3D%27rgba%28235%2C215%2C255%2C.55%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27174%27%20fill%3D%27none%27%20stroke%3D%27rgba%28235%2C215%2C255%2C.55%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27226%27%20fill%3D%27none%27%20stroke%3D%27rgba%28235%2C215%2C255%2C.55%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27496%27%20cy%3D%27300%27%20r%3D%2717%27%20fill%3D%27rgba%28235%2C215%2C255%2C.28%29%27%20stroke%3D%27rgba%28255%2C235%2C200%2C.55%29%27%2F%3E%3Ccircle%20cx%3D%27398%27%20cy%3D%27470%27%20r%3D%2717%27%20fill%3D%27rgba%28235%2C215%2C255%2C.28%29%27%20stroke%3D%27rgba%28255%2C235%2C200%2C.55%29%27%2F%3E%3Ccircle%20cx%3D%27202%27%20cy%3D%27470%27%20r%3D%2717%27%20fill%3D%27rgba%28235%2C215%2C255%2C.28%29%27%20stroke%3D%27rgba%28255%2C235%2C200%2C.55%29%27%2F%3E%3Ccircle%20cx%3D%27104%27%20cy%3D%27300%27%20r%3D%2717%27%20fill%3D%27rgba%28235%2C215%2C255%2C.28%29%27%20stroke%3D%27rgba%28255%2C235%2C200%2C.55%29%27%2F%3E%3Ccircle%20cx%3D%27202%27%20cy%3D%27130%27%20r%3D%2717%27%20fill%3D%27rgba%28235%2C215%2C255%2C.28%29%27%20stroke%3D%27rgba%28255%2C235%2C200%2C.55%29%27%2F%3E%3Ccircle%20cx%3D%27398%27%20cy%3D%27130%27%20r%3D%2717%27%20fill%3D%27rgba%28235%2C215%2C255%2C.28%29%27%20stroke%3D%27rgba%28255%2C235%2C200%2C.55%29%27%2F%3E%3C%2Fsvg%3E");--pattern:radial-gradient(rgba(232,212,255,.38) 1.8px,transparent 3px);--pattern-size:140px;}
+.shell[data-bg="shushu"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27110%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.8%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27152%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.8%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27194%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%271.8%27%2F%3E%3Cg%20transform%3D%27translate%28505%20300%29%20rotate%2890%29%27%3E%3Crect%20x%3D%27-34%27%20y%3D%27-26%27%20width%3D%2768%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%27-34%27%20y%3D%27-7%27%20width%3D%2768%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%27-34%27%20y%3D%2712%27%20width%3D%2768%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28445%20445%29%20rotate%28135%29%27%3E%3Crect%20x%3D%27-34%27%20y%3D%27-26%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%276%27%20y%3D%27-26%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%27-34%27%20y%3D%27-7%27%20width%3D%2768%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%27-34%27%20y%3D%2712%27%20width%3D%2768%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28300%20505%29%20rotate%28180%29%27%3E%3Crect%20x%3D%27-34%27%20y%3D%27-26%27%20width%3D%2768%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%27-34%27%20y%3D%27-7%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%276%27%20y%3D%27-7%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%27-34%27%20y%3D%2712%27%20width%3D%2768%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28155%20445%29%20rotate%28225%29%27%3E%3Crect%20x%3D%27-34%27%20y%3D%27-26%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%276%27%20y%3D%27-26%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%27-34%27%20y%3D%27-7%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%276%27%20y%3D%27-7%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%27-34%27%20y%3D%2712%27%20width%3D%2768%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%2895%20300%29%20rotate%28270%29%27%3E%3Crect%20x%3D%27-34%27%20y%3D%27-26%27%20width%3D%2768%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%27-34%27%20y%3D%27-7%27%20width%3D%2768%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%27-34%27%20y%3D%2712%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%276%27%20y%3D%2712%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28155%20155%29%20rotate%28315%29%27%3E%3Crect%20x%3D%27-34%27%20y%3D%27-26%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%276%27%20y%3D%27-26%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%27-34%27%20y%3D%27-7%27%20width%3D%2768%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%27-34%27%20y%3D%2712%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%276%27%20y%3D%2712%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28300%2095%29%20rotate%28360%29%27%3E%3Crect%20x%3D%27-34%27%20y%3D%27-26%27%20width%3D%2768%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%27-34%27%20y%3D%27-7%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%276%27%20y%3D%27-7%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%27-34%27%20y%3D%2712%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%276%27%20y%3D%2712%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28445%20155%29%20rotate%28405%29%27%3E%3Crect%20x%3D%27-34%27%20y%3D%27-26%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%276%27%20y%3D%27-26%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%27-34%27%20y%3D%27-7%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%276%27%20y%3D%27-7%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%27-34%27%20y%3D%2712%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3Crect%20x%3D%276%27%20y%3D%2712%27%20width%3D%2728%27%20height%3D%279%27%20rx%3D%273%27%20fill%3D%27rgba%28255%2C226%2C170%2C.5%29%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%2752%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.55%29%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20d%3D%27M300%20248%20A52%2052%200%200%201%20300%20352%20A26%2026%200%200%201%20300%20300%20A26%2026%200%200%200%20300%20248%20Z%27%20fill%3D%27rgba%28255%2C226%2C170%2C.4%29%27%2F%3E%3C%2Fsvg%3E");--pattern:radial-gradient(rgba(210,200,255,.3) 1.5px,transparent 2.6px);--pattern-size:160px;}
+.shell[data-bg="destiny"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Cpolyline%20points%3D%27314%2C300%20318%2C303%20321%2C307%20323%2C312%20324%2C318%20324%2C325%20322%2C332%20319%2C338%20313%2C345%20307%2C350%20298%2C355%20289%2C358%20278%2C359%20267%2C359%20256%2C356%20244%2C351%20233%2C344%20224%2C334%20215%2C323%20209%2C309%20204%2C294%20202%2C278%20203%2C262%20207%2C244%20214%2C228%20224%2C212%20237%2C197%20252%2C185%20270%2C175%20290%2C167%20312%2C164%20335%2C163%20358%2C167%20380%2C174%20402%2C185%20422%2C201%20440%2C219%20455%2C241%20466%2C266%20474%2C292%20477%2C321%20475%2C350%20469%2C379%20457%2C407%20441%2C433%20421%2C458%20396%2C478%20368%2C495%20336%2C508%20303%2C515%20268%2C517%20233%2C513%20198%2C503%20164%2C487%20133%2C466%20106%2C440%2082%2C409%2064%2C374%2051%2C336%2044%2C296%2044%2C255%2051%2C213%2064%2C173%2084%2C134%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C180%2C255%2C0.5%29%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpolyline%20points%3D%27293%2C312%20289%2C314%20283%2C315%20278%2C314%20272%2C312%20267%2C309%20262%2C304%20257%2C297%20254%2C289%20253%2C281%20253%2C271%20255%2C262%20259%2C252%20265%2C242%20273%2C234%20283%2C226%20295%2C221%20308%2C217%20322%2C215%20337%2C216%20352%2C220%20367%2C226%20381%2C235%20394%2C247%20405%2C261%20414%2C278%20421%2C296%20424%2C316%20424%2C336%20420%2C357%20413%2C378%20402%2C398%20387%2C416%20369%2C432%20349%2C445%20326%2C455%20301%2C462%20274%2C464%20247%2C461%20220%2C455%20194%2C443%20170%2C427%20148%2C407%20129%2C384%20114%2C356%20103%2C327%2097%2C295%2097%2C262%20102%2C229%20112%2C196%20128%2C165%20149%2C136%20174%2C111%20205%2C89%20238%2C73%20275%2C62%20313%2C57%20353%2C58%20392%2C66%20430%2C80%20466%2C100%20499%2C127%20528%2C158%20551%2C195%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C180%2C255%2C0.4%29%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpolyline%20points%3D%27293%2C288%20293%2C283%20295%2C278%20299%2C274%20303%2C270%20309%2C267%20316%2C265%20324%2C264%20332%2C266%20340%2C269%20348%2C273%20356%2C280%20362%2C288%20367%2C298%20371%2C310%20372%2C322%20371%2C335%20368%2C348%20363%2C362%20354%2C374%20344%2C385%20331%2C395%20316%2C403%20299%2C408%20281%2C411%20263%2C410%20244%2C407%20225%2C400%20207%2C389%20191%2C376%20176%2C359%20165%2C340%20156%2C318%20151%2C295%20150%2C270%20152%2C245%20159%2C220%20171%2C196%20186%2C174%20205%2C154%20228%2C137%20254%2C124%20282%2C115%20312%2C110%20343%2C110%20374%2C116%20405%2C127%20434%2C142%20460%2C163%20484%2C188%20503%2C217%20517%2C250%20527%2C285%20530%2C322%20528%2C359%20519%2C396%20505%2C432%20484%2C466%20458%2C496%20427%2C522%20391%2C544%20352%2C559%20310%2C568%20267%2C570%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C180%2C255%2C0.3%29%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M80%2081%20L82.4%2087.6%20L89%2090%20L82.4%2092.4%20L80%2099%20L77.6%2092.4%20L71%2090%20L77.6%2087.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M530%20111%20L532.4%20117.6%20L539%20120%20L532.4%20122.4%20L530%20129%20L527.6%20122.4%20L521%20120%20L527.6%20117.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M90%20501%20L92.4%20507.6%20L99%20510%20L92.4%20512.4%20L90%20519%20L87.6%20512.4%20L81%20510%20L87.6%20507.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M520%20481%20L522.4%20487.6%20L529%20490%20L522.4%20492.4%20L520%20499%20L517.6%20492.4%20L511%20490%20L517.6%20487.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3C%2Fsvg%3E");--pattern:radial-gradient(rgba(255,205,255,.4) 1.8px,transparent 3px);--pattern-size:150px;}
+.shell[data-bg="xiangwei"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%2736%27%20fill%3D%27none%27%20stroke%3D%27rgba%28170%2C240%2C240%2C.5%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%2772%27%20fill%3D%27none%27%20stroke%3D%27rgba%28170%2C240%2C240%2C.5%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27108%27%20fill%3D%27none%27%20stroke%3D%27rgba%28170%2C240%2C240%2C.5%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27144%27%20fill%3D%27none%27%20stroke%3D%27rgba%28170%2C240%2C240%2C.5%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27180%27%20fill%3D%27none%27%20stroke%3D%27rgba%28170%2C240%2C240%2C.5%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27216%27%20fill%3D%27none%27%20stroke%3D%27rgba%28170%2C240%2C240%2C.5%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27252%27%20fill%3D%27none%27%20stroke%3D%27rgba%28170%2C240%2C240%2C.5%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27288%27%20fill%3D%27none%27%20stroke%3D%27rgba%28170%2C240%2C240%2C.5%29%27%20stroke-width%3D%272%27%2F%3E%3C%2Fsvg%3E");--pattern:radial-gradient(rgba(180,240,245,.34) 1.6px,transparent 2.8px);--pattern-size:150px;}
+.shell[data-bg="astro"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%2790%27%20fill%3D%27none%27%20stroke%3D%27rgba%28190%2C210%2C255%2C.4%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27148%27%20fill%3D%27none%27%20stroke%3D%27rgba%28190%2C210%2C255%2C.4%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27206%27%20fill%3D%27none%27%20stroke%3D%27rgba%28190%2C210%2C255%2C.4%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27264%27%20fill%3D%27none%27%20stroke%3D%27rgba%28190%2C210%2C255%2C.4%29%27%20stroke-width%3D%271.6%27%2F%3E%3Cpolyline%20points%3D%2790%2C470%20170%2C380%20250%2C410%20330%2C300%20420%2C330%20500%2C220%20545%2C120%27%20fill%3D%27none%27%20stroke%3D%27rgba%28220%2C235%2C255%2C.65%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%2790%27%20cy%3D%27470%27%20r%3D%276%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27170%27%20cy%3D%27380%27%20r%3D%276%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27250%27%20cy%3D%27410%27%20r%3D%276%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27330%27%20cy%3D%27300%27%20r%3D%276%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27420%27%20cy%3D%27330%27%20r%3D%276%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27500%27%20cy%3D%27220%27%20r%3D%276%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27545%27%20cy%3D%27120%27%20r%3D%276%27%20fill%3D%27%23fff%27%2F%3E%3Cpath%20d%3D%27M70%2081%20L72.4%2087.6%20L79%2090%20L72.4%2092.4%20L70%2099%20L67.6%2092.4%20L61%2090%20L67.6%2087.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M520%20511%20L522.4%20517.6%20L529%20520%20L522.4%20522.4%20L520%20529%20L517.6%20522.4%20L511%20520%20L517.6%20517.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M140%20171%20L142.4%20177.6%20L149%20180%20L142.4%20182.4%20L140%20189%20L137.6%20182.4%20L131%20180%20L137.6%20177.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M460%2071%20L462.4%2077.6%20L469%2080%20L462.4%2082.4%20L460%2089%20L457.6%2082.4%20L451%2080%20L457.6%2077.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3C%2Fsvg%3E");--pattern:radial-gradient(rgba(235,242,255,.5) 1.7px,transparent 2.9px),radial-gradient(rgba(255,232,195,.34) 1.3px,transparent 2.4px);--pattern-size:180px;}
+.shell[data-bg="tarot"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Cpath%20d%3D%27M430%2070%20A120%20120%200%201%200%20430%20310%20A150%20150%200%201%201%20430%2070%20Z%27%20fill%3D%27rgba%28255%2C224%2C160%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M120%20111%20L122.4%20117.6%20L129%20120%20L122.4%20122.4%20L120%20129%20L117.6%20122.4%20L111%20120%20L117.6%20117.6%20Z%27%20fill%3D%27rgba%28255%2C230%2C175%2C.75%29%27%2F%3E%3Cpath%20d%3D%27M220%20231%20L222.4%20237.6%20L229%20240%20L222.4%20242.4%20L220%20249%20L217.6%20242.4%20L211%20240%20L217.6%20237.6%20Z%27%20fill%3D%27rgba%28255%2C230%2C175%2C.75%29%27%2F%3E%3Cpath%20d%3D%27M110%20391%20L112.4%20397.6%20L119%20400%20L112.4%20402.4%20L110%20409%20L107.6%20402.4%20L101%20400%20L107.6%20397.6%20Z%27%20fill%3D%27rgba%28255%2C230%2C175%2C.75%29%27%2F%3E%3Cpath%20d%3D%27M480%20431%20L482.4%20437.6%20L489%20440%20L482.4%20442.4%20L480%20449%20L477.6%20442.4%20L471%20440%20L477.6%20437.6%20Z%27%20fill%3D%27rgba%28255%2C230%2C175%2C.75%29%27%2F%3E%3Cpath%20d%3D%27M330%20491%20L332.4%20497.6%20L339%20500%20L332.4%20502.4%20L330%20509%20L327.6%20502.4%20L321%20500%20L327.6%20497.6%20Z%27%20fill%3D%27rgba%28255%2C230%2C175%2C.75%29%27%2F%3E%3Cpath%20d%3D%27M520%20291%20L522.4%20297.6%20L529%20300%20L522.4%20302.4%20L520%20309%20L517.6%20302.4%20L511%20300%20L517.6%20297.6%20Z%27%20fill%3D%27rgba%28255%2C230%2C175%2C.75%29%27%2F%3E%3Ccircle%20cx%3D%27190%27%20cy%3D%27470%27%20r%3D%2740%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C224%2C160%2C.3%29%27%20stroke-width%3D%271.4%27%2F%3E%3Ccircle%20cx%3D%27190%27%20cy%3D%27470%27%20r%3D%2776%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C224%2C160%2C.3%29%27%20stroke-width%3D%271.4%27%2F%3E%3Ccircle%20cx%3D%27190%27%20cy%3D%27470%27%20r%3D%27112%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C224%2C160%2C.3%29%27%20stroke-width%3D%271.4%27%2F%3E%3C%2Fsvg%3E");--pattern:repeating-linear-gradient(90deg,rgba(255,228,175,.13) 0 1.5px,transparent 1.5px 58px);--pattern-size:auto;--motif-size:1100px;--motif-pos:center top;}
+.shell[data-bg="naming"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Cline%20x1%3D%2730%27%20y1%3D%270%27%20x2%3D%2730%27%20y2%3D%27600%27%20stroke%3D%27rgba%28190%2C245%2C215%2C.30%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2786%27%20y1%3D%270%27%20x2%3D%2786%27%20y2%3D%27600%27%20stroke%3D%27rgba%28190%2C245%2C215%2C.30%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27142%27%20y1%3D%270%27%20x2%3D%27142%27%20y2%3D%27600%27%20stroke%3D%27rgba%28190%2C245%2C215%2C.30%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27198%27%20y1%3D%270%27%20x2%3D%27198%27%20y2%3D%27600%27%20stroke%3D%27rgba%28190%2C245%2C215%2C.30%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27254%27%20y1%3D%270%27%20x2%3D%27254%27%20y2%3D%27600%27%20stroke%3D%27rgba%28190%2C245%2C215%2C.30%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27310%27%20y1%3D%270%27%20x2%3D%27310%27%20y2%3D%27600%27%20stroke%3D%27rgba%28190%2C245%2C215%2C.30%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27366%27%20y1%3D%270%27%20x2%3D%27366%27%20y2%3D%27600%27%20stroke%3D%27rgba%28190%2C245%2C215%2C.30%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27422%27%20y1%3D%270%27%20x2%3D%27422%27%20y2%3D%27600%27%20stroke%3D%27rgba%28190%2C245%2C215%2C.30%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27478%27%20y1%3D%270%27%20x2%3D%27478%27%20y2%3D%27600%27%20stroke%3D%27rgba%28190%2C245%2C215%2C.30%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27534%27%20y1%3D%270%27%20x2%3D%27534%27%20y2%3D%27600%27%20stroke%3D%27rgba%28190%2C245%2C215%2C.30%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27590%27%20y1%3D%270%27%20x2%3D%27590%27%20y2%3D%27600%27%20stroke%3D%27rgba%28190%2C245%2C215%2C.30%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27470%27%20cy%3D%27130%27%20r%3D%2786%27%20fill%3D%27rgba%28160%2C240%2C205%2C.16%29%27%2F%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%27500%27%20r%3D%27110%27%20fill%3D%27rgba%28160%2C240%2C205%2C.12%29%27%2F%3E%3C%2Fsvg%3E");--pattern:radial-gradient(rgba(200,245,225,.28) 1.5px,transparent 2.6px);--pattern-size:160px;--motif-size:1100px;--motif-pos:center top;}
+.shell[data-bg="fengshui"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%2764%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.6%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27112%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.6%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27160%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.6%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27208%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.6%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27300%27%20r%3D%27256%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.6%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27536%27%20y1%3D%27300%27%20x2%3D%27568%27%20y2%3D%27300%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27543%27%20y1%3D%27365%27%20x2%3D%27559%27%20y2%3D%27369%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27518%27%20y1%3D%27426%27%20x2%3D%27532%27%20y2%3D%27434%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27478%27%20y1%3D%27478%27%20x2%3D%27490%27%20y2%3D%27490%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27426%27%20y1%3D%27518%27%20x2%3D%27434%27%20y2%3D%27532%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27365%27%20y1%3D%27543%27%20x2%3D%27369%27%20y2%3D%27559%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27300%27%20y1%3D%27536%27%20x2%3D%27300%27%20y2%3D%27568%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27235%27%20y1%3D%27543%27%20x2%3D%27231%27%20y2%3D%27559%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27174%27%20y1%3D%27518%27%20x2%3D%27166%27%20y2%3D%27532%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27122%27%20y1%3D%27478%27%20x2%3D%27110%27%20y2%3D%27490%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%2782%27%20y1%3D%27426%27%20x2%3D%2768%27%20y2%3D%27434%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%2757%27%20y1%3D%27365%27%20x2%3D%2741%27%20y2%3D%27369%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%2764%27%20y1%3D%27300%27%20x2%3D%2732%27%20y2%3D%27300%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%2757%27%20y1%3D%27235%27%20x2%3D%2741%27%20y2%3D%27231%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%2782%27%20y1%3D%27174%27%20x2%3D%2768%27%20y2%3D%27166%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27122%27%20y1%3D%27122%27%20x2%3D%27110%27%20y2%3D%27110%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27174%27%20y1%3D%2782%27%20x2%3D%27166%27%20y2%3D%2768%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27235%27%20y1%3D%2757%27%20x2%3D%27231%27%20y2%3D%2741%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27300%27%20y1%3D%2764%27%20x2%3D%27300%27%20y2%3D%2732%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27365%27%20y1%3D%2757%27%20x2%3D%27369%27%20y2%3D%2741%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27426%27%20y1%3D%2782%27%20x2%3D%27434%27%20y2%3D%2768%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27478%27%20y1%3D%27122%27%20x2%3D%27490%27%20y2%3D%27110%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27518%27%20y1%3D%27174%27%20x2%3D%27532%27%20y2%3D%27166%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27543%27%20y1%3D%27235%27%20x2%3D%27559%27%20y2%3D%27231%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.65%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cline%20x1%3D%27300%27%20y1%3D%2718%27%20x2%3D%27300%27%20y2%3D%27582%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.35%29%27%20stroke-width%3D%271.6%27%2F%3E%3Cline%20x1%3D%2718%27%20y1%3D%27300%27%20x2%3D%27582%27%20y2%3D%27300%27%20stroke%3D%27rgba%28255%2C226%2C170%2C.35%29%27%20stroke-width%3D%271.6%27%2F%3E%3C%2Fsvg%3E");--pattern:radial-gradient(rgba(255,232,185,.3) 1.5px,transparent 2.6px);--pattern-size:160px;}
+.shell[data-bg="almanac"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Cline%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C220%2C160%2C.34%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%27600%27%20y2%3D%270%27%20stroke%3D%27rgba%28255%2C220%2C160%2C.34%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%2786%27%20y1%3D%270%27%20x2%3D%2786%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C220%2C160%2C.34%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%270%27%20y1%3D%2786%27%20x2%3D%27600%27%20y2%3D%2786%27%20stroke%3D%27rgba%28255%2C220%2C160%2C.34%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27172%27%20y1%3D%270%27%20x2%3D%27172%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C220%2C160%2C.34%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%270%27%20y1%3D%27172%27%20x2%3D%27600%27%20y2%3D%27172%27%20stroke%3D%27rgba%28255%2C220%2C160%2C.34%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27258%27%20y1%3D%270%27%20x2%3D%27258%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C220%2C160%2C.34%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%270%27%20y1%3D%27258%27%20x2%3D%27600%27%20y2%3D%27258%27%20stroke%3D%27rgba%28255%2C220%2C160%2C.34%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27344%27%20y1%3D%270%27%20x2%3D%27344%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C220%2C160%2C.34%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%270%27%20y1%3D%27344%27%20x2%3D%27600%27%20y2%3D%27344%27%20stroke%3D%27rgba%28255%2C220%2C160%2C.34%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27430%27%20y1%3D%270%27%20x2%3D%27430%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C220%2C160%2C.34%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%270%27%20y1%3D%27430%27%20x2%3D%27600%27%20y2%3D%27430%27%20stroke%3D%27rgba%28255%2C220%2C160%2C.34%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27516%27%20y1%3D%270%27%20x2%3D%27516%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C220%2C160%2C.34%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%270%27%20y1%3D%27516%27%20x2%3D%27600%27%20y2%3D%27516%27%20stroke%3D%27rgba%28255%2C220%2C160%2C.34%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27480%27%20cy%3D%27120%27%20r%3D%2758%27%20fill%3D%27rgba%28255%2C214%2C140%2C.4%29%27%2F%3E%3Ccircle%20cx%3D%27480%27%20cy%3D%27120%27%20r%3D%2776%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C214%2C140%2C.5%29%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27480%27%20cy%3D%27120%27%20r%3D%27102%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C214%2C140%2C.5%29%27%20stroke-width%3D%272%27%2F%3E%3C%2Fsvg%3E");--pattern:radial-gradient(rgba(255,228,185,.32) 1.6px,transparent 2.8px);--pattern-size:150px;}
+.shell[data-bg="zheri"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Ccircle%20cx%3D%27130%27%20cy%3D%27130%27%20r%3D%2714%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C185%2C200%2C.5%29%27%20stroke-width%3D%272.4%27%20stroke-dasharray%3D%2710%206%27%2F%3E%3Ccircle%20cx%3D%27130%27%20cy%3D%27130%27%20r%3D%2726%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C185%2C200%2C.5%29%27%20stroke-width%3D%272.4%27%20stroke-dasharray%3D%2710%206%27%2F%3E%3Ccircle%20cx%3D%27130%27%20cy%3D%27130%27%20r%3D%2740%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C185%2C200%2C.5%29%27%20stroke-width%3D%272.4%27%20stroke-dasharray%3D%2710%206%27%2F%3E%3Ccircle%20cx%3D%27480%27%20cy%3D%27180%27%20r%3D%2714%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C185%2C200%2C.5%29%27%20stroke-width%3D%272.4%27%20stroke-dasharray%3D%2710%206%27%2F%3E%3Ccircle%20cx%3D%27480%27%20cy%3D%27180%27%20r%3D%2726%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C185%2C200%2C.5%29%27%20stroke-width%3D%272.4%27%20stroke-dasharray%3D%2710%206%27%2F%3E%3Ccircle%20cx%3D%27480%27%20cy%3D%27180%27%20r%3D%2740%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C185%2C200%2C.5%29%27%20stroke-width%3D%272.4%27%20stroke-dasharray%3D%2710%206%27%2F%3E%3Ccircle%20cx%3D%27200%27%20cy%3D%27470%27%20r%3D%2714%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C185%2C200%2C.5%29%27%20stroke-width%3D%272.4%27%20stroke-dasharray%3D%2710%206%27%2F%3E%3Ccircle%20cx%3D%27200%27%20cy%3D%27470%27%20r%3D%2726%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C185%2C200%2C.5%29%27%20stroke-width%3D%272.4%27%20stroke-dasharray%3D%2710%206%27%2F%3E%3Ccircle%20cx%3D%27200%27%20cy%3D%27470%27%20r%3D%2740%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C185%2C200%2C.5%29%27%20stroke-width%3D%272.4%27%20stroke-dasharray%3D%2710%206%27%2F%3E%3Ccircle%20cx%3D%27500%27%20cy%3D%27480%27%20r%3D%2714%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C185%2C200%2C.5%29%27%20stroke-width%3D%272.4%27%20stroke-dasharray%3D%2710%206%27%2F%3E%3Ccircle%20cx%3D%27500%27%20cy%3D%27480%27%20r%3D%2726%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C185%2C200%2C.5%29%27%20stroke-width%3D%272.4%27%20stroke-dasharray%3D%2710%206%27%2F%3E%3Ccircle%20cx%3D%27500%27%20cy%3D%27480%27%20r%3D%2740%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C185%2C200%2C.5%29%27%20stroke-width%3D%272.4%27%20stroke-dasharray%3D%2710%206%27%2F%3E%3Cline%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C205%2C190%2C.22%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27100%27%20y1%3D%270%27%20x2%3D%27100%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C205%2C190%2C.22%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27200%27%20y1%3D%270%27%20x2%3D%27200%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C205%2C190%2C.22%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27300%27%20y1%3D%270%27%20x2%3D%27300%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C205%2C190%2C.22%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27400%27%20y1%3D%270%27%20x2%3D%27400%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C205%2C190%2C.22%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27500%27%20y1%3D%270%27%20x2%3D%27500%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C205%2C190%2C.22%29%27%20stroke-width%3D%272%27%2F%3E%3Cline%20x1%3D%27600%27%20y1%3D%270%27%20x2%3D%27600%27%20y2%3D%27600%27%20stroke%3D%27rgba%28255%2C205%2C190%2C.22%29%27%20stroke-width%3D%272%27%2F%3E%3C%2Fsvg%3E");--pattern:radial-gradient(rgba(255,218,200,.34) 1.8px,transparent 3px);--pattern-size:140px;}
+.shell[data-bg="dreams"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Cpath%20d%3D%27M455%2055%20A125%20125%200%201%200%20455%20305%20A155%20155%200%201%201%20455%2055%20Z%27%20fill%3D%27rgba%28235%2C244%2C255%2C.62%29%27%2F%3E%3Cpath%20d%3D%27M60%20470%20a44%2034%200%200%201%2070%20-30%20a52%2040%200%200%201%2088%208%20a40%2030%200%200%201%20-20%2038%20Z%27%20fill%3D%27rgba%28210%2C230%2C255%2C.24%29%27%2F%3E%3Cpath%20d%3D%27M313.0%20520%20a57.2%2044.2%200%200%201%2091.0%20-39.0%20a67.60000000000001%2052.0%200%200%201%20114.4%2010.4%20a52.0%2039.0%200%200%201%20-26.0%2049.4%20Z%27%20fill%3D%27rgba%28210%2C230%2C255%2C.24%29%27%2F%3E%3Cpath%20d%3D%27M448.0%20330%20a35.2%2027.200000000000003%200%200%201%2056.0%20-24.0%20a41.6%2032.0%200%200%201%2070.4%206.4%20a32.0%2024.0%200%200%201%20-16.0%2030.400000000000002%20Z%27%20fill%3D%27rgba%28210%2C230%2C255%2C.24%29%27%2F%3E%3Cpath%20d%3D%27M90%2091%20L92.4%2097.6%20L99%20100%20L92.4%20102.4%20L90%20109%20L87.6%20102.4%20L81%20100%20L87.6%2097.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M190%20201%20L192.4%20207.6%20L199%20210%20L192.4%20212.4%20L190%20219%20L187.6%20212.4%20L181%20210%20L187.6%20207.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M80%20321%20L82.4%20327.6%20L89%20330%20L82.4%20332.4%20L80%20339%20L77.6%20332.4%20L71%20330%20L77.6%20327.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M540%20461%20L542.4%20467.6%20L549%20470%20L542.4%20472.4%20L540%20479%20L537.6%20472.4%20L531%20470%20L537.6%20467.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3Cpath%20d%3D%27M300%2081%20L302.4%2087.6%20L309%2090%20L302.4%2092.4%20L300%2099%20L297.6%2092.4%20L291%2090%20L297.6%2087.6%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.5%29%27%2F%3E%3C%2Fsvg%3E");--pattern:radial-gradient(rgba(230,240,255,.44) 1.7px,transparent 2.9px);--pattern-size:160px;}
+.shell[data-bg="palm"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Cpath%20d%3D%27M60%20580%20Q%20180%20330%20540%2090%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C205%2C175%2C.42%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M86%20580%20Q%20220%20308%20526%20126%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C205%2C175%2C.42%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M112%20580%20Q%20260%20286%20512%20162%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C205%2C175%2C.42%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M138%20580%20Q%20300%20264%20498%20198%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C205%2C175%2C.42%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M164%20580%20Q%20340%20242%20484%20234%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C205%2C175%2C.42%29%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M190%20580%20Q%20380%20220%20470%20270%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C205%2C175%2C.42%29%27%20stroke-width%3D%272.4%27%2F%3E%3Ccircle%20cx%3D%27470%27%20cy%3D%27140%27%20r%3D%2736%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C205%2C175%2C.3%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27470%27%20cy%3D%27140%27%20r%3D%2768%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C205%2C175%2C.3%29%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27470%27%20cy%3D%27140%27%20r%3D%27100%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C205%2C175%2C.3%29%27%20stroke-width%3D%271.6%27%2F%3E%3C%2Fsvg%3E");--pattern:radial-gradient(rgba(255,218,198,.3) 1.6px,transparent 2.8px);--pattern-size:150px;}
+.shell[data-bg="quiet"]{--motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27320%27%20r%3D%2744%27%20fill%3D%27none%27%20stroke%3D%27rgba%28170%2C245%2C235%2C.48%29%27%20stroke-width%3D%272.2%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27320%27%20r%3D%2784%27%20fill%3D%27none%27%20stroke%3D%27rgba%28170%2C245%2C235%2C.48%29%27%20stroke-width%3D%272.2%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27320%27%20r%3D%27124%27%20fill%3D%27none%27%20stroke%3D%27rgba%28170%2C245%2C235%2C.48%29%27%20stroke-width%3D%272.2%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27320%27%20r%3D%27164%27%20fill%3D%27none%27%20stroke%3D%27rgba%28170%2C245%2C235%2C.48%29%27%20stroke-width%3D%272.2%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27320%27%20r%3D%27204%27%20fill%3D%27none%27%20stroke%3D%27rgba%28170%2C245%2C235%2C.48%29%27%20stroke-width%3D%272.2%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27320%27%20r%3D%27244%27%20fill%3D%27none%27%20stroke%3D%27rgba%28170%2C245%2C235%2C.48%29%27%20stroke-width%3D%272.2%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27320%27%20r%3D%27284%27%20fill%3D%27none%27%20stroke%3D%27rgba%28170%2C245%2C235%2C.48%29%27%20stroke-width%3D%272.2%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27320%27%20r%3D%2720%27%20fill%3D%27rgba%28200%2C255%2C248%2C.35%29%27%2F%3E%3C%2Fsvg%3E");--pattern:radial-gradient(rgba(195,250,242,.32) 1.6px,transparent 2.8px);--pattern-size:160px;}
+/* round5: enlarge motifs hidden behind panels on a few pages */
+.shell[data-bg="match"],.shell[data-bg="liuyao"],.shell[data-bg="meihua"],.shell[data-bg="shushu"],.shell[data-bg="zheri"],.shell[data-bg="palm"],.shell[data-bg="astro"]{--motif-size:1180px;--motif-pos:center -40px}
+.shell[data-bg="dreams"],.shell[data-bg="tarot"]{--motif-pos:center 150px}
+
+/* ===== Round 6: premium layered atmosphere backgrounds =====
+   Photo scene base (repo assets) + per-page jewel colour grade + mesh
+   glows + gold motif + fine pattern + stardust + light beam + vignette.
+   One gold-light system across all pages; colour/scene/motif per page. */
+.shell[data-bg]:not([data-bg="desk"]){--scene-img:url("/scenes/celestial.webp")}
+.shell[data-bg="lantern"],.shell[data-bg="lots"],.shell[data-bg="match"],.shell[data-bg="zheri"]{--scene-img:url("/scenes/lantern.webp")}
+.shell[data-bg="dreams"],.shell[data-bg="fengshui"],.shell[data-bg="naming"],.shell[data-bg="quiet"],.shell[data-bg="palm"],.shell[data-bg="almanac"],.shell[data-bg="tarot"],.shell[data-bg="xiangwei"]{--scene-img:url("/scenes/mountains.webp")}
+.shell[data-bg]:not([data-bg="desk"]){
+  background-image:
+    linear-gradient(180deg,rgba(10,4,20,.34),transparent 26%,transparent 72%,rgba(8,3,16,.52)),
+    radial-gradient(ellipse 125% 105% at 50% 38%,transparent 52%,rgba(6,2,14,.62) 100%),
+    conic-gradient(from 168deg at 50% -24%,transparent 0deg,rgba(255,226,170,.10) 14deg,transparent 30deg,rgba(255,226,170,.07) 46deg,transparent 62deg),
+    radial-gradient(rgba(255,240,205,.55) 1.6px,transparent 2.6px),
+    radial-gradient(rgba(255,255,255,.38) 1px,transparent 1.9px),
+    var(--motif),
+    var(--pattern),
+    radial-gradient(ellipse 1150px 780px at 50% -18%,var(--jewel-glow),transparent 68%),
+    radial-gradient(ellipse 920px 720px at var(--jewel-x,88%) 108%,var(--jewel-glow2),transparent 62%),
+    radial-gradient(ellipse 760px 560px at 8% 62%,color-mix(in srgb,var(--jewel-glow2) 55%,transparent),transparent 66%),
+    linear-gradient(163deg,color-mix(in srgb,var(--jewel-1) 58%,transparent),color-mix(in srgb,var(--jewel-2) 66%,transparent) 52%,color-mix(in srgb,var(--jewel-3) 78%,transparent)),
+    var(--scene-img),
+    linear-gradient(180deg,#1c0f2e,#12081f);
+  background-size:cover,cover,cover,270px 270px,150px 150px,var(--motif-size,880px),var(--pattern-size,140px),cover,cover,cover,cover,var(--scene-size,cover),cover;
+  background-position:center,center,center,24px 40px,70px 110px,var(--motif-pos,center 90px),center,center,center,center,center,var(--scene-pos,center 32%),center;
+  background-repeat:no-repeat,no-repeat,no-repeat,repeat,repeat,var(--motif-repeat,no-repeat),repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat;
+  background-attachment:fixed,fixed,fixed,fixed,fixed,fixed,fixed,fixed,fixed,fixed,fixed,fixed,fixed;
+}
+/* fine double gold frame + grain, unified across pages */
+.shell[data-bg]:not([data-bg="desk"])::after{
+  content:"";position:fixed;inset:10px;pointer-events:none;z-index:0;opacity:1;
+  border:1px solid rgba(232,201,138,.20);
+  box-shadow:inset 0 0 0 1px rgba(10,4,20,.35),inset 0 0 90px rgba(6,2,14,.55);
+  background-image:radial-gradient(rgba(244,239,228,.5) .7px,transparent .7px);
+  background-size:4px 4px;
+}
+@media(max-width:900px){.shell[data-bg]:not([data-bg="desk"])::after{display:none}}
+/* stronger glass panels, title halo */
+.shell[data-bg]:not([data-bg="desk"]) .panel{
+  background:linear-gradient(168deg,rgba(34,20,50,.78),rgba(18,10,32,.86))!important;
+  border:1px solid rgba(232,201,138,.34)!important;
+  box-shadow:inset 0 1px 0 rgba(255,240,205,.14),inset 0 -18px 34px rgba(6,2,14,.35),0 24px 54px rgba(4,1,10,.55);
+  backdrop-filter:blur(10px) saturate(1.15);
+}
+.shell[data-bg]:not([data-bg="desk"]) .ph h1{
+  text-shadow:0 0 26px color-mix(in srgb,var(--jewel-glow) 70%,transparent),0 2px 18px rgba(0,0,0,.55);
+}
+
+/* round 6 tuning: thinner colour grade so photo scene shows, calmer glows */
+.shell[data-bg="lantern"],.shell[data-bg="dreams"]{--motif:none}
+.shell[data-bg]:not([data-bg="desk"]){
+  background-image:
+    linear-gradient(180deg,rgba(10,4,20,.30),transparent 30%,transparent 68%,rgba(8,3,16,.55)),
+    radial-gradient(ellipse 125% 105% at 50% 38%,transparent 48%,rgba(6,2,14,.68) 100%),
+    conic-gradient(from 168deg at 50% -24%,transparent 0deg,rgba(255,226,170,.08) 14deg,transparent 30deg,rgba(255,226,170,.05) 46deg,transparent 62deg),
+    radial-gradient(rgba(255,240,205,.5) 1.6px,transparent 2.6px),
+    radial-gradient(rgba(255,255,255,.34) 1px,transparent 1.9px),
+    var(--motif),
+    var(--pattern),
+    radial-gradient(ellipse 1150px 780px at 50% -18%,color-mix(in srgb,var(--jewel-glow) 30%,transparent),transparent 68%),
+    radial-gradient(ellipse 920px 720px at var(--jewel-x,88%) 108%,color-mix(in srgb,var(--jewel-glow2) 40%,transparent),transparent 62%),
+    radial-gradient(ellipse 760px 560px at 8% 62%,color-mix(in srgb,var(--jewel-glow2) 32%,transparent),transparent 66%),
+    linear-gradient(163deg,color-mix(in srgb,var(--jewel-1) 15%,transparent),color-mix(in srgb,var(--jewel-2) 22%,transparent) 52%,color-mix(in srgb,var(--jewel-3) 42%,transparent)),
+    var(--scene-img),
+    linear-gradient(180deg,#1c0f2e,#12081f);
+}
+
+/* scene assignment must come after the generic rule */
+.shell.shell[data-bg="lantern"],.shell.shell[data-bg="lots"],.shell.shell[data-bg="match"],.shell.shell[data-bg="zheri"]{--scene-img:url("/scenes/lantern.webp")}
+.shell.shell[data-bg="dreams"],.shell.shell[data-bg="fengshui"],.shell.shell[data-bg="naming"],.shell.shell[data-bg="quiet"],.shell.shell[data-bg="palm"],.shell.shell[data-bg="almanac"],.shell.shell[data-bg="tarot"],.shell.shell[data-bg="xiangwei"]{--scene-img:url("/scenes/mountains.webp")}
+.shell.shell[data-bg="astro"]{--motif:none}
+
+/* ===== Round 7: de-duplicated scenes + extra premium finish =====
+   9 scene photos across 23 pages; reused photos differ by crop, scale,
+   jewel grade and gold motif so no two pages read as the same backdrop. */
+.shell.shell[data-bg="bazi"]{--scene-img:url("/scenes/celestial.webp");--scene-pos:50% 26%;--scene-size:cover}
+.shell.shell[data-bg="ziwei"]{--scene-img:url("/scenes/stars.webp");--scene-pos:78% 14%;--scene-size:142%}
+.shell.shell[data-bg="kline"]{--scene-img:url("/scenes/mountains.webp");--scene-pos:16% 22%;--scene-size:152%}
+.shell.shell[data-bg="match"]{--scene-img:url("/scenes/peach.webp");--scene-pos:50% 42%;--scene-size:cover}
+.shell.shell[data-bg="lantern"]{--scene-img:url("/scenes/lantern.webp");--scene-pos:50% 34%;--scene-size:cover}
+.shell.shell[data-bg="lots"]{--scene-img:url("/scenes/bamboo.webp");--scene-pos:22% 46%;--scene-size:132%}
+.shell.shell[data-bg="liuyao"]{--scene-img:url("/scenes/celestial.webp");--scene-pos:12% 88%;--scene-size:164%}
+.shell.shell[data-bg="meihua"]{--scene-img:url("/scenes/plum.webp");--scene-pos:10% 40%;--scene-size:138%}
+.shell.shell[data-bg="qimen"]{--scene-img:url("/scenes/bamboo.webp");--scene-pos:90% 26%;--scene-size:156%}
+.shell.shell[data-bg="liuren"]{--scene-img:url("/scenes/ocean.webp");--scene-pos:80% 20%;--scene-size:128%}
+.shell.shell[data-bg="xiaoliuren"]{--scene-img:url("/scenes/stars.webp");--scene-pos:6% 48%;--scene-size:154%}
+.shell.shell[data-bg="shushu"]{--scene-img:url("/scenes/celestial.webp");--scene-pos:90% 72%;--scene-size:152%}
+.shell.shell[data-bg="destiny"]{--scene-img:url("/scenes/stars.webp");--scene-pos:56% 64%;--scene-size:132%}
+.shell.shell[data-bg="xiangwei"]{--scene-img:url("/scenes/ocean.webp");--scene-pos:8% 58%;--scene-size:148%}
+.shell.shell[data-bg="astro"]{--scene-img:url("/scenes/stars.webp");--scene-pos:84% 10%;--scene-size:126%}
+.shell.shell[data-bg="tarot"]{--scene-img:url("/scenes/mountains.webp");--scene-pos:86% 78%;--scene-size:144%}
+.shell.shell[data-bg="naming"]{--scene-img:url("/scenes/paper.webp");--scene-pos:center;--scene-size:920px}
+.shell.shell[data-bg="fengshui"]{--scene-img:url("/scenes/bamboo.webp");--scene-pos:66% 34%;--scene-size:126%}
+.shell.shell[data-bg="almanac"]{--scene-img:url("/scenes/mountains.webp");--scene-pos:20% 6%;--scene-size:158%}
+.shell.shell[data-bg="zheri"]{--scene-img:url("/scenes/peach.webp");--scene-pos:84% 46%;--scene-size:142%}
+.shell.shell[data-bg="dreams"]{--scene-img:url("/scenes/ocean.webp");--scene-pos:28% 14%;--scene-size:138%}
+.shell.shell[data-bg="palm"]{--scene-img:url("/scenes/plum.webp");--scene-pos:94% 64%;--scene-size:152%}
+.shell.shell[data-bg="quiet"]{--scene-img:url("/scenes/ocean.webp");--scene-pos:50% 66%;--scene-size:116%}
+/* premium finish: double gold frame with corner glow, finer grain */
+.shell[data-bg]:not([data-bg="desk"])::after{
+  inset:12px;border-color:rgba(236,208,150,.26);
+  outline:1px solid rgba(236,208,150,.12);outline-offset:5px;
+  box-shadow:inset 0 0 0 1px rgba(10,4,20,.4),inset 0 0 120px rgba(6,2,14,.6),0 0 24px rgba(232,201,138,.06);
+  background-image:
+    radial-gradient(circle 90px at 0 0,rgba(255,230,180,.14),transparent 70%),
+    radial-gradient(circle 90px at 100% 0,rgba(255,230,180,.14),transparent 70%),
+    radial-gradient(circle 90px at 0 100%,rgba(255,230,180,.10),transparent 70%),
+    radial-gradient(circle 90px at 100% 100%,rgba(255,230,180,.10),transparent 70%),
+    radial-gradient(rgba(244,239,228,.4) .7px,transparent .7px);
+  background-size:cover,cover,cover,cover,4px 4px;
+}
+/* title: layered halo + gilded rule */
+.shell[data-bg]:not([data-bg="desk"]) .ph h1{
+  text-shadow:0 0 34px color-mix(in srgb,var(--jewel-glow) 80%,transparent),0 0 10px rgba(255,232,190,.35),0 2px 18px rgba(0,0,0,.6);
+}
+.shell[data-bg]:not([data-bg="desk"]) .ph .rule i{
+  background:linear-gradient(90deg,transparent,rgba(240,214,150,.85),transparent)!important;
+  box-shadow:0 0 8px rgba(240,214,150,.45);
+}
+.shell[data-bg]:not([data-bg="desk"]) .ph .rule s{
+  background:radial-gradient(circle,#ffeec4,#c9a25a);box-shadow:0 0 10px rgba(255,232,180,.8);
+}
+/* panels: gradient gold edge, deeper glass */
+.shell[data-bg]:not([data-bg="desk"]) .panel{
+  background:linear-gradient(168deg,rgba(38,24,56,.76),rgba(16,9,30,.88))!important;
+  border:1px solid transparent!important;
+  background-clip:padding-box;
+  box-shadow:inset 0 1px 0 rgba(255,240,205,.16),inset 0 0 0 1px rgba(232,201,138,.30),inset 0 -22px 40px rgba(6,2,14,.38),0 28px 64px rgba(4,1,10,.6);
+  backdrop-filter:blur(12px) saturate(1.2);
+}
+
+/* fix8 audit polish */
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield;min-width:0}
+.pg-destiny .wrap .panel,.pg-xiangwei .wrap .panel{max-width:560px;margin:36px auto 0;text-align:center;padding:44px 36px}
+.pg-destiny .wrap .panel .seal,.pg-xiangwei .wrap .panel .seal{margin:0 auto}
+.pg-fengshui .step{background:rgba(16,10,24,.72);backdrop-filter:blur(8px);border-radius:10px}
+.pg-fengshui .step span{color:#e8d3a3}
+.pg-shushu .card-s{min-height:0}
+.pg-xiaoliuren .row,.pg-astro .row,.pg-palm .row{align-items:start}
+.pg-quiet .wrap .panel{max-width:880px;margin-left:auto;margin-right:auto}
+.pg-tarot .wrap>*+*{margin-top:18px}
+.pg-match .panel{padding:22px 24px}
+.pg-naming .scroll-pane{min-height:0}
+.pg-xiaoliuren .row,.pg-astro .row,.pg-palm .row{align-items:start!important}
+.pg-naming .in input{flex:1 1 auto!important;width:auto!important;min-width:0!important}
+.shell .in input{flex:1 1 auto;min-width:0}
+.pg-naming .in{padding:0 8px!important}
+.pg-naming .in input{padding:0!important;text-align:left}
+.pg-naming .in .u{padding-left:2px!important}
+
+/* brand plaque: premium lacquer + gilt */
+.brand.plaque{position:relative;overflow:hidden;border:1px solid transparent!important;border-radius:10px!important;
+ background:linear-gradient(160deg,#2b1530,#180b20 55%,#24102c) padding-box,linear-gradient(135deg,#f0dca0,#a87f3d 30%,#e9cf8e 52%,#8a652c 75%,#e3c98d) border-box!important;
+ box-shadow:0 12px 28px rgba(0,0,0,.55),0 0 22px rgba(227,201,141,.16),inset 0 1px 0 rgba(255,243,214,.35),inset 0 -10px 18px rgba(0,0,0,.5)!important}
+.brand.plaque::before{content:"";position:absolute;inset:3px;border:1px solid rgba(227,201,141,.38);border-radius:7px;pointer-events:none}
+.brand.plaque::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-30%;width:38%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,240,200,.20),transparent);transition:left .7s ease;pointer-events:none}
+.brand.plaque:hover::after{left:115%}
+.brand.plaque .logo-mark{filter:drop-shadow(0 0 6px rgba(227,201,141,.55))}
+.brand.plaque .lockup-words strong{background:linear-gradient(180deg,#fff3d6,#e3c98d 55%,#b98f4a);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;letter-spacing:.14em}
+.brand.plaque .lockup-words em{color:#c9a86a!important;letter-spacing:.34em!important}
+.brand.plaque>.seal{background:linear-gradient(150deg,#c0453a,#8e2a24)!important;border:1px solid rgba(255,220,190,.5)!important;border-radius:3px!important;box-shadow:0 2px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35)!important;transform:rotate(4deg)}
+
+/* brand plaque D: frameless */
+.brand.plaque{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;padding:6px 30px 6px 10px!important}
+.brand.plaque::before,.brand.plaque::after{display:none!important}
+.brand.plaque .lockup-words strong{font-size:29px!important}
+.brand.plaque>.seal{top:2px!important;right:4px!important}
+.brand.plaque .lockup-words strong{font-size:34px!important}
+.brand.plaque .lockup-words em{font-size:10px!important}
+.brand.plaque>.seal{width:19px!important;height:19px!important;font-size:11.5px!important;top:0!important}
+@media(max-width:900px){.brand.plaque .logo-mark{width:30px!important;height:30px!important}.brand.plaque .lockup-words strong{font-size:26px!important}}
+.shell .glassbar .brand.plaque{width:auto!important;min-width:0!important;border:0!important;border-top:0!important;background:transparent!important;box-shadow:none!important}
+.shell .glassbar{border-bottom:0!important;box-shadow:none!important}
+
+/* ===== fix9: competitor techniques in kuixiang purple-gold ===== */
+/* per-page eyebrow + watermark char (purple-gold system, no green) */
+.pg-bazi{--eyebrow:"BAZI · FOUR PILLARS";--wm:"命"}
+.pg-ziwei{--eyebrow:"ZIWEI · TWELVE PALACES";--wm:"星"}
+.pg-astro{--eyebrow:"ASTRO · NATAL CHART";--wm:"星"}
+.pg-match{--eyebrow:"MATCH · TWO CHARTS";--wm:"缘"}
+.pg-kline{--eyebrow:"SHENGCHEN · LIFE TREND";--wm:"生"}
+.pg-liuyao{--eyebrow:"LIUYAO · SIX LINES";--wm:"卦"}
+.pg-meihua{--eyebrow:"MEIHUA · PLUM BLOSSOM";--wm:"梅"}
+.pg-qimen{--eyebrow:"QIMEN · NINE PALACES";--wm:"门"}
+.pg-liuren{--eyebrow:"LIUREN · THREE TRANSMISSIONS";--wm:"壬"}
+.pg-xiaoliuren{--eyebrow:"XIAOLIUREN · SIX GODS";--wm:"课"}
+.pg-lots{--eyebrow:"LOTS · DRAW A SIGN";--wm:"签"}
+.pg-tarot{--eyebrow:"TAROT · SPREADS";--wm:"牌"}
+.pg-dreams{--eyebrow:"DREAMS · SYMBOLS";--wm:"梦"}
+.pg-almanac{--eyebrow:"ALMANAC · TODAY";--wm:"历"}
+.pg-zheri{--eyebrow:"ZHERI · CHOOSE A DAY";--wm:"日"}
+.pg-fengshui{--eyebrow:"FENGSHUI · EIGHT MANSIONS";--wm:"宅"}
+.pg-naming{--eyebrow:"NAMING · STROKES & ELEMENTS";--wm:"名"}
+.pg-lantern{--eyebrow:"LANTERN · A WISH";--wm:"灯"}
+.pg-palm{--eyebrow:"PALM · FACE & HAND";--wm:"相"}
+.pg-quiet{--eyebrow:"QUIET · BREATHE";--wm:"斋"}
+.pg-shushu{--eyebrow:"SHUSHU · SIX ARTS";--wm:"术"}
+.pg-destiny{--eyebrow:"DESTINY";--wm:"命"}
+.pg-xiangwei{--eyebrow:"LOOK CLOSER";--wm:"象"}
+/* eyebrow: between crumb and title */
+.shell .frame .ph .bc::after,.shell .frame .page-banner .crumb::after{
+  content:var(--eyebrow,"KUIXIANG");display:block;margin-top:10px;
+  font-size:10px;letter-spacing:.42em;text-indent:.42em;font-weight:500;
+  color:rgba(201,168,106,.78);text-transform:uppercase}
+.shell .frame .page-banner[data-page="records"]{--eyebrow:"RECORDS · MY CHARTS"}
+.shell .frame .page-banner[data-page="account"]{--eyebrow:"ACCOUNT"}
+.shell .frame .page-banner[data-page="about"]{--eyebrow:"ABOUT KUIXIANG"}
+.shell .frame .page-banner[data-page="guide"]{--eyebrow:"GUIDE"}
+.shell .frame .page-banner[data-page="faq"]{--eyebrow:"QUESTIONS"}
+.shell .frame .page-banner[data-page="sitemap"]{--eyebrow:"SITEMAP"}
+.shell .frame .page-banner[data-page="method"]{--eyebrow:"METHOD"}
+.shell .frame .page-banner[data-page="invite"]{--eyebrow:"INVITE"}
+.shell .frame .page-banner[data-page="recharge"]{--eyebrow:"TOKENS"}
+.shell .frame .page-banner[data-page="offering"]{--eyebrow:"OFFERING"}
+.shell .frame .page-banner[data-page="group-mingli"]{--eyebrow:"MINGLI · DESTINY"}
+.shell .frame .page-banner[data-page="group-zhanbu"]{--eyebrow:"ZHANBU · DIVINATION"}
+.shell .frame .page-banner[data-page="group-qianpai"]{--eyebrow:"QIANPAI · SIGNS & CARDS"}
+.shell .frame .page-banner[data-page="group-tangwu"]{--eyebrow:"TANGWU · DAILY"}
+/* title: gilt gradient serif */
+.shell .frame .ph .tt h1,.shell .frame .page-banner .page-title>span{
+  background:linear-gradient(180deg,#fff3d6 0%,#e9cf8e 52%,#b98f4a 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent!important;
+  filter:drop-shadow(0 2px 10px rgba(126,79,120,.45))}
+/* gold hairline under title already .rule; strengthen center diamond */
+.shell .frame .ph .rule i,.shell .frame .page-banner .page-rule::before{
+  background:linear-gradient(90deg,transparent,rgba(227,201,141,.75),transparent)!important}
+/* watermark char: first main panel, top-right, faint gilt, never blocks */
+.shell .frame .wrap>.panel:first-child::before,
+.shell .frame .wrap>.stack>.panel:first-child::before,
+.shell .frame .wrap>.stack>form.panel:first-child::before,
+.shell .frame .wrap>.row>.panel:first-child::before,
+.shell .frame .wrap>.row>*:first-child>.panel:first-child::before{
+  content:var(--wm,"象");position:absolute;top:-18px;right:6px;z-index:0;
+  font-family:var(--serif,serif);font-size:118px;line-height:1;font-weight:600;
+  color:rgba(227,201,141,.055);pointer-events:none;user-select:none}
+@media(max-width:640px){
+  .shell .frame .wrap>.panel:first-child::before,
+  .shell .frame .wrap>.stack>.panel:first-child::before,
+  .shell .frame .wrap>.stack>form.panel:first-child::before,
+  .shell .frame .wrap>.row>.panel:first-child::before,
+  .shell .frame .wrap>.row>*:first-child>.panel:first-child::before{font-size:84px;top:-12px}
+  .shell .frame .ph .bc::after,.shell .frame .page-banner .crumb::after{letter-spacing:.3em;text-indent:.3em;font-size:9px}
+}
+/* ritual micro-motion: restrained */
+@media(prefers-reduced-motion:no-preference){
+  .shell .frame .wrap .panel{transition:box-shadow .35s ease,border-color .35s ease}
+  .shell .frame .wrap .panel:hover{border-color:rgba(240,220,160,.85);box-shadow:0 14px 34px rgba(20,8,28,.5),0 0 24px rgba(126,79,120,.28),inset 0 1px 0 rgba(240,220,160,.35)}
+  .shell .btn{transition:filter .25s ease,transform .25s ease,box-shadow .25s ease}
+  .shell .btn:hover{filter:brightness(1.12)}
+  .shell .btn:active{transform:translateY(1px)}
+}
+/* result badge: seal-style */
+.result-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 8px;border-radius:999px;
+  border:1px solid rgba(227,201,141,.65);background:linear-gradient(150deg,rgba(126,79,120,.55),rgba(68,43,62,.75));
+  color:#f1dfb2;font-size:13px;letter-spacing:2px;vertical-align:middle}
+.result-badge i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;
+  border-radius:4px;background:linear-gradient(150deg,#c0453a,#8e2a24);color:#fff3d6;font-size:11px;letter-spacing:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+/* almanac light breathing card: small area, purple-tinted paper */
+.shell .frame .panel.almanac-paper{background:linear-gradient(160deg,#f3ead9,#e9dcc8 60%,#e2d2e4)!important;color:#3a2438!important;
+  border:1px solid rgba(201,162,90,.8)!important;box-shadow:0 16px 36px rgba(20,8,28,.45),inset 0 1px 0 #fffdf6!important}
+.shell .frame .panel.almanac-paper::after{display:none!important}
+.shell .frame .panel.almanac-paper .ptitle h2{color:#5a2e52!important}
+.shell .frame .panel.almanac-paper .yj{color:#3a2438!important}
+.shell .frame .panel.almanac-paper .yj.y{color:#6d3e6e!important}
+.shell .frame .panel.almanac-paper .yj.j{color:#9c3a30!important}
+.shell .frame .panel.almanac-paper .paper-eyebrow{font-size:10px;letter-spacing:.42em;color:#8a652c;text-transform:uppercase;margin:0 0 6px}
+.shell .glassbar{border-bottom:1px solid rgba(212,176,106,.38)!important}
+
+/* ===== Premium motion + backdrop + topbar refinement =====
+   One motion language: ease-out-expo micro 150-250ms, entrance
+   400-700ms fade-rise-blur, ritual 1-1.5s. Purple stays dominant. */
+.shell{--ease-out:cubic-bezier(.16,1,.3,1);--ease-ritual:cubic-bezier(.22,.8,.2,1)}
+@media(prefers-reduced-motion:no-preference){
+  .shell .page-enter{animation:kx-page-in .62s var(--ease-out) both}
+  @keyframes kx-page-in{from{opacity:0;transform:translateY(14px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+  .shell .frame .wrap .panel,.shell .frame .wrap .card-s{transition:transform .24s var(--ease-out),box-shadow .35s var(--ease-out),border-color .35s var(--ease-out)}
+  @media(hover:hover){.shell .frame .wrap .panel:hover{transform:translateY(-2px)}}
+  .shell .btn,.shell button.btn{transition:filter .2s var(--ease-out),transform .18s var(--ease-out),box-shadow .25s var(--ease-out)}
+  .shell .btn:hover{filter:brightness(1.13);box-shadow:0 8px 24px rgba(20,8,28,.45),0 0 18px rgba(201,162,90,.22)}
+  .shell .btn:active{transform:translateY(1px) scale(.985)}
+  .shell .frame .wrap .rb,.shell .result-badge{animation:kx-rise .55s var(--ease-out) both}
+  @keyframes kx-rise{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+  .shell .modal-back,.shell .invite-shade,.shell .drawer-back{animation:kx-fade .3s ease both}
+  @keyframes kx-fade{from{opacity:0}to{opacity:1}}
+  .shell .auth-dialog,.shell .invite-pop,.shell .modal-back>*{animation:kx-pop .45s var(--ease-out) both}
+  @keyframes kx-pop{from{opacity:0;transform:translateY(16px) scale(.97);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+  .shell .site-drawer{transition:transform .5s var(--ease-out),opacity .4s ease}
+  .shell .coin-stage.is-live .coin3d{animation-duration:.9s;animation-timing-function:ease-in-out}
+  .shell .cash-coin.is-spin{animation:coin-drop .55s var(--ease-ritual)}
+  .shell .tarot-slot{transition:transform .3s var(--ease-out),box-shadow .3s var(--ease-out)}
+  .shell .tarot-slot.turn{animation:kx-card-in .7s var(--ease-ritual) both}
+  @keyframes kx-card-in{from{opacity:.25;transform:rotateY(72deg) translateY(6px)}to{opacity:1;transform:none}}
+  .shell .lamp-themes svg,.shell .wish-lantern{animation-duration:5.6s;animation-timing-function:ease-in-out}
+  .shell .scroll-pane{transition:flex-basis .64s var(--ease-ritual),width .64s var(--ease-ritual),height .64s var(--ease-ritual),box-shadow .4s ease}
+  .shell .zen-stage{transition:box-shadow 1.2s ease-in-out}
+  .shell .destiny-drop{animation-timing-function:var(--ease-out)}
+  .shell .nav-tile{position:relative;transition:color .22s ease,text-shadow .22s ease}
+  .shell .nav-tile::after{content:"";position:absolute;left:18%;right:18%;bottom:6px;height:1px;background:linear-gradient(90deg,transparent,#e9cf8e,transparent);transform:scaleX(0);transition:transform .28s var(--ease-out);pointer-events:none}
+  .shell .nav-tile:hover::after,.shell .nav-tile.on::after{transform:scaleX(1)}
+  .shell .nav-tile:hover{color:#ffe9b0;text-shadow:0 0 12px rgba(227,201,141,.45)}
+}
+/* backdrop: deeper vignette, clearer beam, richer purple grade, finer dust */
+.shell[data-bg]:not([data-bg="desk"]){
+  background-image:
+    linear-gradient(180deg,rgba(12,5,24,.38),transparent 28%,transparent 66%,rgba(8,3,18,.62)),
+    radial-gradient(ellipse 128% 108% at 50% 36%,transparent 44%,rgba(5,2,13,.74) 100%),
+    conic-gradient(from 168deg at 50% -24%,transparent 0deg,rgba(255,228,175,.13) 13deg,transparent 29deg,rgba(255,228,175,.08) 45deg,transparent 62deg),
+    radial-gradient(rgba(255,242,210,.5) 1.4px,transparent 2.4px),
+    radial-gradient(rgba(255,255,255,.3) .9px,transparent 1.7px),
+    var(--motif),
+    var(--pattern),
+    radial-gradient(ellipse 1180px 800px at 50% -18%,color-mix(in srgb,var(--jewel-glow) 38%,transparent),transparent 68%),
+    radial-gradient(ellipse 940px 740px at var(--jewel-x,88%) 108%,color-mix(in srgb,var(--jewel-glow2) 46%,transparent),transparent 62%),
+    radial-gradient(ellipse 780px 580px at 8% 62%,color-mix(in srgb,var(--jewel-glow2) 38%,transparent),transparent 66%),
+    linear-gradient(163deg,color-mix(in srgb,var(--jewel-1) 20%,transparent),color-mix(in srgb,var(--jewel-2) 28%,transparent) 52%,color-mix(in srgb,var(--jewel-3) 48%,transparent)),
+    var(--scene-img),
+    linear-gradient(180deg,#1e1132,#10071d);
+}
+.shell[data-bg]:not([data-bg="desk"]) .panel{
+  background:linear-gradient(168deg,rgba(40,24,58,.74),rgba(17,9,31,.88))!important;
+  border-color:rgba(236,208,150,.38)!important;
+  box-shadow:inset 0 1px 0 rgba(255,242,210,.18),inset 0 -20px 38px rgba(6,2,14,.4),0 26px 58px rgba(4,1,10,.6),0 0 0 1px rgba(10,4,20,.25);
+  backdrop-filter:blur(12px) saturate(1.22);
+}
+.shell[data-bg]:not([data-bg="desk"]) .ph{position:relative}
+.shell[data-bg]:not([data-bg="desk"]) .ph::before{content:"";position:absolute;left:50%;top:6%;width:min(640px,86vw);height:170px;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--jewel-glow) 34%,transparent),transparent 68%);filter:blur(14px);pointer-events:none;z-index:-1}
+/* topbar premium: frosted deep purple, gilt details, thin gold line kept */
+.shell .glassbar{
+  background:linear-gradient(180deg,rgba(38,20,54,.88),rgba(20,10,34,.92))!important;
+  backdrop-filter:blur(14px) saturate(1.3);
+  border-bottom:1px solid rgba(212,176,106,.38)!important;
+  box-shadow:0 14px 34px rgba(6,2,14,.5),inset 0 1px 0 rgba(255,242,210,.14),inset 0 -12px 24px rgba(6,2,14,.35)!important;
+}
+.shell .glassbar .nav-tile{letter-spacing:.14em}
+.shell .glassbar .edge-frame{
+  border:1px solid rgba(227,201,141,.5)!important;border-radius:8px;
+  background:linear-gradient(165deg,rgba(58,32,74,.66),rgba(24,12,38,.78))!important;
+  box-shadow:inset 0 1px 0 rgba(255,242,210,.22),inset 0 0 18px rgba(126,79,120,.28),0 6px 18px rgba(6,2,14,.4)!important;
+}
+.shell .glassbar .account-chip{
+  background:linear-gradient(165deg,#9a5f96,#6d3e6e 55%,#4a2a52)!important;
+  border:1px solid rgba(240,220,160,.65)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -8px 14px rgba(20,8,28,.45),0 6px 18px rgba(6,2,14,.45),0 0 16px rgba(154,95,150,.3)!important;
+}
+.shell .glassbar .quiet-btn,.shell .glassbar .icon-btn{
+  background:linear-gradient(165deg,rgba(74,44,94,.72),rgba(30,16,46,.85))!important;
+  border:1px solid rgba(227,201,141,.45)!important;
+  box-shadow:inset 0 1px 0 rgba(255,242,210,.25),0 5px 14px rgba(6,2,14,.4)!important;
+}
+.shell .glassbar .bar-left::after,.shell .glassbar .bar-right::before{opacity:.75}
+@media(prefers-reduced-motion:reduce){
+  .shell .page-enter,.shell .frame .wrap .rb,.shell .result-badge,.shell .modal-back,.shell .invite-shade,.shell .drawer-back,.shell .auth-dialog,.shell .invite-pop,.shell .modal-back>*,.shell .tarot-slot.turn{animation:none!important}
+  .shell .frame .wrap .panel,.shell .frame .wrap .card-s,.shell .btn,.shell .nav-tile,.shell .nav-tile::after,.shell .site-drawer,.shell .scroll-pane,.shell .tarot-slot{transition:none!important}
 }

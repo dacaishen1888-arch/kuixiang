@@ -323,7 +323,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) closeDestiny(); }}
         >
         <button className="brand plaque" type="button" onClick={() => go('desk')} aria-label="揆象，回到首页">
-          <LogoLockup mark={28} />
+          <LogoLockup mark={40} />
           <span className="seal" aria-hidden="true">揆</span>
         </button>
         {destinyPhase !== 'closed' && (

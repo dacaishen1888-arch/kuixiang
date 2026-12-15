@@ -3,3 +3,19 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 @media(max-width:900px){.pg-tarot .wrap{padding-left:16px;padding-right:16px}.pg-tarot .row{flex-wrap:wrap}.pg-tarot .g2,.pg-tarot .g3,.pg-tarot .g4,.pg-tarot .g6{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-tarot .foot{height:auto;flex-wrap:wrap;gap:8px;padding:20px 16px}}
 
 .pg-tarot .tt .seal{position:static}
+
+/* D-12 塔罗牌阵：牌内纵排（牌位/牌面/牌名）不叠字，整阵按容器等比缩放不溢出 */
+.pg-tarot .tarot-board-wrap{container-type:inline-size;width:100%;max-width:100%}
+.pg-tarot .tarot-board-scaler{width:100%;display:flex;justify-content:center;overflow:hidden;
+  height:min(calc(var(--bh) * 1.15px), calc(var(--bh) / var(--bw) * 100cqw))}
+.pg-tarot .tarot-board{flex:none;transform-origin:top center;
+  transform:scale(min(1.15, calc(100cqw / (var(--bw) * 1px))))}
+.pg-tarot .tarot-slot{box-sizing:border-box;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;text-align:center;overflow:hidden;background:rgba(24,14,30,.92)}
+.pg-tarot .tarot-slot-name{font-size:13px;line-height:1.3;letter-spacing:1px;color:#f1dfb2;white-space:nowrap}
+.pg-tarot .tarot-card-name{font-size:12px;line-height:1.35;color:#d9bf88;word-break:break-all}
+.pg-tarot .tarot-slot .card-art{flex:none;width:36px;height:50px}
+.pg-tarot .tarot-slot.turn{z-index:2;box-shadow:0 4px 16px rgba(0,0,0,.5);padding:4px 6px}
+.pg-tarot .tarot-slot.turn .card-art{width:24px;height:34px}
+.pg-tarot .tarot-slot.turn .tarot-slot-name{font-size:12px}
+.pg-tarot .tarot-slot.turn .tarot-card-name{font-size:11px;white-space:nowrap}
+@media(max-width:640px){.pg-tarot .g6{grid-template-columns:repeat(3,minmax(0,1fr))}.pg-tarot .tools{flex-wrap:wrap}}

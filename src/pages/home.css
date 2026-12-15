@@ -536,3 +536,49 @@
 .home .gate-actions .btn{min-height:56px!important;font-size:16px!important}
 .home .hero.gate{background:linear-gradient(180deg,rgba(75,57,99,.46),rgba(58,44,80,.54))!important}
 .home .hero.gate .scene-slot img{opacity:.22!important}
+
+/* Phone top bar guard: the .bar-wrap grid rules above apply at every
+   width and squeezed the desktop bar next to .phone-bar on phones.
+   Below 1024px only the phone bar (menu / brand / login) shows.
+   Desktop bar layout above is unchanged. */
+@media(max-width:1023px){
+.shell .glassbar{height:56px!important;min-height:56px!important}
+.shell .glassbar .bar-wrap{display:none!important}
+.shell .glassbar .phone-bar{display:grid!important;grid-template-columns:40px minmax(0,1fr) auto!important;align-items:center!important;gap:10px!important;width:100%!important;margin:0!important}
+}
+
+/* D frameless larger logo (final) */
+.shell .glassbar .brand.plaque{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;width:auto!important;min-width:0!important;padding:4px 34px 4px 8px!important}
+.shell .glassbar .brand-egg{width:auto!important;min-width:0!important;max-width:none!important}
+.shell .glassbar .brand.plaque .logo-mark{width:42px!important;height:42px!important}
+.shell .glassbar .brand.plaque .lockup-words strong{font-size:34px!important}
+.shell .glassbar .brand.plaque .lockup-words em{font-size:10px!important;letter-spacing:.34em!important}
+.shell .glassbar .brand.plaque .seal{width:19px!important;height:19px!important;font-size:11.5px!important;line-height:19px!important;top:1px!important;right:6px!important}
+.shell .glassbar{border-bottom:0!important;box-shadow:none!important}
+.shell .glassbar{border-bottom:1px solid rgba(212,176,106,.38)!important}
+/* topbar premium: frosted deep purple, gilt details, thin gold line kept */
+.shell .glassbar{
+  background:linear-gradient(180deg,rgba(38,20,54,.88),rgba(20,10,34,.92))!important;
+  backdrop-filter:blur(14px) saturate(1.3);
+  border-bottom:1px solid rgba(212,176,106,.38)!important;
+  box-shadow:0 14px 34px rgba(6,2,14,.5),inset 0 1px 0 rgba(255,242,210,.14),inset 0 -12px 24px rgba(6,2,14,.35)!important;
+}
+.shell .glassbar .nav-tile{letter-spacing:.14em}
+.shell .glassbar .edge-frame{
+  border:1px solid rgba(227,201,141,.5)!important;border-radius:8px;
+  background:linear-gradient(165deg,rgba(58,32,74,.66),rgba(24,12,38,.78))!important;
+  box-shadow:inset 0 1px 0 rgba(255,242,210,.22),inset 0 0 18px rgba(126,79,120,.28),0 6px 18px rgba(6,2,14,.4)!important;
+}
+.shell .glassbar .account-chip{
+  background:linear-gradient(165deg,#9a5f96,#6d3e6e 55%,#4a2a52)!important;
+  border:1px solid rgba(240,220,160,.65)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -8px 14px rgba(20,8,28,.45),0 6px 18px rgba(6,2,14,.45),0 0 16px rgba(154,95,150,.3)!important;
+}
+.shell .glassbar .quiet-btn,.shell .glassbar .icon-btn{
+  background:linear-gradient(165deg,rgba(74,44,94,.72),rgba(30,16,46,.85))!important;
+  border:1px solid rgba(227,201,141,.45)!important;
+  box-shadow:inset 0 1px 0 rgba(255,242,210,.25),0 5px 14px rgba(6,2,14,.4)!important;
+}
+.shell .glassbar .bar-left::after,.shell .glassbar .bar-right::before{opacity:.75}
+.shell .glassbar .brand.plaque{padding-left:17px!important;padding-right:25px!important}
+.shell .glassbar .brand.plaque .seal{right:-3px!important}

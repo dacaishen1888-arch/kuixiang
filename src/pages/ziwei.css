@@ -18,3 +18,23 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 @media(max-width:900px){.shell .pg-ziwei button.btn.mobile-only{display:flex!important;width:100%!important;margin-top:16px}}
 .shell .pg-ziwei button.btn.mobile-only:not(.line):not(.ghost){display:none!important}
 @media(max-width:900px){.shell .pg-ziwei button.btn.mobile-only:not(.line):not(.ghost){display:flex!important;width:100%!important;margin-top:16px}}
+
+/* 修复10：命盘中间信息块原先没有 grid 定位，被自动塞进单个宫格导致竖排溢出互相压住。
+   现明确跨中间 2×2 格，内部为正常横排信息网格；行高可随内容长高，字段不裁切。 */
+.pg-ziwei .ziwei-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pg-ziwei .zg{grid-template-rows:repeat(4,minmax(184px,auto))}
+.pg-ziwei .zc{min-width:0;overflow-wrap:anywhere}
+.pg-ziwei .zcen{grid-row:2/4;grid-column:2/4;min-width:0;min-height:0;display:flex;flex-direction:column;writing-mode:horizontal-tb}
+.pg-ziwei .ziwei-center-head{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:flex-start;justify-content:space-between}
+.pg-ziwei .ziwei-center-head .hd{font-size:20px;letter-spacing:2px;line-height:1.4}
+.pg-ziwei .ziwei-center-meta{text-align:right;line-height:1.6;overflow-wrap:anywhere}
+.pg-ziwei .ziwei-kv{grid-template-columns:64px minmax(0,1fr) 64px minmax(0,1fr);gap:6px 12px;line-height:1.55}
+.pg-ziwei .ziwei-kv dt,.pg-ziwei .ziwei-kv dd{min-width:0;overflow-wrap:anywhere}
+.pg-ziwei .ziwei-center-sihua{grid-template-columns:64px minmax(0,1fr);line-height:1.6}
+.pg-ziwei .ziwei-center-sihua>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:900px){
+  .pg-ziwei .zg{min-width:680px}
+  .pg-ziwei .ziwei-kv{grid-template-columns:54px minmax(0,1fr) 54px minmax(0,1fr);font-size:12px;gap:5px 8px}
+  .pg-ziwei .ziwei-center-sihua{grid-template-columns:54px minmax(0,1fr);font-size:12px}
+  .pg-ziwei .zcen{padding:14px 16px}
+}

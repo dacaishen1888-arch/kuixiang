@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { SealMark } from '../components/SealMark.tsx';
 import './quiet.css';
 
 const CYCLE = 14000;
@@ -246,7 +247,7 @@ export function QuietPage() {
 
   return (
     <div className="pg-quiet">
-      <header className="ph"><div className="bc">首页 · <b>心斋</b></div><div className="tt"><h1>心斋</h1><div className="seal">斋</div></div><div className="sub">跟着圆圈吸气、停住、呼气</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc">首页 · <b>心斋</b></div><div className="tt"><h1>心斋</h1><SealMark char="斋" /></div><div className="sub">跟着圆圈吸气、停住、呼气</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <section className="panel quiet-main">
           <div className="ptitle"><h2>心斋 · 静心呼吸</h2></div>

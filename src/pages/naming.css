@@ -18,3 +18,19 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 .pg-naming .naming-fold .scroll-edge.on{background:linear-gradient(180deg,var(--s1),var(--s2))!important;color:#fff3d6!important}
 .pg-naming .naming-form{flex:1;min-width:0;padding:24px}
 @media(max-width:900px){.pg-naming .naming-stage{flex-direction:column!important;min-height:0!important}.pg-naming .scroll-pane{flex:none;width:100%}.pg-naming .naming-fold .scroll-edge{writing-mode:horizontal-tb!important;flex:none!important;width:100%!important;min-height:56px!important}}
+
+/* 修复7：面板间距统一拉开。原先只有 .wrap 直接子级有 24px，#result 内部
+   （候选行/收藏对比/打分/解读）面板之间无间距挨在一起。现统一 28px（手机20px）。
+   卷轴折叠区 .naming-stage 内部 gap 不动。 */
+.pg-naming .wrap{display:flex;flex-direction:column;gap:28px}
+.pg-naming .wrap>*+*{margin-top:0}
+.pg-naming #result{display:flex;flex-direction:column;gap:28px;min-width:0}
+.pg-naming #result .row{gap:28px}
+.pg-naming .reading{margin-top:0}
+.pg-naming .g3,.pg-naming .g6{gap:20px}
+.pg-naming .names{gap:16px}
+@media(max-width:900px){
+  .pg-naming .wrap{gap:20px}
+  .pg-naming #result{gap:20px}
+  .pg-naming #result .row{gap:20px}
+}

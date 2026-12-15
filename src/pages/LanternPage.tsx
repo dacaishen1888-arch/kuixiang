@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { SealMark } from '../components/SealMark.tsx';
 import { accountRequest } from '../lib/account-client.ts';
 import { formatYuan, PRODUCTS } from '../lib/account-model.ts';
 import type { RouteId } from '../components/nav-data.ts';
@@ -104,11 +105,22 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
 
   return (
     <div className="pg-lantern">
-      <header className="ph"><div className="bc">首页 · <b>祈福</b></div><div className="tt"><h1>祈福</h1><div className="seal">灯</div></div><div className="sub">一盏心灯 · 一份牵挂</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc">首页 · <b>祈福</b></div><div className="tt"><h1>祈福</h1><SealMark char="灯" /></div><div className="sub">一盏心灯 · 一份牵挂</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><button className="btn g sm" type="button" onClick={() => go('desk')}>← 返回揆象</button><span className="note">为家人点一盏心灯</span><button className="btn g sm" type="button" onClick={() => setShowRecords((value) => !value)}>祈福记录 {records.length}</button></div>
         {mine.map((item) => <i key={item.id} className="my-lamp" style={{ left: item.x, top: item.y }} />)}
-        <div className="drift"><div className="dl">{(rows.length ? rows.slice(0, 6).map((row) => `${row.name} 为家人点亮${row.offeringTitle || '心灯'}`) : ['愿家人平安', '愿身体安康', '愿心愿得偿', '愿家宅安宁', '愿所求皆成', '愿长寿康宁']).map((text, index) => <span key={`a-${index}`}>{text}</span>)}</div><div className="dl">{['愿长寿康宁', '愿家宅安宁', '愿所求皆成', '愿心愿得偿', '愿家人平安', '愿身体安康'].map((text, index) => <span key={`b-${index}`}>{text}</span>)}</div></div>
+        <div className="drift">{[
+          rows.length ? rows.slice(0, 6).map((row) => `${row.name} 为家人点亮${row.offeringTitle || '心灯'}`) : ['愿家人平安', '愿身体安康', '愿心愿得偿', '愿家宅安宁', '愿所求皆成', '愿长寿康宁'],
+          ['愿长寿康宁', '愿家宅安宁', '愿所求皆成', '愿心愿得偿', '愿家人平安', '愿身体安康'],
+        ].map((line, rowIndex) => (
+          <div key={rowIndex} className={`dl ${rowIndex === 0 ? 'dl-a' : 'dl-b'}`}>
+            {[0, 1, 2, 3].map((copy) => (
+              <div key={copy} className="dl-set" aria-hidden={copy > 0 || undefined}>
+                {line.map((text, index) => <span key={`${rowIndex}-${copy}-${index}`}>{text}</span>)}
+              </div>
+            ))}
+          </div>
+        ))}</div>
         <div className="row">
           <form className="panel c1" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
             <div className="ptitle"><h2>为家人祈福</h2></div>
@@ -143,6 +155,7 @@ function WishLantern({ name, face, index }: { name: string; face: { light: strin
     >
     <span className="lantern-hover">
     <span className="lantern-stack" style={{ ['--lamp' as string]: face.color }}>
+      <span className="lantern-glow" aria-hidden="true" />
       <span className="lamp-glass" />
       <svg className="wish-lantern" viewBox="0 0 100 228" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <defs>

@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { SealMark } from '../components/SealMark.tsx';
 import { Compass } from '../components/Compass.tsx';
 import { ResultActions } from '../components/ResultActions.tsx';
 import { exportNode } from '../lib/export-png.ts';
@@ -86,13 +87,13 @@ export function FengshuiPage() {
   const reading = readHouse(house, person.gua);
   return (
     <div className="pg-fengshui">
-      <header className="ph"><div className="bc">首页 · <b>风水</b></div><div className="tt"><h1>风水</h1><div className="seal">宅</div></div><div className="sub">先定坐山，再看八宅与流年飞星。</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc">首页 · <b>风水</b></div><div className="tt"><h1>风水</h1><SealMark char="宅" /></div><div className="sub">先定坐山，再看八宅与流年飞星。</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <div className="step" role="tablist" aria-label="阅读顺序">
           {steps.map((label, index) => <span key={label} role="tab" tabIndex={0} aria-selected={step === index} className={step === index ? 'onf' : ''} onClick={() => setStep(index)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') setStep(index); }}><em>{index + 1}</em>{label}</span>)}
         </div>
         <section ref={ref} className="panel fs-sheet">
-          <div className="ptitle"><h2>九宫 · 坐宅</h2><ResultActions text={`揆象户型 坐${house.mountain.name}向${house.facing.name} ${house.trigram}宅 ${house.group}\n${house.directions.map((item) => `${item.direction}${item.star}${item.luck}`).join(' ')}\n\n${readingText(reading)}`} onExport={() => ref.current && void exportNode(ref.current, `揆象-户型-${house.mountain.name}.png`)} /></div>
+          <div className="ptitle fs-ptitle"><h2>九宫 · 坐宅</h2><ResultActions text={`揆象户型 坐${house.mountain.name}向${house.facing.name} ${house.trigram}宅 ${house.group}\n${house.directions.map((item) => `${item.direction}${item.star}${item.luck}`).join(' ')}\n\n${readingText(reading)}`} onExport={() => ref.current && void exportNode(ref.current, `揆象-户型-${house.mountain.name}.png`)} /></div>
           <p className="note fengshui-step-note">第 {step + 1} 步：{steps[step]}。罗盘居中，九宫按上南下北摆开。</p>
           <div className="fgrid" aria-label="罗盘与九宫">
             {house.directions.map((dir) => {
@@ -105,7 +106,7 @@ export function FengshuiPage() {
                 <div className="fcs"><span className="hd fengshui-star">{dir.star}</span><span className={`tag ${dir.luck === '吉' ? 'grn' : 'red'}`}>{dir.alias}</span></div>
                 <div className="fcf"><i style={{ background: tint }} />流年飞星<b style={{ color: tint }}>{fly?.name}</b></div>
               </button>;
-              if (centerCell) return <div key={dir.trigram} style={{ gridArea: DIRECTION_GRID[dir.direction], display: 'flex', justifyContent: 'center' }}><div style={{ width: 300, display: 'flex' }}>{card}</div></div>;
+              if (centerCell) return <div key={dir.trigram} className="fs-center-cell" style={{ gridArea: DIRECTION_GRID[dir.direction] }}><div className="fs-center-inner">{card}</div></div>;
               if (sideCell) return <div key={dir.trigram} className="side" style={{ gridArea: DIRECTION_GRID[dir.direction] }}>{card}</div>;
               return card;
             })}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { SealMark } from '../components/SealMark.tsx';
 import { ChineseDateField } from '../components/ChineseDate.tsx';
 import { ResultActions } from '../components/ResultActions.tsx';
 import { ACTIVITIES, chooseDays, dayPage, iso, monthGrid } from '../lib/almanac.ts';
@@ -78,9 +79,27 @@ export function AlmanacPage() {
   const todayParts = parseDate(todayStamp);
   const todayPage = useMemo(() => (todayParts ? dayPage(todayParts.year, todayParts.month, todayParts.day) : page), [todayParts, page]);
 
+  // 展示层合并：数据里子时分两段（00:00–00:59 与 23:00–23:59，干支/吉凶各按原值），合成一张 23:00–00:59。
+  const hourCards = useMemo(() => {
+    const zi = page.times.filter((item) => item.zhi === '子');
+    const rest = page.times.filter((item) => item.zhi !== '子');
+    if (zi.length < 2) return page.times.map((item) => ({ key: item.ganZhi, title: item.ganZhi, sub: '', range: item.range, luck: item.luck, bad: item.luck === '凶' }));
+    const early = zi.find((item) => item.range.startsWith('00:')) ?? zi[0];
+    const late = zi.find((item) => item.range.startsWith('23:')) ?? zi[zi.length - 1];
+    const merged = {
+      key: 'zi-merged',
+      title: '子时',
+      sub: `23时 ${late.ganZhi} · 0时 ${early.ganZhi}`,
+      range: '23:00–00:59',
+      luck: `23时${late.luck} · 0时${early.luck}`,
+      bad: late.luck === '凶' && early.luck === '凶',
+    };
+    return [merged, ...rest.map((item) => ({ key: item.ganZhi, title: item.ganZhi, sub: '', range: item.range, luck: item.luck, bad: item.luck === '凶' }))];
+  }, [page.times]);
+
   return (
     <div className="pg-almanac">
-      <header className="ph"><div className="bc">首页 · <b>黄历</b></div><div className="tt"><h1>黄历</h1><div className="seal">历</div></div><div className="sub">看今天宜做什么、忌做什么</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc">首页 · <b>黄历</b></div><div className="tt"><h1>黄历</h1><SealMark char="历" /></div><div className="sub">看今天宜做什么、忌做什么</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <section className="panel">
           <div className="almanac-summary">
@@ -114,12 +133,11 @@ export function AlmanacPage() {
             <div className="almanac-calendar-actions"><span className="note">揆象 · 黄历 · 宜忌按节气月柱</span><ResultActions text={`揆象黄历 ${page.lunarText}\n宜 ${page.yi.join(' ')}\n忌 ${page.ji.join(' ')}\n彭祖 ${page.pengZuGan} ${page.pengZuZhi}\n吉神 ${page.jiShen.join(' ')}\n凶煞 ${page.xiongSha.join(' ')}`} onExport={() => ref.current && void exportNode(ref.current, `揆象-黄历-${iso(selected.year, selected.month, selected.day)}.png`)} /></div>
           </section>
           <div className="c2 almanac-details">
-            <section className="panel"><div className="ptitle"><h2>宜</h2></div><div className="yj y">{page.yi.join('　')}</div></section>
-            <section className="panel"><div className="ptitle"><h2>忌</h2></div><div className="yj j">{page.ji.join('　')}</div></section>
+            <section className="panel almanac-paper"><p className="paper-eyebrow">YI · JI</p><div className="ptitle"><h2>宜</h2></div><div className="yj y">{page.yi.join('　')}</div><div className="ptitle" style={{ marginTop: 14 }}><h2>忌</h2></div><div className="yj j">{page.ji.join('　')}</div></section>
             <section className="panel dir-card"><div className="ptitle"><h2>方位</h2></div><div className="almanac-direction"><MiniCompass label={page.cai} /><div><div className="hd">{page.cai.split('（')[0]}</div><p>财神 {page.cai}<br />喜神 {page.xi}<br />福神 {page.fu}</p></div></div></section>
-            <section className="panel"><div className="ptitle"><h2>十二时辰</h2></div><div className="g6">
-              {page.times.map((item) => <article key={`${item.ganZhi}${item.range}`} className={`card-s hr${item.luck === '凶' ? ' ji' : ''}`}><div className="hd">{item.ganZhi}</div><div className="note">{item.range} · {item.luck}</div></article>)}
-            </div></section>
+            <section className="panel"><div className="ptitle"><h2>十二时辰</h2></div><div className="almanac-hours">
+              {hourCards.map((item) => <article key={item.key} className={`card-s hr${item.bad ? ' ji' : ''}`}><div className="hd">{item.title}</div>{item.sub && <div className="note hr-sub">{item.sub}</div>}<div className="note">{item.range}</div><div className="note">{item.luck}</div></article>)}
+            </div><p className="note almanac-hours-note">子时在数据中分两段（00:00–00:59 与 23:00–23:59），此处合并为一张，干支与吉凶按两段原值标注。</p></section>
             <section className="panel">
               <div className="ptitle"><h2>择日</h2><div className="rt">{chosen.truncated ? '范围已截到 366 天。' : `找到 ${chosen.days.length} 日`}</div></div>
               <div className="zheri-form">

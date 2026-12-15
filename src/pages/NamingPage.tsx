@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { SealMark } from '../components/SealMark.tsx';
 import { CityField } from '../components/CityField.tsx';
 import { ResultActions } from '../components/ResultActions.tsx';
 import { exportNode } from '../lib/export-png.ts';
@@ -198,7 +199,7 @@ export function NamingPage() {
     <div className="pg-naming">
       <header className="ph">
         <div className="bc">首页 · <b>起名</b></div>
-        <div className="tt"><h1>起名</h1><div className="seal">名</div></div>
+        <div className="tt"><h1>起名</h1><SealMark char="名" /></div>
         <div className="sub">看名字的笔画和五行</div>
         <div className="rule"><i /><s /><i /></div>
       </header>

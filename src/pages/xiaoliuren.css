@@ -4,3 +4,8 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 
 .pg-xiaoliuren .tt .seal{position:static}
 .pg-xiaoliuren .panel svg{max-width:100%;height:auto}
+
+/* D-11 小六壬圆盘放大（追加覆盖，不改原稿数值） */
+.pg-xiaoliuren .xiao-wheel{max-width:100%;height:auto}
+.pg-xiaoliuren .xiao-note{font-size:16px;margin-top:10px;letter-spacing:2px}
+@media(max-width:900px){.pg-xiaoliuren .row{flex-direction:column}.pg-xiaoliuren .row>.panel{width:100%}}

@@ -17,3 +17,54 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 .pg-lantern .lbtn.on{background:radial-gradient(ellipse 90% 70% at 50% 42%,rgba(255,196,120,.22),transparent 70%)}
 .pg-lantern .lbtn.on .cap{color:#fff3d6;font-weight:600}
 .pg-lantern .lbtn .cap{font-size:12px;letter-spacing:1px}
+
+/* --- 修复：愿望牌飘屏 / 灯笼整排居中 / 灯体+线条+光晕同步晃动 ---
+   根源：全局 .lamp-themes>button{max-width:calc((100%-16px)/3)} 在网格里按列宽
+   计算，把按钮钳窄并靠左；全局 .lamp-themes svg{animation:sway} 让 SVG 线条
+   单独晃，与 .lamp-glass 及按钮上的静态光晕背景不同步。以下均以 .pg-lantern
+   作用域覆盖，不改灯笼造型。 */
+
+/* 愿望牌：两行反向无缝飘移（每行内容复制四份，translateX -50% 循环） */
+.pg-lantern .drift{width:100%;height:auto;min-height:84px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.pg-lantern .dl{display:flex;width:max-content;max-width:none;gap:0;will-change:transform}
+.pg-lantern .dl-set{display:flex;gap:16px;padding-right:16px;flex:none}
+.pg-lantern .dl span{flex:none}
+.pg-lantern .dl-a{animation:pg-lantern-drift 44s linear infinite}
+.pg-lantern .dl-b{animation:pg-lantern-drift 54s linear infinite reverse}
+@keyframes pg-lantern-drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.pg-lantern .drift:hover .dl{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+  .pg-lantern .dl{animation:none;width:auto;flex-wrap:wrap}
+  .pg-lantern .dl-set{flex-wrap:wrap}
+  .pg-lantern .dl-set[aria-hidden="true"]{display:none}
+}
+
+/* 灯笼一排：整排居中，左右留白相等 */
+.pg-lantern .lamp-themes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;width:100%;margin-inline:auto;justify-items:center;align-items:start}
+.pg-lantern .lamp-themes>button.lbtn{flex:none;width:100%;max-width:none;min-width:0;height:auto;margin:0 auto;justify-self:center;align-items:center;text-align:center}
+.pg-lantern .lbtn .cap{text-align:center}
+.pg-lantern .lbtn .wish-lantern{width:min(78px,100%);height:auto;aspect-ratio:78/150}
+
+/* 同步晃动：动画只在整体容器 .lantern-sway（内含光晕+玻璃+SVG 线条），
+   原点在顶部悬挂环处；关掉 SVG 自身的单独 sway，静态按钮光晕移入容器内 */
+.pg-lantern .lamp-themes svg.wish-lantern{animation:none}
+.pg-lantern .lantern-sway{display:inline-block;transform-origin:50% 2px;animation:lantern-sway var(--sway-dur,6.2s) ease-in-out infinite;animation-delay:var(--sway-delay,-1s)}
+.pg-lantern .lantern-stack{position:relative}
+.pg-lantern .lantern-glow{position:absolute;inset:-8% -28%;z-index:-1;pointer-events:none;border-radius:50%;
+  background:radial-gradient(ellipse 90% 70% at 50% 42%,rgba(255,196,120,.30),rgba(255,170,90,.10) 55%,transparent 72%);
+  opacity:0;transition:opacity .35s}
+.pg-lantern .lbtn.on .lantern-glow,.pg-lantern .lbtn:hover .lantern-glow{opacity:1}
+.pg-lantern .lbtn.on{background:none;box-shadow:none;border-color:transparent}
+.pg-lantern .lbtn:hover .lantern-hover,.pg-lantern .lbtn.on .lantern-hover{transform:translateY(-4px) scale(1.03);filter:drop-shadow(0 0 16px rgba(255,186,90,.55))}
+@media(prefers-reduced-motion:reduce){
+  .pg-lantern .lantern-sway{animation:none}
+  .pg-lantern .lantern-hover{transition:none}
+  .pg-lantern .lbtn:hover .lantern-hover,.pg-lantern .lbtn.on .lantern-hover{transform:none}
+}
+@media(max-width:640px){
+  .pg-lantern .lamp-themes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .pg-lantern .lamp-themes>button.lbtn{flex:0 0 calc((100% - 30px)/4);width:calc((100% - 30px)/4)}
+  .pg-lantern .lbtn .cap{white-space:normal}
+}

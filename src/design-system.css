@@ -4644,3 +4644,18 @@ html, body {
   .admin-log li { grid-template-columns: 1fr auto; }
 }
 
+
+/* logo hover: magic sparkles + halo */
+.destiny-drop::before,.destiny-drop::after{content:"";position:absolute;inset:-6px -26px auto;height:120px;pointer-events:none;opacity:0;background:
+ radial-gradient(circle 2px at 18% 30%,#ffe9b0 98%,transparent),radial-gradient(circle 1.5px at 82% 22%,#ffd98a 98%,transparent),
+ radial-gradient(circle 1.5px at 30% 78%,#e7c98a 98%,transparent),radial-gradient(circle 2px at 70% 84%,#fff3d6 98%,transparent),
+ radial-gradient(circle 1px at 50% 12%,#ffe9b0 98%,transparent),radial-gradient(circle 1px at 8% 62%,#ffd98a 98%,transparent),
+ radial-gradient(circle 1px at 92% 58%,#ffe9b0 98%,transparent)}
+.brand-egg.is-open .destiny-drop::before{animation:destiny-sparkle 900ms 500ms ease-out forwards}
+.brand-egg.is-open .destiny-drop::after{transform:scaleX(-1);animation:destiny-sparkle 900ms 950ms ease-out forwards}
+@keyframes destiny-sparkle{0%{opacity:0;transform:translateY(8px) scale(.92)}35%{opacity:1}100%{opacity:.85;transform:translateY(-4px) scale(1.04)}}
+.brand-egg.is-open .destiny-card{animation:destiny-card-magic 520ms 760ms cubic-bezier(.16,1.2,.32,1) forwards,destiny-glow 1.6s 1.3s ease-in-out infinite alternate}
+@keyframes destiny-card-magic{0%{opacity:0;transform:translateY(-10px) scale(.88);filter:blur(6px) brightness(1.8)}60%{opacity:1;filter:blur(0) brightness(1.25)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0) brightness(1)}}
+.brand-egg.is-open .destiny-card b{text-shadow:0 0 12px rgba(255,233,176,.85)}
+.destiny-card:hover,.destiny-xiang:hover{color:#ffe9b0;text-shadow:0 0 10px rgba(255,233,176,.9)}
+@media (prefers-reduced-motion:reduce){.destiny-drop::before,.destiny-drop::after{display:none}}

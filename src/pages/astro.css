@@ -5,3 +5,14 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 @media(max-width:900px){.pg-astro .wrap{padding-left:16px;padding-right:16px}.pg-astro .row{flex-wrap:wrap}.pg-astro .g2,.pg-astro .g3,.pg-astro .g4,.pg-astro .g6{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-astro .foot{height:auto;flex-wrap:wrap;gap:8px;padding:20px 16px}}
 
 .pg-astro .tt .seal{position:static}
+
+/* D-13/14 星盘：宫位制与结果框拉开间距，盘面不溢出 */
+.pg-astro .astro-profile{display:flex;flex-direction:column;gap:16px}
+.pg-astro .astro-profile .ptitle{margin-bottom:0}
+.pg-astro .astro-system{gap:8px}
+.pg-astro .astro-system .seg{display:flex;width:100%}
+.pg-astro .astro-system .seg button{flex:1;min-width:0;white-space:nowrap}
+.pg-astro .astro-summary{margin-top:4px}
+.pg-astro .astro-summary p{margin:4px 0;line-height:1.7}
+.pg-astro .astro-wheel{display:block;width:min(560px,100%);height:auto;margin:0 auto}
+@media(max-width:900px){.pg-astro .astro-profile{width:100%}.pg-astro .row{flex-direction:column}.pg-astro .row>.panel{width:100%}}

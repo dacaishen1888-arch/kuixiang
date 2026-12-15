@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { SealMark } from '../components/SealMark.tsx';
 import { useChartScroll } from '../lib/viewport.ts';
 import { BirthForm } from '../components/BirthForm.tsx';
 import { ResultActions } from '../components/ResultActions.tsx';
@@ -86,7 +87,7 @@ export function BaziPage() {
     <div className="pg-bazi">
       <header className="ph">
         <div className="bc">首页 · <b>八字</b></div>
-        <div className="tt"><h1>八字</h1><div className="seal">命</div></div>
+        <div className="tt"><h1>八字</h1><SealMark char="命" /></div>
         <div className="sub">看旺衰、格局和这十年的主题</div>
         <div className="rule"><i /><s /><i /></div>
       </header>
@@ -110,15 +111,16 @@ export function BaziPage() {
             {problems.length > 0 && <p className="note" style={{ marginTop: 12 }}>{problems.join('，')}</p>}
           </section>
           <aside className="pg-bazi-rail">
-            <section className="panel">
+            <section className="panel pg-bazi-profile">
               <div className="ptitle"><h2>个人档案</h2></div>
-              <dl className="kv"><dt>命例</dt><dd>{draft.name || '未署名'} · {draft.gender === 'male' ? '男' : '女'}</dd><dt>生辰</dt><dd>{draft.year}-{draft.month}-{draft.day} {draft.hour}:{String(draft.minute).padStart(2, '0')}</dd>{chart && <><dt>四柱</dt><dd>{chart.pillars.map((pillar) => pillar.ganZhi).join(' ')}</dd></>}</dl>
-              <button className="btn g wide" type="button" onClick={() => { window.history.pushState(null, '', '/records'); window.dispatchEvent(new PopStateEvent('popstate')); }}>去档案改生辰</button>
-            </section>
-            <section className="panel">
-              <div className="ptitle"><h2>导出</h2></div>
-              {chart ? <><div className="sharecard"><div className="seal">揆象</div><div><div className="hd">八字</div><div className="note">{chart.clockText}</div></div></div><ResultActions text={baziText(chart) + '\n\n' + readingText(readBazi(chart))} onExport={() => ref.current && void exportNode(ref.current, '揆象-八字-' + draft.name + '.png')} /></> : <p className="note">完成出生信息后可导出命盘。</p>}
-              <p className="note">勾选上方两项后可展开文字解读。</p>
+              <dl className="kv pg-bazi-profile-kv"><dt>命例</dt><dd>{draft.name || '未署名'} · {draft.gender === 'male' ? '男' : '女'}</dd><dt>生辰</dt><dd>{draft.year}-{draft.month}-{draft.day} {draft.hour}:{String(draft.minute).padStart(2, '0')}</dd>{chart && <><dt>四柱</dt><dd>{chart.pillars.map((pillar) => pillar.ganZhi).join(' ')}</dd></>}</dl>
+              <div className="pg-bazi-profile-label">导出</div>
+              {chart ? <div className="sharecard pg-bazi-profile-share"><div className="seal">揆象</div><div><div className="hd">八字</div><div className="note">{chart.clockText}</div></div></div> : <p className="note pg-bazi-profile-share">完成出生信息后可导出命盘。</p>}
+              <div className="pg-bazi-profile-actions">
+                {chart && <ResultActions text={baziText(chart) + '\n\n' + readingText(readBazi(chart))} onExport={() => ref.current && void exportNode(ref.current, '揆象-八字-' + draft.name + '.png')} />}
+                <button className="btn g wide" type="button" onClick={() => { window.history.pushState(null, '', '/records'); window.dispatchEvent(new PopStateEvent('popstate')); }}>去档案改生辰</button>
+              </div>
+              <p className="note pg-bazi-profile-note">勾选上方两项后可展开文字解读。</p>
             </section>
           </aside>
         </div>

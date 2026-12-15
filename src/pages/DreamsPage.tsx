@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { SealMark } from '../components/SealMark.tsx';
 import { allowanceFree, consumeAllowance } from '../lib/allowance.ts';
 import { DREAMS, DREAM_CATEGORIES, searchDreams, type DreamCategory, type DreamEntry } from '../lib/dreams.ts';
 import { formatYuan, PRODUCTS } from '../lib/account-model.ts';
@@ -60,20 +61,18 @@ export function DreamsPage() {
 
   return (
     <div className="pg-dreams">
-      <header className="ph"><div className="bc">首页 · <b>解梦</b></div><div className="tt"><h1>解梦</h1><div className="seal">梦</div></div><div className="sub">查一个物象通常怎么理解</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc">首页 · <b>解梦</b></div><div className="tt"><h1>解梦</h1><SealMark char="梦" /></div><div className="sub">查一个物象通常怎么理解</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
       <div className="stack">
       <form className="panel" onSubmit={(event) => { event.preventDefault(); const first = rows[0]; if (first) openEntry(first); }}>
         <div className="ptitle"><h2>梦里看见什么</h2></div>
-        <div style={{ position: 'relative' }}><textarea className="in ta ph-t" style={{ height: 96 }} value={query} maxLength={80} rows={3} placeholder="写成你看见的物象，例如水、桥、蛇" onChange={(event) => { setQuery(event.target.value.slice(0, 80)); setOpened(null); }} /><span className="u dream-counter">{query.length}/80</span></div>
+        <div className="dream-input-wrap"><textarea className="in ta dream-input" value={query} maxLength={80} rows={4} placeholder="写成你看见的物象，例如水、桥、蛇" onChange={(event) => { setQuery(event.target.value.slice(0, 80)); setOpened(null); }} /><span className="u dream-counter">{query.length}/80</span><button className="btn p dream-submit" type="submit">立即解梦</button></div>
         <div className="dream-submit-row">
           <div className="pills">
             {SAMPLES.map((word) => (
               <button key={word} type="button" className={`pill ${query === word ? 'on' : ''}`} onClick={() => { setQuery(word); setOpened(null); }}>{word}</button>
             ))}
           </div>
-          <span className="dream-spacer" />
-          <button className="btn p" type="submit">立即解梦</button>
         </div>
         <p className="note dream-meta">词条 {DREAMS.length} 条 · {freeLeft ? '今日还可免费解梦 1 次' : `今日免费已用，下次 ${PRICE ? formatYuan(PRICE.amountCents) : ''}`}。文化意象，不是诊断。</p>
       </form>
@@ -94,7 +93,7 @@ export function DreamsPage() {
       </section>
       {opened && (
         <article className="dream-result panel">
-          <h2 className="serif">{opened.word}</h2>
+          <h2 className="serif">{opened.word} <span className="result-badge"><i>梦</i>{opened.category}</span></h2>
           <p><b>传统说法</b> {opened.text}</p>
           <p><b>心理层面</b> {dreamModern(opened.category)}</p>
           <p><b>可以怎么做</b> {dreamAction(opened.category)}</p>

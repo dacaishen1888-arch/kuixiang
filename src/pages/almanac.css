@@ -6,3 +6,23 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 @media(max-width:900px){.pg-almanac .wrap{padding-left:16px;padding-right:16px}.pg-almanac .row{flex-wrap:wrap}.pg-almanac .g2,.pg-almanac .g3,.pg-almanac .g4,.pg-almanac .g6{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-almanac .foot{height:auto;flex-wrap:wrap;gap:8px;padding:20px 16px}}
 
 .pg-almanac .tt .seal{position:static}
+
+/* D-17/18 黄历：十二时辰 3 列网格不溢出；择日日期字段纵排不叠 */
+.pg-almanac .almanac-hours{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pg-almanac .almanac-hours .hr{min-width:0;padding:10px 6px;overflow-wrap:anywhere}
+.pg-almanac .almanac-hours .hd{font-size:16px;letter-spacing:1px}
+.pg-almanac .almanac-hours .note{font-size:12px;line-height:1.55;letter-spacing:0}
+.pg-almanac .almanac-hours-note{margin-top:10px;font-size:12px;line-height:1.6}
+.pg-almanac .zheri-form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;width:100%;max-width:100%;margin:0}
+.pg-almanac .zheri-form .frow{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.pg-almanac .zheri-form .ymd{display:grid;grid-template-columns:4.5em repeat(3,minmax(0,1fr));gap:8px;min-width:0}
+.pg-almanac .zheri-form .ymd .field{min-width:0}
+.pg-almanac .zheri-form .ymd input{width:100%;min-width:0;box-sizing:border-box}
+.pg-almanac .zheri-form select.in{width:100%;min-width:0}
+.pg-almanac .table-scroll{overflow-x:auto;max-width:100%}
+@media(max-width:900px){
+  .pg-almanac .almanac-details{width:100%}
+  .pg-almanac .row{flex-direction:column}
+  .pg-almanac .row>*{width:100%}
+}
+@media(max-width:480px){.pg-almanac .almanac-hours{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -5,3 +5,26 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 @media(max-width:900px){.pg-zheri .wrap{padding-left:16px;padding-right:16px}.pg-zheri .row{flex-wrap:wrap}.pg-zheri .g2,.pg-zheri .g3,.pg-zheri .g4,.pg-zheri .g6{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-zheri .foot{height:auto;flex-wrap:wrap;gap:8px;padding:20px 16px}}
 
 .pg-zheri .tt .seal{position:static}
+
+/* D-18 择日表单防溢出：标签/输入框不互压，表格可横滚 */
+.pg-zheri .panel{min-width:0}
+.pg-zheri .pills{gap:8px}
+.pg-zheri .zheri-filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 32px;margin-top:24px}
+.pg-zheri .zheri-range{width:200px;max-width:100%;flex:none}
+.pg-zheri .zheri-range .in{min-width:0}
+.pg-zheri .zheri-range input[type=number]{min-width:0}
+.pg-zheri .zheri-avoid{padding-bottom:10px;white-space:normal;line-height:1.5}
+.pg-zheri .zheri-table-wrap{overflow-x:auto;max-width:100%}
+.pg-zheri .zheri-table{min-width:480px}
+.pg-zheri .zheri-score{display:flex;align-items:center;gap:10px;min-width:0}
+.pg-zheri .zheri-score .bar{flex:1;min-width:40px}
+.pg-zheri .ptitle{flex-wrap:wrap;gap:10px 16px}
+.pg-zheri .ptitle h2{white-space:nowrap;writing-mode:horizontal-tb}
+.pg-zheri .ptitle .actions{width:auto;flex:none;margin-left:auto;flex-wrap:nowrap}
+.pg-zheri .ptitle .actions .btn{flex:none;height:38px;padding:0 16px;font-size:14px;letter-spacing:2px}
+@media(max-width:640px){
+  .pg-zheri .zheri-filters{flex-direction:column;align-items:stretch;gap:14px}
+  .pg-zheri .zheri-range{width:100%}
+  .pg-zheri .zheri-avoid{padding-bottom:0}
+  .pg-zheri .ptitle .actions{margin-left:0}
+}

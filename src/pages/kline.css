@@ -5,3 +5,13 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 @media(max-width:900px){.pg-kline .wrap{padding-left:16px;padding-right:16px}.pg-kline .row{flex-wrap:wrap}.pg-kline .g2,.pg-kline .g3,.pg-kline .g4,.pg-kline .g6{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-kline .foot{height:auto;flex-wrap:wrap;gap:8px;padding:20px 16px}}
 
 .pg-kline .tt .seal{position:static}
+
+/* 个人档案 layout: info + actions as one aligned group */
+.pg-kline .kline-profile .ptitle{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.pg-kline .kline-profile-inner{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:28px;align-items:stretch;margin-top:6px}
+.pg-kline .kline-profile .kv{display:grid;grid-template-columns:56px minmax(0,1fr);row-gap:0;align-content:start;margin:0}
+.pg-kline .kline-profile .kv dt,.pg-kline .kline-profile .kv dd{padding:9px 0;border-bottom:1px solid rgba(212,176,106,.14);margin:0}
+.pg-kline .kline-profile .kv dd{text-align:right}
+.pg-kline .kline-profile-actions{display:flex;flex-direction:column;gap:12px;width:auto;justify-content:center}
+.pg-kline .kline-profile-actions .btn{width:100%;min-height:48px}
+@media(max-width:720px){.pg-kline .kline-profile-inner{grid-template-columns:1fr}.pg-kline .kline-profile .kv dd{text-align:left}}

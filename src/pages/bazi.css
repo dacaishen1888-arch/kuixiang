@@ -170,3 +170,31 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 .pg-bazi .pg-bazi-energy>*{margin-top:0}
 .pg-bazi .fig-grid{margin:0}
 .pg-bazi .fig-grid>.panel{margin:0}
+
+/* 修复5：五行能量流转与十神同行顶边齐平。
+   十神外层带全局 .bazi-side 的 padding(10px 12px)，会把十神面板顶边压低约10px，这里清零。 */
+.pg-bazi .pg-bazi-energy{align-items:flex-start}
+.pg-bazi .pg-bazi-energy>*{margin-top:0}
+.pg-bazi .pg-bazi-energy>.energy-card{margin-top:0}
+.pg-bazi .pg-bazi-energy>.pg-bazi-ten-gods{padding:0;margin-top:0}
+.pg-bazi .pg-bazi-ten-gods .fig-grid{display:block;margin:0}
+.pg-bazi .pg-bazi-ten-gods .fig-grid>.panel{margin:0}
+
+/* 修复8：个人档案单面板成组——信息列右对齐、导出卡与按钮组紧贴，不留大片空白。 */
+.pg-bazi .pg-bazi-rail{align-self:flex-start}
+.pg-bazi .pg-bazi-profile{display:flex;flex-direction:column}
+.pg-bazi .pg-bazi-profile-kv{gap:0}
+.pg-bazi .pg-bazi-profile-kv dt,.pg-bazi .pg-bazi-profile-kv dd{padding:9px 0;border-bottom:1px solid rgba(201,162,90,.14);line-height:1.5}
+.pg-bazi .pg-bazi-profile-kv dd{text-align:right;overflow-wrap:anywhere}
+.pg-bazi .pg-bazi-profile-label{margin:18px 0 10px;font-size:13px;letter-spacing:3px;color:#a8916d}
+.pg-bazi .pg-bazi-profile-share{margin:0}
+.pg-bazi .pg-bazi-profile-actions{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.pg-bazi .pg-bazi-profile-actions .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.pg-bazi .pg-bazi-profile-actions .actions .btn{width:100%;min-width:0;height:44px;padding:0 6px;font-size:14px;letter-spacing:1px;white-space:nowrap}
+.pg-bazi .pg-bazi-rail .pg-bazi-profile-actions .btn.g{margin-top:0}
+.pg-bazi .pg-bazi-profile-actions>.btn.g{height:44px;font-size:15px;letter-spacing:3px}
+.pg-bazi .pg-bazi-profile-note{margin:12px 0 0}
+@media(max-width:900px){
+  .pg-bazi .pg-bazi-rail{align-self:stretch}
+  .pg-bazi .pg-bazi-profile-actions .actions .btn{height:46px}
+}

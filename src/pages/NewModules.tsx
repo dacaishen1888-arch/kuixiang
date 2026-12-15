@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { SealMark } from '../components/SealMark.tsx';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { ResultActions } from '../components/ResultActions.tsx';
 import { natalChart, readNatal, cityLatitude, type HouseSystem } from '../lib/astrochart.ts';
@@ -39,7 +40,7 @@ export function MeihuaPage() {
   const reading = chart ? readMei(chart) : null;
   return (
     <div className="pg-meihua">
-      <header className="ph"><div className="bc">首页 · <b>梅花</b></div><div className="tt"><h1>梅花</h1><div className="seal">梅</div></div><div className="sub">看体用谁占上风</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc">首页 · <b>梅花</b></div><div className="tt"><h1>梅花</h1><SealMark char="梅" /></div><div className="sub">看体用谁占上风</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <section className="panel">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><div className="seg"><button className={mode === 'time' ? 'on' : ''} onClick={() => setMode('time')}>时间起卦</button><button className={mode === 'num' ? 'on' : ''} onClick={() => setMode('num')}>数字起卦</button><button className={mode === 'text' ? 'on' : ''} onClick={() => setMode('text')}>文字起卦</button></div>{chart && reading && <ResultActions text={readingText(reading)} onExport={() => { const node = document.querySelector('.pg-meihua .g3'); if (node) void exportNode(node as HTMLElement, '揆象-梅花.png'); }} />}</div>
@@ -70,7 +71,7 @@ export function LiurenPage() {
   const reading = readLiuren(chart);
   return (
     <div className="pg-liuren">
-      <header className="ph"><div className="bc">首页 · <b>大六壬</b></div><div className="tt"><h1>大六壬</h1><div className="seal">壬</div></div><div className="sub">看三传从哪开始、落到哪</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc">首页 · <b>大六壬</b></div><div className="tt"><h1>大六壬</h1><SealMark char="壬" /></div><div className="sub">看三传从哪开始、落到哪</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <section className="panel"><div className="ptitle"><h2>起课时间</h2></div><div className="frow"><label className="f">时辰<input className="in" type="number" min={0} max={23} value={hour} onChange={(e) => { setHour(Number(e.target.value)); scrollToResult(); }} /></label><label className="f">月将<input className="in" readOnly value={chart.transmit.name} /></label><p className="note">按当前时间与命主出生信息排盘。时辰可调整。</p></div></section>
         <section className="panel" id="result"><div className="ptitle"><h2>四课 · 三传 · 十二天将</h2><div className="rt"><ResultActions text={readingText(reading)} onExport={() => { const node = document.querySelector('.pg-liuren .g6'); if (node) void exportNode(node as HTMLElement, '揆象-大六壬.png'); }} /></div></div>
@@ -98,10 +99,10 @@ export function XiaoPage() {
   const reading = readXiao(cast);
   return (
     <div className="pg-xiaoliuren">
-      <header className="ph"><div className="bc">首页 · <b>小六壬</b></div><div className="tt"><h1>小六壬</h1><div className="seal">课</div></div><div className="sub">看眼下这一步落在哪一课</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc">首页 · <b>小六壬</b></div><div className="tt"><h1>小六壬</h1><SealMark char="课" /></div><div className="sub">看眼下这一步落在哪一课</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <div className="row"><section className="panel"><div className="ptitle"><h2>起课方式</h2></div><div className="seg"><button type="button" className={mode === 'clock' ? 'on' : ''} onClick={() => setMode('clock')}>按时间</button><button type="button" className={mode === 'num' ? 'on' : ''} onClick={() => setMode('num')}>按数起课</button></div><SolarWhen year={now.getFullYear()} month={month} day={day} hour={hour} minute={0} onChange={(patch) => { if (patch.month != null) setMonth(patch.month); if (patch.day != null) setDay(patch.day); if (patch.hour != null) setHour(patch.hour); }}><div className="frow"><label className="f">月<input className="in" type="number" value={month} onChange={(e) => setMonth(Number(e.target.value))} /></label><label className="f">日<input className="in" type="number" value={day} onChange={(e) => setDay(Number(e.target.value))} /></label><label className="f">时<input className="in" type="number" value={hour} onChange={(e) => setHour(Number(e.target.value))} /></label></div></SolarWhen></section>
-<section className="panel c1"><svg width="440" height="440" viewBox="0 0 440 440" style={{ fontFamily: 'Noto Serif CJK SC', display: 'block', margin: '0 auto' }} aria-label="小六壬宫位"><defs><linearGradient id="pg-xiao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--s1)" /><stop offset="1" stopColor="var(--s2)" /></linearGradient></defs><circle cx="220" cy="220" r="128" fill="none" stroke="#c9a25a" strokeOpacity=".3" strokeDasharray="2 6" />{GODS.map((name,index) => { const points=[[220,92],[330.9,156],[330.9,284],[220,348],[109.1,284],[109.1,156]]; const [x,y]=points[index] ?? [220,92]; const selected=name===cast.hour; return <g key={name}><circle cx={x} cy={y} r="40" fill={selected ? 'url(#pg-xiao)' : 'rgba(18,12,22,.85)'} stroke={selected ? '#e9cf8e' : 'rgba(201,162,90,.4)'} strokeWidth={selected ? 1.5 : 1} /><text x={x} y={y+6} textAnchor="middle" fontSize="18" fontWeight="600" fill={selected ? '#fff3d6' : '#f1dfb2'} letterSpacing="2">{name}</text></g>; })}<text x="220" y="216" textAnchor="middle" fontSize="13" fill="#a8916d" letterSpacing="3">时间起课</text><text x="220" y="246" textAnchor="middle" fontSize="28" fontWeight="600" fill="#f1dfb2" letterSpacing="6">{cast.hour}</text></svg><div className="note" style={{ textAlign: 'center' }}>月 {cast.month} · 日 {cast.day} · 时 {cast.hour}</div></section>
+<section className="panel c1"><svg className="xiao-wheel" width="440" height="440" viewBox="0 0 440 440" style={{ fontFamily: 'Noto Serif CJK SC', display: 'block', margin: '0 auto', width: 'min(540px, 100%)', height: 'auto' }} aria-label="小六壬宫位"><defs><linearGradient id="pg-xiao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--s1)" /><stop offset="1" stopColor="var(--s2)" /></linearGradient></defs><circle cx="220" cy="220" r="128" fill="none" stroke="#c9a25a" strokeOpacity=".3" strokeDasharray="2 6" />{GODS.map((name,index) => { const points=[[220,92],[330.9,156],[330.9,284],[220,348],[109.1,284],[109.1,156]]; const [x,y]=points[index] ?? [220,92]; const selected=name===cast.hour; return <g key={name}><circle cx={x} cy={y} r="46" fill={selected ? 'url(#pg-xiao)' : 'rgba(18,12,22,.85)'} stroke={selected ? '#e9cf8e' : 'rgba(201,162,90,.4)'} strokeWidth={selected ? 1.5 : 1} /><text x={x} y={y+8} textAnchor="middle" fontSize="24" fontWeight="600" fill={selected ? '#fff3d6' : '#f1dfb2'} letterSpacing="1">{name}</text></g>; })}<text x="220" y="212" textAnchor="middle" fontSize="16" fill="#a8916d" letterSpacing="3">时间起课</text><text x="220" y="252" textAnchor="middle" fontSize="36" fontWeight="600" fill="#f1dfb2" letterSpacing="4">{cast.hour}</text></svg><div className="note xiao-note" style={{ textAlign: 'center' }}>月 {cast.month} · 日 {cast.day} · 时 {cast.hour}</div></section>
         </div>
         <div className="secdiv"><i /><b>解读</b><i /></div><div className="read"><article className="rb"><h3>{cast.hour}</h3><p>月 {cast.month} · 日 {cast.day} · 时 {cast.hour}</p><p>{reading.blocks?.[0]?.body?.join(' ')}</p><p className="note">按当前所选时间与起课方式排盘。</p></article><article className="rb acc"><h3>解读</h3><ReadingPanel reading={reading} /></article></div><div className="ref">内容仅供文化参考</div>
       </main>
@@ -144,9 +145,9 @@ export function AstroPage() {
   const sheetRef = useRef<HTMLDivElement>(null);
   return (
     <div className="pg-astro">
-      <header className="ph"><div className="bc">首页 · <b>星座</b></div><div className="tt"><h1>星座</h1><div className="seal">星</div></div><div className="sub">行星黄经来自天文库，宫位随时刻与地点而定。</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc">首页 · <b>星座</b></div><div className="tt"><h1>星座</h1><SealMark char="星" /></div><div className="sub">行星黄经来自天文库，宫位随时刻与地点而定。</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
-        <div className="row"><section className="panel astro-profile"><div className="ptitle"><h2>出生信息</h2></div><p className="note">{draft.name || '未命名'} · {draft.year}-{draft.month}-{draft.day} {String(draft.hour).padStart(2, '0')}:{String(draft.minute).padStart(2, '0')}</p><label className="f">出生地<CityField cityId={draft.cityId} onPick={(place) => { patchDraft(place ? { cityId: place.id, longitude: place.longitude } : { cityId: null }); if (place) { setLat(place.latitude); setLon(place.longitude); } else { const next = placeLongitude(draft.cityId); if (next != null) setLon(next); } }} /></label><div className="frow"><label className="f">纬度<input className="in" type="number" value={lat} onChange={(e) => setLat(Number(e.target.value))} /></label><label className="f">经度<input className="in" type="number" value={lon} onChange={(e) => setLon(Number(e.target.value))} /></label></div><div className="f">宫位制<div className="seg"><button type="button" className={system === 'whole' ? 'on' : ''} onClick={() => setSystem('whole')}>整宫制</button><button type="button" className={system === 'placidus' ? 'on' : ''} onClick={() => setSystem('placidus')}>普拉西德</button></div></div><div className="card-s"><p>太阳 {sun?.sign ?? '—'} · 第 {sun?.house ?? '—'} 宫</p><p>月亮 {moon?.sign ?? '—'} · 第 {moon?.house ?? '—'} 宫</p><p>上升 {rising} · {Math.round(chart.asc)}°</p></div></section><section className="panel c1" ref={sheetRef}><div className="ptitle"><h2>本命星盘</h2><ResultActions text={readingText(reading)} onExport={() => sheetRef.current && void exportNode(sheetRef.current, '揆象-星盘.png')} /></div><ChartWheel chart={chart} /></section></div>
+        <div className="row"><section className="panel astro-profile"><div className="ptitle"><h2>出生信息</h2></div><p className="note">{draft.name || '未命名'} · {draft.year}-{draft.month}-{draft.day} {String(draft.hour).padStart(2, '0')}:{String(draft.minute).padStart(2, '0')}</p><label className="f">出生地<CityField cityId={draft.cityId} onPick={(place) => { patchDraft(place ? { cityId: place.id, longitude: place.longitude } : { cityId: null }); if (place) { setLat(place.latitude); setLon(place.longitude); } else { const next = placeLongitude(draft.cityId); if (next != null) setLon(next); } }} /></label><div className="frow"><label className="f">纬度<input className="in" type="number" value={lat} onChange={(e) => setLat(Number(e.target.value))} /></label><label className="f">经度<input className="in" type="number" value={lon} onChange={(e) => setLon(Number(e.target.value))} /></label></div><div className="f astro-system">宫位制<div className="seg"><button type="button" className={system === 'whole' ? 'on' : ''} onClick={() => setSystem('whole')}>整宫制</button><button type="button" className={system === 'placidus' ? 'on' : ''} onClick={() => setSystem('placidus')}>普拉西德</button></div></div><div className="card-s astro-summary"><p>太阳 {sun?.sign ?? '—'} · 第 {sun?.house ?? '—'} 宫</p><p>月亮 {moon?.sign ?? '—'} · 第 {moon?.house ?? '—'} 宫</p><p>上升 {rising} · {Math.round(chart.asc)}°</p></div></section><section className="panel c1" ref={sheetRef}><div className="ptitle"><h2>本命星盘</h2><ResultActions text={readingText(reading)} onExport={() => sheetRef.current && void exportNode(sheetRef.current, '揆象-星盘.png')} /></div><ChartWheel chart={chart} /></section></div>
         <div className="row"><StatBars title="四元素" rows={elements} max={maxStat} /><StatBars title="三模式" rows={modes} max={maxStat} /><section className="panel"><div className="ptitle"><h2>相位</h2></div>{chart.aspects.length === 0 ? <p className="note">主要相位（容许度 6°）暂未成相。</p> : <ul className="g">{chart.aspects.slice(0, 6).map((item) => <li className="card-s" key={`${item.a}${item.b}${item.name}`}><b>{item.a}</b> · {item.name} · <b>{item.b}</b> <span>{item.orb}°</span></li>)}</ul>}</section></div>
         <section className="panel"><div className="ptitle"><h2>落座落宫</h2></div><table className="t"><thead><tr><th>行星</th><th>星座</th><th>宫</th><th>行星</th><th>星座</th><th>宫</th></tr></thead><tbody>{Array.from({ length: Math.ceil(chart.planets.length / 2) }, (_, index) => { const leftPlanet = chart.planets[index]; const rightPlanet = chart.planets[index + Math.ceil(chart.planets.length / 2)]; return <tr key={leftPlanet.name}><td className="hd">{leftPlanet.name}</td><td>{leftPlanet.sign}</td><td>第 {leftPlanet.house} 宫</td><td className="hd">{rightPlanet?.name ?? ''}</td><td>{rightPlanet?.sign ?? ''}</td><td>{rightPlanet ? `第 ${rightPlanet.house} 宫` : ''}</td></tr>; })}</tbody></table></section>
         <section className="panel"><div className="ptitle"><h2>行星落宫</h2></div><table className="t"><thead><tr><th>行星</th><th>星座</th><th>宫位</th></tr></thead><tbody>{chart.planets.map((item) => <tr key={item.name}><td>{item.name}</td><td>{item.sign}</td><td>第 {item.house} 宫</td></tr>)}</tbody></table></section>
@@ -259,17 +260,19 @@ function ChartWheel({ chart }: { chart: ReturnType<typeof natalChart> }) {
       <circle cx="320" cy="320" r="188" fill="none" stroke="rgba(228,210,168,.7)" />
       {chart.houses.map((cusp, index) => {
         const [x, y] = pt(cusp, 248);
-        const [lx, ly] = pt(cusp + 15, 214);
+        const next = chart.houses[(index + 1) % 12] ?? cusp + 30;
+        const span = ((next - cusp) % 360 + 360) % 360 || 30;
+        const [lx, ly] = pt(cusp + span / 2, 214);
         return (
           <g key={index}>
             <line x1="320" y1="320" x2={x} y2={y} stroke="rgba(228,210,168,.35)" />
-            <text x={lx} y={ly} textAnchor="middle" fill="#e4d2a8" fontSize="13">{index + 1}</text>
+            <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fill="#e4d2a8" fontSize="14">{index + 1}</text>
           </g>
         );
       })}
       {SIGN_NAME.map((name, index) => {
         const [x, y] = pt(index * 30 + 15, 270);
-        return <text key={name} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fill="#f6e7c4" fontSize="15" fontFamily="KX Serif, serif">{name}</text>;
+        return <text key={name} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fill="#f6e7c4" fontSize="17" fontFamily="KX Serif, serif">{name}</text>;
       })}
       {chart.aspects.map((aspect) => {
         const left = chart.planets.find((item) => item.name === aspect.a);
@@ -286,7 +289,7 @@ function ChartWheel({ chart }: { chart: ReturnType<typeof natalChart> }) {
         return (
           <g key={planet.name}>
             {planet.radius !== 188 && <line x1={tx} y1={ty} x2={x} y2={y} stroke="rgba(246,231,196,.7)" strokeWidth="0.8" />}
-            <circle cx={x} cy={y} r="11" fill="#1a0c16" stroke="#e4d2a8" />
+            <circle cx={x} cy={y} r="13" fill="#1a0c16" stroke="#e4d2a8" />
             <PlanetMark name={planet.name} x={x} y={y} />
           </g>
         );
@@ -302,7 +305,7 @@ function ChartWheel({ chart }: { chart: ReturnType<typeof natalChart> }) {
 function spreadPlanets(planets: ReturnType<typeof natalChart>['planets']) {
   const order = [...planets].sort((a, b) => a.lon - b.lon);
   const tier = order.map(() => 0);
-  const radii = [176, 148, 204, 124, 228];
+  const radii = [174, 144, 204, 116, 230];
   for (let i = 0; i < order.length; i += 1) {
     const used = new Set<number>();
     for (let j = 0; j < i; j += 1) {
@@ -329,7 +332,7 @@ function PlanetMark({ name, x, y }: { name: string; x: number; y: number }) {
     海王星: 'M0-6v12M-4 2h8M-3-6l3 4 3-4',
     冥王星: 'M-2-5a2 2 0 1 0 .1 0M-2-3v8M-2 1h5',
   };
-  return <path d={d[name] ?? 'M0-4v8M-4 0h8'} transform={`translate(${x} ${y})`} fill="none" stroke="#f6e7c4" strokeWidth="1.1" strokeLinecap="round" />;
+  return <path d={d[name] ?? 'M0-4v8M-4 0h8'} transform={`translate(${x} ${y}) scale(1.3)`} fill="none" stroke="#f6e7c4" strokeWidth="0.95" strokeLinecap="round" />;
 }
 
 const TRI_BITS: Record<string, string> = { 乾: '111', 兑: '110', 离: '101', 震: '100', 巽: '011', 坎: '010', 艮: '001', 坤: '000' };
@@ -370,7 +373,7 @@ export function ZheriPage() {
   const text = list.map((day) => `${day.year}-${day.month}-${day.day} ${day.score} ${day.reasons.join(' ')}`).join('\n');
   return (
     <div className="pg-zheri">
-      <header className="ph"><div className="bc">首页 · <b>择日</b></div><div className="tt"><h1>择日</h1><div className="seal">日</div></div><div className="sub">看哪一天适合办这件事</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc">首页 · <b>择日</b></div><div className="tt"><h1>择日</h1><SealMark char="日" /></div><div className="sub">看哪一天适合办这件事</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
       <section className="panel">
         <div className="ptitle"><h2>事项</h2></div>
@@ -378,13 +381,13 @@ export function ZheriPage() {
           {ACTIVITIES.map((item) => <button key={item.id} type="button" className={`pill ${activity === item.id ? 'on' : ''}`} onClick={() => setActivity(item.id)}>{item.label}</button>)}
         </div>
         <div className="zheri-filters">
-          <label className="f"><label>范围（天）</label><div className="in"><input type="number" min={7} max={120} value={days} onChange={(e) => setDays(Number(e.target.value))} /><span className="u">天</span></div></label>
-          <label className="ck"><i className={avoid ? 'on' : ''} /><input type="checkbox" checked={avoid} onChange={(e) => setAvoid(e.target.checked)} />避开冲年支{branch}</label>
+          <label className="f zheri-range"><span className="lb">范围（天）</span><div className="in"><input type="number" min={7} max={120} value={days} onChange={(e) => setDays(Number(e.target.value))} /><span className="u">天</span></div></label>
+          <label className="ck zheri-avoid"><i className={avoid ? 'on' : ''} /><input type="checkbox" checked={avoid} onChange={(e) => setAvoid(e.target.checked)} />避开冲年支{branch}</label>
         </div>
       </section>
       <section className="panel" id="result">
         <div className="ptitle"><h2>吉日</h2><div className="rt"><div className="tools"><ResultActions text={`${text}\n\n仅供文化参考`} onExport={() => resultRef.current && void exportNode(resultRef.current, '揆象-择日.png')} /></div></div></div>
-        <div ref={resultRef}>
+        <div ref={resultRef} className="zheri-table-wrap">
         <table className="t zheri-table">
           <thead><tr><th style={{ width: 140 }}>日期</th><th style={{ width: 140 }}>分</th><th>理由</th></tr></thead>
           <tbody>{list.map((day) => <tr key={`${day.year}${day.month}${day.day}`}><td className="hd zheri-date">{day.year}-{day.month}-{day.day}</td><td><div className="zheri-score"><b>{day.score}</b><div className="bar"><i style={{ width: `${Math.max(8, Math.min(100, day.score))}%` }} /></div></div></td><td>{day.reasons.join('，')}</td></tr>)}</tbody>
@@ -508,7 +511,7 @@ export function KlinePage() {
   const yearNow = new Date().getFullYear();
   return (
     <div className="pg-kline">
-      <header className="ph"><div className="bc">首页 · <b>生辰</b></div><div className="tt"><h1>生辰</h1><div className="seal">生</div></div><div className="sub">流年 · 看哪几年宜进、哪几年宜守</div><div className="rule"><i /><s /><i /></div></header>
+      <header className="ph"><div className="bc">首页 · <b>生辰</b></div><div className="tt"><h1>生辰</h1><SealMark char="生" /></div><div className="sub">流年 · 看哪几年宜进、哪几年宜守</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         {birth && <div className="row kline-profile-row"><section className="panel c1 kline-profile"><div className="ptitle"><h2>个人档案</h2><div className="rt"><ResultActions text={`个人档案 ${draft.name || '未署名'} · ${birth.lunarText}\n${birth.pillars.map((pillar) => `${pillar.label} ${pillar.ganZhi}`).join(' ')}`} onExport={poster} /></div></div><div className="kline-profile-inner"><dl className="kv"><dt>命例</dt><dd>{draft.name || '未署名'} · {draft.gender === 'male' ? '男' : '女'}</dd><dt>生辰</dt><dd>{birth.clockText}</dd><dt>命局</dt><dd>{birth.strength.label}</dd><dt>喜用</dt><dd>{birth.strength.favored.join('、')} · {luck.color} · {luck.direction} · {luck.number}</dd></dl><div className="kline-profile-actions"><button className="btn g wide" type="button" onClick={() => { window.history.pushState(null, '', '/records'); window.dispatchEvent(new PopStateEvent('popstate')); }}>编辑档案</button><button className="btn p wide" type="button" onClick={poster}>生成生辰海报</button></div></div><p className="note kline-profile-note">盘在这一页现算，价目里没有生辰折扣，所以不标划线价。</p></section></div>}
         {birth && <div className="row kline-core-row"><section className="panel c1"><div className="ptitle"><h2>五行能量流转</h2></div><p className="note kline-section-note">按这张盘的天干和藏干权重</p><div className="kline-elements"><svg className="kline-donut" viewBox="0 0 240 240" role="img" aria-label="五行能量分布">{elementRows.reduce((state, [name, score]) => { const radius=78; const circumference=2*Math.PI*radius; const portion=Number(score)/elementTotal; const color=({木:'#5fa36a',火:'#d0573e',土:'#c9a25a',金:'#e6d6a8',水:'#4f7fb8'} as Record<string,string>)[name] ?? '#c9a25a'; state.nodes.push(<circle key={name} cx="120" cy="120" r={radius} fill="none" stroke={color} strokeWidth="26" strokeDasharray={`${portion*circumference} ${circumference}`} strokeDashoffset={-state.offset} transform="rotate(-90 120 120)" />); state.offset += portion*circumference; return state; }, { nodes: [] as ReactNode[], offset: 0 }).nodes}<circle cx="120" cy="120" r="54" fill="rgba(18,12,22,.6)" stroke="rgba(201,162,90,.35)"/><text x="120" y="116" textAnchor="middle" className="kline-donut-stem">{birth.pillars[2].gan}</text><text x="120" y="143" textAnchor="middle" className="kline-donut-caption">日主</text></svg><div className="kline-element-bars">{elementRows.map(([name, score]) => { const color=({木:'#5fa36a',火:'#d0573e',土:'#c9a25a',金:'#e6d6a8',水:'#4f7fb8'} as Record<string,string>)[name] ?? '#c9a25a'; const percent=Math.round(Number(score)/elementTotal*100); return <div className="kline-element-row" key={name}><i style={{ background: color }} /><span className="hd">{name}</span><div className="bar"><i style={{ width: `${percent}%`, background: color }} /></div><b>{percent}%</b></div>; })}</div></div><div className="pills kline-tags"><span className="tag f">{birth.strength.band}</span><span className="tag grn">喜用 {birth.strength.favored.join('、')}</span><span className="tag">日主 {birth.strength.dayMaster}{birth.strength.dayElement}</span></div><p className="note kline-strength-note">{birth.strength.note} {birth.strength.bridge}</p></section><section className="panel kline-pillar-panel"><div className="ptitle"><h2>专业四柱排盘</h2></div><table className="t sz"><thead><tr><th></th>{birth.pillars.map((pillar) => <th key={pillar.key}>{pillar.label}</th>)}</tr></thead><tbody><tr><th>天干</th>{birth.pillars.map((pillar) => <td key={pillar.key}>{pillar.gan}</td>)}</tr><tr><th>地支</th>{birth.pillars.map((pillar) => <td key={pillar.key}>{pillar.zhi}</td>)}</tr><tr><th>藏干</th>{birth.pillars.map((pillar) => <td key={pillar.key}>{pillar.hide.map((item) => item.gan).join('')}</td>)}</tr><tr><th>十神</th>{birth.pillars.map((pillar) => <td key={pillar.key}>{pillar.shiShen || '日主'}</td>)}</tr><tr><th>纳音</th>{birth.pillars.map((pillar) => <td key={pillar.key}>{pillar.naYin}</td>)}</tr><tr><th>星运</th>{birth.pillars.map((pillar) => <td key={pillar.key}>{pillar.diShi}</td>)}</tr><tr><th>空亡</th>{birth.pillars.map((pillar) => <td key={pillar.key}>{pillar.xunKong}</td>)}</tr></tbody></table></section></div>}

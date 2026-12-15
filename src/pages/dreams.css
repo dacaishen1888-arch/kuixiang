@@ -6,3 +6,35 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 @media(max-width:900px){.pg-dreams .wrap{padding-left:16px;padding-right:16px}.pg-dreams .row{flex-wrap:wrap}.pg-dreams .g2,.pg-dreams .g3,.pg-dreams .g4,.pg-dreams .g6{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-dreams .foot{height:auto;flex-wrap:wrap;gap:8px;padding:20px 16px}}
 
 .pg-dreams .tt .seal{position:static}
+
+/* --- 修复：解梦输入框太小太窄 + 按类查梦卡片被压成竖条 ---
+   根源：textarea 无 width（默认 cols 窄宽）；全局 design-system.css 的
+   .dream-cats>button{max-width:calc((100%-40px)/6)} 在网格里按列宽计算，
+   把卡片钳到约 1/6 列宽，文字只能竖排。此处以 .pg-dreams 作用域覆盖。 */
+.pg-dreams .dream-input-wrap{position:relative;width:100%}
+.pg-dreams textarea.dream-input{display:block;width:100%;max-width:100%;min-width:0;height:132px;min-height:132px;padding:16px 18px 30px;resize:vertical;white-space:normal;overflow:auto;font-size:16px;line-height:1.7;letter-spacing:1px;color:#f1dfb2}
+.pg-dreams textarea.dream-input::placeholder{color:#6f5d48}
+.pg-dreams textarea.dream-input:focus{outline:0;border-color:rgba(233,207,142,.7);box-shadow:0 0 0 1px rgba(233,207,142,.35)}
+.pg-dreams .dream-submit-row{flex-wrap:wrap}
+.pg-dreams .dream-cats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;width:100%}
+.pg-dreams .dream-cats>button.dream-category{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;width:100%;max-width:none;min-width:0;min-height:132px;margin:0;padding:20px 8px;flex:none;writing-mode:horizontal-tb;white-space:normal;word-break:keep-all;font:inherit;text-align:center}
+.pg-dreams .dream-category svg{display:block;width:32px;height:32px;margin:0 auto 6px;flex:none}
+.pg-dreams .dream-category-name,.pg-dreams .dream-category-line,.pg-dreams .dream-category-example{writing-mode:horizontal-tb;white-space:nowrap;text-align:center}
+@media(max-width:900px){
+  .pg-dreams .dream-cats{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .pg-dreams textarea.dream-input{height:120px;min-height:120px}
+}
+@media(max-width:560px){
+  .pg-dreams .dream-cats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pg-dreams .dream-submit-row .btn{margin-left:auto}
+}
+
+/* 立即解梦按钮移入输入框右下角 */
+.pg-dreams .dream-input{padding-bottom:64px!important;padding-right:18px!important}
+.pg-dreams .dream-submit{position:absolute;right:12px;bottom:12px;height:42px!important;padding:0 22px!important;font-size:15px!important;letter-spacing:3px!important;z-index:2}
+.pg-dreams .dream-counter{right:150px!important;bottom:22px!important}
+@media(max-width:720px){.pg-dreams .dream-submit{height:40px!important;padding:0 16px!important;font-size:14px!important}.pg-dreams .dream-counter{right:132px!important}}
+.pg-dreams .dream-submit{width:64px!important;height:64px!important;padding:6px!important;border-radius:10px!important;font-size:15px!important;letter-spacing:2px!important;line-height:1.5!important;white-space:normal!important}
+.pg-dreams .dream-counter{right:88px!important;bottom:16px!important}
+.pg-dreams .dream-input{padding-bottom:84px!important}
+@media(max-width:720px){.pg-dreams .dream-submit{width:56px!important;height:56px!important;font-size:14px!important}.pg-dreams .dream-counter{right:80px!important}}

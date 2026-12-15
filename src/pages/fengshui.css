@@ -5,3 +5,34 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 @media(max-width:900px){.pg-fengshui .wrap{padding-left:16px;padding-right:16px}.pg-fengshui .row{flex-wrap:wrap}.pg-fengshui .g2,.pg-fengshui .g3,.pg-fengshui .g4,.pg-fengshui .g6{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-fengshui .foot{height:auto;flex-wrap:wrap;gap:8px;padding:20px 16px}}
 
 .pg-fengshui .tt .seal{position:static}
+
+/* D-15/16 风水：标题横排、按钮横排对齐；标签与罗盘拉开；九宫格响应式不溢出 */
+.pg-fengshui .fs-ptitle{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px}
+.pg-fengshui .fs-ptitle h2{white-space:nowrap;writing-mode:horizontal-tb;flex:none}
+.pg-fengshui .fs-ptitle .actions{width:auto;flex:none;margin-left:auto;display:flex;flex-direction:row;flex-wrap:nowrap;gap:8px;align-items:center}
+.pg-fengshui .fs-ptitle .actions .btn{flex:none;height:38px;padding:0 16px;font-size:14px;letter-spacing:2px;white-space:nowrap}
+.pg-fengshui .fgrid{grid-template-rows:auto minmax(400px,auto) auto}
+.pg-fengshui .fs-center-cell{display:flex;justify-content:center;min-width:0}
+.pg-fengshui .fs-center-inner{width:300px;max-width:100%;display:flex}
+.pg-fengshui .fengshui-compass{padding:8px 0}
+.pg-fengshui .fengshui-tags{margin-top:32px;padding-top:20px;border-top:1px solid rgba(201,162,90,.18);position:relative;z-index:1}
+@media(max-width:900px){
+  .pg-fengshui .fgrid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto;gap:12px}
+  .pg-fengshui .fs-center-inner{width:100%}
+  .pg-fengshui .fengshui-compass .compass-wrap{width:min(300px,100%)}
+  .pg-fengshui .fc{padding:10px}
+  .pg-fengshui .fs-ptitle .actions{margin-left:0}
+}
+@media(max-width:560px){
+  .pg-fengshui .fgrid{gap:8px}
+  .pg-fengshui .fch b{font-size:16px}
+  .pg-fengshui .fcs,.pg-fengshui .fcf{flex-wrap:wrap;gap:4px}
+  .pg-fengshui .fengshui-tags{gap:8px;margin-top:24px}
+}
+
+/* Audit fix: nine-grid full width */
+.pg-fengshui .fs-sheet{width:100%}
+.pg-fengshui .fgrid{width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr)}
+.pg-fengshui .fs-center-inner{width:100%}
+.pg-fengshui .fgrid .fc{max-width:none;width:100%}
+@media(max-width:900px){.pg-fengshui .fgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pg-fengshui .fc{padding:10px}.pg-fengshui .fch b{font-size:16px}}

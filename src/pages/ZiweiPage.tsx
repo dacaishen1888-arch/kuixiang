@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { SealMark } from '../components/SealMark.tsx';
 import { useChartScroll } from '../lib/viewport.ts';
 import { BirthForm } from '../components/BirthForm.tsx';
 import { exportNode } from '../lib/export-png.ts';
@@ -74,7 +75,7 @@ export function ZiweiPage() {
     <div className="pg-ziwei">
       <header className="ph">
         <div className="bc">首页 · <b>紫微</b></div>
-        <div className="tt"><h1>紫微</h1><div className="seal">星</div></div>
+        <div className="tt"><h1>紫微</h1><SealMark char="星" /></div>
         <div className="sub">看十二宫和四化落在哪里</div>
         <div className="rule"><i /><s /><i /></div>
       </header>
@@ -95,7 +96,7 @@ export function ZiweiPage() {
             <div className="ptitle"><h2>{chart.fiveElements} · 命宫 {chart.soulPalace}</h2><ResultActions text={ziweiText(chart) + '\n\n' + readingText(reading!)} onExport={() => ref.current && void exportNode(ref.current, '揆象-紫微-' + draft.name + '.png')} /></div>
             <div className="note ziwei-note">紫微按农历安星，正月初一换年。八字以立春换年。夜子时依出生信息排盘，建议按相同口径对照。</div>
             <div className="phone-note">左右滑动查看十二宫。</div>
-            <div className="zg" ref={ref}>
+            <div className="ziwei-scroll"><div className="zg" ref={ref}>
               {chart.palaces.map((palace, index) => <PalaceCard key={palace.branch} palace={palace} flow={index === chart.flow.index} decadal={index === chart.flow.decadalIndex} triad={sanFangSiZheng(focus).includes(palace.branch)} onPick={() => setFocus(palace.branch)} />)}
               <section className="zcen">
                 <div className="ziwei-center-head"><div><div className="note">命盘 · 紫微斗数</div><div className="hd">{chart.fiveElements}</div></div><div className="note ziwei-center-meta">{draft.name} · {draft.gender === 'male' ? '男' : '女'} · {chart.zodiac}<br />{draft.year}-{draft.month}-{draft.day} · {chart.time}</div></div>
@@ -108,7 +109,7 @@ export function ZiweiPage() {
                 </dl>
                 <div className="ziwei-center-sihua"><span className="muted">生年四化</span><span>{listSihua(chart.palaces).map((item) => `${item.star}化${item.mutagen}在${item.palace}`).join('、')}</span><span className="muted">流年四化</span><span>{locateNamedStars(chart.palaces, chart.flow.mutagen).map((item) => `${item.star}化${item.mutagen}在${item.palace}`).join('、')}</span><span className="muted">焦点宫位</span><span>{chart.palaces.find((palace) => palace.branch === focus)?.name ?? focus}</span></div>
               </section>
-            </div>
+            </div></div>
           </>}
         </section>
         {chart && <><div className="secdiv"><i /><b>解读</b><i /></div><div className="read">
