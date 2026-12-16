@@ -1,5 +1,12 @@
 import { maskName, productById, spendShareCredits } from '../src/lib/account-model.ts';
 import {
+  ADMIN_ACTIVE_SQL,
+  ADMIN_ORDERS_SELECT_SQL,
+  ADMIN_STATS_TOTALS_SQL,
+  ADMIN_TREND_DAY_SQL,
+  AUDIT_INSERT_SQL,
+  BIND_PHONE_SQL,
+  CONTENT_OVERRIDE_UPSERT_SQL,
   INVITE_DECREMENT_SQL,
   INVITE_INSERT_SQL,
   INVITE_LEDGER_SQL,
@@ -11,6 +18,9 @@ import {
 } from '../src/lib/account-sql.ts';
 import type {
   AccountStore,
+  AdminOrderRow,
+  AuditRow,
+  ContentOverrideRow,
   CreateOfferingInput,
   GrantInviteInput,
   InviteRow,
@@ -407,6 +417,16 @@ export function createD1Store(db: D1Database): AccountStore {
       if (!row || row.expires_at <= now) return null;
       return { codeHash: row.code_hash };
     },
+    async bindPhone(userId, phone) {
+      try {
+        const result = await db.prepare(BIND_PHONE_SQL).bind(phone, userId).run();
+        return changes(result) > 0 ? 'ok' : 'conflict';
+      } catch (error) {
+        const message = error instanceof Error ? error.message : '';
+        if (/unique/i.test(message)) return 'conflict';
+        throw error;
+      }
+    },
     async updateUser(id, patch) {
       if (patch.displayName != null) await db.prepare(`UPDATE users SET display_name = ? WHERE id = ?`).bind(patch.displayName, id).run();
       if (patch.email != null) await db.prepare(`UPDATE users SET email = ? WHERE id = ?`).bind(patch.email, id).run();
@@ -480,6 +500,112 @@ export function createD1Store(db: D1Database): AccountStore {
         note: row.note,
         createdAt: row.created_at,
       }));
+    },
+    async listAdminOrders(filter) {
+      const where: string[] = [];
+      const binds: unknown[] = [];
+      if (filter.status) { where.push('o.status = ?'); binds.push(filter.status); }
+      if (filter.from != null) { where.push('o.created_at >= ?'); binds.push(filter.from); }
+      if (filter.toExclusive != null) { where.push('o.created_at < ?'); binds.push(filter.toExclusive); }
+      const q = (filter.user ?? '').trim();
+      if (q) {
+        const like = `%${q.replace(/[%_]/g, '')}%`;
+        where.push('(o.user_id = ? OR u.username LIKE ? OR u.email LIKE ? OR u.phone LIKE ? OR u.display_name LIKE ?)');
+        binds.push(q, like, like, like, like);
+      }
+      const clause = where.length ? ` WHERE ${where.join(' AND ')}` : '';
+      const countRow = await db.prepare(
+        `SELECT COUNT(*) AS n FROM orders o LEFT JOIN users u ON u.id = o.user_id${clause}`,
+      ).bind(...binds).first<{ n: number }>();
+      const result = await db.prepare(
+        `${ADMIN_ORDERS_SELECT_SQL}${clause} ORDER BY o.created_at DESC, o.id DESC LIMIT ? OFFSET ?`,
+      ).bind(...binds, filter.limit, filter.offset).all<{
+        id: string; user_id: string; user_label: string; amount_cents: number;
+        status: string; created_at: number; note: string;
+      }>();
+      const orders = (result.results ?? []).map((row): AdminOrderRow => ({
+        id: row.id,
+        userId: row.user_id,
+        userLabel: row.user_label,
+        amountCents: row.amount_cents,
+        status: row.status,
+        createdAt: row.created_at,
+        note: row.note ?? '',
+      }));
+      return { orders, total: countRow?.n ?? 0 };
+    },
+    async adminStats(input) {
+      const totals = await db.prepare(ADMIN_STATS_TOTALS_SQL)
+        .bind(input.todayStart, input.d7Start, input.d30Start)
+        .first<{
+          total_users: number; new_today: number; new_d7: number; new_d30: number;
+          revenue_today: number; revenue_d7: number; revenue_d30: number;
+        }>();
+      const active = async (start: number, day: string) => {
+        const row = await db.prepare(ADMIN_ACTIVE_SQL).bind(start, day).first<{ n: number }>();
+        return row?.n ?? 0;
+      };
+      const [activeToday, activeD7, activeD30] = await Promise.all([
+        active(input.todayStart, input.todayDay),
+        active(input.d7Start, input.d7Day),
+        active(input.d30Start, input.d30Day),
+      ]);
+      const trend30 = await Promise.all(input.days.map(async ({ day, start, end }) => {
+        const row = await db.prepare(ADMIN_TREND_DAY_SQL).bind(start, end)
+          .first<{ new_users: number; revenue_cents: number }>();
+        return { day, newUsers: row?.new_users ?? 0, revenueCents: row?.revenue_cents ?? 0 };
+      }));
+      return {
+        totalUsers: totals?.total_users ?? 0,
+        newUsers: { today: totals?.new_today ?? 0, d7: totals?.new_d7 ?? 0, d30: totals?.new_d30 ?? 0 },
+        activeUsers: { today: activeToday, d7: activeD7, d30: activeD30 },
+        revenueCents: {
+          today: totals?.revenue_today ?? 0,
+          d7: totals?.revenue_d7 ?? 0,
+          d30: totals?.revenue_d30 ?? 0,
+        },
+        trend30,
+      };
+    },
+    async listContentOverrides() {
+      const result = await db.prepare(
+        'SELECT key, value, updated_by, updated_at FROM content_overrides ORDER BY key',
+      ).all<{ key: string; value: string; updated_by: string; updated_at: number }>();
+      return (result.results ?? []).map((row): ContentOverrideRow => ({
+        key: row.key, value: row.value, updatedBy: row.updated_by, updatedAt: row.updated_at,
+      }));
+    },
+    async getContentOverride(key) {
+      const row = await db.prepare(
+        'SELECT key, value, updated_by, updated_at FROM content_overrides WHERE key = ?',
+      ).bind(key).first<{ key: string; value: string; updated_by: string; updated_at: number }>();
+      return row ? { key: row.key, value: row.value, updatedBy: row.updated_by, updatedAt: row.updated_at } : null;
+    },
+    async setContentOverride(row) {
+      await db.prepare(CONTENT_OVERRIDE_UPSERT_SQL).bind(row.key, row.value, row.updatedBy, row.updatedAt).run();
+    },
+    async deleteContentOverride(key) {
+      await db.prepare('DELETE FROM content_overrides WHERE key = ?').bind(key).run();
+    },
+    async recordAudit(row: AuditRow) {
+      await db.prepare(AUDIT_INSERT_SQL)
+        .bind(row.id, row.actorId, row.action, row.target, row.detail, row.createdAt).run();
+    },
+    async listAudit(limit, offset) {
+      const countRow = await db.prepare('SELECT COUNT(*) AS n FROM admin_audit_log').first<{ n: number }>();
+      const result = await db.prepare(
+        `SELECT id, actor_id, action, target, detail, created_at FROM admin_audit_log
+         ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
+      ).bind(limit, offset).all<{
+        id: string; actor_id: string; action: string; target: string; detail: string; created_at: number;
+      }>();
+      return {
+        entries: (result.results ?? []).map((row): AuditRow => ({
+          id: row.id, actorId: row.actor_id, action: row.action,
+          target: row.target, detail: row.detail, createdAt: row.created_at,
+        })),
+        total: countRow?.n ?? 0,
+      };
     },
     async expireOrders(now) {
       const due = await db.prepare(

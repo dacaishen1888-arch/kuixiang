@@ -138,6 +138,8 @@ export interface AccountStore {
   useEntitlement(userId: string, kind: string): Promise<boolean>;
   saveOtp(email: string, codeHash: string, expiresAt: number): Promise<void>;
   takeOtp(email: string, now: number): Promise<{ codeHash: string } | null>;
+  /** 把手机号绑到该用户（可换绑自己的旧号）；号已被别人占用回 conflict，不改动。 */
+  bindPhone(userId: string, phone: string): Promise<'ok' | 'conflict'>;
   updateUser(id: string, patch: Partial<Pick<UserRow, 'displayName' | 'email' | 'phone' | 'username' | 'passwordHash' | 'invitedBy' | 'boardName' | 'role' | 'disabled'>>): Promise<void>;
   expireOrders(now: number): Promise<void>;
   findUserByUsername(username: string): Promise<UserRow | null>;
@@ -148,6 +150,15 @@ export interface AccountStore {
   saveCharts(userId: string, payload: string, now: number): Promise<void>;
   listActivity(limit: number): Promise<ActivityRow[]>;
   recordAdjustment(input: { id: string; ledgerId: string; userId: string; actorId: string; delta: number; note: string; now: number }): Promise<boolean>;
+  // ---- 后台/admin（migration 0006）----
+  listAdminOrders(filter: AdminOrderFilter): Promise<{ orders: AdminOrderRow[]; total: number }>;
+  adminStats(input: AdminStatsInput): Promise<AdminStats>;
+  listContentOverrides(): Promise<ContentOverrideRow[]>;
+  getContentOverride(key: string): Promise<ContentOverrideRow | null>;
+  setContentOverride(row: ContentOverrideRow): Promise<void>;
+  deleteContentOverride(key: string): Promise<void>;
+  recordAudit(row: AuditRow): Promise<void>;
+  listAudit(limit: number, offset: number): Promise<{ entries: AuditRow[]; total: number }>;
 }
 
 export type ActivityRow = {
@@ -157,6 +168,66 @@ export type ActivityRow = {
   actorId: string;
   amount: number;
   note: string;
+  createdAt: number;
+};
+
+/** 后台订单筛选。from 含、toExclusive 不含（毫秒）；user 匹配 id 精确或用户名/邮箱/手机/称呼包含。 */
+export type AdminOrderFilter = {
+  user?: string;
+  status?: string;
+  from?: number | null;
+  toExclusive?: number | null;
+  limit: number;
+  offset: number;
+};
+
+export type AdminOrderRow = {
+  id: string;
+  userId: string;
+  userLabel: string;
+  /** 实付现金分（cash_cents，旧单为空时退 amount_cents）。 */
+  amountCents: number;
+  status: string;
+  createdAt: number;
+  /** 备注：orders.meta，为空退产品 id/sku。 */
+  note: string;
+};
+
+export type AdminStatsInput = {
+  /** 上海自然日窗口起点（毫秒）：today=今日 0 点，d7=含今日近 7 天，d30=含今日近 30 天。 */
+  todayStart: number;
+  d7Start: number;
+  d30Start: number;
+  /** 与上面三个窗口对应的上海日期串（YYYY-MM-DD），给 checkins.day 用。 */
+  todayDay: string;
+  d7Day: string;
+  d30Day: string;
+  /** 近 30 个上海自然日，旧→新。 */
+  days: Array<{ day: string; start: number; end: number }>;
+};
+
+export type AdminStats = {
+  totalUsers: number;
+  newUsers: { today: number; d7: number; d30: number };
+  activeUsers: { today: number; d7: number; d30: number };
+  revenueCents: { today: number; d7: number; d30: number };
+  trend30: Array<{ day: string; newUsers: number; revenueCents: number }>;
+};
+
+export type ContentOverrideRow = {
+  key: string;
+  value: string;
+  updatedBy: string;
+  updatedAt: number;
+};
+
+export type AuditRow = {
+  id: string;
+  actorId: string;
+  action: string;
+  target: string;
+  /** JSON 字符串；绝不放密码等秘密。 */
+  detail: string;
   createdAt: number;
 };
 
@@ -179,6 +250,8 @@ export function createMemoryStore(): AccountStore {
   const otps = new Map<string, { codeHash: string; expiresAt: number }>();
   const charts = new Map<string, { payload: string; updatedAt: number }>();
   const adjustments: ActivityRow[] = [];
+  const contentOverrides = new Map<string, ContentOverrideRow>();
+  const auditLog: AuditRow[] = [];
 
   function balanceOfSync(userId: string) {
     return ledger.filter((row) => row.userId === userId).reduce((sum, row) => sum + row.delta, 0);
@@ -461,6 +534,15 @@ export function createMemoryStore(): AccountStore {
       otps.delete(email);
       return { codeHash: row.codeHash };
     },
+    async bindPhone(userId, phone) {
+      const user = users.get(userId);
+      if (!user) return 'conflict';
+      for (const existing of users.values()) {
+        if (existing.id !== userId && existing.phone === phone) return 'conflict';
+      }
+      user.phone = phone;
+      return 'ok';
+    },
     async updateUser(id, patch) {
       const user = users.get(id);
       if (!user) return;
@@ -512,6 +594,93 @@ export function createMemoryStore(): AccountStore {
         createdAt: row.createdAt,
       }));
       return [...adjustments, ...paid].sort((a, b) => b.createdAt - a.createdAt).slice(0, limit);
+    },
+    async listAdminOrders(filter) {
+      const q = (filter.user ?? '').trim().toLowerCase();
+      const rows = [...orders.values()]
+        .filter((row) => {
+          if (filter.status && row.status !== filter.status) return false;
+          if (filter.from != null && row.createdAt < filter.from) return false;
+          if (filter.toExclusive != null && row.createdAt >= filter.toExclusive) return false;
+          if (!q) return true;
+          const user = users.get(row.userId);
+          return row.userId === filter.user?.trim()
+            || (user?.username ?? '').toLowerCase().includes(q)
+            || (user?.email ?? '').toLowerCase().includes(q)
+            || (user?.phone ?? '').includes(q)
+            || (user?.displayName ?? '').toLowerCase().includes(q);
+        })
+        .sort((a, b) => b.createdAt - a.createdAt || (a.id < b.id ? 1 : -1));
+      const page = rows.slice(filter.offset, filter.offset + filter.limit).map((row): AdminOrderRow => {
+        const user = users.get(row.userId);
+        return {
+          id: row.id,
+          userId: row.userId,
+          userLabel: user ? (user.username || user.email || user.phone || user.displayName) : row.userId,
+          amountCents: row.cashCents ?? row.amountCents,
+          status: row.status,
+          createdAt: row.createdAt,
+          note: row.meta || row.productId || row.sku,
+        };
+      });
+      return { orders: page, total: rows.length };
+    },
+    async adminStats(input) {
+      // 活跃口径：窗口内有 ledger 流水（签到/消费/充值/调整等都落流水）或 checkins 签到记录的去重用户。
+      // sessions 只有 expires_at 没有创建时间，推不出登录时刻，故不拿它算活跃。
+      // 收入口径：status='paid' 订单的实付现金分，按订单 created_at 归日（表里没有 paid_at）。
+      const allUsers = [...users.values()];
+      const paid = [...orders.values()].filter((row) => row.status === 'paid');
+      const newSince = (start: number) => allUsers.filter((user) => user.createdAt >= start).length;
+      const revenueSince = (start: number) => paid
+        .filter((row) => row.createdAt >= start)
+        .reduce((sum, row) => sum + (row.cashCents ?? row.amountCents), 0);
+      const activeSince = (start: number, dayFrom: string) => {
+        const ids = new Set<string>();
+        for (const row of ledger) if (row.createdAt >= start) ids.add(row.userId);
+        for (const key of checkins) {
+          const cut = key.lastIndexOf(':');
+          if (key.slice(cut + 1) >= dayFrom) ids.add(key.slice(0, cut));
+        }
+        return ids.size;
+      };
+      return {
+        totalUsers: allUsers.length,
+        newUsers: { today: newSince(input.todayStart), d7: newSince(input.d7Start), d30: newSince(input.d30Start) },
+        activeUsers: {
+          today: activeSince(input.todayStart, input.todayDay),
+          d7: activeSince(input.d7Start, input.d7Day),
+          d30: activeSince(input.d30Start, input.d30Day),
+        },
+        revenueCents: { today: revenueSince(input.todayStart), d7: revenueSince(input.d7Start), d30: revenueSince(input.d30Start) },
+        trend30: input.days.map(({ day, start, end }) => ({
+          day,
+          newUsers: allUsers.filter((user) => user.createdAt >= start && user.createdAt < end).length,
+          revenueCents: paid
+            .filter((row) => row.createdAt >= start && row.createdAt < end)
+            .reduce((sum, row) => sum + (row.cashCents ?? row.amountCents), 0),
+        })),
+      };
+    },
+    async listContentOverrides() {
+      return [...contentOverrides.values()].map((row) => ({ ...row }));
+    },
+    async getContentOverride(key) {
+      const row = contentOverrides.get(key);
+      return row ? { ...row } : null;
+    },
+    async setContentOverride(row) {
+      contentOverrides.set(row.key, { ...row });
+    },
+    async deleteContentOverride(key) {
+      contentOverrides.delete(key);
+    },
+    async recordAudit(row) {
+      auditLog.push({ ...row });
+    },
+    async listAudit(limit, offset) {
+      const rows = [...auditLog].sort((a, b) => b.createdAt - a.createdAt || (a.id < b.id ? 1 : -1));
+      return { entries: rows.slice(offset, offset + limit).map((row) => ({ ...row })), total: rows.length };
     },
     async expireOrders(now) {
       for (const order of orders.values()) {

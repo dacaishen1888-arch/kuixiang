@@ -448,3 +448,18 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 .pg-lots .lot-tag b{text-shadow:0 2px 6px rgba(10,5,18,.9),0 0 22px rgba(240,214,150,.85),0 0 44px rgba(227,201,141,.5)}
 .pg-lots .lot-tag span{text-shadow:0 1px 6px rgba(10,5,18,.9),0 0 16px rgba(240,214,150,.65)}
 @media(prefers-reduced-motion:reduce){.pg-lots .lot-tag,.pg-lots .lot-tag::after{animation:none!important}}
+
+/* Effect alignment: wider fan/stage, whole drawn stick hovering with tail
+   above the barrel mouth and a clear gap, number below the red tip. */
+.pg-lots .barrel-stack{width:min(404px,92%)!important}
+.pg-lots .lot-stage.is-fly{padding-top:196px!important}
+.pg-lots .lot-drawn-stick{width:150px;height:404px;margin-left:-75px;top:2px}
+.pg-lots .lot-drawn-stick img.lot-drawn-whole,.pg-lots .lot-drawn-stick img.lot-drawn-glow-img{height:404px!important}
+.pg-lots .lot-drawn-num{top:104px}
+@media(max-width:720px){
+ .pg-lots .barrel-stack{width:min(304px,88%)!important}
+ .pg-lots .lot-stage.is-fly{padding-top:142px!important}
+ .pg-lots .lot-drawn-stick{width:116px;height:304px!important;margin-left:-58px;top:2px}
+ .pg-lots .lot-drawn-stick img.lot-drawn-whole,.pg-lots .lot-drawn-stick img.lot-drawn-glow-img{height:304px!important}
+ .pg-lots .lot-drawn-num{top:79px}
+}

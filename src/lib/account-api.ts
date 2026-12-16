@@ -29,10 +29,17 @@ import {
 import type { AccountStore, OrderRow, UserRow } from './account-store.ts';
 import { CASHIER_UNAVAILABLE, readProviderNotice, restoreOrderId, unconfiguredCheckout, type PayProvider, type PaymentCheckout, type PaymentEnv } from './payments.ts';
 import { VISION_OFF, type VisionRequest, type VisionResult } from './channels.ts';
+import { LOTS } from './lots.ts';
+import siteContent from '../content/site.json';
 
 const COOKIE = 'kx_session';
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const WINDOW_MS = 15 * 60 * 1000;
+/** 短信验证码 5 分钟有效；同号 60 秒一条、每天（上海日期）最多 10 条；同 IP 15 分钟最多 5 条。 */
+const SMS_CODE_TTL_MS = 5 * 60 * 1000;
+const SMS_PHONE_GAP_MS = 60 * 1000;
+const SMS_PHONE_DAILY_MAX = 10;
+const SMS_IP_MAX = 5;
 const MAX_ITERATIONS = 200_000;
 
 export type PublicUser = {
@@ -62,7 +69,7 @@ export type AccountDeps = {
   checkout?: PaymentCheckout;
   /** 未提供时，验证码接口直接拒绝，不会假装已经发出邮件。 */
   sendMail?: (email: string, code: string) => Promise<boolean>;
-  /** 未提供时，短信接口返回 501，不登录，也不在页面上显示验证码。 */
+  /** 未提供时，短信接口返回 sms_unconfigured（短信暂未开通），不登录，也不在页面上显示验证码。 */
   sendSms?: (phone: string, code: string) => Promise<boolean>;
   readVision?: (input: VisionRequest) => Promise<VisionResult>;
   /** 只从环境变量读取。未设置时，引导接口拒绝创建第一位管理员。 */
@@ -263,7 +270,7 @@ export async function handleAccountRequest(request: Request, deps: AccountDeps):
   if (!deps.pepper) return fail('unconfigured', '账户服务还没有配置会话密钥。排盘不受影响。', 503);
 
   try {
-    if (method === 'POST' && !sameOrigin(request)) return fail('forbidden', '跨站提交已拒绝。', 403);
+    if ((method === 'POST' || method === 'PUT') && !sameOrigin(request)) return fail('forbidden', '跨站提交已拒绝。', 403);
 
     if (method === 'GET' && path === '/api/auth/session') {
       const user = await currentUser(request, deps);
@@ -276,6 +283,7 @@ export async function handleAccountRequest(request: Request, deps: AccountDeps):
     if (method === 'POST' && path === '/api/auth/otp/verify') return verifyOtp(request, deps);
     if (method === 'POST' && path === '/api/auth/sms/request') return requestSms(request, deps);
     if (method === 'POST' && path === '/api/auth/sms/verify') return verifySms(request, deps);
+    if (method === 'POST' && path === '/api/auth/phone/bind') return bindPhone(request, deps);
     if (method === 'POST' && path === '/api/auth/logout') return logout(request, deps);
     if (method === 'GET' && path === '/api/account') return accountHome(request, deps);
     if (method === 'POST' && path === '/api/account/profile') return updateProfile(request, deps);
@@ -297,6 +305,7 @@ export async function handleAccountRequest(request: Request, deps: AccountDeps):
     if (method === 'POST' && path === '/api/recharge/webhook') return webhook(request, deps);
     if (method === 'GET' && path === '/api/charts') return readCharts(request, deps);
     if (method === 'PUT' && path === '/api/charts') return writeCharts(request, deps);
+    if (method === 'GET' && path === '/api/content') return publicContent(request, deps);
     if (path.startsWith('/api/admin/')) return adminRoute(request, path, method, deps);
 
     const like = /^\/api\/offerings\/([0-9a-f-]{36})\/like$/.exec(path);
@@ -693,6 +702,7 @@ async function verifyOtp(request: Request, deps: AccountDeps): Promise<Response>
   const actual = bytesFromHex(await sha256Hex(`${deps.pepper}|${email}|${code}`));
   if (!saved || !expected || !actual || !timingSafeEqual(expected, actual)) return fail('unauthorized', '验证码不对或已经过期。', 401);
   let user = await deps.store.findUserByEmail(email);
+  if (user?.disabled) return fail('forbidden', '这个账户已停用。', 403);
   let created = false;
   if (!user) {
     const displayName = cleanText(body.value.displayName, 5) ?? '新读者';
@@ -839,18 +849,39 @@ async function usePass(request: Request, deps: AccountDeps): Promise<Response> {
 }
 
 async function requestSms(request: Request, deps: AccountDeps): Promise<Response> {
-  const key = await clientKey(request, deps.pepper, 'sms');
-  if (!(await deps.store.rateLimit(key, 5, WINDOW_MS, deps.now()))) return fail('rate_limited', '短信要得太勤，请稍后再试。', 429);
   const body = await readJson(request);
   if (!body.ok) return body.response;
   const phone = normalizePhone(body.value.phone);
   if (!phone) return fail('invalid', '请填写 11 位大陆手机号。', 400);
-  if (!deps.sendSms) return fail('sms_unconfigured', '短信尚未接通。这次没有发出验证码，也没有登录。', 501);
+  // 未开通时先说清，不消耗任何限频额度，也不在页面上显示验证码。
+  if (!deps.sendSms) return fail('sms_unconfigured', '短信暂未开通。这次没有发出验证码，也没有登录。', 501);
+  const now = deps.now();
+  const ipKey = await clientKey(request, deps.pepper, 'sms');
+  if (!(await deps.store.rateLimit(ipKey, SMS_IP_MAX, WINDOW_MS, now))) {
+    return fail('rate_limited', '短信要得太勤，请稍后再试。', 429);
+  }
+  // 手机号只以散列进限频表，不落明文。同号 60 秒一条、每天最多 10 条。
+  const gapKey = await sha256Hex(`${deps.pepper}|sms-phone-gap|${phone}`);
+  if (!(await deps.store.rateLimit(gapKey, 1, SMS_PHONE_GAP_MS, now))) {
+    return fail('rate_limited', '验证码刚发过，请 60 秒后再要。', 429);
+  }
+  const dayKey = await sha256Hex(`${deps.pepper}|sms-phone-day|${phone}|${shanghaiDate(now)}`);
+  if (!(await deps.store.rateLimit(dayKey, SMS_PHONE_DAILY_MAX, 24 * 60 * 60 * 1000, now))) {
+    return fail('rate_limited', '这个手机号今天要的验证码已经够多了，请明天再试。', 429);
+  }
   const code = String((crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) % 1000000).padStart(6, '0');
-  await deps.store.saveOtp(`sms:${phone}`, await sha256Hex(`${deps.pepper}|sms|${phone}|${code}`), deps.now() + 10 * 60 * 1000);
+  await deps.store.saveOtp(`sms:${phone}`, await sha256Hex(`${deps.pepper}|sms|${phone}|${code}`), now + SMS_CODE_TTL_MS);
   const sent = await deps.sendSms(phone, code).catch(() => false);
-  if (!sent) return fail('sms_unconfigured', '短信没有发出。', 502);
-  return json({ sent: true });
+  if (!sent) return fail('sms_failed', '短信没有发出，请稍后再试。', 502);
+  return json({ sent: true, expiresInSeconds: SMS_CODE_TTL_MS / 1000 });
+}
+
+/** 校验并消费一枚短信验证码：无论对错都只许试一次（takeOtp 取走即删）。 */
+async function consumeSmsCode(deps: AccountDeps, phone: string, code: string): Promise<boolean> {
+  const saved = await deps.store.takeOtp(`sms:${phone}`, deps.now());
+  const expected = bytesFromHex(saved?.codeHash ?? '');
+  const actual = bytesFromHex(await sha256Hex(`${deps.pepper}|sms|${phone}|${code}`));
+  return Boolean(saved && expected && actual && timingSafeEqual(expected, actual));
 }
 
 async function verifySms(request: Request, deps: AccountDeps): Promise<Response> {
@@ -859,11 +890,10 @@ async function verifySms(request: Request, deps: AccountDeps): Promise<Response>
   const phone = normalizePhone(body.value.phone);
   const code = typeof body.value.code === 'string' ? body.value.code.trim() : '';
   if (!phone || !/^\d{6}$/.test(code)) return fail('invalid', '请填写手机号和 6 位验证码。', 400);
-  const saved = await deps.store.takeOtp(`sms:${phone}`, deps.now());
-  const expected = bytesFromHex(saved?.codeHash ?? '');
-  const actual = bytesFromHex(await sha256Hex(`${deps.pepper}|sms|${phone}|${code}`));
-  if (!saved || !expected || !actual || !timingSafeEqual(expected, actual)) return fail('unauthorized', '验证码不对或已经过期。', 401);
+  if (!(await consumeSmsCode(deps, phone, code))) return fail('unauthorized', '验证码不对或已经过期。', 401);
   let user = await deps.store.findUserByPhone(phone);
+  if (user?.disabled) return fail('forbidden', '这个账户已停用。', 403);
+  let created = false;
   if (!user) {
     user = {
       id: crypto.randomUUID(),
@@ -877,9 +907,38 @@ async function verifySms(request: Request, deps: AccountDeps): Promise<Response>
     const inserted = await deps.store.insertUser(user);
     if (inserted === 'conflict') return fail('conflict', '这个手机号已经注册。', 409);
     await grantStarter(deps, user.id);
+    created = true;
+    const invite = typeof body.value.invite === 'string' ? body.value.invite.trim().toUpperCase() : '';
+    if (invite && /^[A-Z0-9]{8}$/.test(invite)) {
+      await deps.store.grantInvite({
+        code: invite,
+        userId: user.id,
+        inviterDelta: INVITE_INVITER,
+        inviteeDelta: INVITE_INVITEE,
+        now: deps.now(),
+        inviterLedgerId: crypto.randomUUID(),
+        inviteeLedgerId: crypto.randomUUID(),
+      });
+    }
   }
   const headers = await openSession(user.id, request, deps);
-  return json({ user: await publicUser(deps.store, user) }, 200, headers);
+  return json({ user: await publicUser(deps.store, user), created }, 200, headers);
+}
+
+/** 已有账号绑定（或换绑）手机号：先登录，验证码与短信登录同一套，号被别人占用回 409。 */
+async function bindPhone(request: Request, deps: AccountDeps): Promise<Response> {
+  const auth = await requireUser(request, deps);
+  if (!auth.ok) return auth.response;
+  const body = await readJson(request);
+  if (!body.ok) return body.response;
+  const phone = normalizePhone(body.value.phone);
+  const code = typeof body.value.code === 'string' ? body.value.code.trim() : '';
+  if (!phone || !/^\d{6}$/.test(code)) return fail('invalid', '请填写手机号和 6 位验证码。', 400);
+  if (!(await consumeSmsCode(deps, phone, code))) return fail('unauthorized', '验证码不对或已经过期。', 401);
+  const bound = await deps.store.bindPhone(auth.user.id, phone);
+  if (bound === 'conflict') return fail('conflict', '这个手机号已经绑在别的账户上。', 409);
+  auth.user.phone = phone;
+  return json({ user: await publicUser(deps.store, auth.user) });
 }
 
 async function palmReport(request: Request, deps: AccountDeps): Promise<Response> {
@@ -937,17 +996,43 @@ async function adminRoute(request: Request, path: string, method: string, deps: 
   const auth = await requireAdmin(request, deps);
   if (!auth.ok) return auth.response;
   if (method === 'GET' && path === '/api/admin/users') return adminUsers(request, deps);
-  if (method === 'POST' && path === '/api/admin/users') return adminCreateUser(request, deps);
+  if (method === 'POST' && path === '/api/admin/users') return adminCreateUser(request, deps, auth.user.id);
   if (method === 'GET' && path === '/api/admin/log') return adminLog(deps);
+  if (method === 'GET' && path === '/api/admin/orders') return adminOrders(request, deps);
+  if (method === 'GET' && path === '/api/admin/orders/export') return adminOrdersExport(request, deps);
+  if (method === 'GET' && path === '/api/admin/stats') return adminStats(deps);
+  if (method === 'GET' && path === '/api/admin/content') return adminContentList(request, deps);
+  if (method === 'PUT' && path === '/api/admin/content') return adminContentPut(request, deps, auth.user.id);
+  if (method === 'GET' && path === '/api/admin/audit') return adminAuditList(request, deps);
   const userPath = /^\/api\/admin\/users\/([0-9a-f-]{36})\/(adjust|password|status)$/.exec(path);
   if (userPath && method === 'POST') {
     const id = userPath[1] ?? '';
     const action = userPath[2];
     if (action === 'adjust') return adminAdjust(request, deps, auth.user.id, id);
-    if (action === 'password') return adminResetPassword(request, deps, id);
-    return adminSetStatus(request, deps, id);
+    if (action === 'password') return adminResetPassword(request, deps, auth.user.id, id);
+    return adminSetStatus(request, deps, auth.user.id, id);
   }
   return fail('not_found', '没有这个管理接口。', 404);
+}
+
+/**
+ * 管理员操作日志。尽力写：主操作已经落账时，日志表还没迁移（0006 未跑）
+ * 不该把充值/封禁打成 500；写失败只记服务端日志。
+ * detail 绝不放密码。
+ */
+async function audit(deps: AccountDeps, actorId: string, action: string, target: string, detail: Record<string, unknown>): Promise<void> {
+  try {
+    await deps.store.recordAudit({
+      id: crypto.randomUUID(),
+      actorId,
+      action,
+      target,
+      detail: JSON.stringify(detail),
+      createdAt: deps.now(),
+    });
+  } catch {
+    logFailure('/api/admin/audit', 'audit_write_failed');
+  }
 }
 
 async function bootstrapAdmin(request: Request, deps: AccountDeps): Promise<Response> {
@@ -978,6 +1063,7 @@ async function bootstrapAdmin(request: Request, deps: AccountDeps): Promise<Resp
   };
   const inserted = await deps.store.insertUser(user);
   if (inserted === 'conflict') return fail('conflict', '这个用户名已经注册。', 409);
+  await audit(deps, user.id, 'admin.bootstrap', user.id, { username });
   return json({ user: await publicUser(deps.store, user) }, 201);
 }
 
@@ -992,7 +1078,7 @@ async function adminUsers(request: Request, deps: AccountDeps): Promise<Response
   return json({ users: listed });
 }
 
-async function adminCreateUser(request: Request, deps: AccountDeps): Promise<Response> {
+async function adminCreateUser(request: Request, deps: AccountDeps, actorId: string): Promise<Response> {
   const body = await readJson(request);
   if (!body.ok) return body.response;
   const email = body.value.email == null || body.value.email === '' ? null : normalizeEmail(body.value.email);
@@ -1026,12 +1112,17 @@ async function adminCreateUser(request: Request, deps: AccountDeps): Promise<Res
       id: crypto.randomUUID(),
       ledgerId: crypto.randomUUID(),
       userId: user.id,
-      actorId: (await currentUser(request, deps))?.id ?? user.id,
+      actorId,
       delta: balance,
       note,
       now: deps.now(),
     });
   }
+  await audit(deps, actorId, 'user.create', user.id, {
+    label: username || email || phone || user.displayName,
+    balance,
+    note: balance !== 0 ? note : undefined,
+  });
   return json({ user: { ...(await publicUser(deps.store, user)), disabled: false, username: user.username ?? null } }, 201);
 }
 
@@ -1054,33 +1145,60 @@ async function adminAdjust(request: Request, deps: AccountDeps, actorId: string,
     now: deps.now(),
   });
   if (!ok) return fail('conflict', '这次调整没有记下。', 409);
-  return json({ balance: await deps.store.balanceOf(userId) });
+  const balance = await deps.store.balanceOf(userId);
+  await audit(deps, actorId, 'user.adjust', userId, { delta, note, balanceAfter: balance });
+  return json({ balance });
 }
 
-async function adminResetPassword(request: Request, deps: AccountDeps, userId: string): Promise<Response> {
+function generatedPassword(): string {
+  // 去掉易混字符；只在重置响应里出现一次，不落日志、不进审计 detail。
+  const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return `Kx-${[...bytes].map((byte) => alphabet[byte % alphabet.length]).join('')}`;
+}
+
+/**
+ * 重置密码：body 带 password 就用它（旧调用兼容，响应不回显）；
+ * 不带（{}）则服务端生成新密码，响应含 password，只显示这一次。
+ * 两种都删掉该用户全部 sessions，旧登录立刻失效。
+ */
+async function adminResetPassword(request: Request, deps: AccountDeps, actorId: string, userId: string): Promise<Response> {
   const user = await deps.store.findUserById(userId);
   if (!user) return fail('not_found', '没有这个用户。', 404);
   const body = await readJson(request);
   if (!body.ok) return body.response;
-  const password = cleanPassword(body.value.password);
+  const supplied = body.value.password != null && body.value.password !== '';
+  const password = supplied ? cleanPassword(body.value.password) : generatedPassword();
   if (!password) return fail('invalid', '密码需要 8 到 72 位。', 400);
   await deps.store.updateUser(userId, { passwordHash: await hashPassword(password, deps.iterations) });
   await deps.store.deleteUserSessions(userId);
-  return json({ ok: true });
+  await audit(deps, actorId, 'user.password_reset', userId, { generated: !supplied });
+  return supplied ? json({ ok: true, generated: false }) : json({ ok: true, generated: true, password });
 }
 
-async function adminSetStatus(request: Request, deps: AccountDeps, userId: string): Promise<Response> {
+/**
+ * 封禁/解封：reason 必填并进审计。封禁删掉该用户全部 sessions 立刻失效；
+ * 之后密码登录、邮箱验证码、短信验证码三条路径都校验 disabled，
+ * currentUser 也拒已停用账户（双保险）。
+ */
+async function adminSetStatus(request: Request, deps: AccountDeps, actorId: string, userId: string): Promise<Response> {
   const user = await deps.store.findUserById(userId);
   if (!user) return fail('not_found', '没有这个用户。', 404);
   const body = await readJson(request);
   if (!body.ok) return body.response;
   if (typeof body.value.disabled !== 'boolean') return fail('invalid', '请说明是停用还是启用。', 400);
+  const reason = cleanNote(body.value.reason);
+  if (!reason) return fail('invalid', '请填写封禁/解封原因。', 400);
+  if (body.value.disabled && userId === actorId) {
+    return fail('conflict', '不能停用自己。', 409);
+  }
   if (user.role === 'admin' && body.value.disabled && await deps.store.countAdmins() < 2) {
     return fail('conflict', '不能停用最后一位管理员。', 409);
   }
   await deps.store.updateUser(userId, { disabled: body.value.disabled });
   if (body.value.disabled) await deps.store.deleteUserSessions(userId);
-  return json({ disabled: body.value.disabled });
+  await audit(deps, actorId, body.value.disabled ? 'user.disable' : 'user.enable', userId, { reason });
+  return json({ disabled: body.value.disabled, reason });
 }
 
 async function adminLog(deps: AccountDeps): Promise<Response> {
@@ -1099,6 +1217,294 @@ async function adminLog(deps: AccountDeps): Promise<Response> {
       userLabel: labels.get(row.userId) ?? row.userId,
       actorLabel: labels.get(row.actorId) ?? row.actorId,
     })),
+  });
+}
+
+// ---- 后台：订单 / 统计 / 内容 / 审计（migration 0006）----
+
+function pageParams(url: URL): { page: number; pageSize: number } {
+  const page = Number.parseInt(url.searchParams.get('page') ?? '', 10);
+  const pageSize = Number.parseInt(url.searchParams.get('pageSize') ?? '', 10);
+  return {
+    page: Number.isInteger(page) && page >= 1 ? page : 1,
+    pageSize: Number.isInteger(pageSize) ? Math.min(100, Math.max(1, pageSize)) : 20,
+  };
+}
+
+const ORDER_STATUSES = new Set(['pending', 'paid', 'cancelled', 'expired']);
+
+/**
+ * from/to 解析：YYYY-MM-DD 按上海自然日（to 含整天）；
+ * 纯数字按毫秒时间戳；其余按 ISO 时间，to 含该时刻。
+ * 返回 { from, toExclusive }，任一非法回 null。
+ */
+function orderTimeRange(url: URL): { from: number | null; toExclusive: number | null } | null {
+  const parse = (raw: string | null, isTo: boolean): number | null | 'invalid' => {
+    if (raw == null || raw.trim() === '') return null;
+    const value = raw.trim();
+    const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (day) {
+      const y = Number(day[1]); const m = Number(day[2]); const d = Number(day[3]);
+      const utc = Date.UTC(y, m - 1, d);
+      const check = new Date(utc);
+      if (check.getUTCFullYear() !== y || check.getUTCMonth() !== m - 1 || check.getUTCDate() !== d) return 'invalid';
+      const start = utc - 8 * 60 * 60 * 1000; // 上海 0 点
+      return isTo ? start + 24 * 60 * 60 * 1000 : start;
+    }
+    if (/^\d{10,}$/.test(value)) {
+      const ms = Number(value);
+      return isTo ? ms + 1 : ms;
+    }
+    const parsed = Date.parse(value);
+    if (Number.isNaN(parsed)) return 'invalid';
+    return isTo ? parsed + 1 : parsed;
+  };
+  const from = parse(url.searchParams.get('from'), false);
+  const toExclusive = parse(url.searchParams.get('to'), true);
+  if (from === 'invalid' || toExclusive === 'invalid') return null;
+  return { from, toExclusive };
+}
+
+function orderFilter(url: URL): { user?: string; status?: string; from: number | null; toExclusive: number | null } | null {
+  const status = (url.searchParams.get('status') ?? '').trim();
+  if (status && !ORDER_STATUSES.has(status)) return null;
+  const range = orderTimeRange(url);
+  if (!range) return null;
+  const user = (url.searchParams.get('user') ?? '').trim().slice(0, 100);
+  return { user: user || undefined, status: status || undefined, ...range };
+}
+
+async function adminOrders(request: Request, deps: AccountDeps): Promise<Response> {
+  const url = new URL(request.url);
+  const filter = orderFilter(url);
+  if (!filter) return fail('invalid', '筛选条件不对：status 只能是 pending/paid/cancelled/expired，from/to 用日期或时间。', 400);
+  const { page, pageSize } = pageParams(url);
+  const { orders, total } = await deps.store.listAdminOrders({
+    ...filter,
+    limit: pageSize,
+    offset: (page - 1) * pageSize,
+  });
+  return json({
+    orders: orders.map((row) => ({
+      id: row.id,
+      userId: row.userId,
+      userLabel: row.userLabel,
+      amountCents: row.amountCents,
+      status: row.status,
+      createdAt: row.createdAt,
+      note: row.note,
+    })),
+    total,
+    page,
+    pageSize,
+  });
+}
+
+function csvCell(value: string | number): string {
+  let text = String(value);
+  // 防表格公式注入：以 = + - @ 开头的单元格加前导单引号。
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+async function adminOrdersExport(request: Request, deps: AccountDeps): Promise<Response> {
+  const url = new URL(request.url);
+  const filter = orderFilter(url);
+  if (!filter) return fail('invalid', '筛选条件不对：status 只能是 pending/paid/cancelled/expired，from/to 用日期或时间。', 400);
+  // 导出同筛选、不分页，上限 10000 行防一次拉爆 Worker。
+  const { orders } = await deps.store.listAdminOrders({ ...filter, limit: 10_000, offset: 0 });
+  const lines = ['id,user,amount_cents,status,created_at,note'];
+  for (const row of orders) {
+    lines.push([
+      csvCell(row.id),
+      csvCell(row.userLabel),
+      csvCell(row.amountCents),
+      csvCell(row.status),
+      csvCell(new Date(row.createdAt).toISOString()),
+      csvCell(row.note),
+    ].join(','));
+  }
+  const headers = new Headers({
+    'content-type': 'text/csv; charset=utf-8',
+    'content-disposition': `attachment; filename="orders-${shanghaiDate(deps.now())}.csv"`,
+    'cache-control': 'no-store',
+  });
+  // BOM 让 Excel 正确识别中文。
+  return new Response(`\uFEFF${lines.join('\r\n')}\r\n`, { status: 200, headers });
+}
+
+function shanghaiDayStart(now: number): number {
+  const [y, m, d] = shanghaiDate(now).split('-').map(Number);
+  return Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1) - 8 * 60 * 60 * 1000;
+}
+
+async function adminStats(deps: AccountDeps): Promise<Response> {
+  const dayMs = 24 * 60 * 60 * 1000;
+  const todayStart = shanghaiDayStart(deps.now());
+  const d7Start = todayStart - 6 * dayMs;
+  const d30Start = todayStart - 29 * dayMs;
+  const days = Array.from({ length: 30 }, (_, i) => {
+    const start = d30Start + i * dayMs;
+    return { day: shanghaiDate(start), start, end: start + dayMs };
+  });
+  // 口径见 account-sql.ts / account-store.ts：活跃=窗口内 ledger 或 checkins 去重用户；
+  // 收入=paid 订单实付现金分按 created_at 归日；窗口均为上海自然日、含今日。
+  const stats = await deps.store.adminStats({
+    todayStart,
+    d7Start,
+    d30Start,
+    todayDay: shanghaiDate(todayStart),
+    d7Day: shanghaiDate(d7Start),
+    d30Day: shanghaiDate(d30Start),
+    days,
+  });
+  return json(stats);
+}
+
+type ContentDef = { key: string; label: string; defaultValue: string };
+
+/**
+ * 可编辑内容注册表：签诗条目（lot.<签号>.<字段>）+ 页面文案
+ * （site.name、page.<页>.title/description/section.<i>.h/p.<j>、faq.<i>.q/a）。
+ * 内置默认值来自 lots.ts 与 content/site.json，与前台打包的同一份；
+ * 覆盖值存 content_overrides，删行即回退默认。PUT 只许注册表内的键。
+ */
+const CONTENT_DEFS: ContentDef[] = (() => {
+  const defs: ContentDef[] = [{ key: 'site.name', label: '站名', defaultValue: siteContent.name }];
+  const lotFields: Array<[keyof (typeof LOTS)[number], string]> = [
+    ['poem', '签诗'], ['explain', '解签'], ['work', '事业'], ['wealth', '财运'],
+    ['marriage', '姻缘'], ['health', '健康'], ['travel', '出行'],
+  ];
+  for (const lot of LOTS) {
+    for (const [field, label] of lotFields) {
+      defs.push({ key: `lot.${lot.id}.${field}`, label: `第${lot.id}签·${label}`, defaultValue: String(lot[field]) });
+    }
+  }
+  const pages = siteContent.pages as Record<string, { title: string; description: string; sections: Array<{ h: string; p: string[] }> }>;
+  for (const [pageId, page] of Object.entries(pages)) {
+    defs.push({ key: `page.${pageId}.title`, label: `${page.title}·标题`, defaultValue: page.title });
+    defs.push({ key: `page.${pageId}.description`, label: `${page.title}·描述`, defaultValue: page.description });
+    page.sections.forEach((section, i) => {
+      defs.push({ key: `page.${pageId}.section.${i}.h`, label: `${page.title}·第${i + 1}节标题`, defaultValue: section.h });
+      section.p.forEach((paragraph, j) => {
+        defs.push({ key: `page.${pageId}.section.${i}.p.${j}`, label: `${page.title}·第${i + 1}节第${j + 1}段`, defaultValue: paragraph });
+      });
+    });
+  }
+  const faq = siteContent.faq as Array<{ q: string; a: string }>;
+  faq.forEach((item, i) => {
+    defs.push({ key: `faq.${i}.q`, label: `常见问答${i + 1}·问`, defaultValue: item.q });
+    defs.push({ key: `faq.${i}.a`, label: `常见问答${i + 1}·答`, defaultValue: item.a });
+  });
+  return defs;
+})();
+
+const CONTENT_BY_KEY = new Map(CONTENT_DEFS.map((def) => [def.key, def]));
+
+function contentItem(def: ContentDef, override: { value: string; updatedBy: string; updatedAt: number } | undefined) {
+  return {
+    key: def.key,
+    label: def.label,
+    defaultValue: def.defaultValue,
+    value: override?.value ?? def.defaultValue,
+    overridden: Boolean(override),
+    updatedBy: override?.updatedBy ?? null,
+    updatedAt: override?.updatedAt ?? null,
+  };
+}
+
+async function adminContentList(request: Request, deps: AccountDeps): Promise<Response> {
+  const prefix = new URL(request.url).searchParams.get('prefix') ?? '';
+  const overrides = new Map((await deps.store.listContentOverrides()).map((row) => [row.key, row]));
+  const items = CONTENT_DEFS
+    .filter((def) => !prefix || def.key.startsWith(prefix))
+    .map((def) => contentItem(def, overrides.get(def.key)));
+  return json({ items });
+}
+
+async function adminContentPut(request: Request, deps: AccountDeps, actorId: string): Promise<Response> {
+  const body = await readJson(request, 16_000);
+  if (!body.ok) return body.response;
+  const key = typeof body.value.key === 'string' ? body.value.key.trim() : '';
+  const def = CONTENT_BY_KEY.get(key);
+  if (!def) return fail('invalid', '没有这个内容键。', 400);
+  if (typeof body.value.value !== 'string' || body.value.value.length > 4000) {
+    return fail('invalid', '内容要是 4000 字以内的文本；传空字符串是恢复内置默认值。', 400);
+  }
+  const value = body.value.value;
+  if (value.trim() === '') {
+    await deps.store.deleteContentOverride(key);
+    await audit(deps, actorId, 'content.revert', key, { key });
+    return json({ item: contentItem(def, undefined) });
+  }
+  const row = { key, value, updatedBy: actorId, updatedAt: deps.now() };
+  await deps.store.setContentOverride(row);
+  await audit(deps, actorId, 'content.update', key, { key, preview: value.slice(0, 200) });
+  return json({ item: contentItem(def, row) });
+}
+
+/**
+ * 公开内容：无 key 回 { content: {键: 覆盖值} }（只含覆盖，前台盖到内置上；
+ * 可带 prefix=lot. 只取一类）；带 key 回该键生效值（覆盖或内置默认）。
+ * 覆盖表读不到（未迁移等）时回空覆盖/默认值，前台照常显示内置文案，不报错。
+ */
+async function publicContent(request: Request, deps: AccountDeps): Promise<Response> {
+  const url = new URL(request.url);
+  const key = url.searchParams.get('key');
+  if (key) {
+    const def = CONTENT_BY_KEY.get(key);
+    if (!def) return fail('not_found', '没有这个内容键。', 404);
+    let override: { value: string } | null = null;
+    try {
+      override = await deps.store.getContentOverride(key);
+    } catch {
+      logFailure('/api/content', 'content_read_failed');
+    }
+    return json({ key, value: override?.value ?? def.defaultValue, overridden: Boolean(override) });
+  }
+  const prefix = url.searchParams.get('prefix') ?? '';
+  const content: Record<string, string> = {};
+  try {
+    for (const row of await deps.store.listContentOverrides()) {
+      if (!CONTENT_BY_KEY.has(row.key)) continue;
+      if (prefix && !row.key.startsWith(prefix)) continue;
+      content[row.key] = row.value;
+    }
+  } catch {
+    logFailure('/api/content', 'content_read_failed');
+  }
+  return json({ content });
+}
+
+async function adminAuditList(request: Request, deps: AccountDeps): Promise<Response> {
+  const { page, pageSize } = pageParams(new URL(request.url));
+  const { entries, total } = await deps.store.listAudit(pageSize, (page - 1) * pageSize);
+  const labels = new Map<string, string>();
+  for (const row of entries) {
+    for (const id of [row.actorId, row.target]) {
+      if (labels.has(id)) continue;
+      const user = await deps.store.findUserById(id);
+      labels.set(id, user ? (user.username || user.email || user.phone || user.displayName) : id);
+    }
+  }
+  return json({
+    entries: entries.map((row) => {
+      let detail: unknown = row.detail;
+      try { detail = JSON.parse(row.detail) as unknown; } catch { /* 旧行不是 JSON 就原样回 */ }
+      return {
+        id: row.id,
+        actorId: row.actorId,
+        actorLabel: labels.get(row.actorId) ?? row.actorId,
+        action: row.action,
+        target: row.target,
+        targetLabel: labels.get(row.target) ?? row.target,
+        detail,
+        createdAt: row.createdAt,
+      };
+    }),
+    total,
+    page,
+    pageSize,
   });
 }
 

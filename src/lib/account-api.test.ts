@@ -84,7 +84,10 @@ describe('账户接口', () => {
     }), env);
     expect(created.status).toBe(201);
     const cookie = sessionOf(created);
-    const body = await read<{ user: { balance: number; email: string; hasPassword: boolean } }>(created);
+    const body = await read<{ user: { balance: number; email: string; hasPassword: boolean }; invite: string }>(created);
+    // 邀请码选填：不填也能注册，且不记录 invited_by。
+    expect(body.invite).toBe('none');
+    expect((await env.store.findUserByEmail('ming@kuixiang.test'))?.invitedBy).toBeNull();
     expect(body.user.balance).toBe(1000);
     expect(body.user.hasPassword).toBe(true);
     expect(body.user.email).toBe('ming@kuixiang.test');
@@ -118,6 +121,9 @@ describe('账户接口', () => {
     const guestBody = await read<{ user: { balance: number }; invite: string }>(guest);
     expect(guestBody.invite).toBe('ok');
     expect(guestBody.user.balance).toBe(1030);
+    // 填了邀请码要把 invited_by 记到邀请人头上。
+    const hostUser = await env.store.findUserByPhone('13800138000');
+    expect((await env.store.findUserByEmail('guest@kuixiang.test'))?.invitedBy).toBe(hostUser?.id);
     const hostSession = await handleAccountRequest(new Request('https://kuixiang.test/api/auth/session', {
       headers: { cookie: `kx_session=${hostCookie}` },
     }), env);
@@ -272,7 +278,9 @@ describe('账户接口', () => {
     expect(down.status).toBe(503);
     const sms = await handleAccountRequest(post('/api/auth/sms/request', { phone: '13800138000' }, { ip: '203.0.113.70' }), env);
     expect(sms.status).toBe(501);
-    const smsBody = await read<{ message: string }>(sms);
+    const smsBody = await read<{ error: string; message: string }>(sms);
+    expect(smsBody.error).toBe('sms_unconfigured');
+    expect(smsBody.message).toContain('短信暂未开通');
     expect(smsBody.message).toContain('没有登录');
     expect(smsBody.message).not.toMatch(/\d{6}/);
   });
@@ -305,5 +313,128 @@ describe('账户接口', () => {
     const home = await handleAccountRequest(new Request('https://kuixiang.test/api/account', { headers: { cookie: `kx_session=${cookie}` } }), env);
     const coupons = (await read<{ coupons: { name: string }[] }>(home)).coupons;
     expect(coupons.filter((item) => item.name.startsWith('新户八折'))).toHaveLength(3);
+  });
+});
+
+describe('短信验证码与绑号', () => {
+  function smsEnv() {
+    let now = 1_700_000_000_000;
+    const sent: { phone: string; code: string }[] = [];
+    const env = deps({
+      now: () => now,
+      sendSms: async (phone, code) => { sent.push({ phone, code }); return true; },
+    });
+    return { env, sent, advance: (ms: number) => { now += ms; } };
+  }
+
+  it('验证码 5 分钟有效，过期作废；新号验证即建号', async () => {
+    const { env, sent, advance } = smsEnv();
+    const asked = await handleAccountRequest(post('/api/auth/sms/request', { phone: '13800138001' }, { ip: '203.0.113.80' }), env);
+    expect(asked.status).toBe(200);
+    expect(await read<{ expiresInSeconds: number }>(asked)).toMatchObject({ sent: true, expiresInSeconds: 300 });
+    advance(5 * 60 * 1000 + 1000);
+    const late = await handleAccountRequest(post('/api/auth/sms/verify', { phone: '13800138001', code: sent[0]?.code }, { ip: '203.0.113.80' }), env);
+    expect(late.status).toBe(401);
+    const again = await handleAccountRequest(post('/api/auth/sms/request', { phone: '13800138001' }, { ip: '203.0.113.81' }), env);
+    expect(again.status).toBe(200);
+    advance(4 * 60 * 1000 + 59 * 1000);
+    const verified = await handleAccountRequest(post('/api/auth/sms/verify', { phone: '13800138001', code: sent[1]?.code, displayName: '阿青' }, { ip: '203.0.113.81' }), env);
+    expect(verified.status).toBe(200);
+    const body = await read<{ user: { phone: string; balance: number }; created: boolean }>(verified);
+    expect(body.created).toBe(true);
+    expect(body.user.phone).toBe('13800138001');
+    expect(body.user.balance).toBe(1000);
+  });
+
+  it('同号 60 秒一条、每天最多 10 条，同 IP 15 分钟最多 5 条', async () => {
+    const { env, advance } = smsEnv();
+    const phone = '13800138002';
+    expect((await handleAccountRequest(post('/api/auth/sms/request', { phone }, { ip: '203.0.113.90' }), env)).status).toBe(200);
+    // 换 IP 也绕不过同号 60 秒。
+    const tooSoon = await handleAccountRequest(post('/api/auth/sms/request', { phone }, { ip: '203.0.113.91' }), env);
+    expect(tooSoon.status).toBe(429);
+    expect((await read<{ message: string }>(tooSoon)).message).toContain('60 秒');
+    advance(61 * 1000);
+    expect((await handleAccountRequest(post('/api/auth/sms/request', { phone }, { ip: '203.0.113.91' }), env)).status).toBe(200);
+    // 已经发了 2 条，再发 8 条凑满每天 10 条（每次隔 61 秒、换 IP 避开 IP 限频）。
+    for (let i = 0; i < 8; i++) {
+      advance(61 * 1000);
+      const res = await handleAccountRequest(post('/api/auth/sms/request', { phone }, { ip: `203.0.114.${i}` }), env);
+      expect(res.status).toBe(200);
+    }
+    advance(61 * 1000);
+    const eleventh = await handleAccountRequest(post('/api/auth/sms/request', { phone }, { ip: '203.0.114.99' }), env);
+    expect(eleventh.status).toBe(429);
+    expect((await read<{ message: string }>(eleventh)).message).toContain('今天');
+    // 跨到上海次日又能发。
+    advance(18 * 60 * 60 * 1000);
+    expect((await handleAccountRequest(post('/api/auth/sms/request', { phone }, { ip: '203.0.114.99' }), env)).status).toBe(200);
+
+    const ipEnv = smsEnv();
+    for (let i = 0; i < 5; i++) {
+      const res = await handleAccountRequest(post('/api/auth/sms/request', { phone: `1380013810${i}` }, { ip: '203.0.113.95' }), ipEnv.env);
+      expect(res.status).toBe(200);
+    }
+    const sixth = await handleAccountRequest(post('/api/auth/sms/request', { phone: '13800138109' }, { ip: '203.0.113.95' }), ipEnv.env);
+    expect(sixth.status).toBe(429);
+  });
+
+  it('已有账号绑号：需登录、验码、冲突 409，绑上后能用手机号密码登录', async () => {
+    const { env, sent, advance } = smsEnv();
+    const created = await handleAccountRequest(post('/api/auth/register', {
+      email: 'bind@kuixiang.test', password: 'correct-horse', displayName: '小满',
+    }, { ip: '203.0.113.100' }), env);
+    const cookie = sessionOf(created);
+    const phone = '13800138003';
+    const guest = await handleAccountRequest(post('/api/auth/phone/bind', { phone, code: '123456' }, { ip: '203.0.113.100' }), env);
+    expect(guest.status).toBe(401);
+    await handleAccountRequest(post('/api/auth/sms/request', { phone }, { ip: '203.0.113.100' }), env);
+    const wrong = await handleAccountRequest(post('/api/auth/phone/bind', { phone, code: '000000' === sent[0]?.code ? '111111' : '000000' }, { cookie, ip: '203.0.113.100' }), env);
+    expect(wrong.status).toBe(401);
+    advance(61 * 1000);
+    await handleAccountRequest(post('/api/auth/sms/request', { phone }, { ip: '203.0.113.100' }), env);
+    const bound = await handleAccountRequest(post('/api/auth/phone/bind', { phone, code: sent[1]?.code }, { cookie, ip: '203.0.113.100' }), env);
+    expect(bound.status).toBe(200);
+    expect((await read<{ user: { phone: string } }>(bound)).user.phone).toBe(phone);
+    const byPhone = await handleAccountRequest(post('/api/auth/login', { login: phone, password: 'correct-horse' }, { ip: '203.0.113.101' }), env);
+    expect(byPhone.status).toBe(200);
+
+    // 别人再绑同一个号：验码通过也回 409，且不抢号。
+    const other = await handleAccountRequest(post('/api/auth/register', {
+      email: 'other@kuixiang.test', password: 'correct-horse', displayName: '大暑',
+    }, { ip: '203.0.113.102' }), env);
+    const otherCookie = sessionOf(other);
+    advance(61 * 1000);
+    await handleAccountRequest(post('/api/auth/sms/request', { phone }, { ip: '203.0.113.102' }), env);
+    const conflict = await handleAccountRequest(post('/api/auth/phone/bind', { phone, code: sent[2]?.code }, { cookie: otherCookie, ip: '203.0.113.102' }), env);
+    expect(conflict.status).toBe(409);
+    expect((await env.store.findUserByEmail('other@kuixiang.test'))?.phone).toBeNull();
+    expect((await env.store.findUserByPhone(phone))?.email).toBe('bind@kuixiang.test');
+  });
+
+  it('被封禁用户密码、短信、邮箱验证码登录都被拒绝', async () => {
+    const { env, sent, advance } = smsEnv();
+    const mailCodes: string[] = [];
+    const withMail = { ...env, sendMail: async (_email: string, code: string) => { mailCodes.push(code); return true; } };
+    await handleAccountRequest(post('/api/auth/register', {
+      email: 'banned@kuixiang.test', phone: '13800138004', password: 'correct-horse', displayName: '寒露',
+    }, { ip: '203.0.113.110' }), withMail);
+    const user = await env.store.findUserByPhone('13800138004');
+    await env.store.updateUser(user!.id, { disabled: true });
+
+    const byPassword = await handleAccountRequest(post('/api/auth/login', { login: '13800138004', password: 'correct-horse' }, { ip: '203.0.113.111' }), withMail);
+    expect(byPassword.status).toBe(403);
+    expect(byPassword.headers.get('set-cookie')).toBeNull();
+
+    await handleAccountRequest(post('/api/auth/sms/request', { phone: '13800138004' }, { ip: '203.0.113.112' }), withMail);
+    const bySms = await handleAccountRequest(post('/api/auth/sms/verify', { phone: '13800138004', code: sent[0]?.code }, { ip: '203.0.113.112' }), withMail);
+    expect(bySms.status).toBe(403);
+    expect(bySms.headers.get('set-cookie')).toBeNull();
+
+    advance(1000);
+    await handleAccountRequest(post('/api/auth/otp/request', { email: 'banned@kuixiang.test' }, { ip: '203.0.113.113' }), withMail);
+    const byMail = await handleAccountRequest(post('/api/auth/otp/verify', { email: 'banned@kuixiang.test', code: mailCodes[0] }, { ip: '203.0.113.113' }), withMail);
+    expect(byMail.status).toBe(403);
+    expect(byMail.headers.get('set-cookie')).toBeNull();
   });
 });
