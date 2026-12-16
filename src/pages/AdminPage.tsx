@@ -60,7 +60,7 @@ const cardStyle: CSSProperties = {
   background: 'rgba(42, 29, 48, 0.55)', color: '#f6efe2', minWidth: 0,
 };
 const tableWrapStyle: CSSProperties = { overflowX: 'auto', maxWidth: '100%' };
-const tableStyle: CSSProperties = { width: '100%', minWidth: 640, borderCollapse: 'collapse', fontSize: 14 };
+const tableStyle: CSSProperties = { width: '100%', minWidth: 560, borderCollapse: 'collapse', fontSize: 14 };
 const cellStyle: CSSProperties = {
   padding: '8px 10px', textAlign: 'left', verticalAlign: 'top',
   borderBottom: '1px solid rgba(231, 201, 138, 0.2)', wordBreak: 'break-all',
@@ -184,8 +184,8 @@ function TrendChart({ trend }: { trend: TrendDay[] }) {
 
 function StatCard({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
-    <div style={cardStyle}>
-      <p className="note" style={{ margin: 0 }}>{label}</p>
+    <div className="admin-stat" style={cardStyle}>
+      <p className="note admin-stat-label" style={{ margin: 0 }}>{label}</p>
       <p className="serif" style={{ margin: '4px 0', fontSize: 28, color: '#fff3d6' }}>{value}</p>
       <p className="note" style={{ margin: 0 }}>{sub}</p>
     </div>
@@ -218,7 +218,7 @@ function StatsSection() {
       {!stats && !error && <p className="note">正在读取统计…</p>}
       {stats && (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(138px, 1fr))', gap: 12 }}>
             <StatCard label="总用户" value={String(stats.totalUsers)} sub={`今日新增 ${stats.newUsers.today}`} />
             <StatCard label="新增用户" value={String(stats.newUsers.today)} sub={`近7天 ${stats.newUsers.d7} · 近30天 ${stats.newUsers.d30}`} />
             <StatCard label="活跃用户" value={String(stats.activeUsers.today)} sub={`近7天 ${stats.activeUsers.d7} · 近30天 ${stats.activeUsers.d30}`} />
@@ -797,10 +797,9 @@ export function AdminPage() {
   return (
     <div className="admin-page">
       <header>
-        <h1 className="serif">管理</h1>
         <p className="note">统计、订单、用户、内容和操作日志。每一笔加减、每一次封禁都要写说明。</p>
       </header>
-      <div className="segmented" role="tablist" aria-label="后台分区">
+      <div className="segmented admin-tabs" role="tablist" aria-label="后台分区">
         {TABS.map((item) => (
           <button key={item.id} type="button" className={tab === item.id ? 'on' : ''} onClick={() => setTab(item.id)}>{item.label}</button>
         ))}

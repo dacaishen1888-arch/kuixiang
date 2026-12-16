@@ -4664,3 +4664,6 @@ html, body {
 .brand-egg.is-open .destiny-card b{text-shadow:0 0 12px rgba(255,233,176,.85)}
 .destiny-card:hover,.destiny-xiang:hover{color:#ffe9b0;text-shadow:0 0 10px rgba(255,233,176,.9)}
 @media (prefers-reduced-motion:reduce){.destiny-drop::before,.destiny-drop::after{display:none}}
+.auth-card { width: min(560px, 100%); margin: 0 auto; box-sizing: border-box; }
+.auth-card .segmented { display: flex; flex-wrap: wrap; }
+.auth-card .segmented button { flex: 1 1 0; min-width: 0; white-space: nowrap; }
