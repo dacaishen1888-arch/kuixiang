@@ -69,7 +69,7 @@ export function DreamsPage() {
       <div className="stack">
       <form className="panel" onSubmit={(event) => { event.preventDefault(); if (!query.trim()) { setNote('先写下梦里看见的物象，例如水、桥、蛇。'); return; } const first = rows[0]; if (first) { openEntry(first); window.setTimeout(() => document.querySelector('.dream-result')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); } else setNote('没有对上的词条，换一个更常见的物象。'); }}>
         <div className="ptitle"><h2>梦里看见什么</h2></div>
-        <div className="dream-input-wrap"><textarea className="in ta dream-input" value={query} maxLength={80} rows={4} placeholder="写成你看见的物象，例如水、桥、蛇" onChange={(event) => { setQuery(event.target.value.slice(0, 80)); setOpened(null); }} /><span className="u dream-counter">{query.length}/80</span><button className="btn p dream-submit" type="submit">立即解梦</button></div>
+        <div className="dream-input-wrap"><textarea className="in ta dream-input" value={query} maxLength={80} rows={4} placeholder="写成你看见的物象，例如水、桥、蛇" onChange={(event) => { setQuery(event.target.value.slice(0, 80)); setOpened(null); }} /><span className="u dream-counter">{query.length}/80</span><button className="btn p dream-submit" type="submit"><span>立即</span><span>解梦</span></button></div>
         <div className="dream-submit-row">
           <div className="pills">
             {SAMPLES.map((word) => (

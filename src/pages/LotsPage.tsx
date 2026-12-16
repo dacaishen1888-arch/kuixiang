@@ -34,7 +34,7 @@ export function LotsPage() {
 
   function finish(next: Lot) {
     setLot(next);
-    setPhase(reduce ? 'open' : 'fly');
+    setPhase('fly');
     const line = `第${next.id}签 · ${next.level} · ${question || '未写所问'}`;
     const rows = [line, ...log].slice(0, 12);
     setLog(rows);
@@ -67,7 +67,7 @@ export function LotsPage() {
     setNote('');
     setPhase('shake');
     playTone(392, 0.08);
-    window.setTimeout(() => finish(drawLot(Date.now())), reduce ? 0 : 1400);
+    window.setTimeout(() => finish(drawLot(Date.now())), reduce ? 0 : 1200);
   }
 
   return (
@@ -77,9 +77,9 @@ export function LotsPage() {
         <div className="row">
           <section className="panel c1">
             <div className="ptitle"><h2>诚心求签</h2></div>
-            <div className={`lot-stage is-${phase}`} style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', background: 'radial-gradient(ellipse at 50% 40%,rgba(201,162,90,.18),transparent 60%)' }}><div className="lot-tag" aria-label="心诚则灵"><b>心诚则灵</b><span>先把事情说清楚，再摇</span></div><BambooBarrel shaking={phase === 'shake'} drawn={phase === 'fly' || phase === 'open'} />{phase === 'fly' && lot && <button className="lot-stick-hit" type="button" onClick={openLot} aria-label={`第 ${lot.id} 签已升起，点签展开`}><span>点签展开</span></button>}</div>
+            <div className={`lot-stage is-${phase}`} style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', background: 'radial-gradient(ellipse at 50% 40%,rgba(201,162,90,.18),transparent 60%)' }}><div className="lot-tag" aria-label="心诚则灵"><b>心诚则灵</b><span>先把事情说清楚，再摇</span></div><BambooBarrel shaking={phase === 'shake'} drawn={phase === 'fly' || phase === 'open'} />{phase === 'fly' && lot && <button className="lot-drawn-stick" type="button" onClick={openLot} aria-label={`第 ${lot.id} 签已弹出，点击这支签展开签诗`}><img className="lot-drawn-glow-img" src="/barrel/stick-glow.png" alt="" /><img className="lot-drawn-whole" src="/barrel/stick-whole.png" alt="" /></button>}</div>
             <div className="f" style={{ marginTop: 8 }}><label>所问之事</label><div className="in"><input value={question} maxLength={80} placeholder="请输入您心中所问之事" onChange={(event) => setQuestion(event.target.value)} /></div></div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginTop: 20 }}><button className="btn p wide" type="button" onClick={phase === 'fly' ? openLot : shake} disabled={phase === 'shake'}>{phase === 'shake' ? '摇签中…' : phase === 'fly' ? '点签展开' : '开始摇签'}</button></div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginTop: 20 }}><button className="btn p wide" type="button" onClick={shake} disabled={phase === 'shake' || phase === 'fly'}>{phase === 'shake' ? '摇签中…' : phase === 'fly' ? '签已弹出 · 点签展开' : '开始摇签'}</button></div>
             <p className="note lot-note" style={{ margin: '12px 0 0' }}>{freeLeft ? `今日还可免费摇 1 支，共 ${LOTS.length} 支。` : `今日免费已用。下一支 ${PRICE ? formatYuan(PRICE.amountCents) : ''}。`}</p>
             {note && <p className="callout">{note}</p>}
             {!freeLeft && <button className="btn g" type="button" onClick={() => void accountRequest('/api/recharge/orders', { method: 'POST', body: JSON.stringify({ productId: 'lot-extra', meta: question }) }).then((result) => setNote(result.ok ? '再求一签的订单已记下，待支付。不会因此多摇一支。' : result.message))}>记下再求订单</button>}

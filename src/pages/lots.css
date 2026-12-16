@@ -106,3 +106,320 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 .pg-lots .barrel-extra{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pg-lots .barrel-stack.is-shake .barrel-extra{animation:lot-sticks-jitter .16s ease-in-out .04s 8;transform-origin:50% 54%}
 @media(prefers-reduced-motion:reduce){.pg-lots .barrel-stack.is-shake .barrel-extra{animation:none!important}}
+
+/* 整体融合：统一左上暖金光源、紫金色温、筒底接触阴影 */
+.pg-lots .lot-stage{background:radial-gradient(ellipse 62% 46% at 42% 34%,rgba(233,196,120,.22),rgba(201,162,90,.07) 55%,transparent 75%),radial-gradient(ellipse 90% 70% at 50% 88%,rgba(20,10,28,.55),transparent 70%)!important}
+.pg-lots .barrel-stack{position:relative;isolation:isolate}
+.pg-lots .barrel-stack::before{content:"";position:absolute;inset:6% -14% 2%;z-index:-1;background:radial-gradient(ellipse 58% 52% at 44% 36%,rgba(240,205,140,.30),rgba(180,130,80,.10) 55%,transparent 75%);filter:blur(6px)}
+.pg-lots .barrel-stack::after{content:"";position:absolute;left:16%;right:10%;bottom:1.5%;height:7%;z-index:-1;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(8,4,14,.72),rgba(8,4,14,.38) 55%,transparent 78%);filter:blur(5px);border-radius:50%}
+.pg-lots .barrel-stack img,.pg-lots .barrel-stack .barrel-extra{filter:sepia(.14) saturate(1.02) brightness(.96) contrast(1.03) drop-shadow(6px 10px 14px rgba(10,5,18,.45))!important}
+.pg-lots .barrel-stack.is-drawn .barrel-one{filter:sepia(.1) brightness(1.05) drop-shadow(0 0 7px rgba(255,217,138,.95)) drop-shadow(0 0 22px rgba(227,201,141,.55))!important}
+
+/* 照片同源加密：镜像/偏移复用 sticks.png，筒口由 front.png 自然遮挡 */
+.pg-lots .barrel-sticks-clone{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform-origin:50% 58%}
+.pg-lots .barrel-sticks-clone.clone-a{transform:scaleX(-1) rotate(2.6deg) translateY(1.2%);filter:sepia(.14) brightness(.82) contrast(1.03)!important}
+.pg-lots .barrel-sticks-clone.clone-b{transform:rotate(-3.4deg) translate(-1.6%,2%);filter:sepia(.14) brightness(.9) contrast(1.03)!important}
+.pg-lots .barrel-stack.is-shake .barrel-sticks-clone{animation:lot-sticks-jitter .16s ease-in-out .04s 8}
+@media(prefers-reduced-motion:reduce){.pg-lots .barrel-stack.is-shake .barrel-sticks-clone{animation:none!important}}
+
+/* 弹签：实体竹签弹出停住，点签才展开签诗 */
+.pg-lots .lot-stage.is-fly .barrel-one{opacity:0}
+.pg-lots .lot-drawn-stick{position:absolute;left:56%;bottom:16%;width:92px;height:372px;margin-left:-46px;padding:0;border:0;background:transparent;cursor:pointer;z-index:5;overflow:visible;animation:lot-stick-pop .9s cubic-bezier(.18,1.45,.32,1) both;transform-origin:50% 100%}
+@keyframes lot-stick-pop{0%{transform:translateY(215px) scale(.55) rotate(3deg);opacity:0}55%{opacity:1}100%{transform:translateY(0) scale(1) rotate(0);opacity:1}}
+.pg-lots .lot-drawn-stick img{position:absolute;left:-414px;top:-150px;width:800px;max-width:none;height:auto;pointer-events:none;filter:sepia(.08) brightness(1.08) contrast(1.04) drop-shadow(0 0 9px rgba(255,220,150,.95)) drop-shadow(0 14px 22px rgba(8,4,16,.55))}
+.pg-lots .lot-drawn-glow{position:absolute;left:50%;top:-6%;width:150px;height:78%;transform:translateX(-50%);background:radial-gradient(ellipse 50% 50% at 50% 42%,rgba(255,226,160,.5),rgba(227,201,141,.16) 55%,transparent 75%);filter:blur(8px);pointer-events:none;animation:lot-beam 2.2s ease-in-out infinite}
+.pg-lots .lot-drawn-num{position:absolute;left:50%;top:86px;transform:translateX(-50%);writing-mode:vertical-rl;font-family:inherit;font-size:19px;font-weight:700;letter-spacing:5px;color:#7e231b;text-shadow:0 1px 0 rgba(255,240,205,.75);pointer-events:none;white-space:nowrap}
+.pg-lots .lot-drawn-hint{position:absolute;left:calc(100% + 12px);top:112px;font-family:inherit;font-size:13px;letter-spacing:3px;color:#ffe9b0;background:rgba(58,24,72,.78);border:1px solid rgba(233,207,142,.7);border-radius:999px;padding:6px 10px 6px 13px;box-shadow:0 0 18px rgba(227,201,141,.5);white-space:nowrap;pointer-events:none;animation:lot-drawn-hint-bob 1.8s ease-in-out infinite}
+@keyframes lot-drawn-hint-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.pg-lots .lot-drawn-stick:hover img,.pg-lots .lot-drawn-stick:focus-visible img{filter:sepia(.05) brightness(1.16) contrast(1.05) drop-shadow(0 0 14px rgba(255,232,175,1)) drop-shadow(0 16px 24px rgba(8,4,16,.55))}
+.pg-lots .lot-drawn-stick:hover{transform:translateY(-6px) scale(1.03)}
+.pg-lots .lot-drawn-stick:focus-visible{outline:2px solid rgba(255,233,176,.9);outline-offset:4px;border-radius:12px}
+.pg-lots .lot-drawn-stick{transition:transform .25s ease}
+@media(max-width:720px){.pg-lots .lot-drawn-stick{left:58%;bottom:15%;width:78px;height:318px;margin-left:-39px}.pg-lots .lot-drawn-stick img{left:-353px;top:-128px;width:684px}.pg-lots .lot-drawn-num{top:72px;font-size:16px}.pg-lots .lot-drawn-hint{left:auto;right:calc(100% + 8px);top:96px}}
+@media(prefers-reduced-motion:reduce){.pg-lots .lot-drawn-stick,.pg-lots .lot-drawn-glow,.pg-lots .lot-drawn-hint{animation:none!important}.pg-lots .lot-drawn-stick{transition:none}}
+
+/* 筒口锐利：去投影滤镜糊边，克隆层小角度，front 原图直出 */
+.pg-lots .barrel-stack img{filter:sepia(.1) saturate(1.03) brightness(.98) contrast(1.05)!important}
+.pg-lots .barrel-stack img.barrel-front{filter:sepia(.06) brightness(1.02) contrast(1.09)!important}
+.pg-lots .barrel-sticks-clone.clone-a{transform:scaleX(-1) rotate(1.4deg) translateY(.6%)}
+.pg-lots .barrel-sticks-clone.clone-b{transform:rotate(-1.8deg) translate(-.8%,1%)}
+.pg-lots .barrel-stack::before{filter:blur(3px)}
+/* 弹签实体：裁切+横向加宽成实签，签号贴签面 */
+.pg-lots .lot-drawn-clip{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pg-lots .lot-drawn-stick img{left:-442px;top:-158px;transform:scaleX(2.7);transform-origin:61% 50%}
+.pg-lots .lot-drawn-num{top:104px}
+@media(max-width:720px){.pg-lots .lot-drawn-stick img{left:-378px;top:-135px;width:684px}}
+
+.pg-lots .lot-drawn-stick{width:64px;height:356px;margin-left:-32px}
+.pg-lots .lot-drawn-stick img{left:50%;top:0;width:auto;height:356px;transform:translateX(-50%)}
+.pg-lots .lot-drawn-num{top:118px;font-size:17px}
+@media(max-width:720px){.pg-lots .lot-drawn-stick{width:56px;height:310px;margin-left:-28px}.pg-lots .lot-drawn-stick img{left:50%;top:0;width:auto;height:310px}}
+.pg-lots .barrel-stack{background:radial-gradient(ellipse 27% 5.2% at 50% 51.5%,#1d1007 0 78%,#3a2412 88%,transparent 96%)}
+.pg-lots .lot-drawn-num{left:67%}
+
+/* 弹签收口：签身下端止于筒口，不再压筒身；手机签高不超出舞台 */
+.pg-lots .lot-drawn-clip{bottom:39%}
+.pg-lots .lot-drawn-stick{height:340px}
+.pg-lots .lot-drawn-stick img{height:340px}
+@media(max-width:720px){.pg-lots .lot-drawn-stick{height:222px}.pg-lots .lot-drawn-stick img{height:222px}.pg-lots .lot-drawn-num{top:64px}.pg-lots .lot-drawn-hint{top:76px}}
+
+/* v3 clean: no pill, upright number, quiet glow, clear hierarchy */
+.pg-lots .lot-drawn-hint{display:none!important}
+.pg-lots .lot-drawn-glow{width:84px;background:radial-gradient(ellipse 50% 50% at 50% 42%,rgba(255,226,160,.28),rgba(227,201,141,.08) 55%,transparent 75%);filter:blur(6px)}
+.pg-lots .lot-drawn-stick{left:63%}
+.pg-lots .lot-drawn-stick img{filter:sepia(.06) brightness(1.1) contrast(1.05) drop-shadow(0 0 5px rgba(255,220,150,.55)) drop-shadow(0 10px 16px rgba(8,4,16,.5))}
+.pg-lots .lot-stage.is-fly .barrel-sticks,.pg-lots .lot-stage.is-fly .barrel-sticks-clone{filter:brightness(.72) saturate(.85)}
+.pg-lots .lot-drawn-num{writing-mode:horizontal-tb;display:flex;flex-direction:column;align-items:center;gap:3px;letter-spacing:0;line-height:1.15}
+.pg-lots .lot-drawn-num i{font-style:normal}
+.pg-lots .lot-drawn-num b{font-weight:700;font-size:16px;letter-spacing:1px}
+@media(max-width:720px){.pg-lots .lot-drawn-stick{left:64%}.pg-lots .lot-drawn-num b{font-size:14px}}
+
+/* v3 sharp single photo layer + whole drawn stick */
+.pg-lots .barrel-stack img.barrel-sticks{filter:none!important;image-rendering:auto}
+.pg-lots .lot-stage.is-fly .barrel-sticks{filter:brightness(.78) saturate(.9)!important}
+.pg-lots .lot-drawn-clip{inset:0!important;bottom:0!important}
+.pg-lots .lot-drawn-stick{bottom:34%;height:310px}
+.pg-lots .lot-drawn-stick img{height:310px}
+.pg-lots .lot-drawn-num{top:96px}
+@media(max-width:720px){.pg-lots .lot-drawn-stick{bottom:36%;height:250px}.pg-lots .lot-drawn-stick img{height:250px}.pg-lots .lot-drawn-num{top:72px}}
+.pg-lots .lot-drawn-stick{bottom:40%;height:248px}.pg-lots .lot-drawn-stick img{height:248px}.pg-lots .lot-drawn-num{top:70px}
+@media(max-width:720px){.pg-lots .lot-drawn-stick{bottom:42%;height:205px}.pg-lots .lot-drawn-stick img{height:205px}.pg-lots .lot-drawn-num{top:56px}}
+.pg-lots .lot-drawn-stick{bottom:38%;height:232px}.pg-lots .lot-drawn-stick img{width:42px;height:232px}.pg-lots .lot-drawn-num{left:50%;top:64px}
+@media(max-width:720px){.pg-lots .lot-drawn-stick{bottom:40%;height:196px}.pg-lots .lot-drawn-stick img{width:36px;height:196px}.pg-lots .lot-drawn-num{top:50px}}
+
+/* v4: drawn stick front-centre, whole and large; barrel enlarged, dimmed behind */
+.pg-lots .barrel-stack{width:min(402px,84%)}
+.pg-lots .lot-stage.is-fly .barrel-stack{filter:brightness(.58) saturate(.82);transform:scale(.97);transition:filter .6s ease,transform .6s ease}
+.pg-lots .lot-stage.is-fly{background:radial-gradient(ellipse 46% 62% at 50% 42%,rgba(240,205,140,.20),rgba(20,10,28,.35) 70%)!important}
+.pg-lots .lot-stage.is-fly::before{display:none}
+.pg-lots .lot-drawn-stick{left:50%;bottom:7%;width:118px;height:392px;margin-left:-59px;z-index:6}
+.pg-lots .lot-drawn-stick img{left:50%;top:0;width:auto;height:392px;transform:translateX(-50%);filter:brightness(1.06) contrast(1.04) drop-shadow(0 0 10px rgba(255,220,150,.45)) drop-shadow(0 18px 24px rgba(8,4,16,.6))}
+.pg-lots .lot-drawn-glow{width:170px;height:92%;top:0;background:radial-gradient(ellipse 50% 50% at 50% 40%,rgba(255,226,160,.30),rgba(227,201,141,.08) 58%,transparent 76%)}
+.pg-lots .lot-drawn-num{left:50%;top:132px;font-size:22px;gap:5px;color:#8a271c}
+.pg-lots .lot-drawn-num b{font-size:21px}
+@media(max-width:720px){
+  .pg-lots .barrel-stack{width:min(330px,80%)}
+  .pg-lots .lot-drawn-stick{left:50%;bottom:6%;width:96px;height:322px;margin-left:-48px}
+  .pg-lots .lot-drawn-stick img{height:322px}
+  .pg-lots .lot-drawn-num{top:106px;font-size:19px}
+  .pg-lots .lot-drawn-num b{font-size:18px}
+}
+@media(max-width:720px){
+  .pg-lots .barrel-stack{width:min(340px,88%)}
+  .pg-lots .lot-drawn-stick{bottom:5%;height:272px}
+  .pg-lots .lot-drawn-stick img{height:272px}
+  .pg-lots .lot-drawn-num{top:88px}
+}
+
+/* v5: original photo stick (stick.png) rises as in dc03b98 — no redrawn stick.
+   Only position/animation: whole stick pops up and holds, click it to open. */
+.pg-lots .lot-stage.is-fly .barrel-stack{filter:none;transform:none}
+.pg-lots .lot-stage.is-fly{background:radial-gradient(ellipse at 50% 40%,rgba(201,162,90,.18),transparent 60%)!important}
+.pg-lots .lot-stage.is-fly .barrel-sticks{filter:none!important}
+.pg-lots .lot-stage.is-fly .barrel-stack.is-drawn .barrel-one{opacity:1;transform:translateY(-13.5%);transition:transform .85s cubic-bezier(.18,1.3,.32,1),filter .85s ease;filter:drop-shadow(0 0 6px rgba(255,217,138,.9)) drop-shadow(0 0 18px rgba(227,201,141,.45))!important;animation:lot-one-hold 2.6s ease-in-out .9s infinite}
+@keyframes lot-one-hold{0%,100%{transform:translateY(-13.5%)}50%{transform:translateY(-14.1%)}}
+.pg-lots .lot-drawn-stick{left:55%;bottom:auto;top:0;width:120px;height:74%;margin-left:-60px;z-index:6;animation:none;background:transparent}
+.pg-lots .lot-drawn-stick:hover{transform:none}
+.pg-lots .lot-drawn-num{left:auto;right:6px;top:15%;font-size:14px;gap:2px;color:#f0d9a0;text-shadow:0 1px 6px rgba(10,5,18,.9),0 0 12px rgba(227,201,141,.55)}
+.pg-lots .lot-drawn-num b{font-size:14px}
+@media(max-width:720px){
+  .pg-lots .lot-drawn-stick{left:55%;width:100px;height:72%;margin-left:-50px}
+  .pg-lots .lot-drawn-num{top:13%;font-size:13px}
+  .pg-lots .lot-drawn-num b{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.pg-lots .lot-stage.is-fly .barrel-stack.is-drawn .barrel-one{animation:none;transition:none}}
+
+/* v5 clean: no words on/beside the stick — original stick alone, breathing glow */
+.pg-lots .lot-drawn-num{display:none!important}
+.pg-lots .lot-stage.is-fly .barrel-stack.is-drawn .barrel-one{animation:lot-one-hold 2.6s ease-in-out .9s infinite,lot-one-glow 2.6s ease-in-out .9s infinite}
+@keyframes lot-one-glow{0%,100%{filter:drop-shadow(0 0 5px rgba(255,217,138,.75)) drop-shadow(0 0 14px rgba(227,201,141,.35))}50%{filter:drop-shadow(0 0 9px rgba(255,226,160,1)) drop-shadow(0 0 26px rgba(240,205,140,.65)) brightness(1.07)}}
+.pg-lots .lot-stage.is-fly:has(.lot-drawn-stick:hover) .barrel-one,.pg-lots .lot-stage.is-fly:has(.lot-drawn-stick:focus-visible) .barrel-one{filter:drop-shadow(0 0 11px rgba(255,232,175,1)) drop-shadow(0 0 32px rgba(240,205,140,.8)) brightness(1.12)!important}
+@media(prefers-reduced-motion:reduce){.pg-lots .lot-stage.is-fly .barrel-stack.is-drawn .barrel-one{animation:none}}
+
+/* v6: whole original stick out and hovering, sharp thin gold rim glow;
+   barrel denser via same-photo sticks layers shifted whole pixels only */
+.pg-lots .barrel-sticks-clone{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pg-lots .barrel-sticks-clone.clone-a{transform:translateX(-13px);filter:brightness(.8) saturate(.92)!important}
+.pg-lots .barrel-sticks-clone.clone-b{transform:translateX(13px);filter:brightness(.88) saturate(.95)!important}
+.pg-lots .barrel-stack.is-shake .barrel-sticks-clone{animation:lot-sticks-jitter .16s ease-in-out .04s 8;transform-origin:50% 54%}
+.pg-lots .lot-stage.is-fly{padding-top:215px}
+.pg-lots .lot-stage.is-fly .barrel-stack{width:min(330px,80%)}
+.pg-lots .lot-stage.is-fly .barrel-stack.is-drawn .barrel-one{
+  z-index:5;opacity:1;
+  transform-origin:63% 15.5%;
+  transform:translate(-28px,-195px) scale(1.42);
+  transition:transform .9s cubic-bezier(.18,1.25,.32,1),filter .6s ease;
+  filter:brightness(1.12) contrast(1.08) drop-shadow(0 0 1px rgba(255,226,160,.95)) drop-shadow(0 0 4px rgba(240,205,140,.5))!important;
+  animation:lot-one-hover 2.8s ease-in-out .95s infinite,lot-one-rim 2.8s ease-in-out .95s infinite;
+}
+@keyframes lot-one-hover{0%,100%{transform:translate(-28px,-195px) scale(1.42)}50%{transform:translate(-28px,-203px) scale(1.42)}}
+@keyframes lot-one-rim{0%,100%{filter:brightness(1.1) contrast(1.08) drop-shadow(0 0 1px rgba(255,226,160,.85)) drop-shadow(0 0 3px rgba(240,205,140,.4))}50%{filter:brightness(1.18) contrast(1.08) drop-shadow(0 0 2px rgba(255,236,185,1)) drop-shadow(0 0 6px rgba(240,205,140,.65))}}
+.pg-lots .lot-stage.is-fly:has(.lot-drawn-stick:hover) .barrel-one,.pg-lots .lot-stage.is-fly:has(.lot-drawn-stick:focus-visible) .barrel-one{filter:brightness(1.24) contrast(1.08) drop-shadow(0 0 3px rgba(255,240,200,1)) drop-shadow(0 0 13px rgba(240,205,140,.85))!important}
+.pg-lots .lot-drawn-stick{left:52%;top:0;width:110px;height:88%;margin-left:-55px}
+@media(max-width:720px){
+  .pg-lots .lot-stage.is-fly{padding-top:170px}
+  .pg-lots .lot-stage.is-fly .barrel-stack.is-drawn .barrel-one{transform:translate(-20px,-150px) scale(1.25)}
+  @keyframes lot-one-hover{0%,100%{transform:translate(-20px,-150px) scale(1.25)}50%{transform:translate(-24px,-45px) scale(1.62)}}
+  .pg-lots .barrel-sticks-clone.clone-a{transform:translateX(-9px)}
+  .pg-lots .barrel-sticks-clone.clone-b{transform:translateX(9px)}
+}
+@media(prefers-reduced-motion:reduce){.pg-lots .lot-stage.is-fly .barrel-stack.is-drawn .barrel-one{animation:none;transition:none}}
+
+/* v7: whole original stick hovering fully above the barrel mouth,
+   tail clear of the mouth, uniform brightness, thin gold rim glow */
+.pg-lots .lot-stage.is-fly .barrel-stack.is-drawn .barrel-one{opacity:0!important;animation:none!important}
+.pg-lots .lot-drawn-stick{left:50%;top:14px;bottom:auto;width:120px;height:318px;margin-left:-60px;z-index:6;animation:lot-stick-pop .9s cubic-bezier(.18,1.35,.32,1) both;background:transparent}
+.pg-lots .lot-drawn-stick img.lot-drawn-whole{display:block;height:318px!important;width:36px!important;object-fit:fill;position:static!important;transform:none!important;left:auto!important;top:auto!important;width:auto;margin:0 auto;pointer-events:none;filter:brightness(1.08) contrast(1.05) drop-shadow(0 0 2px rgba(255,230,170,.95)) drop-shadow(0 0 9px rgba(240,205,140,.55)) drop-shadow(0 16px 18px rgba(8,4,16,.5));animation:lot-whole-hover 2.8s ease-in-out .95s infinite}
+@keyframes lot-whole-hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.pg-lots .lot-drawn-stick:hover .lot-drawn-whole,.pg-lots .lot-drawn-stick:focus-visible .lot-drawn-whole{filter:brightness(1.18) contrast(1.05) drop-shadow(0 0 3px rgba(255,240,200,1)) drop-shadow(0 0 16px rgba(240,205,140,.85)) drop-shadow(0 18px 20px rgba(8,4,16,.5))}
+@media(max-width:720px){
+  .pg-lots .lot-drawn-stick{top:8px;height:252px;width:100px;margin-left:-50px}
+  .pg-lots .lot-drawn-stick img.lot-drawn-whole{height:252px!important;width:30px!important}
+}
+@media(prefers-reduced-motion:reduce){.pg-lots .lot-drawn-stick,.pg-lots .lot-drawn-whole{animation:none}}
+
+/* v8: baked dense sticks (solid mouth, dense roots, no clone ghost lines);
+   clean hi-res whole stick, smooth edges, no residual characters */
+.pg-lots .barrel-stack.is-shake .barrel-sticks{animation:lot-sticks-jitter .16s ease-in-out .04s 8;transform-origin:50% 54%}
+@media(prefers-reduced-motion:reduce){.pg-lots .barrel-stack.is-shake .barrel-sticks{animation:none!important}}
+
+/* v9: drawn stick same proportions/colour as the barrel sticks — slim
+   bamboo stick (was 36px wide, opaque ~30px, vs ~7-12px barrel sticks,
+   and brightness(1.08) on an already paler source read as white pencil).
+   Width now matches a front barrel stick; length/hover position unchanged
+   so the whole stick still floats clear above the mouth. Colour pulled
+   down to the barrel sticks' tone (same sepia as .barrel-stack img),
+   leaving only a faint gold rim. Hit area (button) stays wide. */
+.pg-lots .lot-drawn-stick img.lot-drawn-whole{width:16px!important;filter:sepia(.14) saturate(.96) brightness(.8) contrast(1.03) drop-shadow(0 0 2px rgba(255,230,170,.55)) drop-shadow(0 0 7px rgba(240,205,140,.32)) drop-shadow(0 14px 16px rgba(8,4,16,.5))}
+.pg-lots .lot-drawn-stick:hover .lot-drawn-whole,.pg-lots .lot-drawn-stick:focus-visible .lot-drawn-whole{filter:sepia(.12) saturate(.98) brightness(.88) contrast(1.03) drop-shadow(0 0 3px rgba(255,238,190,.8)) drop-shadow(0 0 11px rgba(240,205,140,.5)) drop-shadow(0 16px 18px rgba(8,4,16,.5))}
+.pg-lots .lot-stage.is-fly::before{width:24px;background:linear-gradient(180deg,rgba(255,233,176,.2),rgba(227,201,141,.06) 70%,transparent)}
+@media(max-width:720px){
+  .pg-lots .lot-drawn-stick img.lot-drawn-whole{width:14px!important}
+}
+
+/* v10 detail pass: slim real-proportion stick (20px vs barrel front sticks),
+   baked grain/nodes/tip gradient/tail cut in stick-whole.png; fine rim glow
+   only (no halo blur); warm mouth interior baked into sticks-dense.png;
+   one upper-left light across stick, mouth and barrel body. */
+.pg-lots .lot-drawn-stick img.lot-drawn-whole{width:20px!important;filter:drop-shadow(1px 0 1px rgba(255,232,175,.5)) drop-shadow(-1px 0 2px rgba(240,205,140,.28)) drop-shadow(5px 14px 14px rgba(8,4,16,.45))}
+.pg-lots .lot-drawn-stick:hover .lot-drawn-whole,.pg-lots .lot-drawn-stick:focus-visible .lot-drawn-whole{filter:brightness(1.07) drop-shadow(1px 0 2px rgba(255,240,200,.75)) drop-shadow(-1px 0 4px rgba(240,205,140,.45)) drop-shadow(6px 16px 16px rgba(8,4,16,.5))}
+.pg-lots .lot-stage.is-fly .barrel-stack::before{background:radial-gradient(ellipse 58% 52% at 40% 30%,rgba(240,205,140,.26),rgba(180,130,80,.08) 55%,transparent 75%)}
+@media(max-width:720px){
+  .pg-lots .lot-drawn-stick img.lot-drawn-whole{width:17px!important}
+}
+
+/* v10 sharpness: no aspect squash (natural 96x1350 ratio), no halo blur —
+   only a 1px rim light; source alpha hardened + unsharp baked in. */
+.pg-lots .lot-drawn-stick img.lot-drawn-whole{width:auto!important;height:318px!important;object-fit:contain;filter:contrast(1.05) drop-shadow(0 0 1px rgba(255,236,190,.8)) drop-shadow(4px 12px 12px rgba(8,4,16,.4))}
+.pg-lots .lot-drawn-stick:hover .lot-drawn-whole,.pg-lots .lot-drawn-stick:focus-visible .lot-drawn-whole{filter:brightness(1.08) contrast(1.05) drop-shadow(0 0 2px rgba(255,240,200,.95)) drop-shadow(5px 14px 14px rgba(8,4,16,.45))}
+.pg-lots .barrel-stack::before{filter:none;opacity:.55}
+@media(max-width:720px){
+  .pg-lots .lot-drawn-stick img.lot-drawn-whole{height:252px!important;width:auto!important}
+}
+
+/* Final drawn stick: single opaque stick cropped from sticks.png itself
+   (flat bamboo top, original red lacquer tip, same grain/colour), whole
+   stick hovering above the barrel mouth and clear of the stick pile.
+   No text/number on the stick; fine gold breathing rim, brighter on hover. */
+.pg-lots .lot-stage.is-fly .barrel-stack.is-drawn .barrel-one{opacity:0!important;animation:none!important}
+.pg-lots .lot-drawn-stick{left:50%;top:4px;bottom:auto;width:72px;height:268px;margin-left:-36px;z-index:6;background:transparent;animation:lot-stick-pop-final .85s cubic-bezier(.18,1.3,.32,1) both;transform-origin:50% 100%}
+@keyframes lot-stick-pop-final{0%{transform:translateY(170px) scale(.94)}100%{transform:translateY(0) scale(1)}}
+.pg-lots .lot-drawn-stick img.lot-drawn-whole{display:block;width:14px!important;height:268px!important;object-fit:fill;margin:0 auto;opacity:1!important;pointer-events:none;animation:lot-stick-glow 2.6s ease-in-out .9s infinite}
+@keyframes lot-stick-glow{0%,100%{filter:drop-shadow(0 0 1px rgba(255,236,190,.75)) drop-shadow(3px 10px 10px rgba(8,4,16,.42))}50%{filter:brightness(1.05) drop-shadow(0 0 3px rgba(255,240,200,.95)) drop-shadow(3px 10px 12px rgba(8,4,16,.42))}}
+.pg-lots .lot-drawn-stick:hover img.lot-drawn-whole,.pg-lots .lot-drawn-stick:focus-visible img.lot-drawn-whole{filter:brightness(1.13) drop-shadow(0 0 4px rgba(255,244,210,1)) drop-shadow(4px 12px 12px rgba(8,4,16,.45))}
+@media(max-width:720px){
+  .pg-lots .lot-drawn-stick{top:2px;width:64px;height:210px;margin-left:-32px}
+  .pg-lots .lot-drawn-stick img.lot-drawn-whole{width:12px!important;height:210px!important}
+}
+@media(prefers-reduced-motion:reduce){.pg-lots .lot-drawn-stick,.pg-lots .lot-drawn-stick img.lot-drawn-whole{animation:none!important}}
+/* Keep the shake button within the first screen while the stick is out. */
+.pg-lots .lot-stage.is-fly{padding-top:150px}
+.pg-lots .lot-drawn-stick{height:196px}
+.pg-lots .lot-drawn-stick img.lot-drawn-whole{width:13px!important;height:196px!important}
+@media(max-width:720px){
+  .pg-lots .lot-stage.is-fly{padding-top:118px}
+  .pg-lots .lot-drawn-stick{height:150px}
+  .pg-lots .lot-drawn-stick img.lot-drawn-whole{width:11px!important;height:150px!important}
+}
+@media(max-width:720px){
+  .pg-lots .lot-stage.is-fly{padding-top:68px}
+  .pg-lots .lot-drawn-stick{height:108px}
+  .pg-lots .lot-drawn-stick img.lot-drawn-whole{height:108px!important}
+}
+
+/* Designer layered assets: back/sticks/front 1728x2304 aligned, stick-whole
+   + stick-glow 375x2128. Whole opaque stick hovering above the mouth,
+   fine gold breathing glow (glow layer + rim), no text/number on stick. */
+.pg-lots .barrel-stack{width:min(372px,86%)}
+.pg-lots .barrel-stack img{filter:none!important}
+.pg-lots .lot-stage.is-fly{padding-top:196px}
+.pg-lots .lot-drawn-stick{left:50%;top:2px;width:96px;height:264px;margin-left:-48px}
+.pg-lots .lot-drawn-stick img.lot-drawn-whole,.pg-lots .lot-drawn-stick img.lot-drawn-glow-img{position:absolute;left:50%;top:0;height:264px!important;width:auto!important;transform:translateX(-50%);pointer-events:none;opacity:1}
+.pg-lots .lot-drawn-stick img.lot-drawn-glow-img{animation:lot-glow-breathe 2.6s ease-in-out .9s infinite}
+@keyframes lot-glow-breathe{0%,100%{opacity:.55}50%{opacity:.95}}
+.pg-lots .lot-drawn-stick img.lot-drawn-whole{animation:lot-stick-glow 2.6s ease-in-out .9s infinite}
+.pg-lots .lot-drawn-stick:hover img.lot-drawn-glow-img,.pg-lots .lot-drawn-stick:focus-visible img.lot-drawn-glow-img{opacity:1}
+.pg-lots .lot-drawn-stick:hover img.lot-drawn-whole,.pg-lots .lot-drawn-stick:focus-visible img.lot-drawn-whole{filter:brightness(1.1) drop-shadow(0 0 4px rgba(255,244,210,1))}
+@media(max-width:720px){
+  .pg-lots .barrel-stack{width:min(320px,84%)}
+  .pg-lots .lot-stage.is-fly{padding-top:150px}
+  .pg-lots .lot-drawn-stick{width:80px;height:204px;margin-left:-40px}
+  .pg-lots .lot-drawn-stick img.lot-drawn-whole,.pg-lots .lot-drawn-stick img.lot-drawn-glow-img{height:204px!important}
+}
+@media(prefers-reduced-motion:reduce){.pg-lots .lot-drawn-glow-img{animation:none!important}}
+
+/* Designer spec: shake together 1.2s, pop .6s, dim .9, glow 2.4s */
+.pg-lots .barrel-stack{width:min(338px,84%)}
+.pg-lots .barrel-stack.is-shake{animation:lot-designer-shake 1.2s ease-in-out;transform-origin:50% 88%}
+.pg-lots .barrel-stack.is-shake img{animation:none!important}
+@keyframes lot-designer-shake{0%,100%{transform:rotate(0) translateY(0)}15%{transform:rotate(-4deg) translateY(-5px)}35%{transform:rotate(4deg) translateY(2px)}55%{transform:rotate(-3deg) translateY(-4px)}75%{transform:rotate(2deg) translateY(1px)}90%{transform:rotate(-1deg) translateY(0)}}
+.pg-lots .lot-stage.is-fly{padding-top:172px}
+.pg-lots .lot-stage.is-fly .barrel-stack{filter:brightness(.9)}
+.pg-lots .lot-drawn-stick{height:238px;cursor:pointer;animation:lot-designer-pop .6s cubic-bezier(.18,1.3,.32,1) both}
+@keyframes lot-designer-pop{0%{transform:translateY(150px) scale(.56)}70%{transform:translateY(-8px) scale(1.03)}100%{transform:translateY(0) scale(1)}}
+.pg-lots .lot-drawn-stick img.lot-drawn-whole,.pg-lots .lot-drawn-stick img.lot-drawn-glow-img{height:238px!important}
+.pg-lots .lot-drawn-stick img.lot-drawn-glow-img{animation-duration:2.4s;animation-delay:.6s}
+.pg-lots .lot-drawn-stick img.lot-drawn-whole{animation-duration:2.4s;animation-delay:.6s}
+.pg-lots .lot-drawn-stick:hover,.pg-lots .lot-drawn-stick:focus-visible{transform:scale(1.03)}
+.lot-modal-backdrop{background:rgba(24,12,36,.78)}
+@supports ((-webkit-backdrop-filter:blur(8px)) or (backdrop-filter:blur(8px))){.lot-modal-backdrop{background:rgba(24,12,36,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}}
+@media(max-width:720px){
+ .pg-lots .barrel-stack{width:min(292px,82%)}
+ .pg-lots .lot-stage.is-fly{padding-top:132px}
+ .pg-lots .lot-drawn-stick{height:184px}
+ .pg-lots .lot-drawn-stick img.lot-drawn-whole,.pg-lots .lot-drawn-stick img.lot-drawn-glow-img{height:184px!important}
+}
+@media(prefers-reduced-motion:reduce){.pg-lots .barrel-stack.is-shake,.pg-lots .lot-drawn-stick{animation:none!important}}
+.pg-lots .barrel-stack{width:min(302px,82%)}
+.pg-lots .lot-stage.is-fly{padding-top:148px}
+.pg-lots .lot-drawn-stick{height:206px}
+.pg-lots .lot-drawn-stick img.lot-drawn-whole,.pg-lots .lot-drawn-stick img.lot-drawn-glow-img{height:206px!important}
+@media(max-width:720px){
+ .pg-lots .barrel-stack{width:min(256px,80%)}
+ .pg-lots .lot-stage.is-fly{padding-top:112px}
+ .pg-lots .lot-drawn-stick{height:156px}
+ .pg-lots .lot-drawn-stick img.lot-drawn-whole,.pg-lots .lot-drawn-stick img.lot-drawn-glow-img{height:156px!important}
+}
+@media(max-width:720px){
+ .pg-lots .barrel-stack{width:min(228px,76%)}
+ .pg-lots .lot-stage.is-fly{padding-top:100px}
+ .pg-lots .lot-drawn-stick{height:140px}
+ .pg-lots .lot-drawn-stick img.lot-drawn-whole,.pg-lots .lot-drawn-stick img.lot-drawn-glow-img{height:140px!important}
+}
+.pg-lots .barrel-stack{width:min(302px,82%)!important}
+.pg-lots .lot-stage.is-fly{padding-top:148px!important}
+@media(max-width:720px){
+ .pg-lots .barrel-stack{width:min(210px,72%)!important}
+ .pg-lots .lot-stage.is-fly{padding-top:92px!important}
+ .pg-lots .lot-drawn-stick{height:128px!important}
+ .pg-lots .lot-drawn-stick img.lot-drawn-whole,.pg-lots .lot-drawn-stick img.lot-drawn-glow-img{height:128px!important}
+}
+
+/* Drawn stick enlarged ~1.8x to effect proportion, standing in front;
+   whole stick clear above the mouth with a gap, stage does not crop. */
+.pg-lots .lot-drawn-stick{width:140px;height:372px;margin-left:-70px;top:2px}
+.pg-lots .lot-drawn-stick img.lot-drawn-whole,.pg-lots .lot-drawn-stick img.lot-drawn-glow-img{height:372px!important}
+@media(max-width:720px){
+ .pg-lots .lot-drawn-stick{width:110px;height:230px!important;margin-left:-55px;top:2px}
+ .pg-lots .lot-drawn-stick img.lot-drawn-whole,.pg-lots .lot-drawn-stick img.lot-drawn-glow-img{height:230px!important}
+}
