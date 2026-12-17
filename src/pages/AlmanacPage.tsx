@@ -135,22 +135,24 @@ export function AlmanacPage() {
           <div className="c2 almanac-details">
             <section className="panel almanac-paper"><p className="paper-eyebrow">YI · JI</p><div className="ptitle"><h2>宜</h2></div><div className="yj y">{page.yi.join('　')}</div><div className="ptitle" style={{ marginTop: 14 }}><h2>忌</h2></div><div className="yj j">{page.ji.join('　')}</div></section>
             <section className="panel dir-card"><div className="ptitle"><h2>方位</h2></div><div className="almanac-direction"><MiniCompass label={page.cai} /><div><div className="hd">{page.cai.split('（')[0]}</div><p>财神 {page.cai}<br />喜神 {page.xi}<br />福神 {page.fu}</p></div></div></section>
-            <section className="panel"><div className="ptitle"><h2>十二时辰</h2></div><div className="almanac-hours">
-              {hourCards.map((item) => <article key={item.key} className={`card-s hr${item.bad ? ' ji' : ''}`}><div className="hd">{item.title}</div>{item.sub && <div className="note hr-sub">{item.sub}</div>}<div className="note">{item.range}</div><div className="note">{item.luck}</div></article>)}
-            </div><p className="note almanac-hours-note">子时在数据中分两段（00:00–00:59 与 23:00–23:59），此处合并为一张，干支与吉凶按两段原值标注。</p></section>
-            <section className="panel">
-              <div className="ptitle"><h2>择日</h2><div className="rt">{chosen.truncated ? '范围已截到 366 天。' : `找到 ${chosen.days.length} 日`}</div></div>
-              <div className="zheri-form">
-                <label className="f">事项<select className="in" value={activity} onChange={(event) => setActivity(event.target.value)}>{ACTIVITIES.map((item) => <option key={item.id} value={item.id}>{item.label}（{item.term}）</option>)}</select></label>
-                <div className="frow"><ChineseDateField label="起始日期" value={start} onChange={setStart} /><ChineseDateField label="截止日期" value={end} onChange={setEnd} /></div>
-                <label className="ck"><input type="checkbox" checked={avoid} onChange={(event) => setAvoid(event.target.checked)} /><i className={avoid ? 'on' : ''} />避开冲命主年支{branch ? `（${branch}）` : ''}</label>
-              </div>
-              <div className="table-scroll"><table className="t"><thead><tr><th>公历</th><th>农历</th><th>干支</th><th>冲煞</th></tr></thead><tbody>
-                {chosen.days.slice(0, 40).map((day) => <tr key={iso(day.year, day.month, day.day)}><td>{iso(day.year, day.month, day.day)} 周{day.week}</td><td>{day.lunarText}</td><td className="serif">{day.dayGz}</td><td>{day.chong} 煞{day.sha}{day.clash ? ' · 冲年支' : ''}</td></tr>)}
-              </tbody></table></div>
-              {chosen.days.length === 0 && <p className="note">这段日子里没有同时写入宜、且不在忌中的日期。可以放宽范围，或取消冲年支。</p>}
-            </section>
           </div>
+        </div>
+        <div className="almanac-lower">
+          <section className="panel almanac-hours-panel"><div className="ptitle"><h2>十二时辰</h2></div><div className="almanac-hours">
+            {hourCards.map((item) => <article key={item.key} className={`card-s hr${item.bad ? ' ji' : ''}`}><div className="hd">{item.title}</div>{item.sub && <div className="note hr-sub">{item.sub}</div>}<div className="note">{item.range}</div><div className="note">{item.luck}</div></article>)}
+          </div><p className="note almanac-hours-note">子时在数据中分两段（00:00–00:59 与 23:00–23:59），此处合并为一张，干支与吉凶按两段原值标注。</p></section>
+          <section className="panel almanac-zheri-panel">
+            <div className="ptitle"><h2>择日</h2><div className="rt">{chosen.truncated ? '范围已截到 366 天。' : `找到 ${chosen.days.length} 日`}</div></div>
+            <div className="zheri-form">
+              <label className="f">事项<select className="in" value={activity} onChange={(event) => setActivity(event.target.value)}>{ACTIVITIES.map((item) => <option key={item.id} value={item.id}>{item.label}（{item.term}）</option>)}</select></label>
+              <div className="frow"><ChineseDateField label="起始日期" value={start} onChange={setStart} /><ChineseDateField label="截止日期" value={end} onChange={setEnd} /></div>
+              <label className="ck"><input type="checkbox" checked={avoid} onChange={(event) => setAvoid(event.target.checked)} /><i className={avoid ? 'on' : ''} />避开冲命主年支{branch ? `（${branch}）` : ''}</label>
+            </div>
+            <div className="table-scroll"><table className="t zheri-table"><thead><tr><th>公历</th><th>农历</th><th>干支</th><th>冲煞</th></tr></thead><tbody>
+              {chosen.days.slice(0, 40).map((day) => <tr key={iso(day.year, day.month, day.day)}><td className="zheri-date">{iso(day.year, day.month, day.day)}<span>周{day.week}</span></td><td className="zheri-lunar">{day.lunarText.replace(/^.*年/, '')}</td><td className="serif">{day.dayGz}</td><td>{day.chong} 煞{day.sha}{day.clash ? ' · 冲年支' : ''}</td></tr>)}
+            </tbody></table></div>
+            {chosen.days.length === 0 && <p className="note">这段日子里没有同时写入宜、且不在忌中的日期。可以放宽范围，或取消冲年支。</p>}
+          </section>
         </div>
       </main>
       <footer className="foot"><span>揆象 · 知时而作，顺势而行</span><span>本地推算 · 数据不上传</span><span>内容仅供文化参考</span></footer>

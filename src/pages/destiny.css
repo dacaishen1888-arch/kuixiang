@@ -3,3 +3,63 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 @media(max-width:900px){.pg-destiny .wrap{padding-left:16px;padding-right:16px}.pg-destiny .row{flex-wrap:wrap}.pg-destiny .g2,.pg-destiny .g3,.pg-destiny .g4,.pg-destiny .g6{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-destiny .foot{height:auto;flex-wrap:wrap;gap:8px;padding:20px 16px}}
 
 .pg-destiny .tt .seal{position:static}
+
+/* 窥探命运真实功能 */
+.pg-destiny .wrap{max-width:1120px}
+.pg-destiny .destiny-hero{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.pg-destiny .destiny-who{flex:1 1 340px;min-width:0}
+.pg-destiny .destiny-name{font-size:30px;letter-spacing:4px}
+.pg-destiny .destiny-name span{font-size:14px;color:#a8916d;margin-left:14px;letter-spacing:2px}
+.pg-destiny .destiny-birth{margin:14px 0 6px}
+.pg-destiny .destiny-birth .f{flex:1;min-width:0}
+.pg-destiny .destiny-birth input{width:100%;min-width:0}
+.pg-destiny .destiny-pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;flex:1 1 420px}
+.pg-destiny .destiny-pillar{border:1px solid rgba(201,162,90,.35);border-radius:12px;padding:16px 8px;text-align:center;background:rgba(18,12,22,.45)}
+.pg-destiny .destiny-pillar span{display:block;font-size:12px;color:#a8916d;letter-spacing:3px}
+.pg-destiny .destiny-pillar b{display:block;font-size:34px;color:#f1dfb2;margin:6px 0;letter-spacing:4px}
+.pg-destiny .destiny-pillar small{color:#bfa77e;font-size:12px}
+.pg-destiny .destiny-cards{align-items:stretch}
+.pg-destiny .destiny-big{font-size:28px;color:#f1dfb2;letter-spacing:3px;margin:4px 0 10px}
+.pg-destiny .destiny-big span{font-size:14px;color:#c9a25a;margin-left:12px}
+.pg-destiny .destiny-link{background:none;border:0;color:#c9a25a;cursor:pointer;font:inherit}
+.pg-destiny .destiny-elements{margin-top:14px;display:grid;gap:8px}
+.pg-destiny .destiny-el{display:grid;grid-template-columns:20px 1fr 28px;align-items:center;gap:10px;font-size:13px}
+.pg-destiny .destiny-palaces{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:12px 0;font-size:13px;color:#a8916d}
+.pg-destiny .destiny-palaces b{display:block;color:#f1dfb2;font-weight:400;margin-top:2px}
+.pg-destiny .destiny-timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px}
+.pg-destiny .destiny-stage{position:relative;border:1px solid rgba(201,162,90,.25);border-radius:12px;padding:16px 10px;text-align:center;background:rgba(18,12,22,.4)}
+.pg-destiny .destiny-stage.now{border-color:#e9cf8e;background:linear-gradient(180deg,rgba(126,79,120,.55),rgba(42,29,48,.7));box-shadow:0 0 24px rgba(201,162,90,.25)}
+.pg-destiny .destiny-stage-age{display:block;font-size:12px;color:#a8916d}
+.pg-destiny .destiny-stage b{display:block;font-size:22px;color:#f1dfb2;margin:6px 0;letter-spacing:2px}
+.pg-destiny .destiny-stage small{color:#bfa77e;font-size:12px;line-height:1.6;display:block}
+.pg-destiny .destiny-stage em{position:absolute;top:-10px;right:10px;font-style:normal;font-size:11px;background:#c9a25a;color:#241631;border-radius:9px;padding:2px 9px}
+.pg-destiny .destiny-lower{align-items:stretch}
+.pg-destiny .destiny-years{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.pg-destiny .destiny-years li{display:grid;grid-template-columns:64px 110px 56px 1fr;gap:12px;align-items:baseline;border-bottom:1px solid rgba(201,162,90,.14);padding-bottom:10px}
+.pg-destiny .destiny-years b{color:#f1dfb2;font-size:18px}
+.pg-destiny .destiny-years span{color:#bfa77e;font-size:13px}
+.pg-destiny .destiny-years em{font-style:normal}
+.pg-destiny .destiny-years em.up{color:#9fd3a8}.pg-destiny .destiny-years em.down{color:#f0a08c}
+.pg-destiny .destiny-years p{margin:0;color:#a8916d;font-size:13px;line-height:1.7}
+.pg-destiny .destiny-advice{width:360px;flex:none}
+.pg-destiny .destiny-quote{font-size:19px;line-height:1.9;color:#f1dfb2;letter-spacing:1px}
+.pg-destiny .destiny-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:900px){.pg-destiny .destiny-advice{width:100%}.pg-destiny .destiny-lower{flex-direction:column}}
+@media(max-width:640px){
+ .pg-destiny .wrap{padding-left:12px;padding-right:12px}
+ .pg-destiny .panel{padding:18px 14px}
+ .pg-destiny .destiny-pillars{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pg-destiny .destiny-years li{grid-template-columns:56px 92px 48px 1fr;gap:8px}
+ .pg-destiny .destiny-timeline{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+body .shell .frame .pg-destiny .wrap .panel{max-width:none;margin:0;text-align:left;padding:24px}
+body .shell .frame .pg-destiny .wrap>*+*{margin-top:24px}
+body .shell .frame .pg-destiny .wrap .g3 .panel,body .shell .frame .pg-destiny .wrap .row .panel{margin-top:0}
+@media(max-width:640px){body .shell .frame .pg-destiny .wrap .panel{padding:18px 14px}}
+body .shell .frame .pg-destiny .wrap .panel{display:block;opacity:1;animation:none;transform:none}
+body .shell .frame .pg-destiny .wrap .destiny-hero,body .shell .frame .pg-destiny .wrap .xiangwei-hero{display:flex}
+.pg-destiny .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.pg-destiny .g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pg-destiny .g3{grid-template-columns:minmax(0,1fr)}}
+body .shell .frame .pg-destiny .destiny-card{width:100%;justify-self:stretch;align-self:stretch}
+.pg-destiny .destiny-stage{min-height:0;display:block}

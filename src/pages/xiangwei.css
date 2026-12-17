@@ -3,3 +3,52 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 @media(max-width:900px){.pg-xiangwei .wrap{padding-left:16px;padding-right:16px}.pg-xiangwei .row{flex-wrap:wrap}.pg-xiangwei .g2,.pg-xiangwei .g3,.pg-xiangwei .g4,.pg-xiangwei .g6{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-xiangwei .foot{height:auto;flex-wrap:wrap;gap:8px;padding:20px 16px}}
 
 .pg-xiangwei .tt .seal{position:static}
+
+/* 观象入微观象台 */
+.pg-xiangwei .wrap{max-width:1120px}
+.pg-xiangwei .xiangwei-hero{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.pg-xiangwei .xiangwei-date{display:flex;gap:24px;align-items:center}
+.pg-xiangwei .xiangwei-day{font-size:64px;line-height:1;color:#f1dfb2;border:1px solid #c9a25a;border-radius:14px;padding:16px 20px;background:rgba(201,162,90,.08)}
+.pg-xiangwei .xiangwei-lunar{font-size:28px;letter-spacing:6px}
+.pg-xiangwei .xiangwei-nav{display:flex;gap:8px;flex-wrap:wrap}
+.pg-xiangwei .xiangwei-cards{align-items:stretch}
+.pg-xiangwei .xiangwei-big{font-size:30px;color:#f1dfb2;letter-spacing:4px;margin:4px 0 10px}
+.pg-xiangwei .xiangwei-yi{color:#9fd3a8;line-height:1.9}
+.pg-xiangwei .xiangwei-ji{color:#f0a08c;line-height:1.9}
+.pg-xiangwei .xiangwei-link{background:none;border:0;color:#c9a25a;cursor:pointer;font:inherit}
+.pg-xiangwei .xiangwei-planets{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px}
+.pg-xiangwei .xiangwei-planet{border:1px solid rgba(201,162,90,.25);border-radius:12px;padding:14px 10px;text-align:center;background:rgba(18,12,22,.4)}
+.pg-xiangwei .xiangwei-planet span{display:block;font-size:12px;color:#a8916d;letter-spacing:3px}
+.pg-xiangwei .xiangwei-planet b{display:block;font-size:22px;color:#f1dfb2;margin:5px 0}
+.pg-xiangwei .xiangwei-planet small{color:#bfa77e}
+.pg-xiangwei .xiangwei-hours{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.pg-xiangwei .xiangwei-hour{border:1px solid rgba(201,162,90,.22);border-radius:10px;padding:12px 6px;text-align:center;background:rgba(18,12,22,.4)}
+.pg-xiangwei .xiangwei-hour b{display:block;color:#f1dfb2;font-size:17px}
+.pg-xiangwei .xiangwei-hour span{display:block;color:#a8916d;font-size:12px;margin:4px 0}
+.pg-xiangwei .xiangwei-hour small{color:#9fd3a8}
+.pg-xiangwei .xiangwei-hour.bad small{color:#f0a08c}
+.pg-xiangwei .xiangwei-hour.now{border-color:#e9cf8e;background:linear-gradient(180deg,rgba(126,79,120,.55),rgba(42,29,48,.7));box-shadow:0 0 20px rgba(201,162,90,.25)}
+.pg-xiangwei .xiangwei-lower{align-items:stretch}
+.pg-xiangwei .xiangwei-saying{width:420px;flex:none}
+.pg-xiangwei .xiangwei-quote{font-size:20px;line-height:1.9;color:#f1dfb2}
+.pg-xiangwei .xiangwei-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:900px){.pg-xiangwei .xiangwei-saying{width:100%}.pg-xiangwei .xiangwei-lower{flex-direction:column}}
+@media(max-width:640px){
+ .pg-xiangwei .wrap{padding-left:12px;padding-right:12px}
+ .pg-xiangwei .panel{padding:18px 14px}
+ .pg-xiangwei .xiangwei-day{font-size:44px;padding:12px 14px}
+ .pg-xiangwei .xiangwei-lunar{font-size:22px;letter-spacing:3px}
+ .pg-xiangwei .xiangwei-planets{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .pg-xiangwei .xiangwei-hours{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+}
+body .shell .frame .pg-xiangwei .wrap .panel{max-width:none;margin:0;text-align:left;padding:24px}
+body .shell .frame .pg-xiangwei .wrap>*+*{margin-top:24px}
+body .shell .frame .pg-xiangwei .wrap .g3 .panel,body .shell .frame .pg-xiangwei .wrap .row .panel{margin-top:0}
+@media(max-width:640px){body .shell .frame .pg-xiangwei .wrap .panel{padding:18px 14px}}
+body .shell .frame .pg-xiangwei .wrap .panel{display:block;opacity:1;animation:none;transform:none}
+body .shell .frame .pg-xiangwei .wrap .destiny-hero,body .shell .frame .pg-xiangwei .wrap .xiangwei-hero{display:flex}
+.pg-xiangwei .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.pg-xiangwei .g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pg-xiangwei .g3{grid-template-columns:minmax(0,1fr)}}
+body .shell .frame .pg-xiangwei .xiangwei-cards .panel{width:100%;justify-self:stretch;align-self:stretch}
+.pg-xiangwei .xiangwei-planet,.pg-xiangwei .xiangwei-hour{min-height:0;display:block}
