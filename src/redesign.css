@@ -2121,3 +2121,116 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;min-width:0}
   .shell .auth-card .actions{flex-wrap:wrap}
   .shell .auth-card .actions .field{flex:1 1 55%}
 }
+
+/* 2026-12-17 万华神龛榜单高级化：紫金层级、名次徽章、首名突出 */
+.pg-lantern .shrine-list{gap:10px!important}
+.pg-lantern .shrine-list li{display:grid!important;grid-template-columns:40px minmax(0,1fr) auto!important;grid-template-areas:"rank who meta" "rank who like"!important;column-gap:12px!important;row-gap:6px!important;align-items:center!important;padding:14px 16px!important;border:1px solid rgba(201,162,90,.28)!important;border-radius:16px!important;background:linear-gradient(135deg,rgba(90,58,110,.34),rgba(24,14,34,.72) 58%)!important;box-shadow:inset 0 1px 0 rgba(246,231,196,.08),0 10px 26px rgba(0,0,0,.28)!important;transition:border-color .25s ease,transform .25s ease,box-shadow .25s ease}
+.pg-lantern .shrine-list li:hover{border-color:rgba(231,201,138,.62)!important;transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(246,231,196,.14),0 14px 32px rgba(0,0,0,.36),0 0 22px rgba(126,79,120,.28)!important}
+.pg-lantern .shrine-rank{grid-area:rank;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;font-family:serif;font-size:17px;color:#e8d5a8;background:radial-gradient(circle at 32% 28%,rgba(246,231,196,.28),rgba(90,58,110,.55) 62%);border:1px solid rgba(201,162,90,.55);box-shadow:inset 0 0 0 3px rgba(20,12,28,.55),0 4px 12px rgba(0,0,0,.35)}
+.pg-lantern .shrine-who{grid-area:who;min-width:0;display:flex;flex-direction:column;gap:3px}
+.pg-lantern .shrine-who strong{font-family:serif;font-size:18px;font-weight:600;letter-spacing:.06em;color:#f4e7c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-lantern .shrine-who small{font-size:12px;letter-spacing:.14em;color:rgba(232,213,168,.62)}
+.pg-lantern .shrine-meta{grid-area:meta;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.pg-lantern .shrine-meta em{font-style:normal;font-size:12px;letter-spacing:.22em;color:#d9b56a;border:1px solid rgba(201,162,90,.42);border-radius:999px;padding:2px 9px 2px 11px;background:rgba(201,162,90,.08);white-space:nowrap}
+.pg-lantern .shrine-spend{font-family:serif;font-size:19px;color:#f1dfb2;font-variant-numeric:tabular-nums;line-height:1}
+.pg-lantern .shrine-spend small{font-size:11px;letter-spacing:.18em;color:rgba(232,213,168,.55);margin-left:5px}
+.pg-lantern .shrine-like{grid-area:like;justify-self:end;border:1px solid rgba(201,162,90,.38)!important;border-radius:999px!important;padding:4px 12px!important;background:rgba(20,12,28,.45)!important;color:#e8d5a8!important;font-size:12px;letter-spacing:.12em;cursor:pointer;transition:background .2s ease,border-color .2s ease,color .2s ease}
+.pg-lantern .shrine-like:hover{background:rgba(201,162,90,.18)!important;border-color:rgba(231,201,138,.75)!important;color:#fff1c4!important}
+.pg-lantern .shrine-list li.medal-1{padding:18px!important;border-color:rgba(240,220,160,.85)!important;background:linear-gradient(135deg,rgba(150,104,52,.34),rgba(96,58,116,.5) 45%,rgba(26,15,38,.85))!important;box-shadow:inset 0 1px 0 rgba(255,241,196,.35),inset 0 0 0 1px rgba(240,220,160,.35),0 16px 38px rgba(0,0,0,.42),0 0 34px rgba(217,181,106,.22)!important}
+.pg-lantern .shrine-list li.medal-1 .shrine-rank{width:46px;height:46px;font-size:20px;color:#3a2410;background:radial-gradient(circle at 32% 26%,#fff6d8,#e2c56e 55%,#b98a3e);border-color:#f0dca0;box-shadow:inset 0 0 0 3px rgba(255,246,216,.55),0 6px 18px rgba(217,181,106,.4)}
+.pg-lantern .shrine-list li.medal-1 .shrine-who strong{font-size:21px;color:#fff1c4}
+.pg-lantern .shrine-list li.medal-1 .shrine-spend{font-size:23px;color:#ffe9ad}
+.pg-lantern .shrine-list li.medal-2{border-color:rgba(216,216,224,.5)!important}
+.pg-lantern .shrine-list li.medal-2 .shrine-rank{color:#2c2c34;background:radial-gradient(circle at 32% 26%,#ffffff,#cfcfd8 58%,#9a9aa8);border-color:#e2e2ea}
+.pg-lantern .shrine-list li.medal-3{border-color:rgba(214,150,96,.55)!important}
+.pg-lantern .shrine-list li.medal-3 .shrine-rank{color:#38200f;background:radial-gradient(circle at 32% 26%,#ffd9ae,#d69660 58%,#a56634);border-color:#e8b07e}
+@media(max-width:640px){
+.pg-lantern .shrine-list li{grid-template-columns:36px minmax(0,1fr) auto!important;padding:12px!important;column-gap:10px!important}
+.pg-lantern .shrine-rank{width:36px;height:36px;font-size:15px}
+.pg-lantern .shrine-list li.medal-1{padding:14px!important}
+.pg-lantern .shrine-list li.medal-1 .shrine-rank{width:40px;height:40px}
+.pg-lantern .shrine-who strong{font-size:16px}
+.pg-lantern .shrine-spend{font-size:16px}
+.pg-lantern .shrine-meta em{letter-spacing:.12em;padding:2px 7px}
+}
+@media(prefers-reduced-motion:reduce){.pg-lantern .shrine-list li{transition:none}.pg-lantern .shrine-list li:hover{transform:none}}
+.pg-lantern .shrine-meta{gap:7px!important}
+.pg-lantern .shrine-spend{line-height:1.15!important}
+
+/* 2026-12-17 神龛紧凑版：单行高度，1-10名各异色 */
+.pg-lantern .shrine-list{gap:6px!important}
+.pg-lantern .shrine-list li{grid-template-columns:32px minmax(0,1fr) auto auto!important;grid-template-areas:"rank who meta like"!important;column-gap:10px!important;row-gap:0!important;padding:7px 12px!important;border-radius:12px!important;min-height:0!important}
+.pg-lantern .shrine-rank{width:30px;height:30px;font-size:14px}
+.pg-lantern .shrine-who{flex-direction:row;align-items:baseline;gap:8px}
+.pg-lantern .shrine-who strong{font-size:15px}
+.pg-lantern .shrine-who small{font-size:11px;white-space:nowrap}
+.pg-lantern .shrine-meta{flex-direction:row;align-items:center;gap:8px!important}
+.pg-lantern .shrine-meta em{font-size:11px;padding:1px 7px 1px 9px}
+.pg-lantern .shrine-spend{font-size:15px}
+.pg-lantern .shrine-like{padding:2px 9px!important;font-size:11px}
+.pg-lantern .shrine-list li.medal-1{padding:8px 12px!important}
+.pg-lantern .shrine-list li.medal-1 .shrine-rank{width:34px;height:34px;font-size:16px}
+.pg-lantern .shrine-list li.medal-1 .shrine-who strong{font-size:17px}
+.pg-lantern .shrine-list li.medal-1 .shrine-spend{font-size:17px}
+.pg-lantern .shrine-list li.rank-4{border-color:rgba(168,130,220,.55)!important;background:linear-gradient(135deg,rgba(110,76,160,.32),rgba(24,14,34,.72) 60%)!important}
+.pg-lantern .shrine-list li.rank-4 .shrine-rank{color:#efe4ff;background:radial-gradient(circle at 32% 26%,#c9a8f0,#7e5bb5 60%,#4e3675);border-color:#b493e0}
+.pg-lantern .shrine-list li.rank-5{border-color:rgba(110,140,220,.5)!important;background:linear-gradient(135deg,rgba(64,84,150,.3),rgba(20,16,38,.72) 60%)!important}
+.pg-lantern .shrine-list li.rank-5 .shrine-rank{color:#e6edff;background:radial-gradient(circle at 32% 26%,#a9c0f2,#5b76b8 60%,#36497a);border-color:#93aadd}
+.pg-lantern .shrine-list li.rank-6{border-color:rgba(90,190,200,.45)!important;background:linear-gradient(135deg,rgba(44,110,118,.28),rgba(18,22,36,.72) 60%)!important}
+.pg-lantern .shrine-list li.rank-6 .shrine-rank{color:#e2f7f7;background:radial-gradient(circle at 32% 26%,#9fd8dc,#4f959c 60%,#2f5c62);border-color:#7fc3c9}
+.pg-lantern .shrine-list li.rank-7{border-color:rgba(110,190,140,.45)!important;background:linear-gradient(135deg,rgba(52,118,78,.28),rgba(18,26,28,.72) 60%)!important}
+.pg-lantern .shrine-list li.rank-7 .shrine-rank{color:#e6f7ec;background:radial-gradient(circle at 32% 26%,#a8dcba,#5b9c72 60%,#37604a);border-color:#86c69c}
+.pg-lantern .shrine-list li.rank-8{border-color:rgba(210,170,90,.42)!important;background:linear-gradient(135deg,rgba(128,100,48,.26),rgba(28,20,28,.72) 60%)!important}
+.pg-lantern .shrine-list li.rank-8 .shrine-rank{color:#fbf0d4;background:radial-gradient(circle at 32% 26%,#e3c98c,#a8843e 60%,#6b5426);border-color:#cdb06e}
+.pg-lantern .shrine-list li.rank-9{border-color:rgba(220,130,150,.45)!important;background:linear-gradient(135deg,rgba(140,70,92,.28),rgba(30,16,30,.72) 60%)!important}
+.pg-lantern .shrine-list li.rank-9 .shrine-rank{color:#ffe9ee;background:radial-gradient(circle at 32% 26%,#f0b4c2,#b8687e 60%,#764050);border-color:#dd97a8}
+.pg-lantern .shrine-list li.rank-10{border-color:rgba(170,170,190,.4)!important;background:linear-gradient(135deg,rgba(96,96,118,.26),rgba(22,20,34,.72) 60%)!important}
+.pg-lantern .shrine-list li.rank-10 .shrine-rank{color:#f0f0f6;background:radial-gradient(circle at 32% 26%,#c8c8d8,#83839a 60%,#52526a);border-color:#a8a8bc}
+@media(max-width:640px){
+.pg-lantern .shrine-list li{grid-template-columns:28px minmax(0,1fr) auto!important;grid-template-areas:"rank who meta" "rank who like"!important;padding:6px 10px!important;column-gap:8px!important}
+.pg-lantern .shrine-rank{width:27px;height:27px;font-size:13px}
+.pg-lantern .shrine-list li.medal-1{padding:7px 10px!important}
+.pg-lantern .shrine-list li.medal-1 .shrine-rank{width:30px;height:30px}
+.pg-lantern .shrine-who{flex-direction:column;gap:0}
+.pg-lantern .shrine-who strong{font-size:14px}
+.pg-lantern .shrine-meta em{display:none}
+.pg-lantern .shrine-spend{font-size:14px}
+}
+@media(max-width:640px){
+.pg-lantern .shrine-list li{grid-template-columns:28px minmax(0,1fr) auto auto!important;grid-template-areas:"rank who meta like"!important}
+.pg-lantern .shrine-who small{display:none}
+.pg-lantern .shrine-who{flex-direction:row}
+}
+.pg-lantern .shrine-meta em{display:none}
+.pg-lantern .shrine-who strong{flex:none}
+.pg-lantern .shrine-who small{overflow:hidden;text-overflow:ellipsis}
+
+/* logo 悬停下拉：慢慢分层显现（金线描绘 → 星点 → 卡片模糊上浮 → 文字逐项） */
+.glassbar .destiny-drop{transition:opacity .45s ease,transform .45s cubic-bezier(.22,.61,.36,1)}
+.glassbar .destiny-bar{display:block!important;left:50%!important;top:13px!important;width:0;height:1px;transform:translateX(-50%);opacity:0}
+.glassbar .destiny-stem{height:0!important;opacity:0}
+.glassbar .destiny-side{height:0;opacity:0}
+.glassbar .brand-egg.is-open .destiny-stem{animation:kx-logo-stem .38s cubic-bezier(.22,.61,.36,1) both!important}
+.glassbar .brand-egg.is-open .destiny-bar{animation:kx-logo-bar .58s .22s cubic-bezier(.22,.61,.36,1) both!important}
+.glassbar .brand-egg.is-open .destiny-side{animation:kx-logo-side .52s .52s cubic-bezier(.22,.61,.36,1) both!important}
+.glassbar .brand-egg.is-open .destiny-drop::before{animation:kx-logo-sparkle 1.05s .42s ease-out both!important}
+.glassbar .brand-egg.is-open .destiny-drop::after{animation:kx-logo-sparkle .92s .68s ease-out both!important}
+.glassbar .brand-egg.is-open .destiny-card{animation:kx-logo-card .78s .55s cubic-bezier(.16,.84,.32,1) both,kx-logo-glow 2.2s 1.45s ease-in-out infinite alternate!important}
+.glassbar .brand-egg.is-open .destiny-card b{animation:kx-logo-text .42s .92s cubic-bezier(.22,.61,.36,1) both!important}
+.glassbar .brand-egg.is-open .destiny-card small{animation:kx-logo-text .4s 1.07s cubic-bezier(.22,.61,.36,1) both!important}
+.glassbar .brand-egg.is-open .destiny-xiang{animation:kx-logo-text .4s 1.18s cubic-bezier(.22,.61,.36,1) both!important}
+@keyframes kx-logo-stem{from{height:0;opacity:0}to{height:14px;opacity:1}}
+@keyframes kx-logo-bar{from{width:0;opacity:0}25%{opacity:1}to{width:156px;opacity:1}}
+@keyframes kx-logo-side{from{height:0;opacity:0}25%{opacity:1}to{height:54px;opacity:.9}}
+@keyframes kx-logo-sparkle{0%{opacity:0;transform:translateY(10px) scale(.94)}38%{opacity:.95}100%{opacity:.72;transform:translateY(-5px) scale(1.03)}}
+@keyframes kx-logo-card{0%{opacity:0;transform:translateY(14px) scale(.955);filter:blur(9px) brightness(1.55)}55%{opacity:.92;filter:blur(2.5px) brightness(1.16)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0) brightness(1)}}
+@keyframes kx-logo-text{from{opacity:0;transform:translateY(5px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes kx-logo-glow{from{box-shadow:0 0 10px rgba(231,201,138,.22)}to{box-shadow:0 0 22px rgba(231,201,138,.5)}}
+@media (prefers-reduced-motion:reduce){
+  .glassbar .destiny-drop{transition:none!important}
+  .glassbar .brand-egg.is-open .destiny-stem,.glassbar .brand-egg.is-open .destiny-bar,.glassbar .brand-egg.is-open .destiny-side,.glassbar .brand-egg.is-open .destiny-card,.glassbar .brand-egg.is-open .destiny-card b,.glassbar .brand-egg.is-open .destiny-card small,.glassbar .brand-egg.is-open .destiny-xiang{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
+  .glassbar .brand-egg.is-open .destiny-stem{height:14px!important;transform:translateX(-50%)!important}
+  .glassbar .brand-egg.is-open .destiny-bar{width:156px!important;transform:translateX(-50%)!important}
+  .glassbar .brand-egg.is-open .destiny-side{height:54px!important}
+  .glassbar .destiny-drop::before,.glassbar .destiny-drop::after{display:none!important}
+}

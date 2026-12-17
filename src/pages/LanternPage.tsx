@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { SealMark } from '../components/SealMark.tsx';
 import { accountRequest } from '../lib/account-client.ts';
+import { useAccount } from '../account.tsx';
 import { formatYuan, PRODUCTS } from '../lib/account-model.ts';
 import type { RouteId } from '../components/nav-data.ts';
 import './lantern.css';
@@ -26,13 +27,14 @@ const LAMP_FACE = [
   { light: '#e09878', color: '#b85a3c', dark: '#4a2416' },
 ] as const;
 
-type Draft = { id: string; text: string; status: string };
+type Draft = { id: string; text: string; status: string; pending?: boolean; dueCredits?: number };
 type BoardRow = { id: string; rank: number; name: string; title: string; offeringTitle: string; body: string; spend: number; likes: number };
-type SavedOrder = { id: string; productId?: string; status: string; meta?: string };
+type SavedOrder = { id: string; productId?: string; status: string; meta?: string; cashCents?: number; amountCents?: number };
 
 const ORDER_STATUS: Record<string, string> = { pending: '待支付', paid: '已支付', cancelled: '已取消', expired: '已过期' };
 
 export function LanternPage({ go }: { go: (id: RouteId) => void }) {
+  const { user, refresh } = useAccount();
   const [beneficiary, setBeneficiary] = useState('');
   const [relation, setRelation] = useState(RELATIONS[0]);
   const [lamp, setLamp] = useState<(typeof LAMPS)[number]['id']>('lamp-month');
@@ -47,6 +49,13 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
   const [board, setBoard] = useState<BoardRow[] | null>(null);
   const [mine, setMine] = useState<Array<{ id: number; x: number; y: number }>>([]);
   const chosen = LAMPS.find((item) => item.id === lamp) ?? LAMPS[0];
+  const lampCredits = chosen.amountCents;
+  const canPayWithCredits = Boolean(user && user.balance >= lampCredits);
+
+  async function loadBoard() {
+    const result = await accountRequest<{ offerings?: BoardRow[] }>('/api/leaderboard');
+    setBoard(result.ok && Array.isArray(result.data?.offerings) ? result.data.offerings : []);
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -71,24 +80,58 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
         id: item.id,
         text: `${PRODUCTS.find((product) => product.id === item.productId)?.name ?? '祈福灯'} · ${item.meta || '祈福'}`,
         status: ORDER_STATUS[item.status] ?? item.status,
+        pending: item.status === 'pending',
+        dueCredits: item.cashCents ?? item.amountCents ?? 0,
       })));
     });
   }, []);
 
   async function submit() {
     const meta = `${anonymous ? '匿名' : donor || '未留名'}为${relation}${beneficiary || '亲人'}祈${theme} · ${wish}`.slice(0, 80);
-    const result = await accountRequest<{ order: { id: string; status: string } }>('/api/recharge/orders', {
+    const result = await accountRequest<{ order: { id: string; status: string; cashCents?: number }; message?: string }>('/api/recharge/orders', {
       method: 'POST',
-      body: JSON.stringify({ productId: lamp, meta }),
+      body: JSON.stringify({ productId: lamp, meta, payWithCredits: canPayWithCredits }),
     });
     if (!result.ok) {
       setNote(result.message);
       return;
     }
-    setFresh((prev) => [{ id: result.data.order.id, text: `${chosen?.name ?? ''} · ${meta}`, status: '待支付' }, ...prev]);
+    const paid = result.data.order.status === 'paid';
+    setFresh((prev) => [{
+      id: result.data.order.id,
+      text: `${chosen?.name ?? ''} · ${meta}`,
+      status: paid ? '已支付' : '待支付',
+      pending: !paid,
+      dueCredits: result.data.order.cashCents ?? lampCredits,
+    }, ...prev]);
     setShowRecords(true);
-    setNote('灯单已记下，三十分钟内未支付会取消。付清之前，灯不会出现在神龛上。');
+    setNote(paid
+      ? `已用 ${lampCredits} 象筹付清，灯已上万华神龛。`
+      : user
+        ? `象筹不够付清这盏灯（需 ${lampCredits} 象筹，现有 ${user.balance}）。灯单已记下待支付，付清之前不会上神龛。`
+        : '灯单已记下，三十分钟内未支付会取消。付清之前，灯不会出现在神龛上。');
     setWish('');
+    if (paid) {
+      await loadBoard();
+      await refresh();
+    }
+  }
+
+  async function payPending(id: string) {
+    const result = await accountRequest<{ message?: string }>(`/api/recharge/orders/${id}/pay-credits`, {
+      method: 'POST',
+      body: '{}',
+    });
+    if (!result.ok) {
+      setNote(result.message);
+      return;
+    }
+    const markPaid = (rows: Draft[]) => rows.map((row) => row.id === id ? { ...row, status: '已支付', pending: false } : row);
+    setFresh(markPaid);
+    setSaved(markPaid);
+    setNote('已用象筹付清，灯已上万华神龛。');
+    await loadBoard();
+    await refresh();
   }
 
   async function like(id: string) {
@@ -130,11 +173,12 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
             <div className="f" style={{ marginTop: 20 }}><label>愿望</label><div className="in ta"><textarea rows={2} value={wish} maxLength={40} placeholder="写下这一愿" onChange={(event) => setWish(event.target.value)} /></div></div>
             <div style={{ marginTop: 16 }}><label className="ck"><input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} /><span>不落姓名</span></label></div>
             <div className="g4" style={{ marginTop: 20, gap: 12 }}>{LAMPS.map((item) => <button key={item.id} type="button" className={`card-s ${lamp === item.id ? 'onf' : ''}`} style={{ textAlign: 'center', padding: 14 }} aria-pressed={lamp === item.id} onClick={() => setLamp(item.id)}><div className="hd" style={{ letterSpacing: 3 }}>{item.name.replace('祈福灯', '')}</div><div style={{ fontSize: 22, fontWeight: 600, color: '#f1dfb2', marginTop: 4 }}>{formatYuan(item.amountCents)}</div></button>)}</div>
-            <div style={{ marginTop: 24 }}><button className="btn p wide" type="submit" onClick={(event) => { if (wish.trim().length < 2 || beneficiary.trim().length < 1) { event.preventDefault(); setNote('先写给谁祈福，再写下这一愿。'); return; } const id = Date.now(); setMine((prev) => [...prev, { id, x: event.clientX, y: event.clientY }]); window.setTimeout(() => setMine((prev) => prev.filter((row) => row.id !== id)), 4200); }}>记下这一盏 · {formatYuan(chosen.amountCents)}</button></div>
+            <div style={{ marginTop: 24 }}><button className="btn p wide" type="submit" onClick={(event) => { if (wish.trim().length < 2 || beneficiary.trim().length < 1) { event.preventDefault(); setNote('先写给谁祈福，再写下这一愿。'); return; } const id = Date.now(); setMine((prev) => [...prev, { id, x: event.clientX, y: event.clientY }]); window.setTimeout(() => setMine((prev) => prev.filter((row) => row.id !== id)), 4200); }}>{canPayWithCredits ? `用 ${lampCredits} 象筹点亮并上神龛` : `记下这一盏 · ${formatYuan(chosen.amountCents)}`}</button></div>
+            <p className="note">{user ? `现有 ${user.balance} 象筹。100 象筹抵 1 元，象筹够时直接付清上神龛；不够只记待支付灯单，不上榜。` : '登录后象筹够可直接付清上神龛；未付清的灯不上榜。'}</p>
             {note && <p className="note">{note}</p>}
-            {showRecords && <section id="lamp-records"><div className="ptitle"><h3>祈福记录</h3></div>{records.length === 0 ? <p className="note">登录后列出账户里的祈福订单。未登录时只保留本次写下的灯单。</p> : <div className="g2">{records.map((item) => <article className="card-s" key={item.id}><b>{item.text}</b><em>{item.status}</em></article>)}</div>}</section>}
+            {showRecords && <section id="lamp-records"><div className="ptitle"><h3>祈福记录</h3></div>{records.length === 0 ? <p className="note">登录后列出账户里的祈福订单。未登录时只保留本次写下的灯单。</p> : <div className="g2">{records.map((item) => <article className="card-s" key={item.id}><b>{item.text}</b><em>{item.status}</em>{item.pending && <button className="btn g sm" type="button" onClick={() => void payPending(item.id)}>用 {item.dueCredits ?? 0} 象筹付清上神龛</button>}</article>)}</div>}</section>}
           </form>
-          <aside className="panel" style={{ width: 340, flex: 'none', display: 'flex', flexDirection: 'column' }}><div className="ptitle"><h2>万华神龛</h2></div><p className="note">按供案花费排列。名字按各自的展示设置。未支付的灯不上榜。</p>{board == null ? <div className="empty"><Censer /><p>正在读取……</p></div> : rows.length === 0 ? <div className="empty"><Censer /><p className="serif">虚位以待</p><p>还没有付清并写上案的祈愿。</p></div> : <ol className="g shrine-list">{rows.slice(0, 8).map((row) => <li key={row.id} className={row.rank <= 3 ? `top medal-${row.rank}` : ''}><b>{row.rank}</b><span>{row.name}<small>{row.offeringTitle}</small></span><em>{row.title}</em><span>{row.spend}</span><button type="button" onClick={() => void like(row.id)}>赞 {row.likes}</button></li>)}</ol>}</aside>
+          <aside className="panel" style={{ width: 340, flex: 'none', display: 'flex', flexDirection: 'column' }}><div className="ptitle"><h2>万华神龛</h2></div><p className="note">按供案花费排列。名字按各自的展示设置。未支付的灯不上榜。</p>{board == null ? <div className="empty"><Censer /><p>正在读取……</p></div> : rows.length === 0 ? <div className="empty"><Censer /><p className="serif">虚位以待</p><p>还没有付清并写上案的祈愿。</p></div> : <ol className="g shrine-list">{rows.slice(0, 10).map((row) => <li key={row.id} className={`top medal-${row.rank} rank-${row.rank}`}><b className="shrine-rank">{row.rank}</b><span className="shrine-who"><strong>{row.name}</strong><small>{row.offeringTitle}</small></span><span className="shrine-meta"><em>{row.title}</em><span className="shrine-spend">{row.spend.toLocaleString()}<small>象筹</small></span></span><button className="shrine-like" type="button" aria-label={`为${row.name}点赞`} onClick={() => void like(row.id)}>赞 {row.likes}</button></li>)}</ol>}</aside>
         </div>
       </main>
       <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上传</span><span>内容仅供文化参考</span></footer>

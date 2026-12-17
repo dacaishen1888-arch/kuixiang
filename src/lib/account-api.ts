@@ -301,6 +301,8 @@ export async function handleAccountRequest(request: Request, deps: AccountDeps):
     if (method === 'GET' && path === '/api/recharge/catalog') return catalog(deps);
     if (method === 'POST' && path === '/api/recharge/orders') return createOrder(request, deps);
     if (method === 'POST' && path === '/api/recharge/cashier') return openCashier(request, deps);
+    const payCredits = /^\/api\/recharge\/orders\/([0-9a-f-]{36})\/pay-credits$/.exec(path);
+    if (payCredits && method === 'POST') return payLampOrderWithCredits(request, deps, payCredits[1] ?? '');
     if (method === 'GET' && path === '/api/recharge/orders') return listOrders(request, deps);
     if (method === 'POST' && path === '/api/recharge/webhook') return webhook(request, deps);
     if (method === 'GET' && path === '/api/charts') return readCharts(request, deps);
@@ -441,20 +443,43 @@ async function createInvite(request: Request, deps: AccountDeps): Promise<Respon
   return fail('conflict', `每人最多 ${MAX_INVITES_PER_USER} 枚引介码。`, 409);
 }
 
+const LEDGER_LABELS: Record<string, { label: string; paymentMethod: 'credits' | 'cash' | 'adjust' | 'grant' }> = {
+  offering: { label: '象筹支付', paymentMethod: 'credits' },
+  hold: { label: '象筹抵扣', paymentMethod: 'credits' },
+  hold_release: { label: '象筹抵扣退回', paymentMethod: 'credits' },
+  topup: { label: '现金充值入账', paymentMethod: 'cash' },
+  recharge: { label: '现金充值入账', paymentMethod: 'cash' },
+  adjust: { label: '后台调整', paymentMethod: 'adjust' },
+  signup: { label: '注册赠送', paymentMethod: 'grant' },
+  checkin: { label: '签到奖励', paymentMethod: 'grant' },
+  invite_in: { label: '邀请奖励', paymentMethod: 'grant' },
+  invite_out: { label: '邀请奖励', paymentMethod: 'grant' },
+  invite_spend: { label: '好友消费返筹', paymentMethod: 'grant' },
+};
+
 async function ledger(request: Request, deps: AccountDeps): Promise<Response> {
   const auth = await requireUser(request, deps);
   if (!auth.ok) return auth.response;
   const entries = await deps.store.listLedger(auth.user.id, 30);
-  return json({ balance: await deps.store.balanceOf(auth.user.id), entries });
+  return json({
+    balance: await deps.store.balanceOf(auth.user.id),
+    entries: entries.map((entry) => ({
+      ...entry,
+      label: LEDGER_LABELS[entry.reason]?.label ?? entry.reason,
+      paymentMethod: LEDGER_LABELS[entry.reason]?.paymentMethod ?? 'grant',
+    })),
+  });
 }
 
 async function leaderboard(deps: AccountDeps): Promise<Response> {
+  // 已付清的灯单自动写案上神龛（含历史已付灯单）；待支付的灯不会被同步进来。
+  await deps.store.syncPaidLampOfferings();
   const rows = await deps.store.listOfferings(50);
   return json({
     offerings: rows.map((row, index) => ({
       id: row.id,
       rank: index + 1,
-      name: row.boardName === 'nick' ? row.displayName : maskName(row.displayName),
+      name: row.displayName === '匿名' ? '匿名' : row.boardName === 'nick' ? row.displayName : maskName(row.displayName),
       title: titleForSpend(row.totalSpend),
       offeringTitle: row.title,
       body: row.body,
@@ -515,6 +540,9 @@ async function createOrder(request: Request, deps: AccountDeps): Promise<Respons
   const provider: PayProvider = body.value.provider === 'wechat' ? 'wechat' : 'alipay';
   const now = deps.now();
   await deps.store.expireOrders(now);
+  if (product.grant === 'lamp' && body.value.payWithCredits === true) {
+    return createCreditPaidLampOrder(deps, auth.user, product, cleanText(body.value.meta, 80) ?? '', now);
+  }
   const pack = isCreditPack(product.id);
   const coupons = await deps.store.listCoupons(auth.user.id);
   const couponId = !pack && typeof body.value.couponId === 'string' ? body.value.couponId : '';
@@ -579,6 +607,68 @@ async function createOrder(request: Request, deps: AccountDeps): Promise<Respons
     user: await publicUser(deps.store, auth.user),
     message,
   }, 201);
+}
+
+/** 祈福灯用象筹全额付清：100 象筹抵 1 元，扣筹后订单记已付并写案上神龛；不够筹不扣也不上榜。 */
+async function createCreditPaidLampOrder(
+  deps: AccountDeps,
+  user: UserRow,
+  product: { id: string; name: string; amountCents: number },
+  meta: string,
+  now: number,
+): Promise<Response> {
+  const spend = product.amountCents;
+  const order: OrderRow = {
+    id: crypto.randomUUID(),
+    userId: user.id,
+    sku: product.id,
+    productId: product.id,
+    amountCents: product.amountCents,
+    points: 0,
+    cashCents: 0,
+    creditUsed: spend,
+    couponOffCents: 0,
+    meta,
+    expiresAt: now + ORDER_TTL_MS,
+    status: 'paid',
+    provider: 'credits',
+    providerRef: null,
+    createdAt: now,
+  };
+  order.providerRef = order.id;
+  const result = await deps.store.createCreditPaidLampOrder({
+    order, ledgerId: crypto.randomUUID(), spend, now,
+  });
+  if (result !== 'paid') {
+    return fail('insufficient', `象筹不够付清这盏灯（需 ${spend} 象筹）。没有扣筹，灯也没有上神龛。`, 402);
+  }
+  console.log(JSON.stringify({ message: 'lamp order paid with credits', orderId: order.id }));
+  return json({
+    order,
+    quote: { cashCents: 0, creditUsed: spend, couponOffCents: 0 },
+    checkout: { mode: 'credits', message: '已用象筹付清，灯已上万华神龛。' },
+    user: await publicUser(deps.store, user),
+    message: '已用象筹付清，灯已上万华神龛。',
+  }, 201);
+}
+
+/** 已有待支付灯单用象筹补付剩余金额，付清后写案上神龛。 */
+async function payLampOrderWithCredits(request: Request, deps: AccountDeps, orderId: string): Promise<Response> {
+  const auth = await requireUser(request, deps);
+  if (!auth.ok) return auth.response;
+  await deps.store.expireOrders(deps.now());
+  const result = await deps.store.payPendingLampOrderWithCredits({
+    orderId, userId: auth.user.id, ledgerId: crypto.randomUUID(), now: deps.now(),
+  });
+  if (result === 'not_found') return fail('not_found', '没有这张灯单。', 404);
+  if (result === 'not_pending') return fail('conflict', '这张灯单已经不能再付。', 409);
+  if (result === 'insufficient') return fail('insufficient', '象筹不够付清这盏灯，没有扣筹，灯也没有上神龛。', 402);
+  const order = await deps.store.findOrder(orderId);
+  return json({
+    order,
+    user: await publicUser(deps.store, auth.user),
+    message: '已用象筹付清，灯已上万华神龛。',
+  });
 }
 
 async function openCashier(request: Request, deps: AccountDeps): Promise<Response> {
@@ -654,6 +744,7 @@ async function webhook(request: Request, deps: AccountDeps): Promise<Response> {
     now: deps.now(),
   });
   const product = productById(order.productId || order.sku);
+  if (settled === 'settled' && product?.grant === 'lamp') await deps.store.syncPaidLampOfferings();
   console.log(JSON.stringify({ message: 'payment webhook', orderId: order.id, settled }));
   return json({
     status: settled === 'settled' ? 'paid' : order.status,
@@ -1074,6 +1165,7 @@ async function adminUsers(request: Request, deps: AccountDeps): Promise<Response
     ...(await publicUser(deps.store, user)),
     disabled: Boolean(user.disabled),
     username: user.username ?? null,
+    creditsBySource: await deps.store.creditsBySource(user.id),
   })));
   return json({ users: listed });
 }
@@ -1274,6 +1366,15 @@ function orderFilter(url: URL): { user?: string; status?: string; from: number |
   return { user: user || undefined, status: status || undefined, ...range };
 }
 
+function paymentMethodLabel(row: { status: string; provider: string | null; cashCents: number; creditUsed: number }): string {
+  if (row.status === 'paid' && row.provider === 'credits') return '象筹支付';
+  if (row.status === 'paid' && row.creditUsed > 0 && row.cashCents > 0) return '象筹抵扣+现金';
+  if (row.status === 'paid') return '现金支付';
+  if (row.status === 'pending' && row.creditUsed > 0) return '象筹已抵扣，待付现金';
+  if (row.status === 'pending') return '待支付';
+  return '—';
+}
+
 async function adminOrders(request: Request, deps: AccountDeps): Promise<Response> {
   const url = new URL(request.url);
   const filter = orderFilter(url);
@@ -1290,6 +1391,11 @@ async function adminOrders(request: Request, deps: AccountDeps): Promise<Respons
       userId: row.userId,
       userLabel: row.userLabel,
       amountCents: row.amountCents,
+      totalCents: row.totalCents,
+      cashCents: row.cashCents,
+      creditUsed: row.creditUsed,
+      provider: row.provider,
+      paymentMethod: paymentMethodLabel(row),
       status: row.status,
       createdAt: row.createdAt,
       note: row.note,
@@ -1313,7 +1419,7 @@ async function adminOrdersExport(request: Request, deps: AccountDeps): Promise<R
   if (!filter) return fail('invalid', '筛选条件不对：status 只能是 pending/paid/cancelled/expired，from/to 用日期或时间。', 400);
   // 导出同筛选、不分页，上限 10000 行防一次拉爆 Worker。
   const { orders } = await deps.store.listAdminOrders({ ...filter, limit: 10_000, offset: 0 });
-  const lines = ['id,user,amount_cents,status,created_at,note'];
+  const lines = ['id,user,amount_cents,status,created_at,note,payment_method,total_cents,cash_cents,credit_used'];
   for (const row of orders) {
     lines.push([
       csvCell(row.id),
@@ -1322,6 +1428,10 @@ async function adminOrdersExport(request: Request, deps: AccountDeps): Promise<R
       csvCell(row.status),
       csvCell(new Date(row.createdAt).toISOString()),
       csvCell(row.note),
+      csvCell(paymentMethodLabel(row)),
+      csvCell(row.totalCents),
+      csvCell(row.cashCents),
+      csvCell(row.creditUsed),
     ].join(','));
   }
   const headers = new Headers({

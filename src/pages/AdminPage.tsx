@@ -14,6 +14,7 @@ type ListedUser = {
   phone: string | null;
   username: string | null;
   balance: number;
+  creditsBySource?: CreditsBySource;
   role: 'user' | 'admin';
   disabled: boolean;
 };
@@ -29,12 +30,15 @@ type LogRow = {
 };
 
 type Window3 = { today: number; d7: number; d30: number };
+type CreditsBySource = { recharge: number; adjust: number; grant: number; spent: number };
 type TrendDay = { day: string; newUsers: number; revenueCents: number };
 type AdminStats = {
   totalUsers: number;
   newUsers: Window3;
   activeUsers: Window3;
   revenueCents: Window3;
+  creditsSpent: Window3;
+  creditsBySource: CreditsBySource;
   trend30: TrendDay[];
 };
 
@@ -43,6 +47,10 @@ type AdminOrder = {
   userLabel: string;
   note: string;
   amountCents: number;
+  totalCents: number;
+  cashCents: number;
+  creditUsed: number;
+  paymentMethod: string;
   status: string;
   createdAt: unknown;
 };
@@ -124,6 +132,8 @@ function parseStats(data: unknown): AdminStats {
     newUsers: win(s.newUsers),
     activeUsers: win(s.activeUsers),
     revenueCents: win(s.revenueCents),
+    creditsSpent: win(s.creditsSpent),
+    creditsBySource: (() => { const o = rec(s.creditsBySource); return { recharge: num(o.recharge), adjust: num(o.adjust), grant: num(o.grant), spent: num(o.spent) }; })(),
     trend30: (Array.isArray(s.trend30) ? s.trend30 : []).map((row) => {
       const o = rec(row);
       return { day: str(o.day), newUsers: num(o.newUsers), revenueCents: num(o.revenueCents) };
@@ -222,7 +232,11 @@ function StatsSection() {
             <StatCard label="总用户" value={String(stats.totalUsers)} sub={`今日新增 ${stats.newUsers.today}`} />
             <StatCard label="新增用户" value={String(stats.newUsers.today)} sub={`近7天 ${stats.newUsers.d7} · 近30天 ${stats.newUsers.d30}`} />
             <StatCard label="活跃用户" value={String(stats.activeUsers.today)} sub={`近7天 ${stats.activeUsers.d7} · 近30天 ${stats.activeUsers.d30}`} />
-            <StatCard label="收入（今日）" value={yuan(stats.revenueCents.today)} sub={`近7天 ${yuan(stats.revenueCents.d7)} · 近30天 ${yuan(stats.revenueCents.d30)}`} />
+            <StatCard label="现金收入（今日）" value={yuan(stats.revenueCents.today)} sub={`近7天 ${yuan(stats.revenueCents.d7)} · 近30天 ${yuan(stats.revenueCents.d30)} · 只算现金`} />
+            <StatCard label="象筹消耗（今日）" value={`${stats.creditsSpent.today} 象筹`} sub={`近7天 ${stats.creditsSpent.d7} · 近30天 ${stats.creditsSpent.d30} · 不计现金收入`} />
+            <StatCard label="充值入账象筹（累计）" value={`${stats.creditsBySource.recharge} 象筹`} sub="用户现金充值买的象筹" />
+            <StatCard label="后台调整象筹（累计）" value={`${stats.creditsBySource.adjust} 象筹`} sub="管理员调整，与充值分开" />
+            <StatCard label="赠送签到象筹（累计）" value={`${stats.creditsBySource.grant} 象筹`} sub={`已消耗 ${stats.creditsBySource.spent} 象筹`} />
           </div>
           <h3 className="serif">近 30 天走势</h3>
           <TrendChart trend={stats.trend30} />
@@ -241,6 +255,10 @@ function parseOrder(row: unknown): AdminOrder {
     userLabel: str(o.userLabel || o.userName || o.displayName || o.email || o.phone || o.userId || o.user),
     note: str(o.note || o.productName || o.productId || o.sku),
     amountCents: num(o.cashCents ?? o.amountCents ?? o.totalCents ?? o.amount),
+    totalCents: num(o.totalCents ?? o.amountCents ?? o.cashCents ?? o.amount),
+    cashCents: num(o.cashCents ?? o.amountCents ?? o.amount),
+    creditUsed: num(o.creditUsed),
+    paymentMethod: str(o.paymentMethod || (o.provider === 'credits' ? '象筹支付' : '')),
     status: str(o.status),
     createdAt: o.createdAt ?? o.created_at ?? o.time,
   };
@@ -326,6 +344,7 @@ function OrdersSection() {
                 <th style={headCellStyle}>用户</th>
                 <th style={headCellStyle}>备注</th>
                 <th style={headCellStyle}>金额</th>
+                <th style={headCellStyle}>支付方式</th>
                 <th style={headCellStyle}>状态</th>
                 <th style={headCellStyle}>创建时间</th>
               </tr>
@@ -336,7 +355,8 @@ function OrdersSection() {
                   <td style={cellStyle}>{order.id || '—'}</td>
                   <td style={cellStyle}>{order.userLabel || '—'}</td>
                   <td style={cellStyle}>{order.note || '—'}</td>
-                  <td style={{ ...cellStyle, whiteSpace: 'nowrap' }}>{yuan(order.amountCents)}</td>
+                  <td style={{ ...cellStyle, whiteSpace: 'nowrap' }}>{yuan(order.totalCents || order.amountCents)}</td>
+                  <td style={{ ...cellStyle, whiteSpace: 'nowrap' }}>{order.paymentMethod || '—'}{order.creditUsed > 0 ? ` · ${order.creditUsed} 象筹` : ''}{order.status === 'paid' && order.cashCents > 0 ? ` · 现金 ${yuan(order.cashCents)}` : ''}</td>
                   <td style={{ ...cellStyle, whiteSpace: 'nowrap' }}>{statusLabel(order.status)}</td>
                   <td style={{ ...cellStyle, whiteSpace: 'nowrap' }}>{when(order.createdAt)}</td>
                 </tr>
@@ -723,6 +743,7 @@ function UsersSection() {
         <section className="panel stack">
           <h2 className="serif">{picked.displayName}{picked.disabled ? '（已封禁）' : ''}</h2>
           <p className="note">{picked.id} · 现有 {picked.balance} 象筹</p>
+          {picked.creditsBySource && <p className="note">余额构成：充值入账 {picked.creditsBySource.recharge} · 后台调整 {picked.creditsBySource.adjust} · 赠送签到 {picked.creditsBySource.grant} · 已消耗 {picked.creditsBySource.spent} 象筹</p>}
           <form className="admin-row" onSubmit={(event) => {
             event.preventDefault();
             void accountRequest(`/api/admin/users/${picked.id}/adjust`, {

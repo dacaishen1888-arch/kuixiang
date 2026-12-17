@@ -1,9 +1,11 @@
-import { maskName, productById, spendShareCredits } from '../src/lib/account-model.ts';
+import { isLampProduct, maskName, productById, spendShareCredits } from '../src/lib/account-model.ts';
 import {
   ADMIN_ACTIVE_SQL,
+  ADMIN_CREDITS_SPENT_SQL,
   ADMIN_ORDERS_SELECT_SQL,
   ADMIN_STATS_TOTALS_SQL,
   ADMIN_TREND_DAY_SQL,
+  CREDITS_BY_SOURCE_SQL,
   AUDIT_INSERT_SQL,
   BIND_PHONE_SQL,
   CONTENT_OVERRIDE_UPSERT_SQL,
@@ -11,6 +13,13 @@ import {
   INVITE_INSERT_SQL,
   INVITE_LEDGER_SQL,
   INVITE_REDEEM_SQL,
+  LAMP_CREDIT_DEBIT_SQL,
+  LAMP_CREDIT_ENTITLEMENT_SQL,
+  LAMP_CREDIT_OFFERING_SQL,
+  LAMP_CREDIT_ORDER_SQL,
+  LAMP_OFFERING_SYNC_SQL,
+  LAMP_PENDING_DEBIT_SQL,
+  LAMP_PENDING_MARK_PAID_SQL,
   OFFERING_DEBIT_SQL,
   OFFERING_INSERT_SQL,
   ORDER_INSERT_SQL,
@@ -156,6 +165,11 @@ export function createD1Store(db: D1Database): AccountStore {
       ).bind(userId).first<{ balance: number }>();
       return row?.balance ?? 0;
     },
+    async creditsBySource(userId) {
+      const row = await db.prepare(CREDITS_BY_SOURCE_SQL).bind(userId ?? '')
+        .first<{ recharge: number; adjust: number; grant_credits: number; spent: number }>();
+      return { recharge: row?.recharge ?? 0, adjust: row?.adjust ?? 0, grant: row?.grant_credits ?? 0, spent: row?.spent ?? 0 };
+    },
     async listLedger(userId, limit) {
       const result = await db.prepare(
         'SELECT id, user_id, delta, reason, ref, created_at FROM ledger WHERE user_id = ? ORDER BY created_at DESC LIMIT ?',
@@ -214,7 +228,7 @@ export function createD1Store(db: D1Database): AccountStore {
     },
     async listOfferings(limit) {
       const result = await db.prepare(`
-        SELECT o.id, o.user_id, u.display_name, u.board_name, o.title, o.body, o.spend, o.created_at,
+        SELECT o.id, o.user_id, CASE WHEN o.body LIKE '匿名%' THEN '匿名' ELSE u.display_name END AS display_name, CASE WHEN o.body LIKE '匿名%' THEN 'mask' ELSE u.board_name END AS board_name, o.title, o.body, o.spend, o.created_at,
           (SELECT COUNT(*) FROM offering_likes l WHERE l.offering_id = o.id) AS likes,
           (SELECT COALESCE(SUM(s.spend), 0) FROM offerings s WHERE s.user_id = o.user_id) AS total_spend
         FROM offerings o
@@ -328,6 +342,53 @@ export function createD1Store(db: D1Database): AccountStore {
       }
       await db.prepare(`UPDATE coupons SET status = 'used' WHERE order_id = ? AND status = 'held'`).bind(existing.id).run();
       return 'settled';
+    },
+    async createCreditPaidLampOrder(input) {
+      const order = input.order;
+      const title = productById(order.productId || order.sku)?.name ?? '祈福灯';
+      const [debit, inserted] = await db.batch([
+        db.prepare(LAMP_CREDIT_DEBIT_SQL).bind(input.ledgerId, order.userId, -input.spend, order.id, input.now, input.spend),
+        db.prepare(LAMP_CREDIT_ORDER_SQL).bind(
+          order.id, order.userId, order.productId || order.sku, order.amountCents, order.createdAt,
+          input.spend, order.meta, order.expiresAt, input.ledgerId,
+        ),
+        db.prepare(LAMP_CREDIT_OFFERING_SQL).bind(order.id, order.userId, title, order.meta || '祈福', input.spend, order.createdAt, input.ledgerId),
+        db.prepare(LAMP_CREDIT_ENTITLEMENT_SQL).bind(order.userId, input.ledgerId),
+      ]);
+      return changes(debit) > 0 && changes(inserted) > 0 ? 'paid' : 'insufficient';
+    },
+    async payPendingLampOrderWithCredits(input) {
+      const order = await this.findOrder(input.orderId);
+      if (!order || order.userId !== input.userId || !isLampProduct(order.productId || order.sku)) return 'not_found';
+      if (order.status !== 'pending') return 'not_pending';
+      if (order.expiresAt && order.expiresAt <= input.now) return 'not_pending';
+      const remaining = order.cashCents;
+      if (remaining <= 0) {
+        const updated = await db.prepare(
+          `UPDATE orders SET status = 'paid', provider = 'credits', provider_ref = id, cash_cents = 0
+           WHERE id = ? AND user_id = ? AND status = 'pending'`,
+        ).bind(order.id, input.userId).run();
+        if (changes(updated) < 1) return 'not_pending';
+        await db.prepare(LAMP_OFFERING_SYNC_SQL).run();
+        await db.prepare(`
+          INSERT INTO entitlements (user_id, kind, balance) VALUES (?, 'lamp', 1)
+          ON CONFLICT(user_id, kind) DO UPDATE SET balance = balance + 1
+        `).bind(order.userId).run();
+        await db.prepare(`UPDATE coupons SET status = 'used' WHERE order_id = ? AND status = 'held'`).bind(order.id).run();
+        return 'paid';
+      }
+      const [debit, updated] = await db.batch([
+        db.prepare(LAMP_PENDING_DEBIT_SQL).bind(input.ledgerId, input.userId, -remaining, order.id, input.now, remaining),
+        db.prepare(LAMP_PENDING_MARK_PAID_SQL).bind(order.id, input.userId, input.ledgerId),
+        db.prepare(LAMP_OFFERING_SYNC_SQL),
+        db.prepare(LAMP_CREDIT_ENTITLEMENT_SQL).bind(order.userId, input.ledgerId),
+        db.prepare(`UPDATE coupons SET status = 'used' WHERE order_id = ? AND status = 'held'
+                    AND EXISTS (SELECT 1 FROM ledger WHERE id = ? AND reason = 'offering')`).bind(order.id, input.ledgerId),
+      ]);
+      return changes(debit) > 0 && changes(updated) > 0 ? 'paid' : 'insufficient';
+    },
+    async syncPaidLampOfferings() {
+      await db.prepare(LAMP_OFFERING_SYNC_SQL).run();
     },
     async rateLimit(key, limit, windowMs, now) {
       // 同一地址的计数允许有很小的并发误差，只用于挡脚本，不是权限边界。
@@ -521,6 +582,7 @@ export function createD1Store(db: D1Database): AccountStore {
         `${ADMIN_ORDERS_SELECT_SQL}${clause} ORDER BY o.created_at DESC, o.id DESC LIMIT ? OFFSET ?`,
       ).bind(...binds, filter.limit, filter.offset).all<{
         id: string; user_id: string; user_label: string; amount_cents: number;
+        total_cents: number; cash_cents: number; credit_used: number; provider: string | null;
         status: string; created_at: number; note: string;
       }>();
       const orders = (result.results ?? []).map((row): AdminOrderRow => ({
@@ -528,6 +590,10 @@ export function createD1Store(db: D1Database): AccountStore {
         userId: row.user_id,
         userLabel: row.user_label,
         amountCents: row.amount_cents,
+        totalCents: row.total_cents,
+        cashCents: row.cash_cents,
+        creditUsed: row.credit_used,
+        provider: row.provider ?? null,
         status: row.status,
         createdAt: row.created_at,
         note: row.note ?? '',
@@ -550,6 +616,15 @@ export function createD1Store(db: D1Database): AccountStore {
         active(input.d7Start, input.d7Day),
         active(input.d30Start, input.d30Day),
       ]);
+      const creditsSpentSince = async (start: number) => {
+        const row = await db.prepare(ADMIN_CREDITS_SPENT_SQL).bind(start).first<{ credits: number }>();
+        return row?.credits ?? 0;
+      };
+      const [creditsToday, creditsD7, creditsD30] = await Promise.all([
+        creditsSpentSince(input.todayStart),
+        creditsSpentSince(input.d7Start),
+        creditsSpentSince(input.d30Start),
+      ]);
       const trend30 = await Promise.all(input.days.map(async ({ day, start, end }) => {
         const row = await db.prepare(ADMIN_TREND_DAY_SQL).bind(start, end)
           .first<{ new_users: number; revenue_cents: number }>();
@@ -564,6 +639,8 @@ export function createD1Store(db: D1Database): AccountStore {
           d7: totals?.revenue_d7 ?? 0,
           d30: totals?.revenue_d30 ?? 0,
         },
+        creditsSpent: { today: creditsToday, d7: creditsD7, d30: creditsD30 },
+        creditsBySource: await this.creditsBySource(),
         trend30,
       };
     },

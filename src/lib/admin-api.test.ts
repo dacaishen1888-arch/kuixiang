@@ -327,6 +327,9 @@ describe('后台订单/内容/审计/封禁', () => {
     await paid(300, todayStart - 29 * day);
     await paid(400, todayStart - 30 * day);
     await paid(999, todayStart + 3000, false);
+    // 象筹来源分开：充值入账 vs 后台调整 vs 赠送签到。
+    await env.store.postLedger({ id: crypto.randomUUID(), userId: uOld, delta: 5000, reason: 'topup', ref: null, createdAt: todayStart + 4000 }, null);
+    await env.store.postLedger({ id: crypto.randomUUID(), userId: uOld, delta: 1000000, reason: 'adjust', ref: null, createdAt: todayStart + 5000 }, null);
 
     const res = await handleAccountRequest(get('/api/admin/stats', admin.cookie), env);
     expect(res.status).toBe(200);
@@ -336,6 +339,7 @@ describe('后台订单/内容/审计/封禁', () => {
       activeUsers: { today: number; d7: number; d30: number };
       revenueCents: { today: number; d7: number; d30: number };
       trend30: Array<{ day: string; newUsers: number; revenueCents: number }>;
+      creditsBySource: { recharge: number; adjust: number; grant: number; spent: number };
     };
     expect(stats.totalUsers).toBe(5);
     expect(stats.newUsers).toEqual({ today: 2, d7: 3, d30: 4 });
@@ -345,5 +349,8 @@ describe('后台订单/内容/审计/封禁', () => {
     expect(stats.trend30[0]).toEqual({ day: '2023-10-17', newUsers: 1, revenueCents: 300 });
     expect(stats.trend30[23]).toEqual({ day: '2023-11-09', newUsers: 1, revenueCents: 200 });
     expect(stats.trend30[29]).toEqual({ day: '2023-11-15', newUsers: 2, revenueCents: 100 });
+    expect(stats.creditsBySource.recharge).toBe(5000);
+    expect(stats.creditsBySource.adjust).toBe(1000000);
+    expect(stats.creditsBySource.grant).toBe(2);
   });
 });

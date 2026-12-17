@@ -4289,7 +4289,6 @@ html, body {
 .destiny-bar { display: none; }
 .glassbar .brand-egg.is-open .destiny-stem {
   left: 50% !important;
-  height: 14px !important;
   transform: translateX(-50%) !important;
 }
 .glassbar .destiny-drop .destiny-card,
@@ -4297,13 +4296,6 @@ html, body {
   position: relative !important;
   left: auto !important;
   top: auto !important;
-}
-.brand-egg.is-open .destiny-card,
-.brand-egg.is-open .destiny-xiang,
-.brand-egg.is-open .destiny-card b,
-.brand-egg.is-open .destiny-card small {
-  opacity: 1 !important;
-  animation: none !important;
 }
 .brand-egg.is-open .destiny-card b { color: #f6e7c4 !important; }
 .brand-egg.is-open .destiny-card small { color: #e7c98a !important; }

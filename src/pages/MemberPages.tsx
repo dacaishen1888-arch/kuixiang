@@ -198,14 +198,14 @@ function ProfileTools() {
 }
 
 function AccountDesk() {
-  const [rows, setRows] = useState<Array<{ id: string; delta: number; reason: string }>>([]);
+  const [rows, setRows] = useState<Array<{ id: string; delta: number; reason: string; label?: string; paymentMethod?: string }>>([]);
   const [coupons, setCoupons] = useState<Array<{ id: string; name: string; status: string; expiresAt?: number | null }>>([]);
-  const [orders, setOrders] = useState<Array<{ id: string; productId?: string; status: string; amountCents?: number; cashCents?: number; createdAt?: number; meta?: string }>>([]);
+  const [orders, setOrders] = useState<Array<{ id: string; productId?: string; status: string; amountCents?: number; cashCents?: number; creditUsed?: number; provider?: string | null; createdAt?: number; meta?: string }>>([]);
   useEffect(() => {
-    void accountRequest<{ entries: Array<{ id: string; delta: number; reason: string }> }>('/api/ledger').then((result) => {
+    void accountRequest<{ entries: Array<{ id: string; delta: number; reason: string; label?: string; paymentMethod?: string }> }>('/api/ledger').then((result) => {
       if (result.ok) setRows(result.data.entries ?? []);
     });
-    void accountRequest<{ coupons: Array<{ id: string; name: string; status: string; expiresAt?: number | null }>; orders: Array<{ id: string; productId?: string; status: string; amountCents?: number; cashCents?: number; createdAt?: number; meta?: string }> }>('/api/account').then((result) => {
+    void accountRequest<{ coupons: Array<{ id: string; name: string; status: string; expiresAt?: number | null }>; orders: Array<{ id: string; productId?: string; status: string; amountCents?: number; cashCents?: number; creditUsed?: number; provider?: string | null; createdAt?: number; meta?: string }> }>('/api/account').then((result) => {
       if (!result.ok) return;
       setCoupons(result.data.coupons ?? []);
       setOrders(result.data.orders ?? []);
@@ -216,7 +216,7 @@ function AccountDesk() {
       <section>
         <h3 className="serif">象筹流水</h3>
         {rows.length === 0 ? <p className="note">还没有流水。</p> : (
-          <ul className="board">{rows.slice(0, 8).map((row) => <li key={row.id}>{row.reason} {row.delta > 0 ? '+' : ''}{row.delta}</li>)}</ul>
+          <ul className="board">{rows.slice(0, 8).map((row) => <li key={row.id}>{row.label ?? row.reason} {row.delta > 0 ? '+' : ''}{row.delta} 象筹</li>)}</ul>
         )}
       </section>
       <section>
@@ -235,8 +235,12 @@ function AccountDesk() {
             {orders.slice(0, 12).map((item) => (
               <li key={item.id}>
                 <b>{item.productId || '订单'}</b>
-                <span>{((item.cashCents ?? item.amountCents ?? 0) / 100).toFixed(2)} 元</span>
-                <em>{item.status}</em>
+                <span>{item.provider === 'credits'
+                  ? `象筹支付 ${item.creditUsed ?? 0} 象筹`
+                  : (item.creditUsed ?? 0) > 0
+                    ? `象筹抵扣 ${item.creditUsed} · 现金 ${((item.cashCents ?? 0) / 100).toFixed(2)} 元`
+                    : `现金 ${((item.cashCents ?? item.amountCents ?? 0) / 100).toFixed(2)} 元`}</span>
+                <em>{item.status === 'paid' ? '已支付' : item.status === 'pending' ? '待支付' : item.status}</em>
                 <small>{item.meta || '—'}</small>
                 <small>{item.createdAt ? new Date(item.createdAt).toLocaleString('zh-CN', { hour12: false }) : ''}</small>
               </li>

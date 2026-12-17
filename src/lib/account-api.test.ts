@@ -438,3 +438,135 @@ describe('短信验证码与绑号', () => {
     expect(byMail.headers.get('set-cookie')).toBeNull();
   });
 });
+
+describe('祈福灯上神龛', () => {
+  async function boardRows(env: AccountDeps) {
+    const board = await handleAccountRequest(new Request('https://kuixiang.test/api/leaderboard'), env);
+    return (await read<{ offerings: { id: string; name: string; offeringTitle: string; body: string; spend: number }[] }>(board)).offerings;
+  }
+
+  it('象筹付清自动写案上榜，不够筹不扣不上榜，待支付不上榜', async () => {
+    const env = deps();
+    const created = await handleAccountRequest(post('/api/auth/register', {
+      email: 'lamp@kuixiang.test', password: 'correct-horse', displayName: '张三丰',
+    }, { ip: '203.0.113.40' }), env);
+    const cookie = sessionOf(created);
+    const user = (await env.store.findUserByEmail('lamp@kuixiang.test'))!;
+    // 注册送 1000，不够一月灯 4800 象筹。
+    const poor = await handleAccountRequest(post('/api/recharge/orders', {
+      productId: 'lamp-month', meta: '张三为父母母亲祈平安 · 身体安康', payWithCredits: true,
+    }, { cookie, ip: '203.0.113.40' }), env);
+    expect(poor.status).toBe(402);
+    expect(await env.store.balanceOf(user.id)).toBe(1000);
+    expect(await boardRows(env)).toEqual([]);
+
+    // 待支付灯单不上榜。
+    const pending = await handleAccountRequest(post('/api/recharge/orders', {
+      productId: 'lamp-month', meta: '张三为父母母亲祈平安 · 身体安康',
+    }, { cookie, ip: '203.0.113.40' }), env);
+    expect(pending.status).toBe(201);
+    const pendingBody = await read<{ order: { id: string; status: string } }>(pending);
+    expect(pendingBody.order.status).toBe('pending');
+    expect(await boardRows(env)).toEqual([]);
+
+    // 补足象筹后把待支付灯单付清，上神龛。
+    await env.store.postLedger({ id: 'top-lamp', userId: user.id, delta: 100000, reason: 'adjust', ref: 'test', createdAt: 2 }, null);
+    const paidPending = await handleAccountRequest(
+      post(`/api/recharge/orders/${pendingBody.order.id}/pay-credits`, {}, { cookie, ip: '203.0.113.40' }), env,
+    );
+    expect(paidPending.status).toBe(200);
+    expect((await env.store.findOrder(pendingBody.order.id))?.status).toBe('paid');
+    expect(await env.store.balanceOf(user.id)).toBe(1000 + 100000 - 4800);
+    let rows = await boardRows(env);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ id: pendingBody.order.id, name: '张*丰', offeringTitle: '祈福灯·一月', spend: 4800 });
+    expect(rows[0]?.body).toContain('祈平安');
+    // 重复补付被拒，不重复扣筹、不重复上榜。
+    const again = await handleAccountRequest(
+      post(`/api/recharge/orders/${pendingBody.order.id}/pay-credits`, {}, { cookie, ip: '203.0.113.40' }), env,
+    );
+    expect(again.status).toBe(409);
+    expect(await env.store.balanceOf(user.id)).toBe(1000 + 100000 - 4800);
+    expect(await boardRows(env)).toHaveLength(1);
+
+    // 新灯直接用象筹付清，匿名不露账号名。
+    const fresh = await handleAccountRequest(post('/api/recharge/orders', {
+      productId: 'lamp-hundred', meta: '匿名为大家人祈长寿 · 安康', payWithCredits: true,
+    }, { cookie, ip: '203.0.113.40' }), env);
+    expect(fresh.status).toBe(201);
+    const freshBody = await read<{ order: { id: string; status: string }; user: { balance: number } }>(fresh);
+    expect(freshBody.order.status).toBe('paid');
+    expect(freshBody.user.balance).toBe(1000 + 100000 - 4800 - 12800);
+    rows = await boardRows(env);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({ offeringTitle: '祈福灯·百日', spend: 12800, name: '匿名' });
+    expect(await env.store.entitlement(user.id, 'lamp')).toBe(2);
+  });
+
+  it('历史已付灯单读榜时自动补上榜', async () => {
+    const env = deps();
+    const created = await handleAccountRequest(post('/api/auth/register', {
+      email: 'old-lamp@kuixiang.test', password: 'correct-horse', displayName: '李四',
+    }, { ip: '203.0.113.41' }), env);
+    expect(created.status).toBe(201);
+    const user = (await env.store.findUserByEmail('old-lamp@kuixiang.test'))!;
+    const orderId = crypto.randomUUID();
+    await env.store.insertOrder({
+      id: orderId, userId: user.id, sku: 'lamp-year', productId: 'lamp-year',
+      amountCents: 29800, points: 0, cashCents: 11920, creditUsed: 17880, couponOffCents: 0,
+      meta: '李四为自己本人祈事业 · 所做有成', expiresAt: env.now() + 1800000,
+      status: 'pending', provider: null, providerRef: null, createdAt: env.now(),
+    });
+    expect(await boardRows(env)).toEqual([]);
+    expect(await env.store.settleOrder({ orderId, providerRef: 'pay_old', ledgerId: crypto.randomUUID(), now: env.now() })).toBe('settled');
+    const rows = await boardRows(env);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ id: orderId, offeringTitle: '祈福灯·一年', spend: 29800 });
+    expect(await boardRows(env)).toHaveLength(1);
+  });
+  it('¥698 终身灯待支付可用调整后的象筹余额付清，后台订单显示象筹支付', async () => {
+    const env = deps();
+    const created = await handleAccountRequest(post('/api/auth/register', {
+      email: 'life-lamp@kuixiang.test', password: 'correct-horse', displayName: 'flygo',
+    }, { ip: '203.0.113.42' }), env);
+    const cookie = sessionOf(created);
+    const user = (await env.store.findUserByEmail('life-lamp@kuixiang.test'))!;
+    await env.store.updateUser(user.id, { role: 'admin' });
+    const pending = await handleAccountRequest(post('/api/recharge/orders', {
+      productId: 'lamp-life', meta: 'flygo为自己本人祈平安 · 长明',
+    }, { cookie, ip: '203.0.113.42' }), env);
+    const pendingBody = await read<{ order: { id: string; status: string; cashCents: number } }>(pending);
+    expect(pendingBody.order).toMatchObject({ status: 'pending', cashCents: 69800 });
+    expect(await boardRows(env)).toEqual([]);
+    // 后台调整余额入账后付清：69800 象筹 = ¥698。
+    await env.store.postLedger({ id: 'admin-adjust-life', userId: user.id, delta: 1000000, reason: 'adjust', ref: 'test', createdAt: 2 }, null);
+    const paid = await handleAccountRequest(
+      post(`/api/recharge/orders/${pendingBody.order.id}/pay-credits`, {}, { cookie, ip: '203.0.113.42' }), env,
+    );
+    expect(paid.status).toBe(200);
+    expect(await env.store.balanceOf(user.id)).toBe(1000 + 1000000 - 69800);
+    const rows = await boardRows(env);
+    expect(rows[0]).toMatchObject({ offeringTitle: '祈福灯·终身', spend: 69800 });
+    const adminOrders = await handleAccountRequest(new Request('https://kuixiang.test/api/admin/orders?status=paid', {
+      headers: { cookie: `kx_session=${cookie}` },
+    }), env);
+    const orders = (await read<{ orders: Array<Record<string, unknown>> }>(adminOrders)).orders;
+    expect(orders[0]).toMatchObject({
+      id: pendingBody.order.id, status: 'paid', totalCents: 69800,
+      cashCents: 0, creditUsed: 69800, provider: 'credits', paymentMethod: '象筹支付',
+    });
+    // 现金收入与象筹消耗分开：象筹付清不计现金收入。
+    const statsRes = await handleAccountRequest(new Request('https://kuixiang.test/api/admin/stats', {
+      headers: { cookie: `kx_session=${cookie}` },
+    }), env);
+    const stats = await read<{ revenueCents: { today: number }; creditsSpent: { today: number } }>(statsRes);
+    expect(stats.revenueCents.today).toBe(0);
+    expect(stats.creditsSpent.today).toBe(69800);
+    const ledgerRes = await handleAccountRequest(new Request('https://kuixiang.test/api/ledger', {
+      headers: { cookie: `kx_session=${cookie}` },
+    }), env);
+    const entries = (await read<{ entries: Array<{ delta: number; label: string; paymentMethod: string }> }>(ledgerRes)).entries;
+    expect(entries[0]).toMatchObject({ delta: -69800, label: '象筹支付', paymentMethod: 'credits' });
+  });
+
+});

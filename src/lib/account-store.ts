@@ -1,4 +1,4 @@
-import { maskName, productById, spendShareCredits } from './account-model.ts';
+import { isLampProduct, maskName, productById, spendShareCredits } from './account-model.ts';
 
 export type UserRow = {
   id: string;
@@ -111,6 +111,8 @@ export interface AccountStore {
   findSession(id: string, now: number): Promise<SessionRow | null>;
   deleteSession(id: string): Promise<void>;
   balanceOf(userId: string): Promise<number>;
+  /** 象筹来源构成：充值入账 / 后台调整 / 赠送签到 / 已消耗，分开记。userId 省略为全站。 */
+  creditsBySource(userId?: string): Promise<CreditsBySource>;
   listLedger(userId: string, limit: number): Promise<LedgerRow[]>;
   insertInvite(row: InviteRow, maxInvites: number): Promise<boolean>;
   findInvite(code: string): Promise<InviteRow | null>;
@@ -125,6 +127,12 @@ export interface AccountStore {
   listOrders(userId: string): Promise<OrderRow[]>;
   findOrder(id: string): Promise<OrderRow | null>;
   settleOrder(input: { orderId: string; providerRef: string; ledgerId: string; now: number }): Promise<'settled' | 'missing' | 'not_pending'>;
+  /** 象筹全额付清一盏新灯：扣筹、订单记已付、写案上神龛，一步完成；不够筹什么都不落。 */
+  createCreditPaidLampOrder(input: { order: OrderRow; ledgerId: string; spend: number; now: number }): Promise<'paid' | 'insufficient'>;
+  /** 已有待支付灯单用象筹补付剩余金额，付清后写案上神龛。 */
+  payPendingLampOrderWithCredits(input: { orderId: string; userId: string; ledgerId: string; now: number }): Promise<'paid' | 'insufficient' | 'not_found' | 'not_pending'>;
+  /** 把已付清但还没写案的灯单补上神龛（一单一条，重复调用不重复）。 */
+  syncPaidLampOfferings(): Promise<void>;
   rateLimit(key: string, limit: number, windowMs: number, now: number): Promise<boolean>;
   postLedger(entry: LedgerRow, minBalance: number | null): Promise<boolean>;
   ensureCoupon(userId: string, name: string, offCents: number, expiresAt?: number): Promise<void>;
@@ -185,8 +193,13 @@ export type AdminOrderRow = {
   id: string;
   userId: string;
   userLabel: string;
-  /** 实付现金分（cash_cents，旧单为空时退 amount_cents）。 */
+  /** 实付现金分（cash_cents，旧单为空时退 amount_cents）。象筹付清时为 0。 */
   amountCents: number;
+  /** 订单总额分。 */
+  totalCents: number;
+  cashCents: number;
+  creditUsed: number;
+  provider: string | null;
   status: string;
   createdAt: number;
   /** 备注：orders.meta，为空退产品 id/sku。 */
@@ -206,11 +219,27 @@ export type AdminStatsInput = {
   days: Array<{ day: string; start: number; end: number }>;
 };
 
+export type CreditsBySource = {
+  /** 现金充值入账（topup/recharge）。 */
+  recharge: number;
+  /** 后台调整净额（adjust，可为负）。 */
+  adjust: number;
+  /** 赠送/签到/邀请（signup/checkin/invite_*）。 */
+  grant: number;
+  /** 已消耗（offering/hold 扣减减 hold_release 退回）。 */
+  spent: number;
+};
+
 export type AdminStats = {
   totalUsers: number;
   newUsers: { today: number; d7: number; d30: number };
   activeUsers: { today: number; d7: number; d30: number };
+  /** 现金收入（分）：只算已付订单实付现金，象筹付清不计。 */
   revenueCents: { today: number; d7: number; d30: number };
+  /** 象筹消耗：已付订单 credit_used + 非灯单献案 spend，与现金收入分开。 */
+  creditsSpent: { today: number; d7: number; d30: number };
+  /** 全站象筹来源构成（累计），充值与后台调整分开。 */
+  creditsBySource: CreditsBySource;
   trend30: Array<{ day: string; newUsers: number; revenueCents: number }>;
 };
 
@@ -256,6 +285,17 @@ export function createMemoryStore(): AccountStore {
   function balanceOfSync(userId: string) {
     return ledger.filter((row) => row.userId === userId).reduce((sum, row) => sum + row.delta, 0);
   }
+  function creditsBySourceSync(userId?: string): CreditsBySource {
+    const out = { recharge: 0, adjust: 0, grant: 0, spent: 0 };
+    for (const row of ledger) {
+      if (userId && row.userId !== userId) continue;
+      if (row.reason === 'topup' || row.reason === 'recharge') out.recharge += row.delta;
+      else if (row.reason === 'adjust') out.adjust += row.delta;
+      else if (['signup', 'checkin', 'invite_in', 'invite_out', 'invite_spend'].includes(row.reason)) out.grant += row.delta;
+      else if (row.reason === 'offering' || row.reason === 'hold' || row.reason === 'hold_release') out.spent -= row.delta;
+    }
+    return out;
+  }
 
   function likesOf(offeringId: string) {
     let count = 0;
@@ -266,18 +306,38 @@ export function createMemoryStore(): AccountStore {
   function toOffering(row: (typeof offerings)[number]): OfferingRow {
     const user = users.get(row.userId);
     const totalSpend = offerings.filter((item) => item.userId === row.userId).reduce((sum, item) => sum + item.spend, 0);
+    const anonymous = row.body.startsWith('匿名');
     return {
       id: row.id,
       userId: row.userId,
-      displayName: user?.displayName ?? '匿名',
+      displayName: anonymous ? '匿名' : (user?.displayName ?? '匿名'),
       title: row.title,
       body: row.body,
       spend: row.spend,
       likes: likesOf(row.id),
       totalSpend,
       createdAt: row.createdAt,
-      boardName: user?.boardName === 'nick' ? 'nick' : 'mask',
+      boardName: !anonymous && user?.boardName === 'nick' ? 'nick' : 'mask',
     };
+  }
+
+  function lampOfferingOf(order: OrderRow) {
+    return {
+      id: order.id,
+      userId: order.userId,
+      title: productById(order.productId || order.sku)?.name ?? '祈福灯',
+      body: order.meta || '祈福',
+      spend: order.creditUsed + order.cashCents,
+      createdAt: order.createdAt,
+    };
+  }
+
+  function syncPaidLampOfferingsSync() {
+    for (const order of orders.values()) {
+      if (order.status !== 'paid' || !isLampProduct(order.productId || order.sku)) continue;
+      if (offerings.some((item) => item.id === order.id)) continue;
+      offerings.push(lampOfferingOf(order));
+    }
   }
 
   return {
@@ -322,6 +382,9 @@ export function createMemoryStore(): AccountStore {
     },
     async balanceOf(userId) {
       return balanceOfSync(userId);
+    },
+    async creditsBySource(userId) {
+      return creditsBySourceSync(userId);
     },
     async listLedger(userId, limit) {
       return ledger.filter((row) => row.userId === userId).slice(-limit).reverse();
@@ -455,6 +518,53 @@ export function createMemoryStore(): AccountStore {
         if (coupon.orderId === order.id && coupon.status === 'held') coupon.status = 'used';
       }
       return 'settled';
+    },
+    async createCreditPaidLampOrder(input) {
+      if (orders.has(input.order.id) || ledger.some((row) => row.id === input.ledgerId)) return 'insufficient';
+      if (balanceOfSync(input.order.userId) < input.spend) return 'insufficient';
+      ledger.push({
+        id: input.ledgerId, userId: input.order.userId, delta: -input.spend,
+        reason: 'offering', ref: input.order.id, createdAt: input.now,
+      });
+      const order: OrderRow = {
+        ...input.order, status: 'paid', provider: 'credits', providerRef: input.order.id,
+        cashCents: 0, creditUsed: input.spend, couponOffCents: 0,
+      };
+      orders.set(order.id, order);
+      if (!offerings.some((item) => item.id === order.id)) offerings.push(lampOfferingOf(order));
+      const key = `${order.userId}:lamp`;
+      entitlements.set(key, (entitlements.get(key) ?? 0) + 1);
+      return 'paid';
+    },
+    async payPendingLampOrderWithCredits(input) {
+      const order = orders.get(input.orderId);
+      if (!order || order.userId !== input.userId || !isLampProduct(order.productId || order.sku)) return 'not_found';
+      if (order.status !== 'pending') return 'not_pending';
+      if (order.expiresAt && order.expiresAt <= input.now) return 'not_pending';
+      const remaining = order.cashCents;
+      if (balanceOfSync(input.userId) < remaining) return 'insufficient';
+      if (remaining > 0) {
+        if (ledger.some((row) => row.id === input.ledgerId)) return 'insufficient';
+        ledger.push({
+          id: input.ledgerId, userId: input.userId, delta: -remaining,
+          reason: 'offering', ref: order.id, createdAt: input.now,
+        });
+      }
+      order.creditUsed += remaining;
+      order.cashCents = 0;
+      order.status = 'paid';
+      order.provider = 'credits';
+      order.providerRef = order.id;
+      if (!offerings.some((item) => item.id === order.id)) offerings.push(lampOfferingOf(order));
+      const key = `${order.userId}:lamp`;
+      entitlements.set(key, (entitlements.get(key) ?? 0) + 1);
+      for (const coupon of coupons.values()) {
+        if (coupon.orderId === order.id && coupon.status === 'held') coupon.status = 'used';
+      }
+      return 'paid';
+    },
+    async syncPaidLampOfferings() {
+      syncPaidLampOfferingsSync();
     },
     async rateLimit(key, limit, windowMs, now) {
       const row = rates.get(key);
@@ -618,6 +728,10 @@ export function createMemoryStore(): AccountStore {
           userId: row.userId,
           userLabel: user ? (user.username || user.email || user.phone || user.displayName) : row.userId,
           amountCents: row.cashCents ?? row.amountCents,
+          totalCents: row.amountCents,
+          cashCents: row.cashCents ?? row.amountCents,
+          creditUsed: row.creditUsed ?? 0,
+          provider: row.provider ?? null,
           status: row.status,
           createdAt: row.createdAt,
           note: row.meta || row.productId || row.sku,
@@ -635,6 +749,11 @@ export function createMemoryStore(): AccountStore {
       const revenueSince = (start: number) => paid
         .filter((row) => row.createdAt >= start)
         .reduce((sum, row) => sum + (row.cashCents ?? row.amountCents), 0);
+      const creditsSpentSince = (start: number) =>
+        paid.filter((row) => row.createdAt >= start).reduce((sum, row) => sum + (row.creditUsed ?? 0), 0)
+        + offerings
+          .filter((row) => row.createdAt >= start && !orders.has(row.id))
+          .reduce((sum, row) => sum + row.spend, 0);
       const activeSince = (start: number, dayFrom: string) => {
         const ids = new Set<string>();
         for (const row of ledger) if (row.createdAt >= start) ids.add(row.userId);
@@ -653,6 +772,8 @@ export function createMemoryStore(): AccountStore {
           d30: activeSince(input.d30Start, input.d30Day),
         },
         revenueCents: { today: revenueSince(input.todayStart), d7: revenueSince(input.d7Start), d30: revenueSince(input.d30Start) },
+        creditsSpent: { today: creditsSpentSince(input.todayStart), d7: creditsSpentSince(input.d7Start), d30: creditsSpentSince(input.d30Start) },
+        creditsBySource: creditsBySourceSync(),
         trend30: input.days.map(({ day, start, end }) => ({
           day,
           newUsers: allUsers.filter((user) => user.createdAt >= start && user.createdAt < end).length,
