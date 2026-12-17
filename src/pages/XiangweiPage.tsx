@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { RouteId } from '../components/nav-data.ts';
 import { SealMark } from '../components/SealMark.tsx';
+import { MysteryIntro } from '../components/MysteryIntro.tsx';
 import { dayPage } from '../lib/almanac.ts';
 import { natalChart } from '../lib/astrochart.ts';
 import { sayingFor } from '../lib/daily.ts';
@@ -53,6 +54,7 @@ export function XiangweiPage({ go }: { go: (id: RouteId) => void }) {
 
   return (
     <div className="pg-xiangwei">
+      <MysteryIntro variant="xiangwei" />
       <header className="ph"><div className="bc"><button type="button" className="bc-home" onClick={() => go('desk')}>首页</button> · <b>观象入微</b></div><div className="tt"><h1>观象入微</h1><SealMark char="微" /></div><div className="sub">观象台 · 今日天象细察</div><div className="rule"><i /><s /><i /></div></header>
       <main className="wrap">
         <section className="panel xiangwei-hero">

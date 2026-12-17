@@ -1,0 +1,45 @@
+/* 隐藏页入场幕：两种感觉。只用 transform/opacity/filter，兼容老 Chrome / Firefox ESR。 */
+.mystery-intro{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;font-family:"Noto Serif CJK SC",serif;transition:opacity .45s ease}
+.mystery-intro.is-leaving{opacity:0;pointer-events:none}
+.mi-title{position:relative;z-index:3;display:flex;gap:.32em;font-size:clamp(38px,7vw,64px);font-weight:600;color:#f1dfb2}
+.mi-title span{opacity:0;animation:mi-char 1s cubic-bezier(.16,1,.3,1) both}
+.mi-sub{position:relative;z-index:3;margin-top:20px;font-size:13px;letter-spacing:6px;color:#bfa77e;opacity:0;animation:mi-fade .9s ease .95s both}
+.mi-skip{position:absolute;z-index:3;bottom:34px;left:0;right:0;text-align:center;font-size:12px;letter-spacing:4px;color:rgba(191,167,126,.55);opacity:0;animation:mi-fade .8s ease 1.1s both}
+@keyframes mi-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* —— 窥探命运：暗幕揭开 · 星尘汇聚 · 逐字浮现 —— */
+.mystery-intro.is-destiny{background:radial-gradient(ellipse 70% 55% at 50% 46%,rgba(94,79,138,.34),transparent 70%),#0a0612}
+.mi-curtain{position:absolute;top:0;bottom:0;width:52%;z-index:1;background:linear-gradient(180deg,#120a1e,#070410 70%);animation:mi-curtain 1.7s cubic-bezier(.7,0,.2,1) .25s both}
+.mi-curtain-l{left:0;border-right:1px solid rgba(201,162,90,.4);--dir:-1}
+.mi-curtain-r{right:0;border-left:1px solid rgba(201,162,90,.4);--dir:1}
+@keyframes mi-curtain{0%{transform:translateX(0)}55%{transform:translateX(calc(var(--dir)*38%))}100%{transform:translateX(calc(var(--dir)*104%));opacity:.25}}
+.mi-seam{position:absolute;z-index:2;top:12%;bottom:12%;left:50%;width:1px;background:linear-gradient(180deg,transparent,#e9cf8e,transparent);box-shadow:0 0 22px 3px rgba(233,207,142,.65);animation:mi-seam 1.15s ease both}
+@keyframes mi-seam{0%{opacity:0;transform:scaleY(.2)}30%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(1.15)}}
+.mi-dust{position:absolute;z-index:2;left:50%;top:46%;width:0;height:0}
+.mi-dust i{position:absolute;border-radius:50%;background:#ecd08e;box-shadow:0 0 7px 1px rgba(236,208,142,.8);opacity:0;animation:mi-dust 1.45s cubic-bezier(.16,1,.3,1) both}
+@keyframes mi-dust{0%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}35%{opacity:1}100%{opacity:0;transform:translate(0,0) scale(1.25)}}
+.mi-core{position:absolute;z-index:2;left:50%;top:46%;width:14px;height:14px;margin:-7px;border-radius:50%;background:radial-gradient(circle,#fff3d6,#c9a25a 55%,transparent 72%);opacity:0;animation:mi-core 1.5s ease .55s both}
+@keyframes mi-core{0%{opacity:0;transform:scale(.3)}45%{opacity:1}100%{opacity:0;transform:scale(9)}}
+.is-destiny .mi-title{text-shadow:0 0 34px rgba(201,162,90,.55),0 2px 18px rgba(0,0,0,.7)}
+.is-destiny .mi-title span{animation-name:mi-char-dark}
+@keyframes mi-char-dark{0%{opacity:0;transform:translateY(26px) scale(1.14);filter:blur(14px)}100%{opacity:1;transform:none;filter:blur(0)}}
+
+/* —— 观象入微：清透观星台 · 连线缓绘 · 月相光晕 —— */
+.mystery-intro.is-xiangwei{background:linear-gradient(180deg,rgba(46,38,80,.88),rgba(24,18,44,.82) 55%,rgba(18,12,34,.78));backdrop-filter:blur(2px)}
+.mi-moon{position:absolute;z-index:1;top:13%;right:14%;width:86px;height:86px;border-radius:50%;opacity:0;animation:mi-moon-in 1.5s ease .15s both}
+.mi-moon:before{content:"";position:absolute;inset:-46px;border-radius:50%;background:radial-gradient(circle,rgba(236,224,190,.34),rgba(179,168,236,.14) 55%,transparent 72%);animation:mi-halo 2s ease-in-out infinite alternate}
+.mi-moon i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 36% 34%,#fdf6dd,#e6d6a8 58%,#bfa77e);box-shadow:inset -18px -8px 26px rgba(90,72,120,.45),0 0 34px rgba(236,224,190,.5)}
+@keyframes mi-moon-in{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes mi-halo{from{transform:scale(.92);opacity:.75}to{transform:scale(1.1);opacity:1}}
+.mi-constellation{position:absolute;z-index:1;inset:0;width:100%;height:100%}
+.mi-constellation polyline{fill:none;stroke:rgba(213,205,245,.7);stroke-width:.3;stroke-dasharray:190;stroke-dashoffset:190;animation:mi-draw 1.6s ease .2s both}
+.mi-star-dot{position:absolute;z-index:1;border-radius:50%;background:#f5eeda;box-shadow:0 0 8px 2px rgba(245,238,218,.55);opacity:0;animation:mi-star .7s ease both}
+@keyframes mi-draw{to{stroke-dashoffset:0}}
+@keyframes mi-star{0%{opacity:0}60%{opacity:1}100%{opacity:.85}}
+.is-xiangwei .mi-title{color:#f7efda;text-shadow:0 0 26px rgba(213,205,245,.45);letter-spacing:.1em}
+.is-xiangwei .mi-title span{animation-name:mi-char-clear}
+@keyframes mi-char-clear{0%{opacity:0;transform:translateY(10px);filter:blur(6px)}100%{opacity:1;transform:none;filter:blur(0)}}
+.is-xiangwei .mi-sub{color:#cdc3ee}
+
+@media(max-width:640px){.mi-moon{width:58px;height:58px;top:10%;right:10%}.mi-sub{letter-spacing:3px;padding:0 16px;text-align:center}}
+@media(prefers-reduced-motion:reduce){.mystery-intro{display:none}}

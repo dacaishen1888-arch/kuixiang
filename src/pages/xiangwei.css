@@ -52,3 +52,14 @@ body .shell .frame .pg-xiangwei .wrap .destiny-hero,body .shell .frame .pg-xiang
 @media(max-width:560px){.pg-xiangwei .g3{grid-template-columns:minmax(0,1fr)}}
 body .shell .frame .pg-xiangwei .xiangwei-cards .panel{width:100%;justify-self:stretch;align-self:stretch}
 .pg-xiangwei .xiangwei-planet,.pg-xiangwei .xiangwei-hour{min-height:0;display:block}
+
+/* 入场后内容清透浮现（连线绘完之后） */
+@keyframes xiangwei-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+body .shell .frame .pg-xiangwei .ph{animation:xiangwei-rise .8s ease .85s both}
+body .shell .frame .pg-xiangwei .wrap>*{animation:xiangwei-rise .8s ease both}
+body .shell .frame .pg-xiangwei .wrap>*:nth-child(1){animation-delay:1s}
+body .shell .frame .pg-xiangwei .wrap>*:nth-child(2){animation-delay:1.14s}
+body .shell .frame .pg-xiangwei .wrap>*:nth-child(3){animation-delay:1.28s}
+body .shell .frame .pg-xiangwei .wrap>*:nth-child(4){animation-delay:1.42s}
+body .shell .frame .pg-xiangwei .wrap>*:nth-child(n+5){animation-delay:1.56s}
+@media(prefers-reduced-motion:reduce){body .shell .frame .pg-xiangwei .ph,body .shell .frame .pg-xiangwei .wrap>*{animation:none}}

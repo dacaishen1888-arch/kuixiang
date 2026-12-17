@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { RouteId } from '../components/nav-data.ts';
 import { SealMark } from '../components/SealMark.tsx';
+import { MysteryIntro } from '../components/MysteryIntro.tsx';
 import { chartBazi } from '../lib/bazi.ts';
 import { chartZiwei } from '../lib/ziwei.ts';
 import { cityLatitude, natalChart } from '../lib/astrochart.ts';
@@ -35,7 +36,7 @@ export function DestinyPage({ go }: { go: (id: RouteId) => void }) {
   const foot = <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上传</span><span>内容仅供文化参考</span></footer>;
 
   if (!data) {
-    return <div className="pg-destiny">{head}<main className="wrap"><section className="panel"><p className="note">生辰档案不完整，先去补全出生年月日时。</p><button className="btn p" type="button" onClick={() => go('bazi')}>去填生辰</button></section></main>{foot}</div>;
+    return <div className="pg-destiny"><MysteryIntro variant="destiny" />{head}<main className="wrap"><section className="panel"><p className="note">生辰档案不完整，先去补全出生年月日时。</p><button className="btn p" type="button" onClick={() => go('bazi')}>去填生辰</button></section></main>{foot}</div>;
   }
   const { bazi, ziwei, astro, candles } = data;
   const sun = astro.planets.find((p) => p.name === '太阳');
@@ -50,6 +51,7 @@ export function DestinyPage({ go }: { go: (id: RouteId) => void }) {
 
   return (
     <div className="pg-destiny">
+      <MysteryIntro variant="destiny" />
       {head}
       <main className="wrap">
         <section className="panel destiny-hero">
