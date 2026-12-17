@@ -2102,3 +2102,22 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;min-width:0}
 .shell .frame>.member.realm-page{position:static!important;inset:auto!important;z-index:auto!important;overflow:visible!important;height:auto!important;margin-top:8px!important;padding-bottom:48px}
 @media(max-width:640px){.shell .frame>.member.realm-page{margin-top:4px!important}}
 .shell .member.realm-page>.auth-card{flex:none;width:min(520px,100%)}
+
+/* 2026-12-17 全站审计修复：手机表单不再硬挤桌面网格 */
+.shell .admin-empty{padding:28px!important;display:grid;gap:16px;justify-items:start}
+@media(max-width:640px){
+  [class*="pg-"] .frow{flex-wrap:wrap!important;gap:10px!important}
+  [class*="pg-"] .frow>.f{flex:1 1 27%!important;min-width:0!important}
+  .pg-bazi .g2,.pg-ziwei .g2{grid-template-columns:1fr 1fr!important;gap:12px!important}
+  [class*="pg-"] .in{padding:0 8px!important}
+  [class*="pg-"] .in input,[class*="pg-"] .in select{min-width:0!important;width:100%}
+  [class*="pg-"] .in .u{padding-left:2px!important;flex:none}
+  [class*="pg-"] .seg button,[class*="pg-"] .seg span{padding:0 6px!important;font-size:13px!important;white-space:nowrap}
+  [class*="pg-"] .tools{flex-wrap:wrap}
+  .energy-legend li{grid-template-columns:12px 2em 3em minmax(0,1fr)!important}
+  .axis-bars li{grid-template-columns:3em minmax(0,1fr) 2.6em!important}
+  .pg-quiet .sw{min-height:44px;padding:6px 4px}
+  .pg-astro .astro-birth-row>.f{flex:1 1 27%!important}
+  .shell .auth-card .actions{flex-wrap:wrap}
+  .shell .auth-card .actions .field{flex:1 1 55%}
+}

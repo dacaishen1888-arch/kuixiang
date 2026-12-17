@@ -214,7 +214,7 @@ function AccountDesk() {
   return (
     <div className="stack">
       <section>
-        <h3 className="serif">灵力值流水</h3>
+        <h3 className="serif">象筹流水</h3>
         {rows.length === 0 ? <p className="note">还没有流水。</p> : (
           <ul className="board">{rows.slice(0, 8).map((row) => <li key={row.id}>{row.reason} {row.delta > 0 ? '+' : ''}{row.delta}</li>)}</ul>
         )}
@@ -366,7 +366,7 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
             </div>
             <section className="panel stack">
               <h3 className="serif">邀请好友</h3>
-              <p className="note">新账户得 1000 灵力值助力。好友实付再按一成记成灵力值，没有累计上限。</p>
+              <p className="note">新账户得 1000 象筹助力。好友实付再按一成记成象筹，没有累计上限。</p>
               <button className="btn line" type="button" onClick={() => go('invite')}>复制邀请码与链接</button>
             </section>
             <ProfileTools />
@@ -389,7 +389,7 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
             </>
           ) : mode === 'otp' ? (
             <>
-              <p className="note">手机号短信注册登录：填手机号获取验证码，新手机号验证后自动建号，老用户直接登录，不用设密码。</p>
+              <p className="note">{otpChannel === 'phone' ? '手机号短信注册登录：填手机号获取验证码，新手机号验证后自动建号，老用户直接登录，不用设密码。' : '邮箱验证码注册登录：填邮箱获取验证码，新邮箱验证后自动建号，老用户直接登录，不用设密码。'}</p>
               <div className="segmented" role="tablist" aria-label="验证码渠道">
                 <button type="button" className={otpChannel === 'phone' ? 'on' : ''} onClick={() => setOtpChannel('phone')}>手机短信</button>
                 <button type="button" className={otpChannel === 'email' ? 'on' : ''} onClick={() => setOtpChannel('email')}>邮箱</button>
@@ -433,7 +433,7 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
               <label className="field">邀请码（选填）
                 <input value={inviteCode} onChange={(event) => setCode(event.target.value.toUpperCase())} autoComplete="off" maxLength={8} placeholder="没有邀请码可以留空" />
               </label>
-              <p className="note">邀请码选填：没有邀请码也能注册，新人福报（1000 灵力值和 3 张八折券）照常领取；填了好友的邀请码，你们各得一份回馈。</p>
+              <p className="note">邀请码选填：没有邀请码也能注册，新人福报（1000 象筹和 3 张八折券）照常领取；填了好友的邀请码，你们各得一份回馈。</p>
               <button className="btn line" type="button" onClick={() => { setMode('otp'); setOtpChannel('phone'); }}>改用手机号短信验证码注册</button>
             </>
           )}
@@ -447,7 +447,7 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
           <button className="btn gold" type="submit" disabled={blocked || busy || (mode !== 'otp' && password.length < 8) || (mode === 'otp' && code.length < 6)}>
             {phase === 'unconfigured' ? '服务未接通' : busy ? '正在提交' : mode === 'login' ? '登录' : mode === 'otp' ? '用验证码登录 / 注册' : '注册'}
           </button>
-          <p className="note">密码至少 8 位。新账户送 1000 灵力值，和 3 张七天内有效的八折券。100 灵力值抵 1 元，最多抵一单的六成，不能和券一起用。验证码不会显示在页面上。</p>
+          {mode === 'login' ? <p className="note">密码至少 8 位。忘了密码可以用短信或邮箱验证码登录。</p> : mode === 'otp' ? <p className="note">新账户送 1000 象筹，和 3 张七天内有效的八折券。100 象筹抵 1 元，最多抵一单的六成，不能和券一起用。验证码不会显示在页面上。</p> : <p className="note">密码至少 8 位。新账户送 1000 象筹，和 3 张七天内有效的八折券。100 象筹抵 1 元，最多抵一单的六成，不能和券一起用。</p>}
         </form>
       )}
     </div>
@@ -520,7 +520,7 @@ export function InvitePage() {
         <p className="mast-kicker">引介</p>
         <h2 className="serif">{invites[0]?.code ?? '尚无引介码'}</h2>
         <div className="invite-rules">
-          <p><b>新户</b>1000 灵力值</p>
+          <p><b>新户</b>1000 象筹</p>
           <p><b>回馈</b>实付一成</p>
           <p><b>上限</b>一码五人</p>
         </div>

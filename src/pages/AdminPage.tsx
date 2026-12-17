@@ -791,8 +791,8 @@ export function AdminPage() {
   const [tab, setTab] = useState<TabId>('stats');
 
   if (phase === 'loading') return <p className="note">正在读取会话…</p>;
-  if (!user) return <section className="panel admin-page"><h1 className="serif">管理</h1><p>请先用管理员账户登录。</p></section>;
-  if (user.role !== 'admin') return <section className="panel admin-page"><h1 className="serif">管理</h1><p>没有管理权限。</p></section>;
+  if (!user) return <section className="panel admin-page admin-empty"><p>请先用管理员账户登录，再回到这一页。</p><button className="btn gold" type="button" onClick={() => window.dispatchEvent(new Event('kuixiang-open-login'))}>去登录</button></section>;
+  if (user.role !== 'admin') return <section className="panel admin-page admin-empty"><p>当前账户没有管理权限，请换管理员账户登录。</p><button className="btn gold" type="button" onClick={() => window.dispatchEvent(new Event('kuixiang-open-login'))}>换账户登录</button></section>;
 
   return (
     <div className="admin-page">
@@ -801,7 +801,7 @@ export function AdminPage() {
       </header>
       <div className="segmented admin-tabs" role="tablist" aria-label="后台分区">
         {TABS.map((item) => (
-          <button key={item.id} type="button" className={tab === item.id ? 'on' : ''} onClick={() => setTab(item.id)}>{item.label}</button>
+          <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} className={tab === item.id ? 'on' : ''} onClick={() => setTab(item.id)}>{item.label}</button>
         ))}
       </div>
       {tab === 'stats' && <StatsSection />}

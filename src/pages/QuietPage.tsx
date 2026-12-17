@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { SealMark } from '../components/SealMark.tsx';
+import { getAudioContext, unlockAudioContext } from '../lib/sound.ts';
 import './quiet.css';
 
 const CYCLE = 14000;
@@ -136,7 +137,8 @@ export function QuietPage() {
 
   async function ensure(): Promise<Rig> {
     if (!rigRef.current) {
-      const ctx = new AudioContext();
+      const ctx = getAudioContext();
+      if (!ctx) throw new Error('当前浏览器不支持 Web Audio');
       const master = ctx.createGain();
       master.gain.value = volume;
       const analyser = ctx.createAnalyser();
@@ -159,7 +161,7 @@ export function QuietPage() {
     }
     const rig = rigRef.current;
     rig.master.gain.value = volume;
-    if (rig.ctx.state !== 'running') await rig.ctx.resume();
+    if (rig.ctx.state !== 'running') await unlockAudioContext();
     return rig;
   }
 
@@ -207,7 +209,7 @@ export function QuietPage() {
   useEffect(() => () => {
     const rig = rigRef.current;
     stopBed(rig);
-    void rig?.ctx.close();
+    // ctx 是全站单例，离开心斋只停环境音，不关闭共享上下文。
     rigRef.current = null;
     delete window.__kuixiangQuiet;
   }, []);
@@ -239,10 +241,17 @@ export function QuietPage() {
   async function toggleAmbient() {
     const next = !ambient;
     setAmbient(next);
-    if (status !== 'run' && status !== 'pause') return;
+    ambientRef.current = next;
+    // 明确点开就立即出声（含未开始/暂停时试听），点关立即停。
     const rig = await ensure();
-    if (next && status === 'run') startBed(rig);
+    if (next) startBed(rig);
     else stopBed(rig);
+  }
+
+  async function resumeSession() {
+    setStatus('run');
+    const rig = await ensure();
+    if (ambientRef.current) startBed(rig);
   }
 
   return (
@@ -268,7 +277,7 @@ export function QuietPage() {
             <div className="quiet-actions">
               {status !== 'run' && status !== 'pause' && <button className="btn gold" type="button" onClick={() => void begin()}>开始</button>}
               {status === 'run' && <button className="btn line" type="button" onClick={() => { setStatus('pause'); stopBed(rigRef.current); }}>暂停</button>}
-              {status === 'pause' && <button className="btn gold" type="button" onClick={() => { setStatus('run'); if (ambientRef.current && rigRef.current) startBed(rigRef.current); }}>继续</button>}
+              {status === 'pause' && <button className="btn gold" type="button" onClick={() => void resumeSession()}>继续</button>}
               {(status === 'run' || status === 'pause') && <button className="btn line" type="button" onClick={() => setStatus('done')}>结束</button>}
             </div>
             <p className="note quiet-caption">心斋借名于《庄子·人间世》。圆圈只提示节奏，跟不上时按自己的呼吸来。</p>

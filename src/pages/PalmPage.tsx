@@ -109,7 +109,7 @@ export function PalmPage() {
             <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
             <span>我同意这张照片只用于这一次文化参考，不用于其他用途。</span>
           </label>
-          <p className="note">现价 {product ? formatYuan(product.amountCents) : ''}。价目里没有另标原价，所以这里不画划线价。模型未接通时不会写出报告。</p>
+          <p className="note">现价 {product ? formatYuan(product.amountCents) : ''}。报告生成前会先确认，模型未接通时不会写出报告，也不会扣费。</p>
           <button className="btn gold" type="submit" disabled={!consent || !image || (mode === 'palm' && !hand)}>支付并记下订单{product ? ` · ${formatYuan(product.amountCents)}` : ''}</button>
           {note && <p className="callout">{note}</p>}
           </section>
@@ -130,7 +130,7 @@ export function PalmPage() {
         </aside>
       </div>
       </main>
-      <footer className="foot"><span>揆象 · 相由心生，言行有迹</span><span>本地处理 · 数据不上</span><span>内容仅供文化参考</span></footer>
+      <footer className="foot"><span>揆象 · 相由心生，言行有迹</span><span>本地处理 · 数据不上传</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }

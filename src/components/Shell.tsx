@@ -7,10 +7,10 @@ import { useAccount } from '../account.tsx';
 import { AccountPage } from '../pages/MemberPages.tsx';
 import { accountRequest } from '../lib/account-client.ts';
 import { copyText } from '../lib/clipboard.ts';
-import { CREDITS_PER_YUAN, INVITE_INVITEE, INVITE_INVITER } from '../lib/account-model.ts';
+import { INVITE_INVITEE, INVITE_INVITER } from '../lib/account-model.ts';
 import { checkedToday, rememberCheckin, todayKey } from '../lib/checkin.ts';
 import { dayPage } from '../lib/almanac.ts';
-import { playTone } from '../lib/sound.ts';
+import { SOUND_CHANGE_EVENT, installSoundUnlock, playTone, setSoundEnabled, soundEnabled } from '../lib/sound.ts';
 import { ICP_NUMBER } from '../lib/site.ts';
 import { GROUPS, PAGE_TITLE, SHUSHU_IDS, activeGroup, isGroupRoute, type PageId, type RouteId } from './nav-data.ts';
 
@@ -118,11 +118,6 @@ function todayLine() {
   };
 }
 
-function yuanOf(credits: number): string {
-  const value = credits / CREDITS_PER_YUAN;
-  return Number.isInteger(value) ? String(value) : value.toFixed(2);
-}
-
 function InviteDock({ open, setOpen, loggedIn, openLogin }: { open: boolean; setOpen: (value: boolean) => void; loggedIn: boolean; openLogin: () => void }) {
   const [code, setCode] = useState('');
   const [note, setNote] = useState('');
@@ -161,7 +156,7 @@ function InviteDock({ open, setOpen, loggedIn, openLogin }: { open: boolean; set
       {open && (
         <section className="invite-pop" role="dialog" aria-label="邀请好友">
           <h2 className="serif">邀请好友</h2>
-          <p>每邀请 1 位新用户注册，你获得 {INVITE_INVITER} 象筹（可抵 {yuanOf(INVITE_INVITER)} 元）。对方另得 {INVITE_INVITEE} 象筹。把邀请码发给好友，或对方打开链接注册，都会绑到这枚码上并记入奖励。</p>
+          <p>每邀请 1 位新用户注册，你获得 {INVITE_INVITER} 象筹（攒满 100 象筹可抵 1 元）。对方另得 {INVITE_INVITEE} 象筹。把邀请码发给好友，或对方打开链接注册，都会绑到这枚码上并记入奖励。</p>
           {loggedIn ? (
             <>
               <p className="invite-code serif">{code || '…'}</p>
@@ -201,7 +196,19 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
       window.removeEventListener('resize', apply);
     };
   }, [page]);
-  const [sound, setSound] = useState(() => localStorage.getItem('kuixiang-sound') === 'on');
+  const [sound, setSound] = useState(() => soundEnabled());
+  useEffect(() => {
+    const uninstall = installSoundUnlock();
+    const sync = () => setSound(soundEnabled());
+    const onChange = (event: Event) => setSound((event as CustomEvent<boolean>).detail);
+    window.addEventListener(SOUND_CHANGE_EVENT, onChange);
+    window.addEventListener('storage', sync);
+    return () => {
+      uninstall();
+      window.removeEventListener(SOUND_CHANGE_EVENT, onChange);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
   const [signed, setSigned] = useState(() => checkedToday());
   const [toast, setToast] = useState('');
   const [authOpen, setAuthOpen] = useState(false);
@@ -253,7 +260,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
     if (result.ok) {
       rememberCheckin(result.data.day ?? todayKey());
       setSigned(true);
-      setToast('签到成功，赠送 100 灵力值');
+      setToast('签到成功，赠送 100 象筹');
       await refresh();
       return;
     }
@@ -472,7 +479,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
             onClick={() => {
               const next = !sound;
               setSound(next);
-              localStorage.setItem('kuixiang-sound', next ? 'on' : 'off');
+              setSoundEnabled(next);
               if (next) playTone(523, 0.18);
             }}
           >

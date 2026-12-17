@@ -104,7 +104,7 @@ export function AlmanacPage() {
         <section className="panel">
           <div className="almanac-summary">
             <div className="dbig"><div className="almanac-date">{String(todayParts?.day ?? selected.day).padStart(2, '0')}</div><div className="muted almanac-week">星期{todayPage.week}</div></div>
-            <div className="almanac-summary-text"><div className="hd almanac-lunar">{todayPage.lunarText.replace(/^.*年/, '')}</div><div className="almanac-gz">{todayPage.yearGz}年 {todayPage.monthGz}月 {todayPage.dayGz}日</div><div className="note almanac-time">{todayPage.jieqi || `上一节气 ${todayPage.prevJie}`} · {clock.toLocaleTimeString('zh-CN', { hour12: false })}</div></div>
+            <div className="almanac-summary-text"><div className="hd almanac-lunar">{todayPage.lunarText.replace(/^.*年/, '')}</div><div className="almanac-gz">{todayPage.yearGz}年 {todayPage.monthGz}月 {todayPage.dayGz}日</div><div className="note almanac-time">{todayPage.jieqi || `上一节气 ${todayPage.prevJie}`} · 现在 {clock.toLocaleTimeString('zh-CN', { hour12: false })}</div></div>
             <div className="g2 almanac-facts">
               <span className="muted">公历</span><span className="hd">{todayStamp}</span><span className="muted">农历</span><span className="hd">{todayPage.lunarText}</span><span className="muted">干支</span><span className="hd">{todayPage.dayGz}</span><span className="muted">节气</span><span className="hd">{todayPage.jieqi || todayPage.nextJie}</span>
             </div>
@@ -153,7 +153,7 @@ export function AlmanacPage() {
           </div>
         </div>
       </main>
-      <footer className="foot"><span>揆象 · 知时而作，顺势而行</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
+      <footer className="foot"><span>揆象 · 知时而作，顺势而行</span><span>本地推算 · 数据不上传</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }

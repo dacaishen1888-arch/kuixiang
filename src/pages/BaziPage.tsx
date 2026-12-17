@@ -151,7 +151,7 @@ export function BaziPage() {
           {chart && !ritual && <ChartBoard chart={chart} year={year} slot="rest" />}
         </section>
       </main>
-      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
+      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上传</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }

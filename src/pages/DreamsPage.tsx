@@ -111,7 +111,6 @@ export function DreamsPage() {
         ))}
       </div>
       
-      {rows.length === 0 && <p className="note">没有对上的词条，换一个更常见的物象。</p>}
       <ul className="g2 dream-list">
         {rows.map((item) => {
           const on = opened?.word === item.word && opened.category === item.category;
@@ -137,7 +136,7 @@ export function DreamsPage() {
       </section>
       </div>
       </main>
-      <footer className="foot"><span>揆象 · 梦境是心念的回声</span><span>本地检索 · 数据不上</span><span>内容仅供文化参考</span></footer>
+      <footer className="foot"><span>揆象 · 梦境是心念的回声</span><span>本地检索 · 数据不上传</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }

@@ -116,7 +116,7 @@ export function ZiweiPage() {
           {reading!.blocks.map((item) => <article key={item.id} className={`rb${item.id === 'palaces' || item.id === 'remedy' ? ' full' : ''}${item.id === 'remedy' ? ' acc' : ''}`}><h3>{item.title}</h3>{item.body.map((line, index) => <p key={`${item.id}-${index}`}>{line}</p>)}</article>)}
         </div><div className="ref">紫微斗数文化参考</div></>}
       </main>
-      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
+      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上传</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }

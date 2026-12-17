@@ -463,3 +463,6 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
  .pg-lots .lot-drawn-stick img.lot-drawn-whole,.pg-lots .lot-drawn-stick img.lot-drawn-glow-img{height:304px!important}
  .pg-lots .lot-drawn-num{top:79px}
 }
+/* 防图片加载慢时浏览器默认白框/破图边框 */
+.pg-lots .barrel-stack img,.pg-lots .lot-drawn-stick img{border:0!important;outline:0!important;background:transparent!important}
+.pg-lots .barrel-stack{border:0!important;outline:0!important;background:transparent}

@@ -137,7 +137,7 @@ export function LanternPage({ go }: { go: (id: RouteId) => void }) {
           <aside className="panel" style={{ width: 340, flex: 'none', display: 'flex', flexDirection: 'column' }}><div className="ptitle"><h2>万华神龛</h2></div><p className="note">按供案花费排列。名字按各自的展示设置。未支付的灯不上榜。</p>{board == null ? <div className="empty"><Censer /><p>正在读取……</p></div> : rows.length === 0 ? <div className="empty"><Censer /><p className="serif">虚位以待</p><p>还没有付清并写上案的祈愿。</p></div> : <ol className="g shrine-list">{rows.slice(0, 8).map((row) => <li key={row.id} className={row.rank <= 3 ? `top medal-${row.rank}` : ''}><b>{row.rank}</b><span>{row.name}<small>{row.offeringTitle}</small></span><em>{row.title}</em><span>{row.spend}</span><button type="button" onClick={() => void like(row.id)}>赞 {row.likes}</button></li>)}</ol>}</aside>
         </div>
       </main>
-      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
+      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上传</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }

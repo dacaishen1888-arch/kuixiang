@@ -104,7 +104,7 @@ export function LiuyaoPage() {
         <div className="secdiv"><i /><b>解读</b><i /></div>
         <div ref={sheetRef} className="liuyao-reading"><div className="read"><article className="rb"><h3>卦辞</h3><p>{chart ? `${chart.original.name} · ${chart.original.judgment}` : '起卦之后，这里写本卦卦辞。'}</p></article><article className="rb"><h3>动爻</h3>{chart ? moving.length ? moving.map((line) => <p key={line.index}>{YAO_NAME[line.index - 1]} · {chart.original.lines[line.index - 1]}</p>) : <p>这一卦没有动爻。</p> : <p>老阳标 ○，老阴标 ×。爻辞写在这里。</p>}</article><article className="rb full"><h3>变卦与互卦</h3>{chart ? <><p>{chart.changed.name} · {chart.changed.judgment}</p><p>{chart.mutual.name} · {chart.mutual.judgment}</p></> : <p>变卦看动爻翻转之后，互卦取中间四爻。</p>}</article></div>{chart && <><ResultActions text={`${chart.original.name}之${chart.changed.name}\n${readingText(readLiuyao(chart))}`} onExport={() => sheetRef.current && void exportNode(sheetRef.current, `揆象-六爻-${chart.original.name}.png`)} /><ReadingPanel reading={readLiuyao(chart)} /></>}</div>
       </main>
-      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上</span><span>内容仅供文化参考</span></footer>
+      <footer className="foot"><span>揆象 · 愿看盘的人，心安即可</span><span>本地推算 · 数据不上传</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }
