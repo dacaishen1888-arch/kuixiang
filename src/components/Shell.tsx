@@ -213,7 +213,8 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
   const [toast, setToast] = useState('');
   const [authOpen, setAuthOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [destinyPhase, setDestinyPhase] = useState<'closed' | 'open' | 'closing'>('closed');
+  const [destinyPhase, setDestinyPhase] = useState<'closed' | 'open' | 'closing' | 'leaving'>('closed')
+  const [leavingTo, setLeavingTo] = useState<'destiny' | 'xiangwei' | null>(null);
   const destinyTimer = useRef(0);
   const [inviteOpen, setInviteOpen] = useState(false);
   useEffect(() => { setMenuOpen(false); setDestinyPhase('closed'); }, [page]);
@@ -222,7 +223,15 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
     window.clearTimeout(destinyTimer.current);
     setDestinyPhase('open');
   }
+  function enterHidden(id: 'destiny' | 'xiangwei') {
+    window.clearTimeout(destinyTimer.current);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { go(id); return; }
+    setLeavingTo(id);
+    setDestinyPhase('leaving');
+    destinyTimer.current = window.setTimeout(() => go(id), 510);
+  }
   function closeDestiny() {
+    if (destinyPhase === 'leaving') return;
     window.clearTimeout(destinyTimer.current);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     destinyTimer.current = window.setTimeout(() => {
@@ -323,7 +332,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           </nav>
         </div>
         <div
-          className={`brand-egg${destinyPhase === 'open' ? ' is-open' : ''}${destinyPhase === 'closing' ? ' is-closing' : ''}`}
+          className={`brand-egg${destinyPhase === 'open' || destinyPhase === 'leaving' ? ' is-open' : ''}${destinyPhase === 'closing' ? ' is-closing' : ''}${destinyPhase === 'leaving' ? ` is-leaving to-${leavingTo}` : ''}`}
           onMouseEnter={openDestiny}
           onMouseLeave={closeDestiny}
           onFocus={openDestiny}
@@ -339,11 +348,11 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
             <span className="destiny-bar" aria-hidden="true" />
             <span className="destiny-side left" aria-hidden="true" />
             <span className="destiny-side right" aria-hidden="true" />
-            <button className="destiny-card" type="button" onClick={() => go('destiny')}>
+            <button className="destiny-card" type="button" onClick={() => enterHidden('destiny')}>
               <b className="serif">窥探命运</b>
               <small>DESTINY</small>
             </button>
-            <button className="destiny-xiang" type="button" onClick={() => go('xiangwei')}>观象入微</button>
+            <button className="destiny-xiang" type="button" onClick={() => enterHidden('xiangwei')}>观象入微</button>
           </div>
         )}
         </div>
@@ -402,8 +411,8 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
               <h2>入口</h2>
               <button type="button" className={page === 'records' ? 'on' : ''} onClick={() => go('records')}><span>档案<small>我的命例</small></span><i className="row-arrow" aria-hidden="true">›</i></button>
               <button type="button" onClick={() => { setMenuOpen(false); if (!user) setAuthOpen(true); else go('account'); }}><span>登录<small>账户与象筹</small></span><i className="row-arrow" aria-hidden="true">›</i></button>
-              <button type="button" className={page === 'destiny' ? 'on' : ''} onClick={() => go('destiny')}><span>窥探命运<small>DESTINY</small></span><i className="row-arrow" aria-hidden="true">›</i></button>
-              <button type="button" className={page === 'xiangwei' ? 'on' : ''} onClick={() => go('xiangwei')}><span>观象入微<small>LOOK CLOSER</small></span><i className="row-arrow" aria-hidden="true">›</i></button>
+              <button type="button" className={page === 'destiny' ? 'on' : ''} onClick={() => enterHidden('destiny')}><span>窥探命运<small>DESTINY</small></span><i className="row-arrow" aria-hidden="true">›</i></button>
+              <button type="button" className={page === 'xiangwei' ? 'on' : ''} onClick={() => enterHidden('xiangwei')}><span>观象入微<small>LOOK CLOSER</small></span><i className="row-arrow" aria-hidden="true">›</i></button>
             </section>
           </nav>
         </div>
