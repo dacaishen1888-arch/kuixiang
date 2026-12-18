@@ -84,7 +84,10 @@ describe('账户接口', () => {
     }), env);
     expect(created.status).toBe(201);
     const cookie = sessionOf(created);
-    const body = await read<{ user: { balance: number; email: string; hasPassword: boolean } }>(created);
+    const body = await read<{ user: { balance: number; email: string; hasPassword: boolean }; invite: string }>(created);
+    // 邀请码选填：不填也能注册，且不记录 invited_by。
+    expect(body.invite).toBe('none');
+    expect((await env.store.findUserByEmail('ming@kuixiang.test'))?.invitedBy).toBeNull();
     expect(body.user.balance).toBe(1000);
     expect(body.user.hasPassword).toBe(true);
     expect(body.user.email).toBe('ming@kuixiang.test');
@@ -118,6 +121,9 @@ describe('账户接口', () => {
     const guestBody = await read<{ user: { balance: number }; invite: string }>(guest);
     expect(guestBody.invite).toBe('ok');
     expect(guestBody.user.balance).toBe(1030);
+    // 填了邀请码要把 invited_by 记到邀请人头上。
+    const hostUser = await env.store.findUserByPhone('13800138000');
+    expect((await env.store.findUserByEmail('guest@kuixiang.test'))?.invitedBy).toBe(hostUser?.id);
     const hostSession = await handleAccountRequest(new Request('https://kuixiang.test/api/auth/session', {
       headers: { cookie: `kx_session=${hostCookie}` },
     }), env);
@@ -272,7 +278,9 @@ describe('账户接口', () => {
     expect(down.status).toBe(503);
     const sms = await handleAccountRequest(post('/api/auth/sms/request', { phone: '13800138000' }, { ip: '203.0.113.70' }), env);
     expect(sms.status).toBe(501);
-    const smsBody = await read<{ message: string }>(sms);
+    const smsBody = await read<{ error: string; message: string }>(sms);
+    expect(smsBody.error).toBe('sms_unconfigured');
+    expect(smsBody.message).toContain('短信暂未开通');
     expect(smsBody.message).toContain('没有登录');
     expect(smsBody.message).not.toMatch(/\d{6}/);
   });
@@ -306,4 +314,259 @@ describe('账户接口', () => {
     const coupons = (await read<{ coupons: { name: string }[] }>(home)).coupons;
     expect(coupons.filter((item) => item.name.startsWith('新户八折'))).toHaveLength(3);
   });
+});
+
+describe('短信验证码与绑号', () => {
+  function smsEnv() {
+    let now = 1_700_000_000_000;
+    const sent: { phone: string; code: string }[] = [];
+    const env = deps({
+      now: () => now,
+      sendSms: async (phone, code) => { sent.push({ phone, code }); return true; },
+    });
+    return { env, sent, advance: (ms: number) => { now += ms; } };
+  }
+
+  it('验证码 5 分钟有效，过期作废；新号验证即建号', async () => {
+    const { env, sent, advance } = smsEnv();
+    const asked = await handleAccountRequest(post('/api/auth/sms/request', { phone: '13800138001' }, { ip: '203.0.113.80' }), env);
+    expect(asked.status).toBe(200);
+    expect(await read<{ expiresInSeconds: number }>(asked)).toMatchObject({ sent: true, expiresInSeconds: 300 });
+    advance(5 * 60 * 1000 + 1000);
+    const late = await handleAccountRequest(post('/api/auth/sms/verify', { phone: '13800138001', code: sent[0]?.code }, { ip: '203.0.113.80' }), env);
+    expect(late.status).toBe(401);
+    const again = await handleAccountRequest(post('/api/auth/sms/request', { phone: '13800138001' }, { ip: '203.0.113.81' }), env);
+    expect(again.status).toBe(200);
+    advance(4 * 60 * 1000 + 59 * 1000);
+    const verified = await handleAccountRequest(post('/api/auth/sms/verify', { phone: '13800138001', code: sent[1]?.code, displayName: '阿青' }, { ip: '203.0.113.81' }), env);
+    expect(verified.status).toBe(200);
+    const body = await read<{ user: { phone: string; balance: number }; created: boolean }>(verified);
+    expect(body.created).toBe(true);
+    expect(body.user.phone).toBe('13800138001');
+    expect(body.user.balance).toBe(1000);
+  });
+
+  it('同号 60 秒一条、每天最多 10 条，同 IP 15 分钟最多 5 条', async () => {
+    const { env, advance } = smsEnv();
+    const phone = '13800138002';
+    expect((await handleAccountRequest(post('/api/auth/sms/request', { phone }, { ip: '203.0.113.90' }), env)).status).toBe(200);
+    // 换 IP 也绕不过同号 60 秒。
+    const tooSoon = await handleAccountRequest(post('/api/auth/sms/request', { phone }, { ip: '203.0.113.91' }), env);
+    expect(tooSoon.status).toBe(429);
+    expect((await read<{ message: string }>(tooSoon)).message).toContain('60 秒');
+    advance(61 * 1000);
+    expect((await handleAccountRequest(post('/api/auth/sms/request', { phone }, { ip: '203.0.113.91' }), env)).status).toBe(200);
+    // 已经发了 2 条，再发 8 条凑满每天 10 条（每次隔 61 秒、换 IP 避开 IP 限频）。
+    for (let i = 0; i < 8; i++) {
+      advance(61 * 1000);
+      const res = await handleAccountRequest(post('/api/auth/sms/request', { phone }, { ip: `203.0.114.${i}` }), env);
+      expect(res.status).toBe(200);
+    }
+    advance(61 * 1000);
+    const eleventh = await handleAccountRequest(post('/api/auth/sms/request', { phone }, { ip: '203.0.114.99' }), env);
+    expect(eleventh.status).toBe(429);
+    expect((await read<{ message: string }>(eleventh)).message).toContain('今天');
+    // 跨到上海次日又能发。
+    advance(18 * 60 * 60 * 1000);
+    expect((await handleAccountRequest(post('/api/auth/sms/request', { phone }, { ip: '203.0.114.99' }), env)).status).toBe(200);
+
+    const ipEnv = smsEnv();
+    for (let i = 0; i < 5; i++) {
+      const res = await handleAccountRequest(post('/api/auth/sms/request', { phone: `1380013810${i}` }, { ip: '203.0.113.95' }), ipEnv.env);
+      expect(res.status).toBe(200);
+    }
+    const sixth = await handleAccountRequest(post('/api/auth/sms/request', { phone: '13800138109' }, { ip: '203.0.113.95' }), ipEnv.env);
+    expect(sixth.status).toBe(429);
+  });
+
+  it('已有账号绑号：需登录、验码、冲突 409，绑上后能用手机号密码登录', async () => {
+    const { env, sent, advance } = smsEnv();
+    const created = await handleAccountRequest(post('/api/auth/register', {
+      email: 'bind@kuixiang.test', password: 'correct-horse', displayName: '小满',
+    }, { ip: '203.0.113.100' }), env);
+    const cookie = sessionOf(created);
+    const phone = '13800138003';
+    const guest = await handleAccountRequest(post('/api/auth/phone/bind', { phone, code: '123456' }, { ip: '203.0.113.100' }), env);
+    expect(guest.status).toBe(401);
+    await handleAccountRequest(post('/api/auth/sms/request', { phone }, { ip: '203.0.113.100' }), env);
+    const wrong = await handleAccountRequest(post('/api/auth/phone/bind', { phone, code: '000000' === sent[0]?.code ? '111111' : '000000' }, { cookie, ip: '203.0.113.100' }), env);
+    expect(wrong.status).toBe(401);
+    advance(61 * 1000);
+    await handleAccountRequest(post('/api/auth/sms/request', { phone }, { ip: '203.0.113.100' }), env);
+    const bound = await handleAccountRequest(post('/api/auth/phone/bind', { phone, code: sent[1]?.code }, { cookie, ip: '203.0.113.100' }), env);
+    expect(bound.status).toBe(200);
+    expect((await read<{ user: { phone: string } }>(bound)).user.phone).toBe(phone);
+    const byPhone = await handleAccountRequest(post('/api/auth/login', { login: phone, password: 'correct-horse' }, { ip: '203.0.113.101' }), env);
+    expect(byPhone.status).toBe(200);
+
+    // 别人再绑同一个号：验码通过也回 409，且不抢号。
+    const other = await handleAccountRequest(post('/api/auth/register', {
+      email: 'other@kuixiang.test', password: 'correct-horse', displayName: '大暑',
+    }, { ip: '203.0.113.102' }), env);
+    const otherCookie = sessionOf(other);
+    advance(61 * 1000);
+    await handleAccountRequest(post('/api/auth/sms/request', { phone }, { ip: '203.0.113.102' }), env);
+    const conflict = await handleAccountRequest(post('/api/auth/phone/bind', { phone, code: sent[2]?.code }, { cookie: otherCookie, ip: '203.0.113.102' }), env);
+    expect(conflict.status).toBe(409);
+    expect((await env.store.findUserByEmail('other@kuixiang.test'))?.phone).toBeNull();
+    expect((await env.store.findUserByPhone(phone))?.email).toBe('bind@kuixiang.test');
+  });
+
+  it('被封禁用户密码、短信、邮箱验证码登录都被拒绝', async () => {
+    const { env, sent, advance } = smsEnv();
+    const mailCodes: string[] = [];
+    const withMail = { ...env, sendMail: async (_email: string, code: string) => { mailCodes.push(code); return true; } };
+    await handleAccountRequest(post('/api/auth/register', {
+      email: 'banned@kuixiang.test', phone: '13800138004', password: 'correct-horse', displayName: '寒露',
+    }, { ip: '203.0.113.110' }), withMail);
+    const user = await env.store.findUserByPhone('13800138004');
+    await env.store.updateUser(user!.id, { disabled: true });
+
+    const byPassword = await handleAccountRequest(post('/api/auth/login', { login: '13800138004', password: 'correct-horse' }, { ip: '203.0.113.111' }), withMail);
+    expect(byPassword.status).toBe(403);
+    expect(byPassword.headers.get('set-cookie')).toBeNull();
+
+    await handleAccountRequest(post('/api/auth/sms/request', { phone: '13800138004' }, { ip: '203.0.113.112' }), withMail);
+    const bySms = await handleAccountRequest(post('/api/auth/sms/verify', { phone: '13800138004', code: sent[0]?.code }, { ip: '203.0.113.112' }), withMail);
+    expect(bySms.status).toBe(403);
+    expect(bySms.headers.get('set-cookie')).toBeNull();
+
+    advance(1000);
+    await handleAccountRequest(post('/api/auth/otp/request', { email: 'banned@kuixiang.test' }, { ip: '203.0.113.113' }), withMail);
+    const byMail = await handleAccountRequest(post('/api/auth/otp/verify', { email: 'banned@kuixiang.test', code: mailCodes[0] }, { ip: '203.0.113.113' }), withMail);
+    expect(byMail.status).toBe(403);
+    expect(byMail.headers.get('set-cookie')).toBeNull();
+  });
+});
+
+describe('祈福灯上神龛', () => {
+  async function boardRows(env: AccountDeps) {
+    const board = await handleAccountRequest(new Request('https://kuixiang.test/api/leaderboard'), env);
+    return (await read<{ offerings: { id: string; name: string; offeringTitle: string; body: string; spend: number }[] }>(board)).offerings;
+  }
+
+  it('象筹付清自动写案上榜，不够筹不扣不上榜，待支付不上榜', async () => {
+    const env = deps();
+    const created = await handleAccountRequest(post('/api/auth/register', {
+      email: 'lamp@kuixiang.test', password: 'correct-horse', displayName: '张三丰',
+    }, { ip: '203.0.113.40' }), env);
+    const cookie = sessionOf(created);
+    const user = (await env.store.findUserByEmail('lamp@kuixiang.test'))!;
+    // 注册送 1000，不够一月灯 4800 象筹。
+    const poor = await handleAccountRequest(post('/api/recharge/orders', {
+      productId: 'lamp-month', meta: '张三为父母母亲祈平安 · 身体安康', payWithCredits: true,
+    }, { cookie, ip: '203.0.113.40' }), env);
+    expect(poor.status).toBe(402);
+    expect(await env.store.balanceOf(user.id)).toBe(1000);
+    expect(await boardRows(env)).toEqual([]);
+
+    // 待支付灯单不上榜。
+    const pending = await handleAccountRequest(post('/api/recharge/orders', {
+      productId: 'lamp-month', meta: '张三为父母母亲祈平安 · 身体安康',
+    }, { cookie, ip: '203.0.113.40' }), env);
+    expect(pending.status).toBe(201);
+    const pendingBody = await read<{ order: { id: string; status: string } }>(pending);
+    expect(pendingBody.order.status).toBe('pending');
+    expect(await boardRows(env)).toEqual([]);
+
+    // 补足象筹后把待支付灯单付清，上神龛。
+    await env.store.postLedger({ id: 'top-lamp', userId: user.id, delta: 100000, reason: 'adjust', ref: 'test', createdAt: 2 }, null);
+    const paidPending = await handleAccountRequest(
+      post(`/api/recharge/orders/${pendingBody.order.id}/pay-credits`, {}, { cookie, ip: '203.0.113.40' }), env,
+    );
+    expect(paidPending.status).toBe(200);
+    expect((await env.store.findOrder(pendingBody.order.id))?.status).toBe('paid');
+    expect(await env.store.balanceOf(user.id)).toBe(1000 + 100000 - 4800);
+    let rows = await boardRows(env);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ id: pendingBody.order.id, name: '张*丰', offeringTitle: '祈福灯·一月', spend: 4800 });
+    expect(rows[0]?.body).toContain('祈平安');
+    // 重复补付被拒，不重复扣筹、不重复上榜。
+    const again = await handleAccountRequest(
+      post(`/api/recharge/orders/${pendingBody.order.id}/pay-credits`, {}, { cookie, ip: '203.0.113.40' }), env,
+    );
+    expect(again.status).toBe(409);
+    expect(await env.store.balanceOf(user.id)).toBe(1000 + 100000 - 4800);
+    expect(await boardRows(env)).toHaveLength(1);
+
+    // 新灯直接用象筹付清，匿名不露账号名。
+    const fresh = await handleAccountRequest(post('/api/recharge/orders', {
+      productId: 'lamp-hundred', meta: '匿名为大家人祈长寿 · 安康', payWithCredits: true,
+    }, { cookie, ip: '203.0.113.40' }), env);
+    expect(fresh.status).toBe(201);
+    const freshBody = await read<{ order: { id: string; status: string }; user: { balance: number } }>(fresh);
+    expect(freshBody.order.status).toBe('paid');
+    expect(freshBody.user.balance).toBe(1000 + 100000 - 4800 - 12800);
+    rows = await boardRows(env);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({ offeringTitle: '祈福灯·百日', spend: 12800, name: '匿名' });
+    expect(await env.store.entitlement(user.id, 'lamp')).toBe(2);
+  });
+
+  it('历史已付灯单读榜时自动补上榜', async () => {
+    const env = deps();
+    const created = await handleAccountRequest(post('/api/auth/register', {
+      email: 'old-lamp@kuixiang.test', password: 'correct-horse', displayName: '李四',
+    }, { ip: '203.0.113.41' }), env);
+    expect(created.status).toBe(201);
+    const user = (await env.store.findUserByEmail('old-lamp@kuixiang.test'))!;
+    const orderId = crypto.randomUUID();
+    await env.store.insertOrder({
+      id: orderId, userId: user.id, sku: 'lamp-year', productId: 'lamp-year',
+      amountCents: 29800, points: 0, cashCents: 11920, creditUsed: 17880, couponOffCents: 0,
+      meta: '李四为自己本人祈事业 · 所做有成', expiresAt: env.now() + 1800000,
+      status: 'pending', provider: null, providerRef: null, createdAt: env.now(),
+    });
+    expect(await boardRows(env)).toEqual([]);
+    expect(await env.store.settleOrder({ orderId, providerRef: 'pay_old', ledgerId: crypto.randomUUID(), now: env.now() })).toBe('settled');
+    const rows = await boardRows(env);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ id: orderId, offeringTitle: '祈福灯·一年', spend: 29800 });
+    expect(await boardRows(env)).toHaveLength(1);
+  });
+  it('¥698 终身灯待支付可用调整后的象筹余额付清，后台订单显示象筹支付', async () => {
+    const env = deps();
+    const created = await handleAccountRequest(post('/api/auth/register', {
+      email: 'life-lamp@kuixiang.test', password: 'correct-horse', displayName: 'flygo',
+    }, { ip: '203.0.113.42' }), env);
+    const cookie = sessionOf(created);
+    const user = (await env.store.findUserByEmail('life-lamp@kuixiang.test'))!;
+    await env.store.updateUser(user.id, { role: 'admin' });
+    const pending = await handleAccountRequest(post('/api/recharge/orders', {
+      productId: 'lamp-life', meta: 'flygo为自己本人祈平安 · 长明',
+    }, { cookie, ip: '203.0.113.42' }), env);
+    const pendingBody = await read<{ order: { id: string; status: string; cashCents: number } }>(pending);
+    expect(pendingBody.order).toMatchObject({ status: 'pending', cashCents: 69800 });
+    expect(await boardRows(env)).toEqual([]);
+    // 后台调整余额入账后付清：69800 象筹 = ¥698。
+    await env.store.postLedger({ id: 'admin-adjust-life', userId: user.id, delta: 1000000, reason: 'adjust', ref: 'test', createdAt: 2 }, null);
+    const paid = await handleAccountRequest(
+      post(`/api/recharge/orders/${pendingBody.order.id}/pay-credits`, {}, { cookie, ip: '203.0.113.42' }), env,
+    );
+    expect(paid.status).toBe(200);
+    expect(await env.store.balanceOf(user.id)).toBe(1000 + 1000000 - 69800);
+    const rows = await boardRows(env);
+    expect(rows[0]).toMatchObject({ offeringTitle: '祈福灯·终身', spend: 69800 });
+    const adminOrders = await handleAccountRequest(new Request('https://kuixiang.test/api/admin/orders?status=paid', {
+      headers: { cookie: `kx_session=${cookie}` },
+    }), env);
+    const orders = (await read<{ orders: Array<Record<string, unknown>> }>(adminOrders)).orders;
+    expect(orders[0]).toMatchObject({
+      id: pendingBody.order.id, status: 'paid', totalCents: 69800,
+      cashCents: 0, creditUsed: 69800, provider: 'credits', paymentMethod: '象筹支付',
+    });
+    // 现金收入与象筹消耗分开：象筹付清不计现金收入。
+    const statsRes = await handleAccountRequest(new Request('https://kuixiang.test/api/admin/stats', {
+      headers: { cookie: `kx_session=${cookie}` },
+    }), env);
+    const stats = await read<{ revenueCents: { today: number }; creditsSpent: { today: number } }>(statsRes);
+    expect(stats.revenueCents.today).toBe(0);
+    expect(stats.creditsSpent.today).toBe(69800);
+    const ledgerRes = await handleAccountRequest(new Request('https://kuixiang.test/api/ledger', {
+      headers: { cookie: `kx_session=${cookie}` },
+    }), env);
+    const entries = (await read<{ entries: Array<{ delta: number; label: string; paymentMethod: string }> }>(ledgerRes)).entries;
+    expect(entries[0]).toMatchObject({ delta: -69800, label: '象筹支付', paymentMethod: 'credits' });
+  });
+
 });

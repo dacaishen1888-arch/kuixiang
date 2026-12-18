@@ -1,5 +1,5 @@
 import { handleAccountRequest } from '../../src/lib/account-api.ts';
-import { aliyunSmsSender, resendMailer, visionReader, type MailEnv, type SmsEnv, type VisionEnv } from '../../src/lib/channels.ts';
+import { resendMailer, smsSender, visionReader, type MailEnv, type SmsEnv, type VisionEnv } from '../../src/lib/channels.ts';
 import { checkoutFor, type PaymentEnv } from '../../src/lib/payments.ts';
 import { createD1Store, type D1Database } from '../d1-store.ts';
 
@@ -33,7 +33,8 @@ export const onRequest = async (context: { request: Request; env: Env }): Promis
     paymentSecret: context.env.PAYMENT_WEBHOOK_SECRET,
     paymentEnv: context.env,
     sendMail: resendMailer(context.env),
-    sendSms: aliyunSmsSender(context.env),
+    // SMS_PROVIDER=aliyun|tencent 选通道，密钥只读 env；都没配齐时短信接口回 sms_unconfigured。
+    sendSms: smsSender(context.env),
     readVision: visionReader(context.env),
     now: () => Date.now(),
     // WebCrypto PBKDF2。2 万次是为了留在 Worker 的 CPU 时间里；限流一起挡住在线猜测。
