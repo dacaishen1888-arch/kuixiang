@@ -62,6 +62,9 @@ export function DeskPage({ go }: { go: (id: RouteId) => void }) {
         <h2 className="hero-title serif">揆象</h2>
         <p className="hero-sub">把出生时间排成可以核对的盘。</p>
         <p className="hero-dots">祈福 · 灵签 · 八字 · 术数</p>
+        <button type="button" className="dongzhi-note serif" onClick={() => go('lots')} aria-label="冬至抽一签，问问来年运势">
+          冬至·一阳来复，阴极阳生，宜静养、宜团圆，忌熬夜伤神。今日可抽一签，问问来年运势。
+        </button>
         <div className="gate-cards">
           <article>
             <b className="serif">推算留在这一页</b>

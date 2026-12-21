@@ -596,3 +596,17 @@
 .shell .glassbar .head-btn.quiet-btn .quiet-label{color:#f1dfb2!important;text-shadow:0 0 8px rgba(240,214,150,.45)}
 .shell .glassbar .head-btn.quiet-btn{background:linear-gradient(160deg,rgba(90,58,120,.55),rgba(42,24,60,.75))!important;border:1px solid rgba(212,176,106,.55)!important;color:#e9cf8e!important;box-shadow:inset 0 1px 0 rgba(255,240,200,.25),0 4px 14px rgba(0,0,0,.35)!important}
 .shell .glassbar .head-btn.quiet-btn:hover{border-color:rgba(233,207,142,.9)!important;box-shadow:0 0 16px rgba(212,176,106,.35),inset 0 1px 0 rgba(255,240,200,.35)!important}
+
+/* 冬至 seasonal note (2026-12-21): slim purple-glass strip in hero, links to lots */
+.home .hero.gate .dongzhi-note{
+  width:min(720px,100%)!important;margin:16px auto 0!important;padding:11px 22px!important;
+  background:linear-gradient(165deg,rgba(88,52,110,.5),rgba(38,20,56,.62))!important;
+  border:1px solid rgba(227,201,141,.42)!important;border-radius:999px!important;
+  color:#f3e6c8!important;font-size:14.5px!important;line-height:1.7!important;letter-spacing:.06em!important;
+  text-align:center!important;cursor:pointer!important;
+  box-shadow:inset 0 1px 0 rgba(255,242,210,.22),0 8px 22px rgba(6,2,14,.38)!important;
+  transition:filter .22s ease,border-color .22s ease,transform .18s ease!important;
+}
+.home .hero.gate .dongzhi-note:hover{filter:brightness(1.13);border-color:rgba(233,207,142,.78)!important}
+.home .hero.gate .dongzhi-note:focus-visible{outline:2px solid rgba(233,207,142,.9);outline-offset:3px}
+@media(max-width:640px){.home .hero.gate .dongzhi-note{border-radius:18px!important;padding:12px 16px!important;font-size:14px!important}}
