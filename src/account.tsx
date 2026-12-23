@@ -5,6 +5,7 @@ type AccountState = {
   phase: ServicePhase;
   user: AccountUser | null;
   message: string;
+  smsEnabled: boolean;
   refresh: () => Promise<void>;
 };
 
@@ -14,12 +15,14 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<ServicePhase>('loading');
   const [user, setUser] = useState<AccountUser | null>(null);
   const [message, setMessage] = useState('');
+  const [smsEnabled, setSmsEnabled] = useState(false);
 
   async function refresh() {
     const next = await fetchSession();
     setPhase(next.phase);
     setUser(next.user);
     setMessage(next.message);
+    setSmsEnabled(next.smsEnabled);
   }
 
   useEffect(() => {
@@ -29,11 +32,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       setPhase(next.phase);
       setUser(next.user);
       setMessage(next.message);
+      setSmsEnabled(next.smsEnabled);
     });
     return () => { alive = false; };
   }, []);
 
-  const value = useMemo(() => ({ phase, user, message, refresh }), [phase, user, message]);
+  const value = useMemo(() => ({ phase, user, message, smsEnabled, refresh }), [phase, user, message, smsEnabled]);
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 }
 

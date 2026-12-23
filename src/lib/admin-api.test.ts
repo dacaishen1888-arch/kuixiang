@@ -201,6 +201,8 @@ describe('后台订单/内容/审计/封禁', () => {
     expect([...csvBytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]); // UTF-8 BOM，Excel 认中文
     const csvText = await csv.text();
     expect(csvText).toContain('id,user,amount_cents,status,created_at,note');
+    expect(csvText).toContain('2023-11-15 06:13:19');
+    expect(csvText).not.toContain('T06:13:19');
     expect(csvText).toContain(paidToday);
     expect(csvText).toContain('"备注,""引号"""');
     expect(csvText).not.toContain(pendingToday);

@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import puppeteer from 'puppeteer-core';
+import { ROOT } from './test-root.ts';
 
 const chrome = ['/usr/local/bin/google-chrome', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'].find((path) => existsSync(path));
 const routes = ['/bazi', '/tarot', '/dreams', '/naming', '/palm', '/match', '/fengshui', '/astro', '/kline', '/quiet', '/lantern', '/lots'];
@@ -10,7 +11,7 @@ describe('页头与版心同宽', () => {
   it.skipIf(!chrome)('1440 下页头宽度与内容容器相差不超过 2px', async () => {
     const port = 47384;
     const server: ChildProcess = spawn('npx', ['vite', '--host', '127.0.0.1', '--port', String(port), '--strictPort', '--bypass-lock'], {
-      cwd: '/workspace',
+      cwd: ROOT,
       stdio: 'ignore',
     });
     try {

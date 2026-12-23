@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Backdrop } from './Backdrop.tsx';
 import { LogoLockup } from './Logo.tsx';
+import { useSiteContent } from '../site-content.tsx';
 import { Mark } from './Icon.tsx';
 import { PageBanner } from './PageBanner.tsx';
 import { useAccount } from '../account.tsx';
@@ -179,6 +180,7 @@ function InviteDock({ open, setOpen, loggedIn, openLogin }: { open: boolean; set
 
 export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId) => void; children: ReactNode }) {
   const { user, refresh } = useAccount();
+  const siteName = useSiteContent().name;
   useEffect(() => {
     const bar = document.querySelector('.glassbar');
     if (!bar) return;
@@ -291,7 +293,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
   }
 
   return (
-    <div className="shell" data-theme={themeOf(page)} data-bg={page}>
+    <div className={`shell pg-${page}`} data-theme={themeOf(page)} data-bg={page}>
       <a className="skip" href="#main">跳到正文</a>
       {page === 'desk' && <Backdrop prominent />}
       <header className="glassbar">
@@ -299,8 +301,8 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-label={menuOpen ? '关闭导航' : '打开导航'} onClick={() => setMenuOpen((value) => !value)}>
             <i className="burger" />
           </button>
-          <button className="phone-brand" type="button" onClick={() => go('desk')} aria-label="揆象，回到首页">
-            <LogoLockup mark={22} />
+          <button className="phone-brand" type="button" onClick={() => go('desk')} aria-label={`${siteName}，回到首页`}>
+            <LogoLockup mark={22} name={siteName} />
           </button>
           <button className="head-btn account-chip phone-login" type="button" onClick={() => { if (!user) setAuthOpen(true); else go('account'); }}>
             {user?.email ? maskEmail(user.email) : user ? '账号' : '登录'}
@@ -338,8 +340,8 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           onFocus={openDestiny}
           onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) closeDestiny(); }}
         >
-        <button className="brand plaque" type="button" onClick={() => go('desk')} aria-label="揆象，回到首页">
-          <LogoLockup mark={40} />
+        <button className="brand plaque" type="button" onClick={() => go('desk')} aria-label={`${siteName}，回到首页`}>
+          <LogoLockup mark={40} name={siteName} />
           <span className="seal" aria-hidden="true">揆</span>
         </button>
         {destinyPhase !== 'closed' && (
@@ -435,10 +437,10 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
         <button className={page === 'desk' ? 'on' : ''} aria-current={page === 'desk' ? 'page' : undefined} onClick={() => go('desk')}>首页</button>
         <button className={page === 'records' ? 'on' : ''} onClick={() => go('records')}>我的</button>
       </nav>
-      <main id="main" className={page === 'desk' ? 'content content-home' : 'content'}>
+      <main id="main" className={page === 'desk' ? 'content content-home' : `content pg-${page}`}>
         <div key={page} className="page-enter">
         {page === 'desk' ? children : (
-          <div className="frame">
+          <div className={`frame pg-${page}`}>
             {page !== 'unknown' && page !== 'barrel' && (
               <PageBanner
                 page={page}
@@ -455,8 +457,8 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
         )}
         </div>
         <footer className="site-foot">
-          <button type="button" className="foot-brand" onClick={() => go('desk')} aria-label="揆象，回到首页">
-            <LogoLockup mark={28} />
+          <button type="button" className="foot-brand" onClick={() => go('desk')} aria-label={`${siteName}，回到首页`}>
+            <LogoLockup mark={28} name={siteName} />
           </button>
           <p className="foot-bless">愿看盘的人，心安即可。</p>
           <nav className="foot-links" aria-label="站点信息">

@@ -28,7 +28,7 @@ function maskPhone(phone: string): string {
 
 /** 账号页绑定 / 换绑手机号：短信发码（60 秒倒计时）+ 验证码绑定。 */
 function BindPhone() {
-  const { refresh, user } = useAccount();
+  const { refresh, user, smsEnabled } = useAccount();
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
   const [text, setText] = useState('');
@@ -36,6 +36,14 @@ function BindPhone() {
   const [busy, setBusy] = useState(false);
   const countdown = useCountdown();
   const bound = user?.phone ? maskPhone(user.phone) : '';
+  if (!smsEnabled) {
+    return (
+      <div className="stack">
+        <h3 className="serif">绑定手机号</h3>
+        <p className="note">{user?.phone ? `已绑定 ${maskPhone(user.phone)}。` : '短信暂未开通，暂时不能绑定手机号。请先用邮箱和密码。'}</p>
+      </div>
+    );
+  }
 
   async function sendCode() {
     setError('');
@@ -261,10 +269,10 @@ function useInviteParam(): string {
 }
 
 export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId) => void; dialog?: boolean; onClose?: () => void }) {
-  const { phase, user, message, refresh } = useAccount();
+  const { phase, user, message, refresh, smsEnabled } = useAccount();
   const invite = useInviteParam();
   const [mode, setMode] = useState<'login' | 'register' | 'otp'>(invite ? 'register' : 'login');
-  const [otpChannel, setOtpChannel] = useState<'email' | 'phone'>('phone');
+  const [otpChannel, setOtpChannel] = useState<'email' | 'phone'>('email');
   const countdown = useCountdown();
   const [code, setOtpCode] = useState('');
   const [login, setLogin] = useState('');
@@ -315,7 +323,7 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
         })
         : await accountRequest<{ user: AccountUser; invite: string }>('/api/auth/register', {
           method: 'POST',
-          body: JSON.stringify({ email, phone: phone.trim() ? normalizePhone(phone) : '', password, displayName, invite: inviteCode.trim() }),
+          body: JSON.stringify({ email, password, displayName, invite: inviteCode.trim() }),
         });
     setBusy(false);
     if (!result.ok) {
@@ -382,22 +390,24 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
           <div className="segmented" role="tablist" aria-label="登录或注册">
             <button type="button" className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>登录</button>
             <button type="button" className={mode === 'register' ? 'on' : ''} onClick={() => setMode('register')}>注册</button>
-            <button type="button" className={mode === 'otp' ? 'on' : ''} onClick={() => { setMode('otp'); setOtpChannel('phone'); }}>短信验证码</button>
+            <button type="button" className={mode === 'otp' ? 'on' : ''} onClick={() => { setMode('otp'); setOtpChannel(smsEnabled ? 'phone' : 'email'); }}>{smsEnabled ? '短信验证码' : '邮箱验证码'}</button>
           </div>
           {mode === 'login' ? (
             <>
               <label className="field">邮箱或手机号
                 <input value={login} onChange={(event) => setLogin(event.target.value)} autoComplete="username" inputMode="email" />
               </label>
-              <button className="btn line" type="button" onClick={() => { setMode('otp'); setOtpChannel('phone'); }}>用手机短信验证码登录 / 注册</button>
+              {smsEnabled && <button className="btn line" type="button" onClick={() => { setMode('otp'); setOtpChannel('phone'); }}>用手机短信验证码登录 / 注册</button>}
             </>
           ) : mode === 'otp' ? (
             <>
               <p className="note">{otpChannel === 'phone' ? '手机号短信注册登录：填手机号获取验证码，新手机号验证后自动建号，老用户直接登录，不用设密码。' : '邮箱验证码注册登录：填邮箱获取验证码，新邮箱验证后自动建号，老用户直接登录，不用设密码。'}</p>
+              {smsEnabled && (
               <div className="segmented" role="tablist" aria-label="验证码渠道">
                 <button type="button" className={otpChannel === 'phone' ? 'on' : ''} onClick={() => setOtpChannel('phone')}>手机短信</button>
                 <button type="button" className={otpChannel === 'email' ? 'on' : ''} onClick={() => setOtpChannel('email')}>邮箱</button>
               </div>
+              )}
               {otpChannel === 'phone' ? (
                 <label className="field">手机号
                   <input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="numeric" placeholder="11 位手机号" />
@@ -431,14 +441,11 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
               <label className="field">邮箱
                 <input value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" inputMode="email" />
               </label>
-              <label className="field">手机号（选填）
-                <input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="numeric" placeholder="选填，也可注册后在账号页绑定" />
-              </label>
               <label className="field">邀请码（选填）
                 <input value={inviteCode} onChange={(event) => setCode(event.target.value.toUpperCase())} autoComplete="off" maxLength={8} placeholder="没有邀请码可以留空" />
               </label>
               <p className="note">邀请码选填：没有邀请码也能注册，新人福报（1000 象筹和 3 张八折券）照常领取；填了好友的邀请码，你们各得一份回馈。</p>
-              <button className="btn line" type="button" onClick={() => { setMode('otp'); setOtpChannel('phone'); }}>改用手机号短信验证码注册</button>
+              {smsEnabled && <button className="btn line" type="button" onClick={() => { setMode('otp'); setOtpChannel('phone'); }}>改用手机号短信验证码注册</button>}
             </>
           )}
           {mode !== 'otp' && (
@@ -451,7 +458,7 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
           <button className="btn gold" type="submit" disabled={blocked || busy || (mode !== 'otp' && password.length < 8) || (mode === 'otp' && code.length < 6)}>
             {phase === 'unconfigured' ? '服务未接通' : busy ? '正在提交' : mode === 'login' ? '登录' : mode === 'otp' ? '用验证码登录 / 注册' : '注册'}
           </button>
-          {mode === 'login' ? <p className="note">密码至少 8 位。忘了密码可以用短信或邮箱验证码登录。</p> : mode === 'otp' ? <p className="note">新账户送 1000 象筹，和 3 张七天内有效的八折券。100 象筹抵 1 元，最多抵一单的六成，不能和券一起用。验证码不会显示在页面上。</p> : <p className="note">密码至少 8 位。新账户送 1000 象筹，和 3 张七天内有效的八折券。100 象筹抵 1 元，最多抵一单的六成，不能和券一起用。</p>}
+          {mode === 'login' ? <p className="note">{smsEnabled ? '密码至少 8 位。忘了密码可以用短信或邮箱验证码登录。' : '密码至少 8 位。忘了密码可以用邮箱验证码登录。'}</p> : mode === 'otp' ? <p className="note">新账户送 1000 象筹，和 3 张七天内有效的八折券。100 象筹抵 1 元，最多抵一单的六成，不能和券一起用。验证码不会显示在页面上。</p> : <p className="note">密码至少 8 位。新账户送 1000 象筹，和 3 张七天内有效的八折券。100 象筹抵 1 元，最多抵一单的六成，不能和券一起用。</p>}
         </form>
       )}
     </div>

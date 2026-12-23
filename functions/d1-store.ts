@@ -8,6 +8,8 @@ import {
   CREDITS_BY_SOURCE_SQL,
   AUDIT_INSERT_SQL,
   BIND_PHONE_SQL,
+  BIND_PHONE_SQL_LEGACY,
+  CLEAR_UNVERIFIED_PHONE_SQL,
   CONTENT_OVERRIDE_UPSERT_SQL,
   INVITE_DECREMENT_SQL,
   INVITE_INSERT_SQL,
@@ -68,6 +70,7 @@ type UserSql = {
   username?: string | null;
   role?: string | null;
   disabled?: number | null;
+  phone_verified?: number | null;
 };
 
 type OrderSql = {
@@ -110,7 +113,15 @@ function mapUser(row: UserSql): UserRow {
     username: row.username ?? null,
     role: row.role === 'admin' ? 'admin' : 'user',
     disabled: row.disabled === 1,
+    phoneVerified: row.phone_verified == null
+      ? Boolean(row.phone && !row.password_hash)
+      : row.phone_verified === 1,
   };
+}
+
+function missingColumn(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /no such column/i.test(message);
 }
 
 export function createD1Store(db: D1Database): AccountStore {
@@ -130,13 +141,23 @@ export function createD1Store(db: D1Database): AccountStore {
     async insertUser(user) {
       try {
         await db.prepare(
-          'INSERT INTO users (id, email, phone, username, password_hash, display_name, created_at, role, disabled) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        ).bind(user.id, user.email, user.phone, user.username ?? null, user.passwordHash, user.displayName, user.createdAt, user.role === 'admin' ? 'admin' : 'user', user.disabled ? 1 : 0).run();
+          'INSERT INTO users (id, email, phone, username, password_hash, display_name, created_at, role, disabled, phone_verified) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        ).bind(user.id, user.email, user.phone, user.username ?? null, user.passwordHash, user.displayName, user.createdAt, user.role === 'admin' ? 'admin' : 'user', user.disabled ? 1 : 0, user.phoneVerified ? 1 : 0).run();
         return 'ok';
       } catch (error) {
         const message = error instanceof Error ? error.message : '';
         if (/unique/i.test(message)) return 'conflict';
-        throw error;
+        if (!missingColumn(error)) throw error;
+        try {
+          await db.prepare(
+            'INSERT INTO users (id, email, phone, username, password_hash, display_name, created_at, role, disabled) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          ).bind(user.id, user.email, user.phone, user.username ?? null, user.passwordHash, user.displayName, user.createdAt, user.role === 'admin' ? 'admin' : 'user', user.disabled ? 1 : 0).run();
+          return 'ok';
+        } catch (legacyError) {
+          const legacyMessage = legacyError instanceof Error ? legacyError.message : '';
+          if (/unique/i.test(legacyMessage)) return 'conflict';
+          throw legacyError;
+        }
       }
     },
     async insertSession(row) {
@@ -478,14 +499,47 @@ export function createD1Store(db: D1Database): AccountStore {
       if (!row || row.expires_at <= now) return null;
       return { codeHash: row.code_hash };
     },
+    async peekOtp(email, now) {
+      const row = await db.prepare(`SELECT code_hash, expires_at, attempts FROM otp_codes WHERE email = ?`).bind(email).first<{ code_hash: string; expires_at: number; attempts: number }>();
+      if (!row || row.expires_at <= now) {
+        if (row) await db.prepare(`DELETE FROM otp_codes WHERE email = ?`).bind(email).run();
+        return null;
+      }
+      return { codeHash: row.code_hash, attempts: row.attempts ?? 0 };
+    },
+    async failOtp(email, maxAttempts) {
+      await db.prepare(`UPDATE otp_codes SET attempts = attempts + 1 WHERE email = ?`).bind(email).run();
+      const row = await db.prepare(`SELECT attempts FROM otp_codes WHERE email = ?`).bind(email).first<{ attempts: number }>();
+      if (row && row.attempts >= maxAttempts) await db.prepare(`DELETE FROM otp_codes WHERE email = ?`).bind(email).run();
+    },
+    async deleteOtp(email) {
+      await db.prepare(`DELETE FROM otp_codes WHERE email = ?`).bind(email).run();
+    },
     async bindPhone(userId, phone) {
       try {
+        await db.prepare(CLEAR_UNVERIFIED_PHONE_SQL).bind(phone, userId).run();
         const result = await db.prepare(BIND_PHONE_SQL).bind(phone, userId).run();
         return changes(result) > 0 ? 'ok' : 'conflict';
       } catch (error) {
         const message = error instanceof Error ? error.message : '';
         if (/unique/i.test(message)) return 'conflict';
-        throw error;
+        if (!missingColumn(error)) throw error;
+        try {
+          const result = await db.prepare(BIND_PHONE_SQL_LEGACY).bind(phone, userId).run();
+          return changes(result) > 0 ? 'ok' : 'conflict';
+        } catch (legacyError) {
+          const legacyMessage = legacyError instanceof Error ? legacyError.message : '';
+          if (/unique/i.test(legacyMessage)) return 'conflict';
+          throw legacyError;
+        }
+      }
+    },
+    async clearUnverifiedPhone(userId) {
+      try {
+        await db.prepare(`UPDATE users SET phone = NULL, phone_verified = 0 WHERE id = ? AND COALESCE(phone_verified, 0) = 0`).bind(userId).run();
+      } catch (error) {
+        if (!missingColumn(error)) throw error;
+        await db.prepare(`UPDATE users SET phone = NULL WHERE id = ? AND (password_hash <> '' AND password_hash IS NOT NULL)`).bind(userId).run();
       }
     },
     async updateUser(id, patch) {
@@ -498,6 +552,13 @@ export function createD1Store(db: D1Database): AccountStore {
       if (patch.username != null) await db.prepare(`UPDATE users SET username = ? WHERE id = ?`).bind(patch.username, id).run();
       if (patch.role != null) await db.prepare(`UPDATE users SET role = ? WHERE id = ?`).bind(patch.role, id).run();
       if (patch.disabled != null) await db.prepare(`UPDATE users SET disabled = ? WHERE id = ?`).bind(patch.disabled ? 1 : 0, id).run();
+      if (patch.phoneVerified != null) {
+        try {
+          await db.prepare(`UPDATE users SET phone_verified = ? WHERE id = ?`).bind(patch.phoneVerified ? 1 : 0, id).run();
+        } catch (error) {
+          if (!missingColumn(error)) throw error;
+        }
+      }
     },
     async findUserByUsername(username) {
       const row = await db.prepare('SELECT * FROM users WHERE username = ?').bind(username).first<UserSql>();

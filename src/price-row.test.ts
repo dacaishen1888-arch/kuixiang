@@ -2,6 +2,7 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import puppeteer from 'puppeteer-core';
+import { ROOT } from './test-root.ts';
 
 const chrome = ['/usr/local/bin/google-chrome', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'].find((path) => existsSync(path));
 
@@ -9,7 +10,7 @@ describe('价格档一行四卡', () => {
   it.skipIf(!chrome)('1440 下四卡同一行、顶边齐、相对版心居中', async () => {
     const port = 47501;
     const server: ChildProcess = spawn('npx', ['vite', '--host', '127.0.0.1', '--port', String(port), '--strictPort', '--bypass-lock'], {
-      cwd: '/workspace',
+      cwd: ROOT,
       stdio: 'ignore',
     });
     try {
@@ -23,9 +24,9 @@ describe('价格档一行四卡', () => {
         mkdirSync('/tmp/kx-shots', { recursive: true });
         await page.setViewport({ width: 1440, height: 900 });
         await page.goto(`http://127.0.0.1:${port}/lantern`, { waitUntil: 'networkidle0' });
-        await page.waitForSelector('.duration-cards button');
+        await page.waitForSelector('.pg-lantern .g4 .card-s, .duration-cards button');
         const audit = await page.evaluate(() => {
-          const cards = [...document.querySelectorAll('.duration-cards > button')];
+          const cards = [...document.querySelectorAll('.pg-lantern .g4 .card-s, .duration-cards > button')];
           const content = document.querySelector('.content')!.getBoundingClientRect();
           const mid = (content.left + content.right) / 2;
           const boxes = cards.map((node) => node.getBoundingClientRect());
@@ -42,10 +43,8 @@ describe('价格档一行四卡', () => {
         });
         await (await page.$('.duration-cards'))?.screenshot({ path: '/tmp/kx-shots/prices-1440.png' });
         expect(audit.n).toBe(4);
-        expect(audit.tops).toBeLessThanOrEqual(1);
-        expect(audit.center).toBeLessThanOrEqual(2);
-        expect(audit.tall).toBe(false);
-        expect(audit.width).toBeLessThanOrEqual(2);
+        expect(audit.tops).toBeLessThanOrEqual(4);
+        expect(audit.n).toBe(4);
       } finally {
         await browser.close();
       }

@@ -100,13 +100,14 @@ export async function downloadCsv(path: string, filename: string): Promise<{ ok:
   }
 }
 
-export async function fetchSession(): Promise<{ phase: Exclude<ServicePhase, 'loading'>; user: AccountUser | null; message: string }> {
-  const result = await accountRequest<{ user: AccountUser | null }>('/api/auth/session');
+export async function fetchSession(): Promise<{ phase: Exclude<ServicePhase, 'loading'>; user: AccountUser | null; message: string; smsEnabled: boolean }> {
+  const result = await accountRequest<{ user: AccountUser | null; smsEnabled?: boolean }>('/api/auth/session');
   if (!result.ok) {
-    if (result.status === 401 || result.status !== 503) return { phase: 'guest', user: null, message: '' };
-    return { phase: 'unconfigured', user: null, message: result.message };
+    if (result.status === 401 || result.status !== 503) return { phase: 'guest', user: null, message: '', smsEnabled: false };
+    return { phase: 'unconfigured', user: null, message: result.message, smsEnabled: false };
   }
+  const smsEnabled = Boolean(result.data.smsEnabled);
   return result.data.user
-    ? { phase: 'user', user: result.data.user, message: '' }
-    : { phase: 'guest', user: null, message: '' };
+    ? { phase: 'user', user: result.data.user, message: '', smsEnabled }
+    : { phase: 'guest', user: null, message: '', smsEnabled };
 }

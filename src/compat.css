@@ -1,0 +1,94 @@
+/* Firefox ESR 115 / 旧 Chrome：:has() 与 @property 的布局兜底。
+   现代浏览器继续走原选择器；这里只在不支持时补上同等规则。 */
+
+/* Tailwind @property 在 Firefox ESR 115 上不生效时，先给出初始值，避免阴影/边框丢失。 */
+:root {
+  --tw-border-style: solid;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-alpha: 100%;
+  --tw-inset-shadow: 0 0 #0000;
+  --tw-inset-shadow-alpha: 100%;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-inset-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-drop-shadow-alpha: 100%;
+}
+
+@supports not selector(:has(*)) {
+  .frame.pg-lots .page-banner,
+  .frame.pg-palm .page-banner,
+  .frame.pg-fengshui .page-banner,
+  .frame.pg-almanac .page-banner,
+  .frame.pg-lantern .page-banner,
+  .frame.pg-bazi .page-banner,
+  .frame.pg-ziwei .page-banner,
+  .frame.pg-kline .page-banner,
+  .frame.pg-match .page-banner,
+  .frame.pg-liuyao .page-banner,
+  .frame.pg-meihua .page-banner,
+  .frame.pg-qimen .page-banner,
+  .frame.pg-liuren .page-banner,
+  .frame.pg-xiaoliuren .page-banner,
+  .frame.pg-shushu .page-banner,
+  .frame.pg-destiny .page-banner,
+  .frame.pg-xiangwei .page-banner,
+  .frame.pg-astro .page-banner,
+  .frame.pg-tarot .page-banner,
+  .frame.pg-naming .page-banner,
+  .frame.pg-zheri .page-banner,
+  .frame.pg-dreams .page-banner,
+  .frame.pg-quiet .page-banner,
+  .frame:has(.ph) .page-banner {
+    display: none !important;
+  }
+
+  .content.pg-bazi,
+  .content.pg-ziwei,
+  .content.pg-kline,
+  .content.pg-match,
+  .content.pg-lots,
+  .content.pg-lantern,
+  .content.pg-liuyao,
+  .content.pg-meihua,
+  .content.pg-qimen,
+  .content.pg-liuren,
+  .content.pg-xiaoliuren,
+  .content.pg-shushu,
+  .content.pg-destiny,
+  .content.pg-xiangwei,
+  .content.pg-astro,
+  .content.pg-tarot,
+  .content.pg-fengshui,
+  .content.pg-almanac,
+  .content.pg-zheri,
+  .content.pg-dreams,
+  .content.pg-palm,
+  .content.pg-quiet,
+  .content.pg-naming {
+    padding-bottom: 88px;
+  }
+
+  .pg-bazi .in,
+  .pg-naming .in,
+  .pg-ziwei .in {
+    overflow: visible;
+  }
+}
+
+@media (max-width: 430px) {
+  .invite-fab,
+  .invite-dock {
+    right: 10px;
+    bottom: calc(196px + env(safe-area-inset-bottom, 0px));
+  }
+  .content,
+  .content-home,
+  .member,
+  .pg-lots,
+  .auth-card,
+  .account-home {
+    padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+  }
+}
