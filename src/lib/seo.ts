@@ -34,25 +34,25 @@ const TOOL: Partial<Record<RouteId, string>> = {
   unknown: '这个地址没有对应的页面。',
 };
 
-export function seoFor(route: RouteId): { title: string; description: string; url: string } {
+export function seoFor(route: RouteId, siteName = SITE_NAME, pageCopy?: { title: string; description: string }): { title: string; description: string; url: string } {
   const path = routePath(route);
   const url = `${SITE_ORIGIN}${path === '/' ? '/' : path}`;
   if (route === 'about' || route === 'guide' || route === 'terms' || route === 'privacy' || route === 'method') {
-    const page = sitePage(route satisfies SitePageId);
-    return { title: `${page.title} · ${SITE_NAME}`, description: page.description, url };
+    const page = pageCopy ?? sitePage(route satisfies SitePageId);
+    return { title: `${page.title} · ${siteName}`, description: page.description, url };
   }
   if (isGroupRoute(route)) {
     const label = route.slice('group-'.length) as 'mingli' | 'zhanbu' | 'qianpai' | 'tangwu';
     const name = { mingli: '命理', zhanbu: '占卜', qianpai: '签牌', tangwu: '堂务' }[label];
-    return { title: `${name} · ${SITE_NAME}`, description: `${name}分组下的排盘工具。计算在浏览器本地完成。`, url };
+    return { title: `${name} · ${siteName}`, description: `${name}分组下的排盘工具。计算在浏览器本地完成。`, url };
   }
-  const label = route === 'desk' ? SITE_NAME : route === 'unknown' ? '未找到这一页' : PAGE_TITLE[route];
-  const title = route === 'desk' ? `${SITE_NAME}排盘` : `${label} · ${SITE_NAME}`;
-  return { title, description: TOOL[route] ?? `${SITE_NAME}排盘，本地计算，数据不上传。`, url };
+  const label = route === 'desk' ? siteName : route === 'unknown' ? '未找到这一页' : PAGE_TITLE[route];
+  const title = route === 'desk' ? `${siteName}排盘` : `${label} · ${siteName}`;
+  return { title, description: TOOL[route] ?? `${siteName}排盘，本地计算，数据不上传。`, url };
 }
 
-export function applySeo(route: RouteId) {
-  const seo = seoFor(route);
+export function applySeo(route: RouteId, siteName = SITE_NAME, pageCopy?: { title: string; description: string }) {
+  const seo = seoFor(route, siteName, pageCopy);
   document.title = seo.title;
   setMeta('name', 'description', seo.description);
   setMeta('property', 'og:title', seo.title);

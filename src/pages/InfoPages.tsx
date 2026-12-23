@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { GROUPS, PAGE_TITLE, type RouteId } from '../components/nav-data.ts';
-import { FAQ, CONTACT_EMAIL, sitePage, type SitePageId } from '../lib/site.ts';
+import { CONTACT_EMAIL, type SitePageId } from '../lib/site.ts';
+import { useSiteContent } from '../site-content.tsx';
 
 export function ProsePage({ id }: { id: SitePageId }) {
-  const page = sitePage(id);
+  const page = useSiteContent().page(id);
   return (
     <article className="prose">
       {page.sections.map((section) => (
@@ -18,6 +19,7 @@ export function ProsePage({ id }: { id: SitePageId }) {
 
 export function FaqPage() {
   const [open, setOpen] = useState(0);
+  const FAQ = useSiteContent().faq;
   return (
     <div className="faq">
       {FAQ.map((item, index) => {

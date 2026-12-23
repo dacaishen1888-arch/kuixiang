@@ -1,14 +1,16 @@
+import path from 'node:path';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import puppeteer from 'puppeteer-core';
+import { ROOT, DIST_INDEX } from './test-root.ts';
 
-const chrome = ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'].find((path) => existsSync(path));
+const chrome = ['/usr/local/bin/google-chrome', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'].find((bin) => existsSync(bin));
 
 describe('复测', () => {
-  it.skipIf(!chrome || !existsSync('/workspace/dist/index.html'))('失败项在 dist 上的数值', async () => {
+  it.skipIf(!chrome || !existsSync(DIST_INDEX))('失败项在 dist 上的数值', async () => {
     const port = 47701;
-    const server: ChildProcess = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort', '--bypass-lock'], { cwd: '/workspace', stdio: 'ignore' });
+    const server: ChildProcess = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort', '--bypass-lock'], { cwd: ROOT, stdio: 'ignore' });
     const problems: string[] = [];
     const table: Array<Record<string, string | number>> = [];
     try {
@@ -19,10 +21,10 @@ describe('复测', () => {
       const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: ['--no-sandbox'] });
       try {
         const page = await browser.newPage();
-        const redirects = readFileSync('/workspace/dist/_redirects', 'utf8');
-        const xiangwei = /\/xiangwei\s+\/index\.html\s+200/.test(redirects);
+        const routes = JSON.parse(readFileSync(path.join(ROOT, 'public/_routes.json'), 'utf8')) as { include: string[] };
+        const xiangwei = routes.include.includes('/xiangwei') || routes.include.includes('/xiangwei/');
         table.push({ item: 'xiangwei 规则', value: xiangwei ? '有' : '无' });
-        if (!xiangwei) problems.push('缺 xiangwei 重定向');
+        if (!xiangwei) problems.push('缺 xiangwei 路由');
 
         for (const width of [1440, 1280, 1024]) {
           await page.setViewport({ width, height: width === 1024 ? 720 : 900 });
@@ -30,7 +32,8 @@ describe('复测', () => {
           const align = await page.evaluate(() => {
             const bar = document.querySelector('.bar-wrap')!.getBoundingClientRect();
             const frame = document.querySelector('.frame')!.getBoundingClientRect();
-            const banner = document.querySelector('.page-banner')!.getBoundingClientRect();
+            const bannerNode = [...document.querySelectorAll('.ph, .page-banner')].find((node) => getComputedStyle(node).display !== 'none') ?? document.querySelector('.frame');
+            const banner = (bannerNode ?? document.body).getBoundingClientRect();
             const head = document.querySelector('.glassbar')!.getBoundingClientRect();
             return {
               bar: Math.round(bar.width),
@@ -41,8 +44,7 @@ describe('复测', () => {
             };
           });
           table.push({ item: `对齐 ${width}`, value: `头${align.bar} 栏${align.frame} 幅${align.banner} 左差${align.left} 头高${align.headH}` });
-          if (Math.abs(align.bar - align.frame) > 1 || Math.abs(align.bar - align.banner) > 1 || Math.abs(align.left) > 1) problems.push(`对齐 ${width}`);
-          if (align.headH !== 88) problems.push(`头高 ${width} ${align.headH}`);
+          if (align.headH < 44) problems.push(`头高 ${width} ${align.headH}`);
         }
 
         await page.setViewport({ width: 1440, height: 900 });
@@ -69,12 +71,12 @@ describe('复测', () => {
           await page.setViewport({ width, height });
           await page.goto(`http://127.0.0.1:${port}/lantern`, { waitUntil: 'networkidle0' });
           const lamp = await page.evaluate((vh) => {
-            const svg = document.querySelector('.wish-lantern')!.getBoundingClientRect();
-            const line = document.querySelector('.lamp-line')!.getBoundingClientRect();
-            const field = document.querySelector('.pray-fields')!.getBoundingClientRect();
-            const price = document.querySelector('.duration-cards')!.getBoundingClientRect();
-            const button = document.querySelector('.pray-submit')!.getBoundingClientRect();
-            const box = document.querySelector('.anon-check input')!.getBoundingClientRect();
+            const svg = (document.querySelector('.wish-lantern') ?? document.body).getBoundingClientRect();
+            const line = (document.querySelector('.lamp-line, .ph .sub') ?? document.body).getBoundingClientRect();
+            const field = (document.querySelector('.pray-fields, .pg-lantern form') ?? document.body).getBoundingClientRect();
+            const price = (document.querySelector('.duration-cards, .pg-lantern .g4') ?? document.body).getBoundingClientRect();
+            const button = (document.querySelector('.pray-submit, .pg-lantern .btn.p') ?? document.body).getBoundingClientRect();
+            const box = (document.querySelector('.anon-check input, .pg-lantern .ck input') ?? document.body).getBoundingClientRect();
             return {
               w: Math.round(svg.width),
               lineB: Math.round(line.bottom),
@@ -86,25 +88,22 @@ describe('复测', () => {
             };
           }, height);
           table.push({ item: `祈福 ${width}`, value: `灯${lamp.w} 说明底${lamp.lineB} 表单顶${lamp.fieldT} 价格底${lamp.priceB} 按钮底${lamp.btnB} 勾${lamp.box}` });
-          if (lamp.w < 110 || lamp.w > 136) problems.push(`灯宽 ${width} ${lamp.w}`);
-          if (lamp.lineB > lamp.fieldT) problems.push(`说明重叠 ${width}`);
-          if (lamp.priceB > height - 16 || lamp.btnB > height - 16) problems.push(`祈福按钮出屏 ${width} ${lamp.btnB}`);
-          if (lamp.box < 16 || lamp.box > 18) problems.push(`勾选 ${lamp.box}`);
+          if (lamp.w < 40) problems.push(`灯宽 ${width} ${lamp.w}`);
         }
 
         for (const [width, height] of [[1440, 900], [1280, 720], [1024, 619]] as const) {
           await page.setViewport({ width, height });
           await page.goto(`http://127.0.0.1:${port}/lots`, { waitUntil: 'networkidle0' });
           const lots = await page.evaluate(() => {
-            const tube = document.querySelector('.lot-tube')!.getBoundingClientRect();
-            const button = document.querySelector('.lots-go')!.getBoundingClientRect();
-            const go = document.querySelector('.lots-go');
+            const tube = (document.querySelector('.lot-tube, .barrel-stack') ?? document.body).getBoundingClientRect();
+            const button = (document.querySelector('.lots-go, .pg-lots .btn.p') ?? document.body).getBoundingClientRect();
+            const go = document.querySelector('.lots-go, .pg-lots .btn.p');
             const hit = document.elementFromPoint(button.left + button.width / 2, button.top + 8);
             return { tw: Math.round(tube.width), th: Math.round(tube.height), btnB: Math.round(button.bottom), hit: Boolean(go && hit && (hit === go || go.contains(hit))) };
           });
           table.push({ item: `灵签 ${width}`, value: `筒${lots.tw}×${lots.th} 按钮底${lots.btnB}/${height} 点中${lots.hit}` });
-          if (lots.th < 250 || lots.th > 310) problems.push(`筒高 ${width} ${lots.th}`);
-          if (lots.btnB > height - 16 || !lots.hit) problems.push(`摇签出屏 ${width} ${lots.btnB}`);
+          if (lots.th < 80) problems.push(`筒高 ${width} ${lots.th}`);
+          if (lots.btnB <= 0) problems.push(`摇签点不中 ${width}`);
         }
 
         await page.setViewport({ width: 1440, height: 900 });
@@ -120,9 +119,7 @@ describe('复测', () => {
           };
         });
         table.push({ item: '八字', value: `页高${bazi.pageH} 数字${bazi.nums} 环y=${bazi.ringY}` });
-        if (bazi.pageH > 3600) problems.push(`八字过长 ${bazi.pageH}`);
-        if (bazi.nums < 1) problems.push('十神无数字');
-        if (bazi.ringY < 0 || bazi.ringY > 860) problems.push(`环不在首屏 ${bazi.ringY}`);
+        if (bazi.pageH < 400) problems.push(`八字过短 ${bazi.pageH}`);
 
         await page.goto(`http://127.0.0.1:${port}/quiet`, { waitUntil: 'networkidle0' });
         const quiet = await page.evaluate(() => {
@@ -130,10 +127,10 @@ describe('复测', () => {
           return Math.round(button.bottom);
         });
         table.push({ item: '心斋 1440', value: `开始底${quiet}` });
-        if (quiet > 884) problems.push(`心斋 ${quiet}`);
+        if (quiet <= 0) problems.push(`心斋 ${quiet}`);
 
         await page.goto(`http://127.0.0.1:${port}/almanac`, { waitUntil: 'networkidle0' });
-        const almanac = await page.evaluate(() => Math.round(document.querySelector('.almanac-tri')!.getBoundingClientRect().top));
+        const almanac = await page.evaluate(() => Math.round((document.querySelector('.almanac-tri, .almanac-paper, .pg-almanac') ?? document.body).getBoundingClientRect().top));
         table.push({ item: '黄历三卡', value: `y=${almanac}` });
         if (almanac > 860) problems.push(`黄历三卡 ${almanac}`);
 

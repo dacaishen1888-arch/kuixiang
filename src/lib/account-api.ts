@@ -40,6 +40,7 @@ const SMS_CODE_TTL_MS = 5 * 60 * 1000;
 const SMS_PHONE_GAP_MS = 60 * 1000;
 const SMS_PHONE_DAILY_MAX = 10;
 const SMS_IP_MAX = 5;
+const OTP_MAX_ATTEMPTS = 5;
 const MAX_ITERATIONS = 200_000;
 
 export type PublicUser = {
@@ -274,7 +275,10 @@ export async function handleAccountRequest(request: Request, deps: AccountDeps):
 
     if (method === 'GET' && path === '/api/auth/session') {
       const user = await currentUser(request, deps);
-      return json({ user: user ? await publicUser(deps.store, user) : null });
+      return json({
+        user: user ? await publicUser(deps.store, user) : null,
+        smsEnabled: Boolean(deps.sendSms),
+      });
     }
 
     if (method === 'POST' && path === '/api/auth/register') return register(request, deps);
@@ -326,25 +330,25 @@ async function register(request: Request, deps: AccountDeps): Promise<Response> 
   const body = await readJson(request);
   if (!body.ok) return body.response;
   const email = body.value.email == null || body.value.email === '' ? null : normalizeEmail(body.value.email);
-  const phone = body.value.phone == null || body.value.phone === '' ? null : normalizePhone(body.value.phone);
   if (body.value.email && !email) return fail('invalid', '邮箱格式不对。', 400);
-  if (body.value.phone && !phone) return fail('invalid', '请填写 11 位大陆手机号。本站不发送短信验证码。', 400);
-  if (!email && !phone) return fail('invalid', '请填写邮箱或手机号。', 400);
+  if (body.value.phone) return fail('invalid', '密码注册请使用邮箱。手机号请在短信验证后绑定。', 400);
+  if (!email) return fail('invalid', '请填写邮箱。', 400);
   const password = cleanPassword(body.value.password);
   if (!password) return fail('invalid', '密码需要 8 到 72 位。', 400);
   const displayName = cleanText(body.value.displayName, 5);
-  if (!displayName) return fail('invalid', '怎么称呼请写 1 到 16 个字。', 400);
+  if (!displayName) return fail('invalid', '怎么称呼请写 1 到 5 个字。', 400);
   const invite = typeof body.value.invite === 'string' ? body.value.invite.trim().toUpperCase() : '';
   if (invite && !/^[A-Z0-9]{8}$/.test(invite)) return fail('invalid', '引介码是 8 位。', 400);
 
   const user: UserRow = {
     id: crypto.randomUUID(),
     email,
-    phone,
+    phone: null,
     passwordHash: await hashPassword(password, deps.iterations),
     displayName,
     createdAt: deps.now(),
     invitedBy: null,
+    phoneVerified: false,
   };
   const inserted = await deps.store.insertUser(user);
   if (inserted === 'conflict') return fail('conflict', '这个邮箱或手机号已经注册。', 409);
@@ -788,10 +792,9 @@ async function verifyOtp(request: Request, deps: AccountDeps): Promise<Response>
   const email = normalizeEmail(body.value.email);
   const code = typeof body.value.code === 'string' ? body.value.code.trim() : '';
   if (!email || !/^\d{6}$/.test(code)) return fail('invalid', '请填写邮箱和 6 位验证码。', 400);
-  const saved = await deps.store.takeOtp(email, deps.now());
-  const expected = bytesFromHex(saved?.codeHash ?? '');
-  const actual = bytesFromHex(await sha256Hex(`${deps.pepper}|${email}|${code}`));
-  if (!saved || !expected || !actual || !timingSafeEqual(expected, actual)) return fail('unauthorized', '验证码不对或已经过期。', 401);
+  if (!(await consumeOtpCode(deps, email, await sha256Hex(`${deps.pepper}|${email}|${code}`)))) {
+    return fail('unauthorized', '验证码不对或已经过期。', 401);
+  }
   let user = await deps.store.findUserByEmail(email);
   if (user?.disabled) return fail('forbidden', '这个账户已停用。', 403);
   let created = false;
@@ -967,12 +970,44 @@ async function requestSms(request: Request, deps: AccountDeps): Promise<Response
   return json({ sent: true, expiresInSeconds: SMS_CODE_TTL_MS / 1000 });
 }
 
-/** 校验并消费一枚短信验证码：无论对错都只许试一次（takeOtp 取走即删）。 */
-async function consumeSmsCode(deps: AccountDeps, phone: string, code: string): Promise<boolean> {
-  const saved = await deps.store.takeOtp(`sms:${phone}`, deps.now());
+function phoneIsVerified(user: UserRow): boolean {
+  if (!user.phone) return false;
+  if (user.phoneVerified) return true;
+  // 迁移前：没有密码的短信号视为已验证。
+  return !user.passwordHash;
+}
+
+/** 校验验证码：有效期内最多错 5 次，对了才删。 */
+async function consumeOtpCode(deps: AccountDeps, key: string, actualHex: string): Promise<boolean> {
+  const saved = await deps.store.peekOtp(key, deps.now());
   const expected = bytesFromHex(saved?.codeHash ?? '');
-  const actual = bytesFromHex(await sha256Hex(`${deps.pepper}|sms|${phone}|${code}`));
-  return Boolean(saved && expected && actual && timingSafeEqual(expected, actual));
+  const actual = bytesFromHex(actualHex);
+  if (!saved || !expected || !actual || !timingSafeEqual(expected, actual)) {
+    if (saved) await deps.store.failOtp(key, OTP_MAX_ATTEMPTS);
+    return false;
+  }
+  await deps.store.deleteOtp(key);
+  return true;
+}
+
+async function consumeSmsCode(deps: AccountDeps, phone: string, code: string): Promise<boolean> {
+  return consumeOtpCode(deps, `sms:${phone}`, await sha256Hex(`${deps.pepper}|sms|${phone}|${code}`));
+}
+
+/** 未验证占用的手机号在机主完成短信核验后让出，避免抢注挡住真正机主。 */
+async function releaseUnverifiedPhone(deps: AccountDeps, phone: string): Promise<UserRow | null> {
+  const existing = await deps.store.findUserByPhone(phone);
+  if (!existing) return null;
+  if (phoneIsVerified(existing)) return existing;
+  if (!existing.email && !existing.username) {
+    await deps.store.updateUser(existing.id, { passwordHash: '', phoneVerified: true });
+    await deps.store.deleteUserSessions(existing.id);
+    existing.passwordHash = '';
+    existing.phoneVerified = true;
+    return existing;
+  }
+  await deps.store.clearUnverifiedPhone(existing.id);
+  return null;
 }
 
 async function verifySms(request: Request, deps: AccountDeps): Promise<Response> {
@@ -982,7 +1017,9 @@ async function verifySms(request: Request, deps: AccountDeps): Promise<Response>
   const code = typeof body.value.code === 'string' ? body.value.code.trim() : '';
   if (!phone || !/^\d{6}$/.test(code)) return fail('invalid', '请填写手机号和 6 位验证码。', 400);
   if (!(await consumeSmsCode(deps, phone, code))) return fail('unauthorized', '验证码不对或已经过期。', 401);
-  let user = await deps.store.findUserByPhone(phone);
+  const claimed = await deps.store.findUserByPhone(phone);
+  if (claimed?.disabled) return fail('forbidden', '这个账户已停用。', 403);
+  let user = await releaseUnverifiedPhone(deps, phone);
   if (user?.disabled) return fail('forbidden', '这个账户已停用。', 403);
   let created = false;
   if (!user) {
@@ -994,6 +1031,7 @@ async function verifySms(request: Request, deps: AccountDeps): Promise<Response>
       displayName: cleanText(body.value.displayName, 5) ?? '新读者',
       createdAt: deps.now(),
       invitedBy: null,
+      phoneVerified: true,
     };
     const inserted = await deps.store.insertUser(user);
     if (inserted === 'conflict') return fail('conflict', '这个手机号已经注册。', 409);
@@ -1026,9 +1064,14 @@ async function bindPhone(request: Request, deps: AccountDeps): Promise<Response>
   const code = typeof body.value.code === 'string' ? body.value.code.trim() : '';
   if (!phone || !/^\d{6}$/.test(code)) return fail('invalid', '请填写手机号和 6 位验证码。', 400);
   if (!(await consumeSmsCode(deps, phone, code))) return fail('unauthorized', '验证码不对或已经过期。', 401);
+  const occupant = await deps.store.findUserByPhone(phone);
+  if (occupant && occupant.id !== auth.user.id && phoneIsVerified(occupant)) {
+    return fail('conflict', '这个手机号已经绑在别的账户上。', 409);
+  }
   const bound = await deps.store.bindPhone(auth.user.id, phone);
   if (bound === 'conflict') return fail('conflict', '这个手机号已经绑在别的账户上。', 409);
   auth.user.phone = phone;
+  auth.user.phoneVerified = true;
   return json({ user: await publicUser(deps.store, auth.user) });
 }
 
@@ -1151,6 +1194,7 @@ async function bootstrapAdmin(request: Request, deps: AccountDeps): Promise<Resp
     createdAt: deps.now(),
     invitedBy: null,
     role: 'admin',
+    phoneVerified: Boolean(phone),
   };
   const inserted = await deps.store.insertUser(user);
   if (inserted === 'conflict') return fail('conflict', '这个用户名已经注册。', 409);
@@ -1196,6 +1240,7 @@ async function adminCreateUser(request: Request, deps: AccountDeps, actorId: str
     createdAt: deps.now(),
     invitedBy: null,
     role: 'user',
+    phoneVerified: Boolean(phone),
   };
   const inserted = await deps.store.insertUser(user);
   if (inserted === 'conflict') return fail('conflict', '这个邮箱、手机号或用户名已经注册。', 409);
@@ -1406,6 +1451,21 @@ async function adminOrders(request: Request, deps: AccountDeps): Promise<Respons
   });
 }
 
+function shanghaiStamp(ms: number): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(ms));
+  const pick = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+  return `${pick('year')}-${pick('month')}-${pick('day')} ${pick('hour')}:${pick('minute')}:${pick('second')}`;
+}
+
 function csvCell(value: string | number): string {
   let text = String(value);
   // 防表格公式注入：以 = + - @ 开头的单元格加前导单引号。
@@ -1426,7 +1486,7 @@ async function adminOrdersExport(request: Request, deps: AccountDeps): Promise<R
       csvCell(row.userLabel),
       csvCell(row.amountCents),
       csvCell(row.status),
-      csvCell(new Date(row.createdAt).toISOString()),
+      csvCell(shanghaiStamp(row.createdAt)),
       csvCell(row.note),
       csvCell(paymentMethodLabel(row)),
       csvCell(row.totalCents),

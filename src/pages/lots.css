@@ -109,6 +109,7 @@ background:linear-gradient(180deg,rgba(74,56,92,.50),rgba(52,38,66,.50) 40%,rgba
 
 /* 整体融合：统一左上暖金光源、紫金色温、筒底接触阴影 */
 .pg-lots .lot-stage{background:radial-gradient(ellipse 62% 46% at 42% 34%,rgba(233,196,120,.22),rgba(201,162,90,.07) 55%,transparent 75%),radial-gradient(ellipse 90% 70% at 50% 88%,rgba(20,10,28,.55),transparent 70%)!important}
+.pg-lots .barrel-stack picture{display:contents}
 .pg-lots .barrel-stack{position:relative;isolation:isolate}
 .pg-lots .barrel-stack::before{content:"";position:absolute;inset:6% -14% 2%;z-index:-1;background:radial-gradient(ellipse 58% 52% at 44% 36%,rgba(240,205,140,.30),rgba(180,130,80,.10) 55%,transparent 75%);filter:blur(6px)}
 .pg-lots .barrel-stack::after{content:"";position:absolute;left:16%;right:10%;bottom:1.5%;height:7%;z-index:-1;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(8,4,14,.72),rgba(8,4,14,.38) 55%,transparent 78%);filter:blur(5px);border-radius:50%}

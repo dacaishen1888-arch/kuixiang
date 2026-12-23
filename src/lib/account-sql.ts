@@ -74,9 +74,27 @@ WHERE id = ?2 AND status = 'pending'
 /** 绑号带占用检查一条语句完成；users.phone 唯一索引再兜住并发竞态。 */
 export const BIND_PHONE_SQL = `
 UPDATE users
+SET phone = ?1, phone_verified = 1
+WHERE id = ?2
+  AND NOT EXISTS (
+    SELECT 1 FROM users
+    WHERE phone = ?1 AND id <> ?2 AND COALESCE(phone_verified, 0) = 1
+  )
+`;
+
+export const BIND_PHONE_SQL_LEGACY = `
+UPDATE users
 SET phone = ?1
 WHERE id = ?2
   AND NOT EXISTS (SELECT 1 FROM users WHERE phone = ?1 AND id <> ?2)
+`;
+
+export const CLEAR_UNVERIFIED_PHONE_SQL = `
+UPDATE users
+SET phone = NULL, phone_verified = 0
+WHERE phone = ?1
+  AND id <> ?2
+  AND COALESCE(phone_verified, 0) = 0
 `;
 
 export const ORDER_LEDGER_SQL = `

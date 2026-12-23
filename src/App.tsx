@@ -8,6 +8,7 @@ import { XiangweiPage } from './pages/XiangweiPage.tsx';
 import { canonicalRoute, readRoute, routePath, type RouteId } from './components/nav-data.ts';
 import { applySeo } from './lib/seo.ts';
 import { AccountProvider } from './account.tsx';
+import { SiteContentProvider, useSiteContent } from './site-content.tsx';
 import { ChartSync } from './components/ChartSync.tsx';
 import { ProfileProvider } from './state.tsx';
 
@@ -49,6 +50,15 @@ function bootRoute(): RouteId {
   return route;
 }
 
+function SeoSync({ page }: { page: RouteId }) {
+  const site = useSiteContent();
+  useEffect(() => {
+    const info = page === 'about' || page === 'guide' || page === 'terms' || page === 'privacy' || page === 'method' ? site.page(page) : undefined;
+    applySeo(page, site.name, info);
+  }, [page, site]);
+  return null;
+}
+
 export default function App() {
   const [page, setPage] = useState<RouteId>(bootRoute);
   useEffect(() => {
@@ -66,7 +76,6 @@ export default function App() {
       window.removeEventListener('hashchange', onHash);
     };
   }, []);
-  useEffect(() => { applySeo(page); }, [page]);
   function go(id: RouteId) {
     const route = canonicalRoute(id);
     const path = routePath(route);
@@ -77,8 +86,10 @@ export default function App() {
   const feature = page;
   return (
     <ProfileProvider>
+      <SiteContentProvider>
       <AccountProvider>
       <ChartSync />
+      <SeoSync page={page} />
       <Shell page={page} go={go}>
         <Suspense fallback={<p className="note">正在打开这一页…</p>}>
           {page === 'desk' && <DeskPage go={go} />}
@@ -124,6 +135,7 @@ export default function App() {
         </Suspense>
       </Shell>
       </AccountProvider>
+      </SiteContentProvider>
     </ProfileProvider>
   );
 }

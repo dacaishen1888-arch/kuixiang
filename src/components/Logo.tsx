@@ -26,12 +26,12 @@ export function LogoMark({ size = 64 }: { size?: number; spin?: boolean }) {
   );
 }
 
-export function LogoLockup({ mark = 40 }: { mark?: number }) {
+export function LogoLockup({ mark = 40, name = '揆象' }: { mark?: number; name?: string }) {
   return (
     <span className="lockup">
       <LogoMark size={mark} />
       <span className="lockup-words">
-        <strong className="serif">揆象</strong>
+        <strong className="serif">{name}</strong>
         <em>KUIXIANG</em>
       </span>
     </span>

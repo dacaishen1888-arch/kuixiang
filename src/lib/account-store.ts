@@ -12,6 +12,8 @@ export type UserRow = {
   boardName?: 'mask' | 'nick';
   role?: 'user' | 'admin';
   disabled?: boolean;
+  /** 手机号是否经过短信验证码核验。未验证的号码不能用于短信登录。 */
+  phoneVerified?: boolean;
 };
 
 export type SessionRow = {
@@ -146,9 +148,16 @@ export interface AccountStore {
   useEntitlement(userId: string, kind: string): Promise<boolean>;
   saveOtp(email: string, codeHash: string, expiresAt: number): Promise<void>;
   takeOtp(email: string, now: number): Promise<{ codeHash: string } | null>;
+  /** 只读取未过期验证码，不删除。错码可在有效期内再试。 */
+  peekOtp(email: string, now: number): Promise<{ codeHash: string; attempts: number } | null>;
+  /** 记一次失败；达到上限后删除验证码。 */
+  failOtp(email: string, maxAttempts: number): Promise<void>;
+  deleteOtp(email: string): Promise<void>;
   /** 把手机号绑到该用户（可换绑自己的旧号）；号已被别人占用回 conflict，不改动。 */
   bindPhone(userId: string, phone: string): Promise<'ok' | 'conflict'>;
-  updateUser(id: string, patch: Partial<Pick<UserRow, 'displayName' | 'email' | 'phone' | 'username' | 'passwordHash' | 'invitedBy' | 'boardName' | 'role' | 'disabled'>>): Promise<void>;
+  /** 清掉未验证占用的手机号，让真正机主可以验证绑定。 */
+  clearUnverifiedPhone(userId: string): Promise<void>;
+  updateUser(id: string, patch: Partial<Pick<UserRow, 'displayName' | 'email' | 'phone' | 'username' | 'passwordHash' | 'invitedBy' | 'boardName' | 'role' | 'disabled' | 'phoneVerified'>>): Promise<void>;
   expireOrders(now: number): Promise<void>;
   findUserByUsername(username: string): Promise<UserRow | null>;
   searchUsers(query: string): Promise<UserRow[]>;
@@ -276,7 +285,7 @@ export function createMemoryStore(): AccountStore {
   const coupons = new Map<string, CouponRow>();
   const entitlements = new Map<string, number>();
   const checkins = new Set<string>();
-  const otps = new Map<string, { codeHash: string; expiresAt: number }>();
+  const otps = new Map<string, { codeHash: string; expiresAt: number; attempts: number }>();
   const charts = new Map<string, { payload: string; updatedAt: number }>();
   const adjustments: ActivityRow[] = [];
   const contentOverrides = new Map<string, ContentOverrideRow>();
@@ -362,6 +371,7 @@ export function createMemoryStore(): AccountStore {
         invitedBy: user.invitedBy ?? null,
         role: user.role === 'admin' ? 'admin' : 'user',
         disabled: Boolean(user.disabled),
+        phoneVerified: Boolean(user.phoneVerified),
       });
       return 'ok';
     },
@@ -633,7 +643,7 @@ export function createMemoryStore(): AccountStore {
       return true;
     },
     async saveOtp(email, codeHash, expiresAt) {
-      otps.set(email, { codeHash, expiresAt });
+      otps.set(email, { codeHash, expiresAt, attempts: 0 });
     },
     async takeOtp(email, now) {
       const row = otps.get(email);
@@ -644,14 +654,42 @@ export function createMemoryStore(): AccountStore {
       otps.delete(email);
       return { codeHash: row.codeHash };
     },
+    async peekOtp(email, now) {
+      const row = otps.get(email);
+      if (!row || row.expiresAt <= now) {
+        otps.delete(email);
+        return null;
+      }
+      return { codeHash: row.codeHash, attempts: row.attempts };
+    },
+    async failOtp(email, maxAttempts) {
+      const row = otps.get(email);
+      if (!row) return;
+      row.attempts += 1;
+      if (row.attempts >= maxAttempts) otps.delete(email);
+    },
+    async deleteOtp(email) {
+      otps.delete(email);
+    },
     async bindPhone(userId, phone) {
       const user = users.get(userId);
       if (!user) return 'conflict';
       for (const existing of users.values()) {
-        if (existing.id !== userId && existing.phone === phone) return 'conflict';
+        if (existing.id !== userId && existing.phone === phone) {
+          if (existing.phoneVerified) return 'conflict';
+          existing.phone = null;
+          existing.phoneVerified = false;
+        }
       }
       user.phone = phone;
+      user.phoneVerified = true;
       return 'ok';
+    },
+    async clearUnverifiedPhone(userId) {
+      const user = users.get(userId);
+      if (!user || user.phoneVerified) return;
+      user.phone = null;
+      user.phoneVerified = false;
     },
     async updateUser(id, patch) {
       const user = users.get(id);

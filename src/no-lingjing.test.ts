@@ -3,6 +3,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import puppeteer from 'puppeteer-core';
 import { knownPaths } from './components/nav-data.ts';
+import { ROOT } from './test-root.ts';
 
 const chrome = ['/usr/local/bin/google-chrome', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'].find((path) => existsSync(path));
 
@@ -10,7 +11,7 @@ describe('页面不出现灵境', () => {
   it.skipIf(!chrome)('所有路由的可见文本和 HTML 都不含灵境', async () => {
     const port = 47388;
     const server: ChildProcess = spawn('npx', ['vite', '--host', '127.0.0.1', '--port', String(port), '--strictPort', '--bypass-lock'], {
-      cwd: '/workspace',
+      cwd: ROOT,
       stdio: 'ignore',
     });
     const paths = ['/', ...knownPaths()];

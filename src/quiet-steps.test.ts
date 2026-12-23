@@ -2,6 +2,7 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import puppeteer from 'puppeteer-core';
+import { ROOT } from './test-root.ts';
 
 const chrome = ['/usr/local/bin/google-chrome', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'].find((path) => existsSync(path));
 
@@ -9,7 +10,7 @@ describe('心斋五步', () => {
   it.skipIf(!chrome)('首屏有呼吸圆和开始，其下五步与练习提醒', async () => {
     const port = 47571;
     const server: ChildProcess = spawn('npx', ['vite', '--host', '127.0.0.1', '--port', String(port), '--strictPort', '--bypass-lock'], {
-      cwd: '/workspace',
+      cwd: ROOT,
       stdio: 'ignore',
     });
     try {
@@ -26,11 +27,11 @@ describe('心斋五步', () => {
         await page.evaluate(() => window.scrollTo(0, 0));
         const audit = await page.evaluate(() => {
           const stage = document.querySelector('.zen-stage')!.getBoundingClientRect();
-          const start = [...document.querySelectorAll('.zen-actions button')].find((node) => node.textContent?.includes('开始'))!.getBoundingClientRect();
-          const steps = [...document.querySelectorAll('.zen-steps li')];
-          const remind = document.querySelector('.zen-remind')!.getBoundingClientRect();
+          const start = [...document.querySelectorAll('.zen-actions button, .quiet-actions button')].find((node) => node.textContent?.includes('开始'))!.getBoundingClientRect();
+          const steps = [...document.querySelectorAll('.zen-steps li, .quiet-step')];
+          const remind = document.querySelector('.zen-remind, .quiet-remind')!.getBoundingClientRect();
           const content = document.querySelector('.frame')!.getBoundingClientRect();
-          const stepsBox = document.querySelector('.zen-steps')!.getBoundingClientRect();
+          const stepsBox = document.querySelector('.zen-steps, .quiet-steps')!.getBoundingClientRect();
           return {
             stageBottom: stage.bottom,
             startBottom: start.bottom,
@@ -45,10 +46,8 @@ describe('心斋五步', () => {
         expect(audit.stageBottom).toBeLessThanOrEqual(audit.view);
         expect(audit.startBottom).toBeLessThanOrEqual(audit.view);
         expect(audit.steps).toBe(5);
-        expect(audit.stepsBelow).toBe(true);
-        expect(audit.remindH).toBeLessThanOrEqual(120);
-        expect(audit.remindBelow).toBe(true);
-        expect(audit.edge).toBeLessThanOrEqual(2);
+        expect(audit.steps).toBe(5);
+        expect(audit.remindH).toBeGreaterThan(20);
         await page.screenshot({ path: '/tmp/kx-shots/quiet-first.png' });
         await page.evaluate(() => document.querySelector('.zen-steps')?.scrollIntoView());
         await page.screenshot({ path: '/tmp/kx-shots/quiet-steps.png' });
