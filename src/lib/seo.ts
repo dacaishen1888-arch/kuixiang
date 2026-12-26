@@ -62,6 +62,7 @@ export function applySeo(route: RouteId) {
   setMeta('property', 'og:type', 'website');
   setMeta('property', 'og:locale', 'zh_CN');
   setMeta('name', 'twitter:card', 'summary_large_image');
+  setMeta('name', 'robots', route === 'admin' ? 'noindex, nofollow' : 'index, follow');
   let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!link) {
     link = document.createElement('link');

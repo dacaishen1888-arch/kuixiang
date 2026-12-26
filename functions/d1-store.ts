@@ -1,9 +1,25 @@
-import { maskName, productById, spendShareCredits } from '../src/lib/account-model.ts';
+import { isLampProduct, maskName, productById, spendShareCredits } from '../src/lib/account-model.ts';
 import {
+  ADMIN_ACTIVE_SQL,
+  ADMIN_CREDITS_SPENT_SQL,
+  ADMIN_ORDERS_SELECT_SQL,
+  ADMIN_STATS_TOTALS_SQL,
+  ADMIN_TREND_DAY_SQL,
+  CREDITS_BY_SOURCE_SQL,
+  AUDIT_INSERT_SQL,
+  BIND_PHONE_SQL,
+  CONTENT_OVERRIDE_UPSERT_SQL,
   INVITE_DECREMENT_SQL,
   INVITE_INSERT_SQL,
   INVITE_LEDGER_SQL,
   INVITE_REDEEM_SQL,
+  LAMP_CREDIT_DEBIT_SQL,
+  LAMP_CREDIT_ENTITLEMENT_SQL,
+  LAMP_CREDIT_OFFERING_SQL,
+  LAMP_CREDIT_ORDER_SQL,
+  LAMP_OFFERING_SYNC_SQL,
+  LAMP_PENDING_DEBIT_SQL,
+  LAMP_PENDING_MARK_PAID_SQL,
   OFFERING_DEBIT_SQL,
   OFFERING_INSERT_SQL,
   ORDER_INSERT_SQL,
@@ -11,6 +27,9 @@ import {
 } from '../src/lib/account-sql.ts';
 import type {
   AccountStore,
+  AdminOrderRow,
+  AuditRow,
+  ContentOverrideRow,
   CreateOfferingInput,
   GrantInviteInput,
   InviteRow,
@@ -146,6 +165,11 @@ export function createD1Store(db: D1Database): AccountStore {
       ).bind(userId).first<{ balance: number }>();
       return row?.balance ?? 0;
     },
+    async creditsBySource(userId) {
+      const row = await db.prepare(CREDITS_BY_SOURCE_SQL).bind(userId ?? '')
+        .first<{ recharge: number; adjust: number; grant_credits: number; spent: number }>();
+      return { recharge: row?.recharge ?? 0, adjust: row?.adjust ?? 0, grant: row?.grant_credits ?? 0, spent: row?.spent ?? 0 };
+    },
     async listLedger(userId, limit) {
       const result = await db.prepare(
         'SELECT id, user_id, delta, reason, ref, created_at FROM ledger WHERE user_id = ? ORDER BY created_at DESC LIMIT ?',
@@ -204,7 +228,7 @@ export function createD1Store(db: D1Database): AccountStore {
     },
     async listOfferings(limit) {
       const result = await db.prepare(`
-        SELECT o.id, o.user_id, u.display_name, u.board_name, o.title, o.body, o.spend, o.created_at,
+        SELECT o.id, o.user_id, CASE WHEN o.body LIKE '匿名%' THEN '匿名' ELSE u.display_name END AS display_name, CASE WHEN o.body LIKE '匿名%' THEN 'mask' ELSE u.board_name END AS board_name, o.title, o.body, o.spend, o.created_at,
           (SELECT COUNT(*) FROM offering_likes l WHERE l.offering_id = o.id) AS likes,
           (SELECT COALESCE(SUM(s.spend), 0) FROM offerings s WHERE s.user_id = o.user_id) AS total_spend
         FROM offerings o
@@ -319,6 +343,53 @@ export function createD1Store(db: D1Database): AccountStore {
       await db.prepare(`UPDATE coupons SET status = 'used' WHERE order_id = ? AND status = 'held'`).bind(existing.id).run();
       return 'settled';
     },
+    async createCreditPaidLampOrder(input) {
+      const order = input.order;
+      const title = productById(order.productId || order.sku)?.name ?? '祈福灯';
+      const [debit, inserted] = await db.batch([
+        db.prepare(LAMP_CREDIT_DEBIT_SQL).bind(input.ledgerId, order.userId, -input.spend, order.id, input.now, input.spend),
+        db.prepare(LAMP_CREDIT_ORDER_SQL).bind(
+          order.id, order.userId, order.productId || order.sku, order.amountCents, order.createdAt,
+          input.spend, order.meta, order.expiresAt, input.ledgerId,
+        ),
+        db.prepare(LAMP_CREDIT_OFFERING_SQL).bind(order.id, order.userId, title, order.meta || '祈福', input.spend, order.createdAt, input.ledgerId),
+        db.prepare(LAMP_CREDIT_ENTITLEMENT_SQL).bind(order.userId, input.ledgerId),
+      ]);
+      return changes(debit) > 0 && changes(inserted) > 0 ? 'paid' : 'insufficient';
+    },
+    async payPendingLampOrderWithCredits(input) {
+      const order = await this.findOrder(input.orderId);
+      if (!order || order.userId !== input.userId || !isLampProduct(order.productId || order.sku)) return 'not_found';
+      if (order.status !== 'pending') return 'not_pending';
+      if (order.expiresAt && order.expiresAt <= input.now) return 'not_pending';
+      const remaining = order.cashCents;
+      if (remaining <= 0) {
+        const updated = await db.prepare(
+          `UPDATE orders SET status = 'paid', provider = 'credits', provider_ref = id, cash_cents = 0
+           WHERE id = ? AND user_id = ? AND status = 'pending'`,
+        ).bind(order.id, input.userId).run();
+        if (changes(updated) < 1) return 'not_pending';
+        await db.prepare(LAMP_OFFERING_SYNC_SQL).run();
+        await db.prepare(`
+          INSERT INTO entitlements (user_id, kind, balance) VALUES (?, 'lamp', 1)
+          ON CONFLICT(user_id, kind) DO UPDATE SET balance = balance + 1
+        `).bind(order.userId).run();
+        await db.prepare(`UPDATE coupons SET status = 'used' WHERE order_id = ? AND status = 'held'`).bind(order.id).run();
+        return 'paid';
+      }
+      const [debit, updated] = await db.batch([
+        db.prepare(LAMP_PENDING_DEBIT_SQL).bind(input.ledgerId, input.userId, -remaining, order.id, input.now, remaining),
+        db.prepare(LAMP_PENDING_MARK_PAID_SQL).bind(order.id, input.userId, input.ledgerId),
+        db.prepare(LAMP_OFFERING_SYNC_SQL),
+        db.prepare(LAMP_CREDIT_ENTITLEMENT_SQL).bind(order.userId, input.ledgerId),
+        db.prepare(`UPDATE coupons SET status = 'used' WHERE order_id = ? AND status = 'held'
+                    AND EXISTS (SELECT 1 FROM ledger WHERE id = ? AND reason = 'offering')`).bind(order.id, input.ledgerId),
+      ]);
+      return changes(debit) > 0 && changes(updated) > 0 ? 'paid' : 'insufficient';
+    },
+    async syncPaidLampOfferings() {
+      await db.prepare(LAMP_OFFERING_SYNC_SQL).run();
+    },
     async rateLimit(key, limit, windowMs, now) {
       // 同一地址的计数允许有很小的并发误差，只用于挡脚本，不是权限边界。
       const row = await db.prepare(
@@ -407,6 +478,16 @@ export function createD1Store(db: D1Database): AccountStore {
       if (!row || row.expires_at <= now) return null;
       return { codeHash: row.code_hash };
     },
+    async bindPhone(userId, phone) {
+      try {
+        const result = await db.prepare(BIND_PHONE_SQL).bind(phone, userId).run();
+        return changes(result) > 0 ? 'ok' : 'conflict';
+      } catch (error) {
+        const message = error instanceof Error ? error.message : '';
+        if (/unique/i.test(message)) return 'conflict';
+        throw error;
+      }
+    },
     async updateUser(id, patch) {
       if (patch.displayName != null) await db.prepare(`UPDATE users SET display_name = ? WHERE id = ?`).bind(patch.displayName, id).run();
       if (patch.email != null) await db.prepare(`UPDATE users SET email = ? WHERE id = ?`).bind(patch.email, id).run();
@@ -480,6 +561,128 @@ export function createD1Store(db: D1Database): AccountStore {
         note: row.note,
         createdAt: row.created_at,
       }));
+    },
+    async listAdminOrders(filter) {
+      const where: string[] = [];
+      const binds: unknown[] = [];
+      if (filter.status) { where.push('o.status = ?'); binds.push(filter.status); }
+      if (filter.from != null) { where.push('o.created_at >= ?'); binds.push(filter.from); }
+      if (filter.toExclusive != null) { where.push('o.created_at < ?'); binds.push(filter.toExclusive); }
+      const q = (filter.user ?? '').trim();
+      if (q) {
+        const like = `%${q.replace(/[%_]/g, '')}%`;
+        where.push('(o.user_id = ? OR u.username LIKE ? OR u.email LIKE ? OR u.phone LIKE ? OR u.display_name LIKE ?)');
+        binds.push(q, like, like, like, like);
+      }
+      const clause = where.length ? ` WHERE ${where.join(' AND ')}` : '';
+      const countRow = await db.prepare(
+        `SELECT COUNT(*) AS n FROM orders o LEFT JOIN users u ON u.id = o.user_id${clause}`,
+      ).bind(...binds).first<{ n: number }>();
+      const result = await db.prepare(
+        `${ADMIN_ORDERS_SELECT_SQL}${clause} ORDER BY o.created_at DESC, o.id DESC LIMIT ? OFFSET ?`,
+      ).bind(...binds, filter.limit, filter.offset).all<{
+        id: string; user_id: string; user_label: string; amount_cents: number;
+        total_cents: number; cash_cents: number; credit_used: number; provider: string | null;
+        status: string; created_at: number; note: string;
+      }>();
+      const orders = (result.results ?? []).map((row): AdminOrderRow => ({
+        id: row.id,
+        userId: row.user_id,
+        userLabel: row.user_label,
+        amountCents: row.amount_cents,
+        totalCents: row.total_cents,
+        cashCents: row.cash_cents,
+        creditUsed: row.credit_used,
+        provider: row.provider ?? null,
+        status: row.status,
+        createdAt: row.created_at,
+        note: row.note ?? '',
+      }));
+      return { orders, total: countRow?.n ?? 0 };
+    },
+    async adminStats(input) {
+      const totals = await db.prepare(ADMIN_STATS_TOTALS_SQL)
+        .bind(input.todayStart, input.d7Start, input.d30Start)
+        .first<{
+          total_users: number; new_today: number; new_d7: number; new_d30: number;
+          revenue_today: number; revenue_d7: number; revenue_d30: number;
+        }>();
+      const active = async (start: number, day: string) => {
+        const row = await db.prepare(ADMIN_ACTIVE_SQL).bind(start, day).first<{ n: number }>();
+        return row?.n ?? 0;
+      };
+      const [activeToday, activeD7, activeD30] = await Promise.all([
+        active(input.todayStart, input.todayDay),
+        active(input.d7Start, input.d7Day),
+        active(input.d30Start, input.d30Day),
+      ]);
+      const creditsSpentSince = async (start: number) => {
+        const row = await db.prepare(ADMIN_CREDITS_SPENT_SQL).bind(start).first<{ credits: number }>();
+        return row?.credits ?? 0;
+      };
+      const [creditsToday, creditsD7, creditsD30] = await Promise.all([
+        creditsSpentSince(input.todayStart),
+        creditsSpentSince(input.d7Start),
+        creditsSpentSince(input.d30Start),
+      ]);
+      const trend30 = await Promise.all(input.days.map(async ({ day, start, end }) => {
+        const row = await db.prepare(ADMIN_TREND_DAY_SQL).bind(start, end)
+          .first<{ new_users: number; revenue_cents: number }>();
+        return { day, newUsers: row?.new_users ?? 0, revenueCents: row?.revenue_cents ?? 0 };
+      }));
+      return {
+        totalUsers: totals?.total_users ?? 0,
+        newUsers: { today: totals?.new_today ?? 0, d7: totals?.new_d7 ?? 0, d30: totals?.new_d30 ?? 0 },
+        activeUsers: { today: activeToday, d7: activeD7, d30: activeD30 },
+        revenueCents: {
+          today: totals?.revenue_today ?? 0,
+          d7: totals?.revenue_d7 ?? 0,
+          d30: totals?.revenue_d30 ?? 0,
+        },
+        creditsSpent: { today: creditsToday, d7: creditsD7, d30: creditsD30 },
+        creditsBySource: await this.creditsBySource(),
+        trend30,
+      };
+    },
+    async listContentOverrides() {
+      const result = await db.prepare(
+        'SELECT key, value, updated_by, updated_at FROM content_overrides ORDER BY key',
+      ).all<{ key: string; value: string; updated_by: string; updated_at: number }>();
+      return (result.results ?? []).map((row): ContentOverrideRow => ({
+        key: row.key, value: row.value, updatedBy: row.updated_by, updatedAt: row.updated_at,
+      }));
+    },
+    async getContentOverride(key) {
+      const row = await db.prepare(
+        'SELECT key, value, updated_by, updated_at FROM content_overrides WHERE key = ?',
+      ).bind(key).first<{ key: string; value: string; updated_by: string; updated_at: number }>();
+      return row ? { key: row.key, value: row.value, updatedBy: row.updated_by, updatedAt: row.updated_at } : null;
+    },
+    async setContentOverride(row) {
+      await db.prepare(CONTENT_OVERRIDE_UPSERT_SQL).bind(row.key, row.value, row.updatedBy, row.updatedAt).run();
+    },
+    async deleteContentOverride(key) {
+      await db.prepare('DELETE FROM content_overrides WHERE key = ?').bind(key).run();
+    },
+    async recordAudit(row: AuditRow) {
+      await db.prepare(AUDIT_INSERT_SQL)
+        .bind(row.id, row.actorId, row.action, row.target, row.detail, row.createdAt).run();
+    },
+    async listAudit(limit, offset) {
+      const countRow = await db.prepare('SELECT COUNT(*) AS n FROM admin_audit_log').first<{ n: number }>();
+      const result = await db.prepare(
+        `SELECT id, actor_id, action, target, detail, created_at FROM admin_audit_log
+         ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
+      ).bind(limit, offset).all<{
+        id: string; actor_id: string; action: string; target: string; detail: string; created_at: number;
+      }>();
+      return {
+        entries: (result.results ?? []).map((row): AuditRow => ({
+          id: row.id, actorId: row.actor_id, action: row.action,
+          target: row.target, detail: row.detail, createdAt: row.created_at,
+        })),
+        total: countRow?.n ?? 0,
+      };
     },
     async expireOrders(now) {
       const due = await db.prepare(

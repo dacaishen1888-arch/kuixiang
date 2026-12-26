@@ -1,4 +1,5 @@
 import type { RouteId } from './nav-data.ts';
+import { SealMark } from './SealMark.tsx';
 
 export function PageBanner({
   page,
@@ -34,7 +35,7 @@ export function PageBanner({
       </nav>
       <h1 className="page-title serif">
         <span>{title}</span>
-        <i className="page-seal" aria-hidden="true">{seal}</i>
+        <SealMark char={seal} />
         {testing && <i className="test-badge title-badge">测试中</i>}
       </h1>
       <p className="mast-lead">{lead}</p>

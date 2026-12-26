@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { SealMark } from '../components/SealMark.tsx';
 import { CityField } from '../components/CityField.tsx';
 import { ResultActions } from '../components/ResultActions.tsx';
 import { exportNode } from '../lib/export-png.ts';
@@ -6,34 +7,34 @@ import { generateNames, nameAdvice, scoreName, type NameScore } from '../lib/nam
 import { profileToBirth } from '../lib/profile.ts';
 import { kangxiStrokes } from '../lib/strokes.ts';
 import { useProfiles } from '../state.tsx';
-import { BrandCaption } from '../components/Logo.tsx';
 import { ReadingPanel } from '../components/ReadingPanel.tsx';
 import { readNaming } from '../lib/read-extra.ts';
 import { readingText } from '../lib/reading.ts';
 import { scrollToResult } from '../lib/viewport.ts';
+import './naming.css';
 
 function ScoreBlock({ score }: { score: NameScore }) {
   return (
     <div>
-      <div className="section-title">
-        <h2 className="serif">{score.full}</h2>
-        <span className="score">{score.total} · {score.label}</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 24, margin: '24px 0 16px', flexWrap: 'wrap' }}>
+        <div style={{ fontSize: 36, letterSpacing: 10, color: '#f1dfb2', fontWeight: 600 }}>{score.full}</div>
+        <span className="tag f">{score.total} · {score.label}</span>
+        <div className="note" style={{ flex: 1 }}>笔画 {score.strokes.join(' / ')} · 名字五行 {score.wuxingText} · {score.tones} · {score.rhythm}</div>
       </div>
-      <p className="note">笔画 {score.strokes.join(' / ')} · 名字五行 {score.wuxingText} · {score.tones} · {score.rhythm}</p>
-      <table className="table">
+      <table className="t">
         <thead><tr><th>格</th><th>数</th><th>五行</th><th>数理</th></tr></thead>
         <tbody>
           {score.ge.map((item) => (
             <tr key={item.name}>
-              <td>{item.name}</td>
+              <td className="hd">{item.name}</td>
               <td>{item.value}{item.value !== item.reduced ? ` → ${item.reduced}` : ''}</td>
-              <td className={`el-${item.element}`}>{item.element}</td>
-              <td>{item.level} {item.gloss}</td>
+              <td className={`wx-${item.element}`}>{item.element}</td>
+              <td><span className={`tag ${item.level.includes('吉') && !item.level.includes('凶') ? 'grn' : item.level.includes('凶') ? 'red' : ''}`} style={{ height: 22, fontSize: 12 }}>{item.level} {item.gloss}</span></td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="note">三才 {score.sancai}。分数来自五格 {score.parts.wuge}、三才 {score.parts.sancai}、五行 {score.parts.wuxing}、音律 {score.parts.rhythm}，满分为 100。</p>
+      <p className="note" style={{ margin: '12px 0 0' }}>三才 {score.sancai}。分数来自五格 {score.parts.wuge}、三才 {score.parts.sancai}、五行 {score.parts.wuxing}、音律 {score.parts.rhythm}，满分为 100。</p>
       {score.missing.length > 0 && <p className="error">有字不在笔画表里，请在下面改笔画后再看分数。</p>}
     </div>
   );
@@ -144,165 +145,162 @@ export function NamingPage() {
     scrollToResult();
   }
 
-  return (
-    <div className="naming-studio">
-      <p className="naming-pitch">字有出处 · 音有清韵 · 名有所寓</p>
-      <div className="naming-tabs" role="tablist" aria-label="起名类别">
-        {MODES.map((item) => (
-          <button key={item.id} type="button" role="tab" aria-selected={mode === item.id} className={mode === item.id ? 'on' : ''} onClick={() => setMode(item.id)}>
-            {item.title}
-          </button>
-        ))}
+  const namingForm = (
+    <form className="naming-form" onSubmit={(event) => { event.preventDefault(); runNames(); }}>
+      <div className="frow">
+        <div className="f" style={{ maxWidth: 200 }}><label>姓氏</label><div className="in"><input required value={draft.surname} maxLength={2} placeholder="必填" onChange={(event) => patchDraft({ surname: event.target.value })} /></div></div>
+        <div className="f"><label>性别</label><div className="seg" role="radiogroup" aria-label="性别">
+          {(['female', 'male', 'neutral'] as const).map((item) => (
+            <button key={item} type="button" className={sex === item ? 'on' : ''} onClick={() => { setSex(item); if (item !== 'neutral') patchDraft({ gender: item }); }}>{item === 'female' ? '女' : item === 'male' ? '男' : '中性'}</button>
+          ))}
+        </div></div>
+        <div style={{ flex: 2 }} />
       </div>
-      <form className="naming-form stack" onSubmit={(event) => { event.preventDefault(); runNames(); }}>
-            <label className="field">姓氏
-              <input required value={draft.surname} maxLength={2} placeholder="必填" onChange={(event) => patchDraft({ surname: event.target.value })} />
-            </label>
-            {!draft.surname && <p className="error">姓氏必填，未填不会起名。</p>}
-            <div className="seg" role="radiogroup" aria-label="性别">
-              {(['female', 'male', 'neutral'] as const).map((item) => (
-                <button key={item} type="button" className={sex === item ? 'on' : ''} onClick={() => { setSex(item); if (item !== 'neutral') patchDraft({ gender: item }); }}>{item === 'female' ? '女' : item === 'male' ? '男' : '中性'}</button>
-              ))}
-            </div>
-            <div className="name-when">
-              <label className="field">出生年<input type="number" value={draft.year} onChange={(event) => patchDraft({ year: Number(event.target.value) })} /></label>
-              <label className="field">月<input type="number" value={draft.month} onChange={(event) => patchDraft({ month: Number(event.target.value) })} /></label>
-              <label className="field">日<input type="number" value={draft.day} onChange={(event) => patchDraft({ day: Number(event.target.value) })} /></label>
-              <label className="field">时<input type="number" value={draft.hour} onChange={(event) => patchDraft({ hour: Number(event.target.value) })} /></label>
-              <label className="field">分<input type="number" value={draft.minute} onChange={(event) => patchDraft({ minute: Number(event.target.value) })} /></label>
-              <label className="field">地点<CityField cityId={draft.cityId} onPick={(place) => patchDraft({ cityId: place?.id ?? null, longitude: place?.longitude ?? draft.longitude })} /></label>
-            </div>
-            <label className="check"><input type="checkbox" checked={hourLoose} onChange={(event) => setHourLoose(event.target.checked)} />时辰不确定，按午时起名</label>
-            {mode === 'newborn' && (
-              <div className="row">
-                <label className="field">辈分字<input value={generation} maxLength={1} onChange={(event) => setGeneration(event.target.value)} /></label>
-                <label className="field">忌用字<input value={taboo} maxLength={4} onChange={(event) => setTaboo(event.target.value)} /></label>
-              </div>
-            )}
-            {mode === 'adult' && (
-              <div className="row">
-                <label className="field">想留下的字<input value={keep} maxLength={1} onChange={(event) => setKeep(event.target.value)} /></label>
-                <label className="field">忌用字<input value={taboo} maxLength={4} onChange={(event) => setTaboo(event.target.value)} /></label>
-              </div>
-            )}
-            {mode === 'shop' && (
-              <div className="row">
-                <label className="field">行业<input value={industry} maxLength={8} onChange={(event) => setIndustry(event.target.value)} /></label>
-                <label className="field">字号<input value={brand} maxLength={4} onChange={(event) => setBrand(event.target.value)} /></label>
-              </div>
-            )}
-            {mode === 'handle' && <label className="field">想嵌入的字<input value={embed} maxLength={1} onChange={(event) => setEmbed(event.target.value)} /></label>}
-            <div className="seg" role="radiogroup" aria-label="名字字数">
-              {([2, 3, 4] as const).map((item) => (
-                <button key={item} type="button" className={length === item ? 'on' : ''} onClick={() => setLength(item)}>{item} 字</button>
-              ))}
-            </div>
-            <div className="style-pills">
-              {STYLES.map((item) => (
-                <button key={item} type="button" className={style === item ? 'on' : ''} onClick={() => setStyle(item)}>{item}</button>
-              ))}
-            </div>
-            <label className="field">补充期待
-              <textarea rows={3} maxLength={80} value={expect} placeholder="例如 想要清、安" onChange={(event) => setExpect(event.target.value)} />
-            </label>
-            <button className="btn gold" type="submit" disabled={!draft.surname || !advice.data}>立即起名</button>
-      </form>
-      <section className="six-dims" aria-label="六维度综合筛选">
-        {sixDims(manual, advice.data).map(([label, value]) => (
-          <article key={label}><b>{label}</b><span>{value}</span></article>
+      {!draft.surname && <p className="error">姓氏必填，未填不会起名。</p>}
+      <div className="frow" style={{ marginTop: 16 }}>
+        <div className="f"><label>出生年</label><div className="in"><input type="number" value={draft.year} onChange={(event) => patchDraft({ year: Number(event.target.value) })} /><span className="u">年</span></div></div>
+        <div className="f"><label>月</label><div className="in"><input type="number" value={draft.month} onChange={(event) => patchDraft({ month: Number(event.target.value) })} /><span className="u">月</span></div></div>
+        <div className="f"><label>日</label><div className="in"><input type="number" value={draft.day} onChange={(event) => patchDraft({ day: Number(event.target.value) })} /><span className="u">日</span></div></div>
+        <div className="f"><label>时</label><div className="in"><input type="number" value={draft.hour} onChange={(event) => patchDraft({ hour: Number(event.target.value) })} /><span className="u">时</span></div></div>
+        <div className="f"><label>分</label><div className="in"><input type="number" value={draft.minute} onChange={(event) => patchDraft({ minute: Number(event.target.value) })} /><span className="u">分</span></div></div>
+        <div className="f" style={{ flex: 2 }}><label>地点</label><div className="in"><CityField cityId={draft.cityId} onPick={(place) => patchDraft({ cityId: place?.id ?? null, longitude: place?.longitude ?? draft.longitude })} /></div></div>
+      </div>
+      <div style={{ marginTop: 16 }}><label className="ck"><input type="checkbox" checked={hourLoose} onChange={(event) => setHourLoose(event.target.checked)} /><span>时辰不确定，按午时起名</span></label></div>
+      <div className="frow" style={{ marginTop: 16 }}>
+        {mode === 'newborn' && (<>
+          <div className="f"><label>辈分字</label><div className="in"><input value={generation} maxLength={1} onChange={(event) => setGeneration(event.target.value)} /></div></div>
+          <div className="f"><label>忌用字</label><div className="in"><input value={taboo} maxLength={4} onChange={(event) => setTaboo(event.target.value)} /></div></div>
+        </>)}
+        {mode === 'adult' && (<>
+          <div className="f"><label>想留下的字</label><div className="in"><input value={keep} maxLength={1} onChange={(event) => setKeep(event.target.value)} /></div></div>
+          <div className="f"><label>忌用字</label><div className="in"><input value={taboo} maxLength={4} onChange={(event) => setTaboo(event.target.value)} /></div></div>
+        </>)}
+        {mode === 'shop' && (<>
+          <div className="f"><label>行业</label><div className="in"><input value={industry} maxLength={8} onChange={(event) => setIndustry(event.target.value)} /></div></div>
+          <div className="f"><label>字号</label><div className="in"><input value={brand} maxLength={4} onChange={(event) => setBrand(event.target.value)} /></div></div>
+        </>)}
+        {mode === 'handle' && <div className="f"><label>想嵌入的字</label><div className="in"><input value={embed} maxLength={1} onChange={(event) => setEmbed(event.target.value)} /></div></div>}
+        <div className="f" style={{ flex: 1.4 }}><label>名字字数</label><div className="seg" role="radiogroup" aria-label="名字字数">
+          {([2, 3, 4] as const).map((item) => (
+            <button key={item} type="button" className={length === item ? 'on' : ''} onClick={() => setLength(item)}>{item} 字</button>
+          ))}
+        </div></div>
+      </div>
+      <div className="f" style={{ marginTop: 16 }}><label>风格</label><div className="pills">
+        {STYLES.map((item) => (
+          <button key={item} type="button" className={`pill ${style === item ? 'on' : ''}`} onClick={() => setStyle(item)}>{item}</button>
         ))}
-      </section>
-      <p className="note">六维来自五格、三才、五行、音律和这张盘的喜用、笔画。{expect ? `补充期待：${expect}。` : ''}风格「{style}」只在已算出的名字里筛选五行。</p>
-      <div className="stack" id="result" ref={ref}>
-        {advice.error && <div className="error">{advice.error}</div>}
-        {advice.data && (
-          <section className="panel">
-            <h2 className="serif">{advice.data.dayMaster} · {advice.data.label}</h2>
-            <p>喜用 {advice.data.favored.join('、')}。忌 {advice.data.avoid.join('、')}。</p>
-            <p className="note">{advice.data.note}</p>
-          </section>
-        )}
-        <section className="panel">
-          <div className="section-title">
-            <h2 className="serif">候选</h2>
-            <ResultActions
-              text={`${results.slice(0, 8).map((item) => `${item.full} ${item.total} ${item.wuxingText} 笔画${item.strokes.join('/')}`).join('\n')}${advice.data ? `\n\n${readingText(readNaming(advice.data, manual))}` : ''}`}
-              onExport={() => ref.current && void exportNode(ref.current, `揆象-起名-${draft.surname}.png`)}
-            />
+      </div></div>
+      <div className="f" style={{ marginTop: 16 }}><label>补充期待</label><div className="in ta"><textarea rows={3} maxLength={80} value={expect} placeholder="例如 想要清、安" onChange={(event) => setExpect(event.target.value)} /></div></div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 20 }}><span /><button className="btn p" type="submit" disabled={!draft.surname || !advice.data}>立即起名</button></div>
+    </form>
+  );
+  return (
+    <div className="pg-naming">
+      <header className="ph">
+        <div className="bc"><button type="button" className="bc-home" onClick={() => { window.history.pushState(null, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); window.scrollTo(0, 0); }}>首页</button> · <b>起名</b></div>
+        <div className="tt"><h1>起名</h1><SealMark char="名" /></div>
+        <div className="sub">看名字的笔画和五行</div>
+        <div className="rule"><i /><s /><i /></div>
+      </header>
+      <main className="wrap">
+        <p style={{ textAlign: 'center', margin: '-8px 0 0', fontSize: 15, letterSpacing: 6, color: '#bfa77e' }}>字有出处 · 音有清韵 · 名有所寓</p>
+        <section className="panel naming-fold">
+          <div className="naming-stage" role="tablist" aria-label="起名类别">
+            {MODES.map((item) => {
+              const open = mode === item.id;
+              return <div key={item.id} className={`scroll-pane ${open ? 'is-open' : ''}`} data-open={open ? 1 : 0}>
+                <button type="button" className={open ? 'scroll-edge on' : 'scroll-edge'} aria-expanded={open} onClick={() => setMode(item.id)}><b>{item.title}</b><small>{item.sub}</small></button>
+                {open && namingForm}
+              </div>;
+            })}
           </div>
-          <BrandCaption kicker="起名" detail={draft.surname || '未填姓'} />
-          {results.length === 0 && <p className="note">按下生成后，这里列出分数较高的名字。</p>}
-          <div className="names">
-            {results.map((item) => (
-              <div key={item.full} className="name-card">
-                <button className="grow" onClick={() => { setGiven(item.given); setOverrides([]); }}>
-                  <strong className="serif">{item.full}</strong>
-                  <div className="score">{item.total} {item.label}</div>
-                  <div className="note">五行 {item.wuxingText} · 笔画 {item.strokes.join('/')}</div>
-                  <div className="note">{item.sancai}</div>
-                </button>
-                <button className="btn ghost" onClick={() => toggleFav(item.surname, item.given)}>
-                  {favs.some((fav) => fav.surname === item.surname && fav.given === item.given) ? '已藏' : '收藏'}
-                </button>
-              </div>
+        </section>
+        <section className="panel" aria-label="六维度综合筛选">
+          <div className="ptitle"><h2>六维度综合筛选</h2></div>
+          <div className="g6">
+            {sixDims(manual, advice.data).map(([label, value]) => (
+              <div className="card-s" key={label} style={{ textAlign: 'center' }}><div className="muted" style={{ fontSize: 13, letterSpacing: 2 }}>{label}</div><div className="hd" style={{ fontSize: 24, fontWeight: 600, marginTop: 4 }}>{value}</div></div>
             ))}
           </div>
+          <p className="note" style={{ margin: '12px 0 0' }}>六维来自五格、三才、五行、音律和这张盘的喜用、笔画。{expect ? `补充期待：${expect}。` : ''}风格「{style}」只在已算出的名字里筛选五行。</p>
         </section>
-        {favs.length > 0 && advice.data && (
-          <section className="panel">
-            <h2 className="serif">收藏对比</h2>
-            <div className="compare">
-              {favs.slice(0, 3).map((fav) => {
-                const scored = scoreName(fav.surname, fav.given, advice.data?.favored ?? [], advice.data?.avoid ?? []);
-                return (
-                  <div key={fav.surname + fav.given}>
-                    <strong className="serif">{scored.full}</strong>
-                    <div className="score">{scored.total}</div>
-                    <p className="note">五行 {scored.wuxingText} · {scored.ge.map((item) => `${item.name}${item.reduced}${item.level}`).join(' ')}</p>
-                    <button className="btn ghost" onClick={() => toggleFav(fav.surname, fav.given)}>移出</button>
+        <div id="result" ref={ref}>
+          {advice.error && <div className="error">{advice.error}</div>}
+          <div className="row">
+            {advice.data && (
+              <section className="panel c1">
+                <div className="ptitle"><h2>{advice.data.dayMaster} · {advice.data.label}</h2></div>
+                <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}><span className="tag grn">喜用 {advice.data.favored.join('、')}</span><span className="tag red">忌 {advice.data.avoid.join('、')}</span></div>
+                <p className="note" style={{ margin: 0 }}>{advice.data.note}</p>
+              </section>
+            )}
+            <section className="panel c1">
+              <div className="ptitle"><h2>候选</h2><div className="rt"><div className="tools"><ResultActions
+                text={`${results.slice(0, 8).map((item) => `${item.full} ${item.total} ${item.wuxingText} 笔画${item.strokes.join('/')}`).join('\n')}${advice.data ? `\n\n${readingText(readNaming(advice.data, manual))}` : ''}`}
+                onExport={() => ref.current && void exportNode(ref.current, `揆象-起名-${draft.surname}.png`)}
+              /></div></div></div>
+              {results.length === 0 && <div className="sharecard"><div className="seal">揆象</div><div><div className="hd" style={{ fontSize: 16, letterSpacing: 3 }}>起名 · {draft.surname || '—'}</div><div className="note">按下生成后，这里列出分数较高的名字。</div></div></div>}
+              <div className="names">
+                {results.map((item) => (
+                  <div key={item.full} className="name-card card-s">
+                    <button className="grow" onClick={() => { setGiven(item.given); setOverrides([]); }}>
+                      <strong className="serif">{item.full}</strong>
+                      <div className="score">{item.total} {item.label}</div>
+                      <div className="note">五行 {item.wuxingText} · 笔画 {item.strokes.join('/')}</div>
+                      <div className="note">{item.sancai}</div>
+                    </button>
+                    <button className="btn g sm" onClick={() => toggleFav(item.surname, item.given)}>
+                      {favs.some((fav) => fav.surname === item.surname && fav.given === item.given) ? '已藏' : '收藏'}
+                    </button>
                   </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
-        <section className="panel">
-          <div className="section-title">
-            <h2 className="serif">给一个名字打分</h2>
-            {manual && <button className="btn ghost" onClick={() => toggleFav(draft.surname, given)}>收藏此名</button>}
-          </div>
-          <div className="form-grid">
-            <label className="field">名（不含姓）
-              <input value={given} maxLength={2} onChange={(e) => { setGiven(e.target.value.trim()); setOverrides([]); }} />
-            </label>
-          </div>
-          {manual && (
-            <>
-              <div className="form-grid mt-sm">
-                {[...manual.full].map((ch, index) => (
-                  <label className="field" key={`${ch}${index}`}>
-                    {ch} 笔画
-                    <input
-                      type="number"
-                      min={1}
-                      value={overrides[index] || manual.strokes[index] || ''}
-                      onChange={(e) => {
-                        const next = [...(manual.strokes)];
-                        overrides.forEach((n, i) => { if (n) next[i] = n; });
-                        next[index] = Number(e.target.value);
-                        setOverrides(next);
-                      }}
-                    />
-                  </label>
                 ))}
               </div>
-              <ScoreBlock score={manual} />
-            </>
+            </section>
+          </div>
+          {favs.length > 0 && advice.data && (
+            <section className="panel">
+              <div className="ptitle"><h2>收藏对比</h2></div>
+              <div className="g3">
+                {favs.slice(0, 3).map((fav) => {
+                  const scored = scoreName(fav.surname, fav.given, advice.data?.favored ?? [], advice.data?.avoid ?? []);
+                  return (
+                    <div className="card-s" key={fav.surname + fav.given}>
+                      <strong className="serif">{scored.full}</strong>
+                      <div className="score">{scored.total}</div>
+                      <p className="note">五行 {scored.wuxingText} · {scored.ge.map((item) => `${item.name}${item.reduced}${item.level}`).join(' ')}</p>
+                      <button className="btn g sm" onClick={() => toggleFav(fav.surname, fav.given)}>移出</button>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
           )}
-          <p className="note">简体按对应繁体计入康熙笔画，例如张作張 11 画、华作華 14 画。表内没有的字可以手改笔画。五格外格用天格加地格减人格。</p>
+          <section className="panel">
+            <div className="ptitle"><h2>给一个名字打分</h2>{manual && <div className="rt"><button className="btn g sm" onClick={() => toggleFav(draft.surname, given)}>收藏此名</button></div>}</div>
+            <div className="frow">
+              <div className="f" style={{ flex: 2 }}><label>名（不含姓）</label><div className="in"><input value={given} maxLength={2} onChange={(e) => { setGiven(e.target.value.trim()); setOverrides([]); }} /></div></div>
+              {manual && [...manual.full].map((ch, index) => (
+                <div className="f" key={`${ch}${index}`}><label>{ch} 笔画</label><div className="in"><input
+                  type="number"
+                  min={1}
+                  value={overrides[index] || manual.strokes[index] || ''}
+                  onChange={(e) => {
+                    const next = [...(manual.strokes)];
+                    overrides.forEach((n, i) => { if (n) next[i] = n; });
+                    next[index] = Number(e.target.value);
+                    setOverrides(next);
+                  }}
+                /></div></div>
+              ))}
+            </div>
+            {manual && <ScoreBlock score={manual} />}
+            <p className="note" style={{ margin: '12px 0 0' }}>简体按对应繁体计入康熙笔画，例如张作張 11 画、华作華 14 画。表内没有的字可以手改笔画。五格外格用天格加地格减人格。</p>
+          </section>
           {advice.data && <ReadingPanel reading={readNaming(advice.data, manual)} />}
-        </section>
-      </div>
+        </div>
+      </main>
+      <footer className="foot"><span>揆象 · 愿看名的人，心有所安</span><span>本地推算 · 数据不上传</span><span>内容仅供文化参考</span></footer>
     </div>
   );
 }

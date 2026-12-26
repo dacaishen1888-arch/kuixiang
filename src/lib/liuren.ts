@@ -172,6 +172,7 @@ export function castLiuren(dayStem: string, dayBranch: string, monthBranch: stri
   const plate = heavenPlate(general, hourBranch);
   return {
     dayStem,
+    dayBranch,
     hourBranch,
     general,
     plate,

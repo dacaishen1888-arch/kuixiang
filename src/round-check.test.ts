@@ -164,8 +164,10 @@ describe('本轮页面检查', () => {
         }));
         if (quiet.state !== 'running' || quiet.level <= 0) problems.push(`心斋音效 ${JSON.stringify(quiet)}`);
 
+        // 仪式音效默认开：先关再开，开的那一下应真响。
         await page.click('.sound-toggle');
-        await new Promise((resolve) => setTimeout(resolve, 160));
+        await page.click('.sound-toggle');
+        await new Promise((resolve) => setTimeout(resolve, 250));
         const tone = await page.evaluate(() => window.__kuixiangTone ?? null);
         if (!tone || tone.state !== 'running' || tone.peak <= 0) problems.push(`页脚音效 ${JSON.stringify(tone)}`);
 

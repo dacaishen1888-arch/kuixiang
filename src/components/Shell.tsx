@@ -7,10 +7,10 @@ import { useAccount } from '../account.tsx';
 import { AccountPage } from '../pages/MemberPages.tsx';
 import { accountRequest } from '../lib/account-client.ts';
 import { copyText } from '../lib/clipboard.ts';
-import { CREDITS_PER_YUAN, INVITE_INVITEE, INVITE_INVITER } from '../lib/account-model.ts';
+import { INVITE_INVITEE, INVITE_INVITER } from '../lib/account-model.ts';
 import { checkedToday, rememberCheckin, todayKey } from '../lib/checkin.ts';
 import { dayPage } from '../lib/almanac.ts';
-import { playTone } from '../lib/sound.ts';
+import { SOUND_CHANGE_EVENT, installSoundUnlock, playTone, setSoundEnabled, soundEnabled } from '../lib/sound.ts';
 import { ICP_NUMBER } from '../lib/site.ts';
 import { GROUPS, PAGE_TITLE, SHUSHU_IDS, activeGroup, isGroupRoute, type PageId, type RouteId } from './nav-data.ts';
 
@@ -49,6 +49,8 @@ function sealOf(page: string): string {
 }
 
 const PAGE_LEAD: Partial<Record<RouteId, string>> = {
+  lantern: '一盏心灯 · 一份牵挂',
+  lots: '有求必应灵签 · 摇签查阅，诗解在页',
   palm: '手相或面相，照片只用于这一次。',
   astro: '行星黄经来自天文库，宫位随时刻与地点而定。',
   fengshui: '先定坐山，再看八宅与流年飞星。',
@@ -73,6 +75,7 @@ const PAGE_LEAD: Partial<Record<RouteId, string>> = {
 };
 
 function pageLead(page: RouteId): string {
+  if (page === 'admin') return '用户、余额与流水';
   if (PAGE_LEAD[page]) return PAGE_LEAD[page];
   const item = GROUPS.flatMap((group) => group.items).find((entry) => entry.id === page);
   return item?.answers ?? '本地推算，数据不上传。';
@@ -111,13 +114,8 @@ function todayLine() {
     date: `${page.month}月${page.day}日 · 农历${lunar}`,
     dateLine,
     yi,
-    detail: `${dateLine} · ${yi}`,
+    detail: `${lunar}·${solar}周${page.week}·宜${page.yi.slice(0, 1).join('、')}`,
   };
-}
-
-function yuanOf(credits: number): string {
-  const value = credits / CREDITS_PER_YUAN;
-  return Number.isInteger(value) ? String(value) : value.toFixed(2);
 }
 
 function InviteDock({ open, setOpen, loggedIn, openLogin }: { open: boolean; setOpen: (value: boolean) => void; loggedIn: boolean; openLogin: () => void }) {
@@ -158,7 +156,7 @@ function InviteDock({ open, setOpen, loggedIn, openLogin }: { open: boolean; set
       {open && (
         <section className="invite-pop" role="dialog" aria-label="邀请好友">
           <h2 className="serif">邀请好友</h2>
-          <p>每邀请 1 位新用户注册，你获得 {INVITE_INVITER} 象筹（可抵 {yuanOf(INVITE_INVITER)} 元）。对方另得 {INVITE_INVITEE} 象筹。把邀请码发给好友，或对方打开链接注册，都会绑到这枚码上并记入奖励。</p>
+          <p>每邀请 1 位新用户注册，你获得 {INVITE_INVITER} 象筹（攒满 100 象筹可抵 1 元）。对方另得 {INVITE_INVITEE} 象筹。把邀请码发给好友，或对方打开链接注册，都会绑到这枚码上并记入奖励。</p>
           {loggedIn ? (
             <>
               <p className="invite-code serif">{code || '…'}</p>
@@ -198,12 +196,25 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
       window.removeEventListener('resize', apply);
     };
   }, [page]);
-  const [sound, setSound] = useState(() => localStorage.getItem('kuixiang-sound') === 'on');
+  const [sound, setSound] = useState(() => soundEnabled());
+  useEffect(() => {
+    const uninstall = installSoundUnlock();
+    const sync = () => setSound(soundEnabled());
+    const onChange = (event: Event) => setSound((event as CustomEvent<boolean>).detail);
+    window.addEventListener(SOUND_CHANGE_EVENT, onChange);
+    window.addEventListener('storage', sync);
+    return () => {
+      uninstall();
+      window.removeEventListener(SOUND_CHANGE_EVENT, onChange);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
   const [signed, setSigned] = useState(() => checkedToday());
   const [toast, setToast] = useState('');
   const [authOpen, setAuthOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [destinyPhase, setDestinyPhase] = useState<'closed' | 'open' | 'closing'>('closed');
+  const [destinyPhase, setDestinyPhase] = useState<'closed' | 'open' | 'closing' | 'leaving'>('closed')
+  const [leavingTo, setLeavingTo] = useState<'destiny' | 'xiangwei' | null>(null);
   const destinyTimer = useRef(0);
   const [inviteOpen, setInviteOpen] = useState(false);
   useEffect(() => { setMenuOpen(false); setDestinyPhase('closed'); }, [page]);
@@ -212,7 +223,15 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
     window.clearTimeout(destinyTimer.current);
     setDestinyPhase('open');
   }
+  function enterHidden(id: 'destiny' | 'xiangwei') {
+    window.clearTimeout(destinyTimer.current);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { go(id); return; }
+    setLeavingTo(id);
+    setDestinyPhase('leaving');
+    destinyTimer.current = window.setTimeout(() => go(id), 510);
+  }
   function closeDestiny() {
+    if (destinyPhase === 'leaving') return;
     window.clearTimeout(destinyTimer.current);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     destinyTimer.current = window.setTimeout(() => {
@@ -250,7 +269,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
     if (result.ok) {
       rememberCheckin(result.data.day ?? todayKey());
       setSigned(true);
-      setToast('签到成功，赠送 100 灵力值');
+      setToast('签到成功，赠送 100 象筹');
       await refresh();
       return;
     }
@@ -294,8 +313,10 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
               <svg className="nav-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1.5" /><path d="M8 3.5v3M16 3.5v3M4 9.5h16" /></svg>
               <span className="today-copy">
                 <b>今日黄历</b>
-                <small className="today-date">{today.dateLine}</small>
-                <small className="today-yi" title={today.yi}>{today.yi}</small>
+                <small className="today-solar">{today.solar}</small>
+                <small className="today-lunar">{today.date}</small>
+                <small>{today.yi}</small>
+                <small className="today-detail">{today.detail}</small>
               </span>
             </button>
             <i className="edge-rule" aria-hidden="true" />
@@ -311,14 +332,14 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
           </nav>
         </div>
         <div
-          className={`brand-egg${destinyPhase === 'open' ? ' is-open' : ''}${destinyPhase === 'closing' ? ' is-closing' : ''}`}
+          className={`brand-egg${destinyPhase === 'open' || destinyPhase === 'leaving' ? ' is-open' : ''}${destinyPhase === 'closing' ? ' is-closing' : ''}${destinyPhase === 'leaving' ? ` is-leaving to-${leavingTo}` : ''}`}
           onMouseEnter={openDestiny}
           onMouseLeave={closeDestiny}
           onFocus={openDestiny}
           onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) closeDestiny(); }}
         >
         <button className="brand plaque" type="button" onClick={() => go('desk')} aria-label="揆象，回到首页">
-          <LogoLockup mark={28} />
+          <LogoLockup mark={40} />
           <span className="seal" aria-hidden="true">揆</span>
         </button>
         {destinyPhase !== 'closed' && (
@@ -327,11 +348,11 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
             <span className="destiny-bar" aria-hidden="true" />
             <span className="destiny-side left" aria-hidden="true" />
             <span className="destiny-side right" aria-hidden="true" />
-            <button className="destiny-card" type="button" onClick={() => go('destiny')}>
+            <button className="destiny-card" type="button" onClick={() => enterHidden('destiny')}>
               <b className="serif">窥探命运</b>
               <small>DESTINY</small>
             </button>
-            <button className="destiny-xiang" type="button" onClick={() => go('xiangwei')}>观象入微</button>
+            <button className="destiny-xiang" type="button" onClick={() => enterHidden('xiangwei')}>观象入微</button>
           </div>
         )}
         </div>
@@ -390,8 +411,8 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
               <h2>入口</h2>
               <button type="button" className={page === 'records' ? 'on' : ''} onClick={() => go('records')}><span>档案<small>我的命例</small></span><i className="row-arrow" aria-hidden="true">›</i></button>
               <button type="button" onClick={() => { setMenuOpen(false); if (!user) setAuthOpen(true); else go('account'); }}><span>登录<small>账户与象筹</small></span><i className="row-arrow" aria-hidden="true">›</i></button>
-              <button type="button" className={page === 'destiny' ? 'on' : ''} onClick={() => go('destiny')}><span>窥探命运<small>DESTINY</small></span><i className="row-arrow" aria-hidden="true">›</i></button>
-              <button type="button" className={page === 'xiangwei' ? 'on' : ''} onClick={() => go('xiangwei')}><span>观象入微<small>LOOK CLOSER</small></span><i className="row-arrow" aria-hidden="true">›</i></button>
+              <button type="button" className={page === 'destiny' ? 'on' : ''} onClick={() => enterHidden('destiny')}><span>窥探命运<small>DESTINY</small></span><i className="row-arrow" aria-hidden="true">›</i></button>
+              <button type="button" className={page === 'xiangwei' ? 'on' : ''} onClick={() => enterHidden('xiangwei')}><span>观象入微<small>LOOK CLOSER</small></span><i className="row-arrow" aria-hidden="true">›</i></button>
             </section>
           </nav>
         </div>
@@ -418,7 +439,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
         <div key={page} className="page-enter">
         {page === 'desk' ? children : (
           <div className="frame">
-            {page !== 'unknown' && page !== 'xiangwei' && page !== 'destiny' && page !== 'barrel' && (
+            {page !== 'unknown' && page !== 'barrel' && (
               <PageBanner
                 page={page}
                 title={isGroupRoute(page) ? (current?.label ?? '') : featureTitle}
@@ -467,7 +488,7 @@ export function Shell({ page, go, children }: { page: RouteId; go: (id: RouteId)
             onClick={() => {
               const next = !sound;
               setSound(next);
-              localStorage.setItem('kuixiang-sound', next ? 'on' : 'off');
+              setSoundEnabled(next);
               if (next) playTone(523, 0.18);
             }}
           >

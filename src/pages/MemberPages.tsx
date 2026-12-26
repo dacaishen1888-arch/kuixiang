@@ -2,12 +2,91 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useAccount } from '../account.tsx';
 import { copyText } from '../lib/clipboard.ts';
 import QRCode from 'qrcode';
-import { accountRequest, type AccountUser } from '../lib/account-client.ts';
+import { accountRequest, isValidPhone, normalizePhone, requestSmsCode, smsFailureMessage, type AccountUser } from '../lib/account-client.ts';
 import { CREDIT_PACKS, formatChineseDateTime, formatYuan, OFFERING_SPENDS, PRODUCTS, type OfferingSpend } from '../lib/account-model.ts';
 import type { RouteId } from '../components/nav-data.ts';
 
 function Callout({ children }: { children: string }) {
   return <p className="callout">{children}</p>;
+}
+
+/** 发码倒计时（秒）。start 后每秒递减到 0；组件卸载自动清理。 */
+function useCountdown(): { seconds: number; start: (from?: number) => void } {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    if (seconds <= 0) return;
+    const timer = window.setTimeout(() => setSeconds(seconds - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [seconds]);
+  return { seconds, start: (from = 60) => setSeconds(from) };
+}
+
+function maskPhone(phone: string): string {
+  const digits = normalizePhone(phone);
+  return digits.length === 11 ? `${digits.slice(0, 3)}****${digits.slice(7)}` : phone;
+}
+
+/** 账号页绑定 / 换绑手机号：短信发码（60 秒倒计时）+ 验证码绑定。 */
+function BindPhone() {
+  const { refresh, user } = useAccount();
+  const [phone, setPhone] = useState('');
+  const [code, setCode] = useState('');
+  const [text, setText] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const countdown = useCountdown();
+  const bound = user?.phone ? maskPhone(user.phone) : '';
+
+  async function sendCode() {
+    setError('');
+    setText('');
+    if (!isValidPhone(phone)) { setError('请填 11 位手机号。'); return; }
+    setBusy(true);
+    const result = await requestSmsCode(phone);
+    setBusy(false);
+    if (!result.ok) { setError(smsFailureMessage(result)); return; }
+    countdown.start(60);
+    setText('验证码已发送到手机，请查收短信后填入。');
+  }
+
+  async function bind(event: FormEvent) {
+    event.preventDefault();
+    setError('');
+    setText('');
+    if (!isValidPhone(phone)) { setError('请填 11 位手机号。'); return; }
+    if (code.trim().length < 4) { setError('请填短信验证码。'); return; }
+    setBusy(true);
+    const result = await accountRequest<{ user?: AccountUser }>('/api/auth/phone/bind', {
+      method: 'POST',
+      body: JSON.stringify({ phone: normalizePhone(phone), code: code.trim() }),
+    });
+    setBusy(false);
+    if (!result.ok) { setError(smsFailureMessage(result)); return; }
+    setCode('');
+    setText('手机号已绑定。之后可以用短信验证码登录。');
+    await refresh();
+  }
+
+  return (
+    <form className="stack" onSubmit={(event) => void bind(event)}>
+      <h3 className="serif">绑定手机号</h3>
+      <p className="note">{bound ? `已绑定 ${bound}。换绑会覆盖旧号码。` : '还没有绑定手机号。绑定后可以用短信验证码登录。'}</p>
+      <label className="field">{bound ? '新手机号' : '手机号'}
+        <input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="numeric" placeholder="11 位手机号" />
+      </label>
+      <div className="actions">
+        <label className="field grow">短信验证码
+          <input value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" maxLength={6} placeholder="6 位验证码" />
+        </label>
+        <button className="btn line" type="button" disabled={busy || countdown.seconds > 0 || !isValidPhone(phone)} onClick={() => void sendCode()}>
+          {countdown.seconds > 0 ? `重新发送（${countdown.seconds}秒）` : '获取验证码'}
+        </button>
+      </div>
+      {error && <p className="field-error">{error}</p>}
+      {text && <p className="note">{text}</p>}
+      <button className="btn line" type="submit" disabled={busy || !isValidPhone(phone) || code.trim().length < 4}>{bound ? '换绑手机号' : '绑定手机号'}</button>
+    </form>
+  );
 }
 
 function Checkin() {
@@ -119,14 +198,14 @@ function ProfileTools() {
 }
 
 function AccountDesk() {
-  const [rows, setRows] = useState<Array<{ id: string; delta: number; reason: string }>>([]);
+  const [rows, setRows] = useState<Array<{ id: string; delta: number; reason: string; label?: string; paymentMethod?: string }>>([]);
   const [coupons, setCoupons] = useState<Array<{ id: string; name: string; status: string; expiresAt?: number | null }>>([]);
-  const [orders, setOrders] = useState<Array<{ id: string; productId?: string; status: string; amountCents?: number; cashCents?: number; createdAt?: number; meta?: string }>>([]);
+  const [orders, setOrders] = useState<Array<{ id: string; productId?: string; status: string; amountCents?: number; cashCents?: number; creditUsed?: number; provider?: string | null; createdAt?: number; meta?: string }>>([]);
   useEffect(() => {
-    void accountRequest<{ entries: Array<{ id: string; delta: number; reason: string }> }>('/api/ledger').then((result) => {
+    void accountRequest<{ entries: Array<{ id: string; delta: number; reason: string; label?: string; paymentMethod?: string }> }>('/api/ledger').then((result) => {
       if (result.ok) setRows(result.data.entries ?? []);
     });
-    void accountRequest<{ coupons: Array<{ id: string; name: string; status: string; expiresAt?: number | null }>; orders: Array<{ id: string; productId?: string; status: string; amountCents?: number; cashCents?: number; createdAt?: number; meta?: string }> }>('/api/account').then((result) => {
+    void accountRequest<{ coupons: Array<{ id: string; name: string; status: string; expiresAt?: number | null }>; orders: Array<{ id: string; productId?: string; status: string; amountCents?: number; cashCents?: number; creditUsed?: number; provider?: string | null; createdAt?: number; meta?: string }> }>('/api/account').then((result) => {
       if (!result.ok) return;
       setCoupons(result.data.coupons ?? []);
       setOrders(result.data.orders ?? []);
@@ -135,9 +214,9 @@ function AccountDesk() {
   return (
     <div className="stack">
       <section>
-        <h3 className="serif">灵力值流水</h3>
+        <h3 className="serif">象筹流水</h3>
         {rows.length === 0 ? <p className="note">还没有流水。</p> : (
-          <ul className="board">{rows.slice(0, 8).map((row) => <li key={row.id}>{row.reason} {row.delta > 0 ? '+' : ''}{row.delta}</li>)}</ul>
+          <ul className="board">{rows.slice(0, 8).map((row) => <li key={row.id}>{row.label ?? row.reason} {row.delta > 0 ? '+' : ''}{row.delta} 象筹</li>)}</ul>
         )}
       </section>
       <section>
@@ -156,8 +235,12 @@ function AccountDesk() {
             {orders.slice(0, 12).map((item) => (
               <li key={item.id}>
                 <b>{item.productId || '订单'}</b>
-                <span>{((item.cashCents ?? item.amountCents ?? 0) / 100).toFixed(2)} 元</span>
-                <em>{item.status}</em>
+                <span>{item.provider === 'credits'
+                  ? `象筹支付 ${item.creditUsed ?? 0} 象筹`
+                  : (item.creditUsed ?? 0) > 0
+                    ? `象筹抵扣 ${item.creditUsed} · 现金 ${((item.cashCents ?? 0) / 100).toFixed(2)} 元`
+                    : `现金 ${((item.cashCents ?? item.amountCents ?? 0) / 100).toFixed(2)} 元`}</span>
+                <em>{item.status === 'paid' ? '已支付' : item.status === 'pending' ? '待支付' : item.status}</em>
                 <small>{item.meta || '—'}</small>
                 <small>{item.createdAt ? new Date(item.createdAt).toLocaleString('zh-CN', { hour12: false }) : ''}</small>
               </li>
@@ -181,7 +264,8 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
   const { phase, user, message, refresh } = useAccount();
   const invite = useInviteParam();
   const [mode, setMode] = useState<'login' | 'register' | 'otp'>(invite ? 'register' : 'login');
-  const [otpChannel, setOtpChannel] = useState<'email' | 'phone'>('email');
+  const [otpChannel, setOtpChannel] = useState<'email' | 'phone'>('phone');
+  const countdown = useCountdown();
   const [code, setOtpCode] = useState('');
   const [login, setLogin] = useState('');
   const [email, setEmail] = useState('');
@@ -192,15 +276,28 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const [waitOpen, setWaitOpen] = useState(false);
   const blocked = phase === 'unconfigured' || phase === 'loading';
 
-  async function submit(event: FormEvent, force = false) {
-    event.preventDefault();
-    if ((mode === 'register' || mode === 'otp') && !inviteCode.trim() && !force) {
-      setWaitOpen(true);
+  async function sendOtpCode() {
+    setError('');
+    setNote('');
+    if (otpChannel === 'phone' && !isValidPhone(phone)) { setError('请填 11 位手机号。'); return; }
+    if (otpChannel === 'email' && !email.includes('@')) { setError('请填邮箱。'); return; }
+    setBusy(true);
+    const result = otpChannel === 'phone'
+      ? await requestSmsCode(phone)
+      : await accountRequest('/api/auth/otp/request', { method: 'POST', body: JSON.stringify({ email }) });
+    setBusy(false);
+    if (!result.ok) {
+      setError(otpChannel === 'phone' ? smsFailureMessage(result) : result.message);
       return;
     }
+    countdown.start(60);
+    setNote(otpChannel === 'phone' ? '验证码已发送到手机，请查收短信。页面不会显示验证码。' : '验证码已发送到邮箱，请查收邮件。页面不会显示验证码。');
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
     setError('');
     setNote('');
     setBusy(true);
@@ -213,16 +310,16 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
         ? await accountRequest<{ user: AccountUser }>(otpChannel === 'phone' ? '/api/auth/sms/verify' : '/api/auth/otp/verify', {
           method: 'POST',
           body: JSON.stringify(otpChannel === 'phone'
-            ? { phone, code, displayName, invite: inviteCode }
-            : { email, code, displayName, invite: inviteCode }),
+            ? { phone: normalizePhone(phone), code: code.trim(), displayName, invite: inviteCode.trim() }
+            : { email, code: code.trim(), displayName, invite: inviteCode.trim() }),
         })
         : await accountRequest<{ user: AccountUser; invite: string }>('/api/auth/register', {
           method: 'POST',
-          body: JSON.stringify({ email, phone, password, displayName, invite: inviteCode }),
+          body: JSON.stringify({ email, phone: phone.trim() ? normalizePhone(phone) : '', password, displayName, invite: inviteCode.trim() }),
         });
     setBusy(false);
     if (!result.ok) {
-      setError(result.message);
+      setError(mode === 'otp' && otpChannel === 'phone' ? smsFailureMessage(result) : result.message);
       return;
     }
     if (mode === 'register' && 'invite' in result.data && result.data.invite === 'rejected') {
@@ -253,8 +350,9 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
           <div>
             <h2 className="serif">{user.displayName}</h2>
             <p className="note">{user.email || '未留邮箱'} · {user.phone || '未留手机号'}</p>
-            <p className="note">献案已花 {user.offeringSpend} 象筹。100 象筹抵 1 元，最多抵一单的六成，不能提现。手机号不发短信。</p>
+            <p className="note">献案已花 {user.offeringSpend} 象筹。100 象筹抵 1 元，最多抵一单的六成，不能提现。</p>
             <Checkin />
+            <BindPhone />
             {user.hasPassword
               ? <PasswordForm label="修改密码" needsCurrent />
               : (
@@ -272,7 +370,7 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
             </div>
             <section className="panel stack">
               <h3 className="serif">邀请好友</h3>
-              <p className="note">新账户得 1000 灵力值助力。好友实付再按一成记成灵力值，没有累计上限。</p>
+              <p className="note">新账户得 1000 象筹助力。好友实付再按一成记成象筹，没有累计上限。</p>
               <button className="btn line" type="button" onClick={() => go('invite')}>复制邀请码与链接</button>
             </section>
             <ProfileTools />
@@ -284,53 +382,63 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
           <div className="segmented" role="tablist" aria-label="登录或注册">
             <button type="button" className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>登录</button>
             <button type="button" className={mode === 'register' ? 'on' : ''} onClick={() => setMode('register')}>注册</button>
-            <button type="button" className={mode === 'otp' ? 'on' : ''} onClick={() => setMode('otp')}>验证码</button>
+            <button type="button" className={mode === 'otp' ? 'on' : ''} onClick={() => { setMode('otp'); setOtpChannel('phone'); }}>短信验证码</button>
           </div>
           {mode === 'login' ? (
-            <label className="field">邮箱或手机号
-              <input value={login} onChange={(event) => setLogin(event.target.value)} autoComplete="username" inputMode="email" />
-            </label>
+            <>
+              <label className="field">邮箱或手机号
+                <input value={login} onChange={(event) => setLogin(event.target.value)} autoComplete="username" inputMode="email" />
+              </label>
+              <button className="btn line" type="button" onClick={() => { setMode('otp'); setOtpChannel('phone'); }}>用手机短信验证码登录 / 注册</button>
+            </>
+          ) : mode === 'otp' ? (
+            <>
+              <p className="note">{otpChannel === 'phone' ? '手机号短信注册登录：填手机号获取验证码，新手机号验证后自动建号，老用户直接登录，不用设密码。' : '邮箱验证码注册登录：填邮箱获取验证码，新邮箱验证后自动建号，老用户直接登录，不用设密码。'}</p>
+              <div className="segmented" role="tablist" aria-label="验证码渠道">
+                <button type="button" className={otpChannel === 'phone' ? 'on' : ''} onClick={() => setOtpChannel('phone')}>手机短信</button>
+                <button type="button" className={otpChannel === 'email' ? 'on' : ''} onClick={() => setOtpChannel('email')}>邮箱</button>
+              </div>
+              {otpChannel === 'phone' ? (
+                <label className="field">手机号
+                  <input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="numeric" placeholder="11 位手机号" />
+                </label>
+              ) : (
+                <label className="field">邮箱
+                  <input value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" inputMode="email" />
+                </label>
+              )}
+              <div className="actions">
+                <label className="field grow">验证码
+                  <input value={code} onChange={(event) => setOtpCode(event.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" maxLength={6} placeholder="6 位验证码" />
+                </label>
+                <button className="btn line" type="button" disabled={blocked || busy || countdown.seconds > 0 || (otpChannel === 'email' ? !email.includes('@') : !isValidPhone(phone))} onClick={() => void sendOtpCode()}>
+                  {countdown.seconds > 0 ? `重新发送（${countdown.seconds}秒）` : '获取验证码'}
+                </button>
+              </div>
+              <label className="field">怎么称呼（选填）
+                <input value={displayName} onChange={(event) => setDisplayName(event.target.value.slice(0, 5))} autoComplete="nickname" maxLength={5} placeholder="最多五个字，可不填" />
+              </label>
+              <label className="field">邀请码（选填）
+                <input value={inviteCode} onChange={(event) => setCode(event.target.value.toUpperCase())} autoComplete="off" maxLength={8} placeholder="没有邀请码可以留空" />
+              </label>
+              <p className="note">邀请码选填：没有邀请码也能注册登录，新人福报照常领取；填了好友的邀请码，你们各得一份回馈。</p>
+            </>
           ) : (
             <>
-              <label className="field">怎么称呼
+              <label className="field">怎么称呼（选填）
                 <input value={displayName} onChange={(event) => setDisplayName(event.target.value.slice(0, 5))} autoComplete="nickname" maxLength={5} placeholder="最多五个字，可不填" />
               </label>
               <label className="field">邮箱
                 <input value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" inputMode="email" />
               </label>
-              {mode === 'register' && (
-                <label className="field">手机号
-                  <input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="numeric" placeholder="选填" />
-                </label>
-              )}
-              <label className="field">引介码
-                <input value={inviteCode} onChange={(event) => setCode(event.target.value.toUpperCase())} autoComplete="off" maxLength={8} placeholder="没有可以留空" />
+              <label className="field">手机号（选填）
+                <input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="numeric" placeholder="选填，也可注册后在账号页绑定" />
               </label>
-              {mode === 'otp' && (
-                <>
-                  <div className="segmented" role="tablist" aria-label="验证码渠道">
-                    <button type="button" className={otpChannel === 'email' ? 'on' : ''} onClick={() => setOtpChannel('email')}>邮箱</button>
-                    <button type="button" className={otpChannel === 'phone' ? 'on' : ''} onClick={() => setOtpChannel('phone')}>手机</button>
-                  </div>
-                  {otpChannel === 'phone' && (
-                    <label className="field">手机号
-                      <input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="numeric" />
-                    </label>
-                  )}
-                  <div className="actions">
-                    <label className="field grow">验证码
-                      <input value={code} onChange={(event) => setOtpCode(event.target.value)} inputMode="numeric" maxLength={6} />
-                    </label>
-                    <button className="btn line" type="button" disabled={blocked || (otpChannel === 'email' ? !email.includes('@') : phone.replace(/\D/g, '').length !== 11)} onClick={() => void accountRequest(otpChannel === 'phone' ? '/api/auth/sms/request' : '/api/auth/otp/request', {
-                      method: 'POST',
-                      body: JSON.stringify(otpChannel === 'phone' ? { phone } : { email }),
-                    }).then((result) => {
-                      if (result.ok) setNote(otpChannel === 'phone' ? '若短信已接通，验证码会发到手机。页面不会显示验证码。' : '若邮件已接通，验证码会发到邮箱。页面不会显示验证码。');
-                      else setError(result.message);
-                    })}>获取验证码</button>
-                  </div>
-                </>
-              )}
+              <label className="field">邀请码（选填）
+                <input value={inviteCode} onChange={(event) => setCode(event.target.value.toUpperCase())} autoComplete="off" maxLength={8} placeholder="没有邀请码可以留空" />
+              </label>
+              <p className="note">邀请码选填：没有邀请码也能注册，新人福报（1000 象筹和 3 张八折券）照常领取；填了好友的邀请码，你们各得一份回馈。</p>
+              <button className="btn line" type="button" onClick={() => { setMode('otp'); setOtpChannel('phone'); }}>改用手机号短信验证码注册</button>
             </>
           )}
           {mode !== 'otp' && (
@@ -341,20 +449,10 @@ export function AccountPage({ go, dialog = false, onClose }: { go: (id: RouteId)
           {error && <p className="field-error">{error}</p>}
           {note && <p className="note">{note}</p>}
           <button className="btn gold" type="submit" disabled={blocked || busy || (mode !== 'otp' && password.length < 8) || (mode === 'otp' && code.length < 6)}>
-            {phase === 'unconfigured' ? '服务未接通' : busy ? '正在提交' : mode === 'login' ? '登录' : mode === 'otp' ? '用验证码进入' : '注册'}
+            {phase === 'unconfigured' ? '服务未接通' : busy ? '正在提交' : mode === 'login' ? '登录' : mode === 'otp' ? '用验证码登录 / 注册' : '注册'}
           </button>
-          <p className="note">密码至少 8 位。新账户送 1000 灵力值，和 3 张七天内有效的八折券。100 灵力值抵 1 元，最多抵一单的六成，不能和券一起用。验证码不会显示在页面上。</p>
+          {mode === 'login' ? <p className="note">密码至少 8 位。忘了密码可以用短信或邮箱验证码登录。</p> : mode === 'otp' ? <p className="note">新账户送 1000 象筹，和 3 张七天内有效的八折券。100 象筹抵 1 元，最多抵一单的六成，不能和券一起用。验证码不会显示在页面上。</p> : <p className="note">密码至少 8 位。新账户送 1000 象筹，和 3 张七天内有效的八折券。100 象筹抵 1 元，最多抵一单的六成，不能和券一起用。</p>}
         </form>
-      )}
-      {waitOpen && (
-        <div className="panel" role="alertdialog" aria-label="等一下">
-          <h2 className="serif">等一下</h2>
-          <p>没有邀请码也可以继续。新人仍领 1000 灵力值和 3 张八折券。</p>
-          <div className="actions">
-            <button className="btn" type="button" onClick={(event) => void submit(event, true)}>继续，领取新人福报</button>
-            <button className="btn line" type="button" onClick={() => setWaitOpen(false)}>回去填邀请码</button>
-          </div>
-        </div>
       )}
     </div>
   );
@@ -426,7 +524,7 @@ export function InvitePage() {
         <p className="mast-kicker">引介</p>
         <h2 className="serif">{invites[0]?.code ?? '尚无引介码'}</h2>
         <div className="invite-rules">
-          <p><b>新户</b>1000 灵力值</p>
+          <p><b>新户</b>1000 象筹</p>
           <p><b>回馈</b>实付一成</p>
           <p><b>上限</b>一码五人</p>
         </div>

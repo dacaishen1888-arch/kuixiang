@@ -58,6 +58,10 @@ export function productById(id: string): Sellable | null {
   return CREDIT_PACKS.find((item) => item.id === id) ?? null;
 }
 
+export function isLampProduct(id: string): boolean {
+  return productById(id)?.grant === 'lamp';
+}
+
 export function isCreditPack(id: string): boolean {
   return CREDIT_PACKS.some((item) => item.id === id);
 }
